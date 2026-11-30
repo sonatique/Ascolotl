@@ -37,6 +37,14 @@
                     <SelectableTextBlock x:Name="VersionText"
                                          FontFeatures="{StaticResource TabularFigures}"
                                          Foreground="{DynamicResource ForgeTextMutedBrush}" />
+                    <!-- GitHub builds only: the Store updates its own. -->
+                    <HyperlinkButton x:Name="UpdateLink"
+                                     Classes="about"
+                                     IsVisible="False" />
+                    <CheckBox x:Name="UpdateCheckBox"
+                              Content="{x:Static res:Strings.AboutCheckForUpdates}"
+                              MinHeight="0"
+                              IsVisible="False" />
                 </StackPanel>
             </Grid>
 

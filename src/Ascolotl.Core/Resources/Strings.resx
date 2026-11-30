@@ -614,6 +614,8 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="CommandAbout" xml:space="preserve"><value>About Ascolotl</value></data>
   <data name="AboutTagline" xml:space="preserve"><value>An AsciiDoc and Markdown editor</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="AboutUpdateAvailable" xml:space="preserve"><value>Version {0} is out</value></data>
+  <data name="AboutCheckForUpdates" xml:space="preserve"><value>Check GitHub for new versions</value></data>
   <data name="AboutSourceLink" xml:space="preserve"><value>Source code on GitHub</value></data>
   <data name="AboutStoreLink" xml:space="preserve"><value>Microsoft Store</value></data>
   <data name="AboutLicenseLink" xml:space="preserve"><value>License</value></data>

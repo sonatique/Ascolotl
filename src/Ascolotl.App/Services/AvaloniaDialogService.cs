@@ -8,10 +8,16 @@ namespace Ascolotl.App.Services;
 public sealed class AvaloniaDialogService : IDialogService
 {
     private readonly Window _owner;
+    private readonly UpdateCheck? _updates;
 
-    public AvaloniaDialogService(Window owner)
+    public AvaloniaDialogService(Window owner) : this(owner, null)
+    {
+    }
+
+    internal AvaloniaDialogService(Window owner, UpdateCheck? updates)
     {
         _owner = owner;
+        _updates = updates;
     }
 
     public async Task<SaveConfirmationResult> ShowSaveConfirmationAsync(string documentName)
@@ -38,7 +44,7 @@ public sealed class AvaloniaDialogService : IDialogService
     public async Task ShowErrorAsync(string title, string message)
         => await new MessageDialog(title, message).ShowDialog(_owner);
 
-    public async Task ShowAboutAsync() => await new AboutDialog().ShowDialog(_owner);
+    public async Task ShowAboutAsync() => await new AboutDialog(_updates).ShowDialog(_owner);
 
     public async Task<string?> AskPdfTitleAsync(string title)
     {

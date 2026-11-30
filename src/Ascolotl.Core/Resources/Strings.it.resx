@@ -614,6 +614,8 @@ Questo file esiste ma non è stato possibile leggerlo. Forse è bloccato da un a
   <data name="CommandAbout" xml:space="preserve"><value>Informazioni su Ascolotl</value></data>
   <data name="AboutTagline" xml:space="preserve"><value>Un editor per AsciiDoc e Markdown</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>Versione {0}</value></data>
+  <data name="AboutUpdateAvailable" xml:space="preserve"><value>È uscita la versione {0}</value></data>
+  <data name="AboutCheckForUpdates" xml:space="preserve"><value>Cerca nuove versioni su GitHub</value></data>
   <data name="AboutSourceLink" xml:space="preserve"><value>Codice sorgente su GitHub</value></data>
   <data name="AboutStoreLink" xml:space="preserve"><value>Microsoft Store</value></data>
   <data name="AboutLicenseLink" xml:space="preserve"><value>Licenza</value></data>

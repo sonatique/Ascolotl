@@ -103,7 +103,8 @@ public class App : Application
                 };
 
             var fileService = new AvaloniaFileService(mainWindow);
-            var dialogService = new AvaloniaDialogService(mainWindow);
+            var updates = new UpdateCheck(_settings, SaveSettings, UpdateCheck.IsPackaged());
+            var dialogService = new AvaloniaDialogService(mainWindow, updates);
 
             _renderService = new AdocRenderService();
             var exportService = new ExportService();
@@ -304,6 +305,8 @@ public class App : Application
                                      $"first preview {SinceStart()} ms after launch"),
                     DispatcherPriority.Background);
                 if (!math) Dispatcher.UIThread.Post(Formulas.WarmUp, DispatcherPriority.Background);
+
+                await updates.CheckIfDueAsync();
             };
 
             var forceClose = false;
