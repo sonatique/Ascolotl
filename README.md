@@ -251,6 +251,24 @@ Ascolotl is built on [Avalonia](https://avaloniaui.net/),
 [AdocNet](https://github.com/sonatique/Adoc.Net), a managed AsciiDoc (and
 Markdown) parser and renderer.
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+[SignPath Foundation](https://signpath.org).
+
+The Windows archives are built from this repository by the
+[Release workflow](.github/workflows/release.yml) on GitHub-hosted runners, and
+each signing request is approved by hand. Builds are signed once SignPath
+Foundation has accepted the project; until then, the SmartScreen note under
+[Install](#install) applies.
+
+- Committers and reviewers: [Sylvain Fasel](https://github.com/sonatique)
+- Approvers: [Sylvain Fasel](https://github.com/sonatique)
+
+Privacy: this program will not transfer any information to other networked
+systems unless specifically requested by the user or the person installing or
+operating it.
+
 ## License
 
 Copyright (C) 2026 Sylvain Fasel

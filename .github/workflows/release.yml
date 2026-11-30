@@ -1,0 +1,81 @@
+name: Release
+
+# Builds the Windows archives on GitHub-hosted runners, as SignPath's free signing for open-source
+# projects requires, has SignPath sign Ascolotl.exe, and attaches the archives to the release.
+# Publishing a release starts it; "Run workflow" in the Actions tab builds them as run artifacts only.
+#
+# Setup, once SignPath Foundation has accepted the project (https://signpath.org/apply):
+#   - In SignPath: a project using .signpath/artifact-configuration.xml, a release signing policy
+#     with manual approval, and GitHub.com as its trusted build system.
+#   - In this repository, Settings > Secrets and variables > Actions: the secret SIGNPATH_API_TOKEN
+#     and the variables SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG and SIGNPATH_POLICY_SLUG.
+# Until SIGNPATH_ORGANIZATION_ID is set, the archives are built and attached unsigned.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  actions: read     # SignPath fetches the unsigned artifact
+  contents: write   # gh release upload
+
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [win-x64, win-arm64]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test and publish
+        shell: pwsh
+        run: ./publish.ps1 -Runtime ${{ matrix.rid }}
+
+      - name: Upload the unsigned app
+        id: unsigned
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-${{ matrix.rid }}
+          path: publish/${{ matrix.rid }}/
+
+      - name: Sign with SignPath
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          # Each signing request waits for its approval in SignPath.
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: signed
+
+      - name: Package the signed app
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        shell: pwsh
+        run: |
+          $zip = Get-Item "publish/dist/Ascolotl-*-${{ matrix.rid }}.zip"
+          dotnet run tools/package/pack.cs -- signed $zip.FullName
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Upload the archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: Ascolotl-${{ matrix.rid }}
+          path: publish/dist/*.zip
+
+      - name: Attach it to the release
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload $env:TAG (Get-Item "publish/dist/*.zip").FullName --clobber
