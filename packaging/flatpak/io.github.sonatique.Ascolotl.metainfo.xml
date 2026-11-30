@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (C) 2026 Sylvain Fasel -->
+<component type="desktop-application">
+  <id>io.github.sonatique.Ascolotl</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+
+  <name>Ascolotl</name>
+  <summary>Write AsciiDoc and Markdown</summary>
+  <developer id="io.github.sonatique">
+    <name>Sonatique</name>
+  </developer>
+
+  <description>
+    <p>
+      Ascolotl is a focused editor for AsciiDoc and Markdown documents. Write the source on the
+      left and see the page on the right, or edit the rendered page directly, then export it to
+      PDF, HTML, EPUB or DocBook. Everything runs on your computer: no browser engine, no Ruby,
+      no Java, no account and no cloud.
+    </p>
+    <ul>
+      <li>Four views: Read, WYSIWYG, Split (source and live preview) and Source</li>
+      <li>Click a rendered block to edit it in place; the source stays the single source of truth</li>
+      <li>Formatting toolbar, completion, a syntax reference and a command palette</li>
+      <li>Table editing: insert, move, sort, merge and split rows and columns</li>
+      <li>Spell checking in English, French, German, Italian and Spanish</li>
+      <li>Math typeset offline; Mermaid, PlantUML and Graphviz diagrams through a Kroki service</li>
+      <li>Export to PDF, accessible PDF/UA, HTML, EPUB, DocBook or a static website</li>
+      <li>asciidoctor-pdf themes style every export and the live preview</li>
+      <li>Paste a screenshot and it is saved beside your document and inserted</li>
+      <li>Tabs, project folders, an outline, session restore and crash recovery</li>
+      <li>Import Word, Markdown, HTML, PDF and plain text documents as AsciiDoc</li>
+    </ul>
+    <p>
+      Light, dark or system theme, and every feature works from the keyboard. The interface is in
+      English, French, German, Italian or Spanish.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.sonatique.Ascolotl.desktop</launchable>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>Split view: AsciiDoc source, live preview and the outline</caption>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/main/docs/screenshots/split.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>WYSIWYG view: edit the rendered page</caption>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/main/docs/screenshots/wysiwyg.png</image>
+    </screenshot>
+  </screenshots>
+
+  <url type="homepage">https://github.com/sonatique/Ascolotl</url>
+  <url type="bugtracker">https://github.com/sonatique/Ascolotl/issues</url>
+  <url type="vcs-browser">https://github.com/sonatique/Ascolotl</url>
+  <url type="donation">https://buymeacoffee.com/sonatique</url>
+
+  <content_rating type="oars-1.1" />
+
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+
+  <keywords>
+    <keyword>AsciiDoc</keyword>
+    <keyword>Markdown</keyword>
+    <keyword>technical writing</keyword>
+    <keyword>documentation</keyword>
+    <keyword>PDF</keyword>
+    <keyword>WYSIWYG</keyword>
+  </keywords>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#9ED2CB</color>
+    <color type="primary" scheme_preference="dark">#2C7C78</color>
+  </branding>
+
+  <releases>
+    <release version="1.0.0" date="2026-11-28">
+      <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.0</url>
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

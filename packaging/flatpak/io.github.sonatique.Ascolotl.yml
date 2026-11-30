@@ -1,0 +1,66 @@
+id: io.github.sonatique.Ascolotl
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.dotnet10
+command: Ascolotl
+
+finish-args:
+  # Avalonia 11 draws through X11 only (no Wayland backend); Wayland desktops run it on XWayland.
+  - --socket=x11
+  # X11 shared memory (MIT-SHM), which X11 drawing needs.
+  - --share=ipc
+  # OpenGL for GPU-accelerated drawing; without it Skia renders on the CPU.
+  - --device=dri
+  # Includes, images and diagrams sit beside the document, the include boundary is the Git
+  # repository above it, and pasted images are saved beside it: one file from a portal is not enough.
+  - --filesystem=home
+  # Kroki diagram rendering over HTTPS, off until the user turns it on.
+  - --share=network
+
+build-options:
+  append-path: /usr/lib/sdk/dotnet10/bin
+  append-ld-library-path: /usr/lib/sdk/dotnet10/lib
+  env:
+    DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+    DOTNET_NOLOGO: 'true'
+    DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 'true'
+  arch:
+    x86_64:
+      env:
+        RUNTIME: linux-x64
+    aarch64:
+      env:
+        RUNTIME: linux-arm64
+
+modules:
+  - name: ascolotl
+    buildsystem: simple
+    sources:
+      - type: git
+        url: https://github.com/sonatique/Ascolotl.git
+        tag: v1.0.0
+        commit: 6e1ea0b2753efe7d5191ca3b8bb1f60e01b82397
+      - nuget-sources.json
+      - type: file
+        path: io.github.sonatique.Ascolotl.desktop
+      - type: file
+        path: io.github.sonatique.Ascolotl.metainfo.xml
+    build-commands:
+      # publish.ps1's Linux publish, offline, with the native libraries beside the executable
+      # instead of extracted at every start into ~/.net. The SDK extension's own feed brings the
+      # runtime pack, the ReadyToRun compiler and the trimmer, at its SDK's version, for this arch.
+      - >-
+        dotnet publish src/Ascolotl.App/Ascolotl.App.csproj -c Release -r $RUNTIME
+        --self-contained true -o publish
+        --source ./nuget-sources --source /usr/lib/sdk/dotnet10/nuget/packages
+        -p:PublishReadyToRun=true -p:PublishSingleFile=true
+        -p:IncludeNativeLibrariesForSelfExtract=false
+        -p:PublishTrimmed=true -p:TrimMode=partial -p:DebugType=none
+      - mkdir -p $FLATPAK_DEST/lib/ascolotl $FLATPAK_DEST/bin
+      - cp -a publish/. $FLATPAK_DEST/lib/ascolotl/
+      - ln -s ../lib/ascolotl/Ascolotl $FLATPAK_DEST/bin/Ascolotl
+      - install -Dm644 -t $FLATPAK_DEST/share/applications io.github.sonatique.Ascolotl.desktop
+      - install -Dm644 -t $FLATPAK_DEST/share/metainfo io.github.sonatique.Ascolotl.metainfo.xml
+      - for size in 128 256 512; do install -Dm644 docs/branding/icons/icon-$size.png $FLATPAK_DEST/share/icons/hicolor/${size}x$size/apps/$FLATPAK_ID.png; done

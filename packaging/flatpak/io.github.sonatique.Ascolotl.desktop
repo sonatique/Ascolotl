@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Ascolotl
+GenericName=Document Editor
+Comment=AsciiDoc and Markdown editor with live preview and export
+Exec=Ascolotl %F
+Icon=io.github.sonatique.Ascolotl
+Terminal=false
+Categories=Office;TextEditor;
+MimeType=text/markdown;text/x-markdown;text/asciidoc;text/x-asciidoc;
+StartupWMClass=Ascolotl
