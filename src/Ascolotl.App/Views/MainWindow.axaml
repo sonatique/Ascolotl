@@ -143,7 +143,7 @@
                       ColumnDefinitions="Auto,Auto,*">
                     <Image x:Name="AppIcon"
                            Grid.Column="0"
-                           Source="avares://Ascolotl/Assets/app-icon.png"
+                           Source="{DynamicResource AppIconImage}"
                            Width="16" Height="16"
                            RenderOptions.BitmapInterpolationMode="HighQuality"
                            VerticalAlignment="Center"

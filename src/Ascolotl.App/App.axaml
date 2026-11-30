@@ -41,6 +41,10 @@
                          hover = the highlight laid over it. -->
                     <SolidColorBrush x:Key="ForgeTabIdleBrush" Color="#191715" />
                     <SolidColorBrush x:Key="ForgeTabHoverBrush" Color="#292725" />
+                    <!-- The app icon, its water a deeper teal on dark surfaces. -->
+                    <DrawingImage x:Key="AppIconImage">
+                        <ImageDrawing ImageSource="avares://Ascolotl/Assets/app-icon-dark.png" Rect="0,0,256,256" />
+                    </DrawingImage>
 
                     <!-- Menu dropdowns: retheme Fluent's default gray flyout surface,
                          text, hover, submenu chevron and separators to the Forge palette. -->
@@ -90,6 +94,9 @@
                     <SolidColorBrush x:Key="ForgeHighlightBrush" Color="#0A000000" />
                     <SolidColorBrush x:Key="ForgeTabIdleBrush" Color="#F4F2EE" />
                     <SolidColorBrush x:Key="ForgeTabHoverBrush" Color="#EAE8E4" />
+                    <DrawingImage x:Key="AppIconImage">
+                        <ImageDrawing ImageSource="avares://Ascolotl/Assets/app-icon.png" Rect="0,0,256,256" />
+                    </DrawingImage>
 
                     <!-- Menu dropdowns: retheme Fluent's default gray flyout surface,
                          text, hover, submenu chevron and separators to the Forge palette. -->

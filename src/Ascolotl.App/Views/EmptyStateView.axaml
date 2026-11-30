@@ -47,7 +47,7 @@
 
     <Border Background="{DynamicResource ForgeBgBrush}">
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="360">
-            <Image Source="avares://Ascolotl/Assets/app-icon.png"
+            <Image Source="{DynamicResource AppIconImage}"
                    Classes="breathing"
                    Width="128" Height="128"
                    RenderTransformOrigin="50%,50%"
