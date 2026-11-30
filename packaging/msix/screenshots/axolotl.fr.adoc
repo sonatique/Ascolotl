@@ -1,0 +1,46 @@
+= Notes de terrain sur l'axolotl
+:stem: latexmath
+
+L'axolotl (_Ambystoma mexicanum_) est une salamandre qui garde sa forme larvaire, branchies comprises, toute sa vie.
+
+== Où il vit
+
+Les axolotls sauvages ne vivent que dans les canaux de Xochimilco, près de Mexico.
+
+* Une eau fraîche et calme
+* Beaucoup de plantes aquatiques
+* Un fond vaseux pour se cacher
+
+NOTE: La population sauvage est en danger critique d'extinction.
+
+== Régénération
+
+Un axolotl peut faire repousser des parties de son corps sans cicatrice, encore et encore.
+
+[cols="2,1"]
+|===
+| Partie du corps | Repousse
+
+| Membres | Oui
+| Moelle épinière | Oui
+| Parties du cœur | Oui
+|===
+
+== Croissance
+
+Un jeune axolotl grandit à peu près selon stem:[L(t) = L_\infty \left(1 - e^{-kt}\right)] jusqu'à environ 25 cm.
+
+== Soins
+
+Gardez l'eau *fraîche* et *propre*, et donnez de petites portions.
+
+[source,python]
+----
+def feed(axolotl, worms=2):
+    return axolotl.eat(worms)
+----
+
+.Liste de la semaine
+* [x] Tester l'eau
+* [x] En changer un cinquième
+* [ ] Tailler les plantes

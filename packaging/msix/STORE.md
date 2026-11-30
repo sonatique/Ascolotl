@@ -66,6 +66,20 @@ declares the .adoc/.asciidoc and .md/.markdown file associations and full-trust 
     - **Privacy policy page:** a short page stating the app collects no data.
       It avoids review questions.
     - **Release notes** for 1.0.0.
+
+    The text is ready in `listing-<language>.md`: one file per language the
+    manifest's `<Resources>` declares (en-US, fr-FR, de-DE, it-IT, es-ES).
+    `screenshots/shots.cs` renders the four screenshots headless, with the
+    interface and a sample document in one language:
+
+    ```
+    dotnet run packaging/msix/screenshots/shots.cs -- publish/store-screenshots/fr-FR packaging/msix/screenshots/axolotl.fr.adoc fr axolotl.adoc
+    ```
+
+    For another language, change the folder, the sample
+    (`axolotl.<language>.adoc`) and the language (`en`, `de`, `it` or `es`).
+    English goes into `publish/store-screenshots` itself, and the Spanish tab
+    is named `ajolote.adoc`.
 14. Decide price, markets and category (**Productivity** or **Developer
     tools**).
 
@@ -79,8 +93,8 @@ declares the .adoc/.asciidoc and .md/.markdown file associations and full-trust 
       result should be "3+" or "Everyone".
     - **Packages:** upload the `.msixbundle`. Partner Center checks it at
       once; identity mismatches show up here.
-    - **Store listings (English):** description, screenshots, keywords,
-      release notes.
+    - **Store listings:** one per language, from its `listing-<language>.md`
+      and screenshots: description, screenshots, keywords, release notes.
     - **Submission options > restricted capability `runFullTrust`:** justify
       it, for example: "Ascolotl is a desktop application built with
       .NET/Avalonia; it needs full trust to read and write the user's AsciiDoc

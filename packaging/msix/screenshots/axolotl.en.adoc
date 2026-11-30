@@ -1,0 +1,46 @@
+= Field Notes on the Axolotl
+:stem: latexmath
+
+The axolotl (_Ambystoma mexicanum_) is a salamander that keeps its larval form, gills included, all its life.
+
+== Where it lives
+
+Wild axolotls live only in the canals of Xochimilco, near Mexico City.
+
+* Cool, still water
+* Plenty of aquatic plants
+* A muddy bottom to hide in
+
+NOTE: The wild population is critically endangered.
+
+== Regeneration
+
+An axolotl can regrow lost body parts without scarring, again and again.
+
+[cols="2,1"]
+|===
+| Body part | Regrows
+
+| Limbs | Yes
+| Spinal cord | Yes
+| Parts of the heart | Yes
+|===
+
+== Growth
+
+A young axolotl grows roughly as stem:[L(t) = L_\infty \left(1 - e^{-kt}\right)], reaching about 25 cm as an adult.
+
+== Care
+
+Keep the water *cool* and *clean*, and feed small portions.
+
+[source,python]
+----
+def feed(axolotl, worms=2):
+    return axolotl.eat(worms)
+----
+
+.Weekly checklist
+* [x] Test the water
+* [x] Change a fifth of it
+* [ ] Trim the plants

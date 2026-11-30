@@ -1,0 +1,46 @@
+= Appunti sull'axolotl
+:stem: latexmath
+
+L'axolotl (_Ambystoma mexicanum_) è una salamandra che conserva per tutta la vita la sua forma larvale, branchie comprese.
+
+== Dove vive
+
+In natura gli axolotl vivono solo nei canali di Xochimilco, vicino a Città del Messico.
+
+* Acqua fresca e ferma
+* Molte piante acquatiche
+* Un fondo fangoso in cui nascondersi
+
+NOTE: La popolazione selvatica è in pericolo critico di estinzione.
+
+== Rigenerazione
+
+Un axolotl può far ricrescere parti del corpo perdute senza cicatrici, ancora e ancora.
+
+[cols="2,1"]
+|===
+| Parte del corpo | Ricresce
+
+| Arti | Sì
+| Midollo spinale | Sì
+| Parti del cuore | Sì
+|===
+
+== Crescita
+
+Un giovane axolotl cresce all'incirca secondo stem:[L(t) = L_\infty \left(1 - e^{-kt}\right)] fino a circa 25 cm.
+
+== Cura
+
+Mantieni l'acqua *fresca* e *pulita*, e dai piccole porzioni.
+
+[source,python]
+----
+def feed(axolotl, worms=2):
+    return axolotl.eat(worms)
+----
+
+.Controlli settimanali
+* [x] Analizzare l'acqua
+* [x] Cambiarne un quinto
+* [ ] Potare le piante

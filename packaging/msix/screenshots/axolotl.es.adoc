@@ -1,0 +1,46 @@
+= Notas de campo sobre el ajolote
+:stem: latexmath
+
+El ajolote (_Ambystoma mexicanum_) es una salamandra que conserva toda la vida su forma larvaria, branquias incluidas.
+
+== Dónde vive
+
+Los ajolotes salvajes solo viven en los canales de Xochimilco, cerca de la Ciudad de México.
+
+* Agua fresca y tranquila
+* Muchas plantas acuáticas
+* Un fondo fangoso donde esconderse
+
+NOTE: La población salvaje está en peligro crítico de extinción.
+
+== Regeneración
+
+Un ajolote puede regenerar partes perdidas del cuerpo sin cicatrices, una y otra vez.
+
+[cols="2,1"]
+|===
+| Parte del cuerpo | Se regenera
+
+| Extremidades | Sí
+| Médula espinal | Sí
+| Partes del corazón | Sí
+|===
+
+== Crecimiento
+
+Un ajolote joven crece aproximadamente según stem:[L(t) = L_\infty \left(1 - e^{-kt}\right)] hasta unos 25 cm.
+
+== Cuidados
+
+Mantenga el agua *fresca* y *limpia*, y dé porciones pequeñas.
+
+[source,python]
+----
+def feed(axolotl, worms=2):
+    return axolotl.eat(worms)
+----
+
+.Lista semanal
+* [x] Analizar el agua
+* [x] Cambiar una quinta parte
+* [ ] Podar las plantas

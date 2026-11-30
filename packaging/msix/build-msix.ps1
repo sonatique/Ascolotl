@@ -59,7 +59,9 @@ foreach ($arch in $Architectures) {
 
     # Index the icons' 200% and exact-size variants, so Start and the taskbar pick sharp ones.
     $makepri = Join-Path $makeappx.DirectoryName "makepri.exe"
-    & $makepri createconfig /cf "$out/$arch/priconfig.xml" /dq en-US /o | Out-Null
+    # The index declares the manifest's languages, joined as en-us_fr-fr_...
+    $languages = ([xml](Get-Content "$PSScriptRoot/AppxManifest.xml")).Package.Resources.Resource.Language -join '_'
+    & $makepri createconfig /cf "$out/$arch/priconfig.xml" /dq $languages /o | Out-Null
     # One index: the default splits scales and languages into resource packs this bundle doesn't build.
     $config = [xml](Get-Content "$out/$arch/priconfig.xml")
     if ($config.resources.packaging) { $config.resources.RemoveChild($config.resources.packaging) | Out-Null }

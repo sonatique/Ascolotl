@@ -1,0 +1,46 @@
+= Feldnotizen zum Axolotl
+:stem: latexmath
+
+Der Axolotl (_Ambystoma mexicanum_) ist ein Salamander, der sein Leben lang seine Larvenform behält, Kiemen eingeschlossen.
+
+== Wo er lebt
+
+Wilde Axolotl leben nur in den Kanälen von Xochimilco bei Mexiko-Stadt.
+
+* Kühles, stilles Wasser
+* Viele Wasserpflanzen
+* Ein schlammiger Grund zum Verstecken
+
+NOTE: Die wilde Population ist vom Aussterben bedroht.
+
+== Regeneration
+
+Ein Axolotl kann verlorene Körperteile ohne Narben nachwachsen lassen, immer wieder.
+
+[cols="2,1"]
+|===
+| Körperteil | Wächst nach
+
+| Gliedmaßen | Ja
+| Rückenmark | Ja
+| Teile des Herzens | Ja
+|===
+
+== Wachstum
+
+Ein junger Axolotl wächst ungefähr nach stem:[L(t) = L_\infty \left(1 - e^{-kt}\right)] auf etwa 25 cm.
+
+== Pflege
+
+Halten Sie das Wasser *kühl* und *sauber*, und füttern Sie kleine Portionen.
+
+[source,python]
+----
+def feed(axolotl, worms=2):
+    return axolotl.eat(worms)
+----
+
+.Wöchentliche Checkliste
+* [x] Wasser testen
+* [x] Ein Fünftel davon wechseln
+* [ ] Pflanzen zurückschneiden
