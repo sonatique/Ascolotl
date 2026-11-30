@@ -341,7 +341,7 @@ Le parole che aggiungi vanno in `words.<lang>.txt`, una per riga, e le parole ig
 
 === Privacy
 
-Ascolotl non invia nulla da nessuna parte, a meno che tu non scelga il servizio web Kroki per i diagrammi. I link si aprono nel tuo browser.
+Ascolotl non invia nulla da nessuna parte, con due eccezioni. Il servizio web Kroki, se lo scegli, riceve i tuoi diagrammi. Le versioni scaricate da GitHub chiedono a GitHub, al massimo una volta al giorno, se è uscita una versione più recente, e così GitHub vede il tuo indirizzo IP e la versione di Ascolotl; per evitarlo, disattiva *Cerca nuove versioni su GitHub* in *Aiuto → Informazioni su Ascolotl*. La versione del Microsoft Store non lo chiede mai. I link si aprono nel tuo browser.
 
 == Aiuto e tasti
 
