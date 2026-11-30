@@ -115,22 +115,58 @@ public sealed class LocalIncludeReaderTests
         }
     }
 
+    /// <summary>Folders resolved once for a parse lead where the whole walk does, links and ".." included.</summary>
+    [Fact]
+    public void RealPath_FromKnownFolders_IsTheWholeWalk()
+    {
+        var top = Directory.CreateTempSubdirectory("ascolotl-folders-").FullName;
+        try
+        {
+            var repo = Directory.CreateDirectory(Path.Combine(top, "repo")).FullName;
+            Directory.CreateDirectory(Path.Combine(top, "secret", "deeper"));
+            File.WriteAllText(Path.Combine(top, "secret", "s.txt"), "SECRET");
+            File.WriteAllText(Path.Combine(repo, "own.txt"), "OWN");
+            try
+            {
+                Directory.CreateSymbolicLink(Path.Combine(repo, "d"), "..");
+                Directory.CreateSymbolicLink(Path.Combine(repo, "k"), "d/secret");
+                Directory.CreateSymbolicLink(Path.Combine(repo, "m"), Path.Combine(top, "secret", "deeper"));
+                File.CreateSymbolicLink(Path.Combine(repo, "f.txt"), Path.Combine("k", "s.txt"));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return; } // Windows without Developer Mode
+
+            var folders = new Dictionary<string, string>();
+            string[] names = ["own.txt", "k/s.txt", "m/../s.txt", "d/secret/s.txt", "f.txt", "k/missing/x.txt", "k", "m/..", "./k/./s.txt"];
+            foreach (var pass in new[] { 1, 2 }) // the second pass finds every folder already known
+                foreach (var name in names)
+                {
+                    var path = Path.Combine(repo, name);
+                    Assert.Equal(LocalIncludeReader.RealPath(path), LocalIncludeReader.RealPath(path, folders));
+                }
+            Assert.NotEmpty(folders);
+        }
+        finally
+        {
+            Directory.Delete(top, recursive: true);
+        }
+    }
+
     [Fact]
     public async Task IncludesThatMultiply_StopAtTheBudget_AndSaySo()
     {
-        // f0 includes f1 four times, f1 includes f2 four times...: 4^10 reads unchecked.
+        // f0 includes f1 four times, f1 includes f2 four times...: f9 alone is read 4^9 times unchecked.
         var dir = Directory.CreateTempSubdirectory("ascolotl-fanout-").FullName;
         try
         {
             for (var i = 0; i < 10; i++)
                 File.WriteAllText(Path.Combine(dir, $"f{i}.adoc"),
                     i == 9 ? "leaf\n" : string.Concat(Enumerable.Repeat($"include::f{i + 1}.adoc[]\n\n", 4)));
-            var watch = System.Diagnostics.Stopwatch.StartNew();
 
             var result = await new AdocRenderService().RenderAsync(
                 "= Doc\n\ninclude::f0.adoc[]\n", dir, markdown: false, standalone: false, CancellationToken.None);
 
-            Assert.InRange(watch.Elapsed.TotalSeconds, 0, 20);
+            var leaves = result.LineOrigins!.Count(o => Path.GetFileName(o.SourceFile) == "f9.adoc");
+            Assert.InRange(leaves, 1, LocalIncludeReader.MaxReads);
             Assert.Contains(result.Diagnostics!, d => d.Message.Contains($"more than {LocalIncludeReader.MaxReads} files"));
         }
         finally
