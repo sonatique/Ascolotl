@@ -38,14 +38,14 @@ from PIL import Image
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
+    # One page for every render: each new page took seconds to open.
+    page = browser.new_page()
 
     def render(size, out_path, dark=False):
-        page = browser.new_page(viewport={"width": size, "height": size})
+        page.set_viewport_size({"width": size, "height": size})
         page.set_content(make_render_page(size, dark))
-        page.wait_for_timeout(300)
         page.locator("#icon").screenshot(path=str(out_path), omit_background=True)
         print(f"  {out_path.name}  ({os.path.getsize(out_path):,} bytes)")
-        page.close()
 
     for size in sizes:
         render(size, out_dir / f"icon-{size}.png")
