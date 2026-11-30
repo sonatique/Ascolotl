@@ -103,7 +103,7 @@ public class App : Application
                 };
 
             var fileService = new AvaloniaFileService(mainWindow);
-            var updates = new UpdateCheck(_settings, SaveSettings, UpdateCheck.IsPackaged());
+            var updates = new UpdateCheck(_settings, SaveSettings, UpdateCheck.UpdatedByStore());
             var dialogService = new AvaloniaDialogService(mainWindow, updates);
 
             _renderService = new AdocRenderService();

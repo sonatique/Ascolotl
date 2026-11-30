@@ -10,10 +10,10 @@ namespace Ascolotl.App.Services;
 
 /// <summary>
 /// Tells the GitHub builds of a newer release: at most one anonymous request a day to GitHub's
-/// latest-release API, off the UI thread, silent when offline or refused. The Store build is
-/// updated by the Store, so it shows no switch and never asks.
+/// latest-release API, off the UI thread, silent when offline or refused. The Microsoft Store and
+/// Flathub builds are updated by their stores, so they show no switch and never ask.
 /// </summary>
-internal sealed partial class UpdateCheck(AppSettings settings, Action save, bool packaged)
+internal sealed partial class UpdateCheck(AppSettings settings, Action save, bool updatedByStore)
 {
     private static readonly Uri LatestApi = new("https://api.github.com/repos/sonatique/Ascolotl/releases/latest");
 
@@ -22,8 +22,8 @@ internal sealed partial class UpdateCheck(AppSettings settings, Action save, boo
         ? new Version(v.Major, v.Minor, Math.Max(v.Build, 0))
         : new Version(0, 0, 0);
 
-    /// <summary>False in the Store build.</summary>
-    public bool Offered => !packaged;
+    /// <summary>False in the Store and Flathub builds.</summary>
+    public bool Offered => !updatedByStore;
 
     public bool Enabled
     {
@@ -35,7 +35,7 @@ internal sealed partial class UpdateCheck(AppSettings settings, Action save, boo
         }
     }
 
-    /// <summary>The newer release's tag, or null: none known, checking off, or the Store build.</summary>
+    /// <summary>The newer release's tag, or null: none known, checking off, or a store's build.</summary>
     public string? NewerRelease => Offered && Enabled && IsNewer(settings.LatestRelease, Current) ? settings.LatestRelease : null;
 
     public static Uri ReleasePage(string tag) => new($"{AppLinks.Source}/releases/tag/{tag}");
@@ -44,7 +44,7 @@ internal sealed partial class UpdateCheck(AppSettings settings, Action save, boo
     public async Task CheckIfDueAsync()
     {
         Dispatcher.UIThread.VerifyAccess();
-        if (!IsDue(settings, packaged, DateTime.UtcNow)) return;
+        if (!IsDue(settings, updatedByStore, DateTime.UtcNow)) return;
         // Counted when sent: a failed check waits a day too, so a refusing server is not asked at every start.
         settings.LastUpdateCheck = DateTime.UtcNow;
         save();
@@ -56,8 +56,8 @@ internal sealed partial class UpdateCheck(AppSettings settings, Action save, boo
             });
     }
 
-    internal static bool IsDue(AppSettings settings, bool packaged, DateTime nowUtc)
-        => settings.CheckForUpdates && !packaged
+    internal static bool IsDue(AppSettings settings, bool updatedByStore, DateTime nowUtc)
+        => settings.CheckForUpdates && !updatedByStore
            // A last check in the future: the clock was set back; waiting for it could take years.
            && (settings.LastUpdateCheck is not { } last || nowUtc - last >= TimeSpan.FromDays(1) || last > nowUtc);
 
@@ -95,6 +95,12 @@ internal sealed partial class UpdateCheck(AppSettings settings, Action save, boo
             return null;
         }
     }
+
+    /// <summary>Installed from the Microsoft Store or Flathub, which update the app themselves.</summary>
+    internal static bool UpdatedByStore() => IsPackaged() || IsFlatpak();
+
+    /// <summary>Running in a flatpak: <c>flatpak run</c> names the app in FLATPAK_ID.</summary>
+    internal static bool IsFlatpak() => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FLATPAK_ID"));
 
     /// <summary>Installed from an MSIX package (the Store build): Windows gave the process a package identity.</summary>
     internal static bool IsPackaged()

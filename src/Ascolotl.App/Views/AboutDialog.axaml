@@ -37,7 +37,7 @@
                     <SelectableTextBlock x:Name="VersionText"
                                          FontFeatures="{StaticResource TabularFigures}"
                                          Foreground="{DynamicResource ForgeTextMutedBrush}" />
-                    <!-- GitHub builds only: the Store updates its own. -->
+                    <!-- GitHub builds only: the Microsoft Store and Flathub update their own. -->
                     <HyperlinkButton x:Name="UpdateLink"
                                      Classes="about"
                                      IsVisible="False" />

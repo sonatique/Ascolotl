@@ -99,6 +99,23 @@ public sealed class AboutDialogTests
     public void UpdateNotice_ComparesVersionsAsNumbers(string? tag, string current, bool newer)
         => Assert.Equal(newer, UpdateCheck.IsNewer(tag, Version.Parse(current)));
 
+    [Fact]
+    public void UpdateNotice_FlathubBuild_IsLeftToFlathub()
+    {
+        var outside = Environment.GetEnvironmentVariable("FLATPAK_ID");
+        try
+        {
+            Environment.SetEnvironmentVariable("FLATPAK_ID", null);
+            Assert.False(UpdateCheck.UpdatedByStore()); // a tarball: no package identity, no flatpak
+            Environment.SetEnvironmentVariable("FLATPAK_ID", "io.github.sonatique.Ascolotl"); // as flatpak run sets it
+            Assert.True(UpdateCheck.UpdatedByStore());
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("FLATPAK_ID", outside);
+        }
+    }
+
     [AvaloniaFact]
     public void UpdateNotice_GitHubBuildsOnly_NeverTheStoreBuild()
     {
@@ -108,11 +125,11 @@ public sealed class AboutDialogTests
         var now = DateTime.UtcNow;
         AppSettings Settings() => new() { CheckForUpdates = true, LatestRelease = "v99.0.0" };
 
-        // The Store build: never due, nothing sent or saved, no notice and no switch.
+        // A store's build (Microsoft Store, Flathub): never due, nothing sent or saved, no notice and no switch.
         var store = Settings();
         var saves = 0;
-        var storeCheck = new UpdateCheck(store, () => saves++, packaged: true);
-        Assert.False(UpdateCheck.IsDue(store, packaged: true, now));
+        var storeCheck = new UpdateCheck(store, () => saves++, updatedByStore: true);
+        Assert.False(UpdateCheck.IsDue(store, updatedByStore: true, now));
         Assert.True(storeCheck.CheckIfDueAsync().IsCompletedSuccessfully);
         Assert.Null(store.LastUpdateCheck);
         Assert.Equal(0, saves);
@@ -125,18 +142,18 @@ public sealed class AboutDialogTests
 
         // A GitHub build: due once a day, and only when switched on.
         var github = Settings();
-        Assert.True(UpdateCheck.IsDue(github, packaged: false, now));
+        Assert.True(UpdateCheck.IsDue(github, updatedByStore: false, now));
         github.LastUpdateCheck = now.AddHours(-23);
-        Assert.False(UpdateCheck.IsDue(github, packaged: false, now));
+        Assert.False(UpdateCheck.IsDue(github, updatedByStore: false, now));
         github.LastUpdateCheck = now.AddDays(-1);
-        Assert.True(UpdateCheck.IsDue(github, packaged: false, now));
+        Assert.True(UpdateCheck.IsDue(github, updatedByStore: false, now));
         github.CheckForUpdates = false;
-        Assert.False(UpdateCheck.IsDue(github, packaged: false, now));
+        Assert.False(UpdateCheck.IsDue(github, updatedByStore: false, now));
 
         github.CheckForUpdates = true;
         github.LastUpdateCheck = now; // not due: opening the dialog or ticking the box sends nothing
         saves = 0;
-        dialog = new AboutDialog(new UpdateCheck(github, () => saves++, packaged: false));
+        dialog = new AboutDialog(new UpdateCheck(github, () => saves++, updatedByStore: false));
         dialog.Show();
         var link = dialog.FindControl<HyperlinkButton>("UpdateLink")!;
         Assert.True(link.IsVisible);
