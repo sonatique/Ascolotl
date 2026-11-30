@@ -27,6 +27,13 @@ public sealed class LocalIncludeReader(string? baseDirectory, string? projectFol
     private int _reads;
     private long _totalChars;
 
+    // RealPath asks the file system about every folder on the way, so one parse resolves
+    // each folder and each path once: Exists and Read ask about the same path, a book's
+    // chapters share folders, and documents include the same files again and again.
+    private string? _realRoot;
+    private readonly Dictionary<string, bool> _outside = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _folders = new(StringComparer.Ordinal);
+
     /// <summary>Parse settings shared by the preview and all exports.</summary>
     public static ParseOptions ParseOptions(string? basePath, IReadOnlyDictionary<string, string>? attributes = null,
         string? projectFolder = null) => new()
@@ -86,26 +93,39 @@ public sealed class LocalIncludeReader(string? baseDirectory, string? projectFol
     private bool OutsideRoot(string path)
     {
         if (_root is null) return false;
+        if (_outside.TryGetValue(path, out var outside)) return outside;
         try
         {
             // By name, then as the system opens it: links, even chained or followed by "..", may lead out.
-            return !IsInside(Path.GetFullPath(path), _root) || !IsInside(RealPath(path), RealPath(_root));
+            outside = !IsInside(Path.GetFullPath(path), _root)
+                || !IsInside(RealPath(path, _folders), _realRoot ??= RealPath(_root, _folders));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            return true;
+            outside = true;
         }
+        return _outside[path] = outside;
     }
 
     /// <summary>The path with every link on the way resolved, one name at a time, as the system
     /// opens it: on Linux and macOS a ".." after a link goes up from the link's target.</summary>
-    internal static string RealPath(string path)
+    /// <param name="folders">Folders already resolved, by name. The walk takes one name at a time,
+    /// so after a folder's names it stands where that folder's own walk ends: only the last name is left.</param>
+    internal static string RealPath(string path, Dictionary<string, string>? folders = null)
     {
         var start = OperatingSystem.IsWindows() || Path.IsPathRooted(path) ? path : Path.Combine(Directory.GetCurrentDirectory(), path);
         if (OperatingSystem.IsWindows()) start = Path.GetFullPath(start); // Windows takes ".." by name
         var real = Path.GetPathRoot(start)!;
+        var rest = start[real.Length..];
+        if (folders is not null && Path.GetDirectoryName(start) is { } folder)
+        {
+            if (!folders.TryGetValue(folder, out var realFolder))
+                folders[folder] = realFolder = RealPath(folder); // whole walk, not recursion: paths can be deep
+            real = realFolder;
+            rest = Path.GetFileName(start);
+        }
         var names = new Stack<string>();
-        Push(start[real.Length..]);
+        Push(rest);
         for (var links = 0; names.Count > 0;)
         {
             var name = names.Pop();
