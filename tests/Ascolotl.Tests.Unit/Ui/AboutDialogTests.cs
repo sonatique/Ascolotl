@@ -103,6 +103,7 @@ public sealed class AboutDialogTests
     public void UpdateNotice_GitHubBuildsOnly_NeverTheStoreBuild()
     {
         Assert.False(UpdateCheck.IsPackaged()); // the test run has no package identity
+        Assert.True(new AppSettings().CheckForUpdates); // on until the user switches it off
         Assert.Equal(3, UpdateCheck.Current.ToString().Split('.').Length);
         var now = DateTime.UtcNow;
         AppSettings Settings() => new() { CheckForUpdates = true, LatestRelease = "v99.0.0" };
