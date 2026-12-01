@@ -36,7 +36,12 @@ Ascolotl is free and open source under the GNU General Public License v3.0: http
 
 ## What's new in this version
 
-Leave empty: this is the first submission.
+Version 1.0.1. Leave the field empty if this is the app's first submission.
+
+- A new icon: the axolotl now swims in pale aqua water, a deeper teal in the dark theme. On the taskbar and in Start, it follows the Windows theme.
+- Documents with many includes open and preview much faster.
+- Page Preview: a heading after a paragraph with an inline formula keeps its space, and pages no longer overfill.
+- Admonition labels follow the document's :note-caption:, :tip-caption: and similar attributes in the preview and in PDF exports, not only in HTML.
 
 ## Product features
 

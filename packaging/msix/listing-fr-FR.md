@@ -37,7 +37,12 @@ Ascolotl est un logiciel libre et open source, sous licence GNU General Public L
 
 ## What's new in this version
 
-Leave empty: this is the first submission.
+Version 1.0.1. Leave the field empty if this is the app's first submission.
+
+- Nouvelle icône : l'axolotl nage désormais dans une eau aqua pâle, d'un bleu-vert plus profond dans le thème sombre. Dans la barre des tâches et le menu Démarrer, elle suit le thème de Windows.
+- Les documents comportant de nombreuses inclusions s'ouvrent et s'affichent beaucoup plus vite.
+- Aperçu des pages : un titre qui suit un paragraphe contenant une formule garde son espacement, et les pages ne débordent plus.
+- Les encadrés NOTE, TIP, etc. prennent le libellé défini par :note-caption:, :tip-caption: et les attributs semblables dans l'aperçu et les exports PDF, et plus seulement en HTML.
 
 ## Product features
 

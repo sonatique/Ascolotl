@@ -42,11 +42,11 @@
   <screenshots>
     <screenshot type="default">
       <caption>Split view: AsciiDoc source, live preview and the outline</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.0/docs/screenshots/split.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.1/docs/screenshots/split.png</image>
     </screenshot>
     <screenshot>
       <caption>WYSIWYG view: edit the rendered page</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.0/docs/screenshots/wysiwyg.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.1/docs/screenshots/wysiwyg.png</image>
     </screenshot>
   </screenshots>
 
@@ -77,6 +77,18 @@
   </branding>
 
   <releases>
+    <release version="1.0.1" date="2026-12-01">
+      <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.1</url>
+      <description>
+        <ul>
+          <li>A new icon: the axolotl now swims in pale aqua water</li>
+          <li>Documents with many includes open and preview much faster</li>
+          <li>Page Preview: a heading after a paragraph with an inline formula keeps its space, and pages no longer overfill</li>
+          <li>Admonition labels follow :note-caption: and similar attributes in the preview and in PDF exports</li>
+          <li>.adoc and .asciidoc files are recognized as AsciiDoc documents and open with Ascolotl</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.0" date="2026-11-28">
       <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.0</url>
       <description>
