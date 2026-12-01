@@ -27,6 +27,7 @@ public sealed class LayoutEqualityTests
         Assert.False(LayoutEquality.Same(Blocks("Some text.")[0], Blocks("Some test.")[0]));
         Assert.False(LayoutEquality.Same(Blocks("Some *text*.")[0], Blocks("Some _text_.")[0]));
         Assert.False(LayoutEquality.Same(Blocks("== Title")[0], Blocks("=== Title")[0]));
+        Assert.False(LayoutEquality.Same(Blocks("NOTE: Wet.")[0], Blocks(":note-caption: Hinweis\n\nNOTE: Wet.")[0]));
     }
 
     [Fact]
@@ -49,7 +50,7 @@ public sealed class LayoutEqualityTests
     {
         string[] compared =
         [
-            "AdmonitionLayout.Blocks", "AdmonitionLayout.Kind", "AdmonitionLayout.Source",
+            "AdmonitionLayout.Blocks", "AdmonitionLayout.Caption", "AdmonitionLayout.Kind", "AdmonitionLayout.Source",
             "BoldRun.Children", "BoldRun.Source",
             "CodeBlockLayout.Language", "CodeBlockLayout.Source", "CodeBlockLayout.Text",
             "DescriptionItemLayout.Description", "DescriptionItemLayout.Term",
