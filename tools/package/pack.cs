@@ -71,8 +71,25 @@ if (linux)
     Write("ascolotl.desktop", desktop, false, now);
     using var icon = File.OpenRead(Path.Combine(args[3], "icon-256.png"));
     Write("ascolotl.png", icon, false, now);
+    using var mime = new MemoryStream(Encoding.UTF8.GetBytes(MimeInfo().ReplaceLineEndings("\n")));
+    Write("ascolotl-mime.xml", mime, false, now);
 }
 return 0;
+
+// shared-mime-info has no AsciiDoc type: without one, file managers take .adoc files for plain text.
+// packaging/flatpak/io.github.sonatique.Ascolotl.mime.xml holds the same definition.
+static string MimeInfo() => """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+      <mime-type type="text/x-asciidoc">
+        <comment>AsciiDoc document</comment>
+        <sub-class-of type="text/plain"/>
+        <glob pattern="*.adoc"/>
+        <glob pattern="*.asciidoc"/>
+      </mime-type>
+    </mime-info>
+
+    """;
 
 // StartupWMClass is the X11 window class Avalonia sets: the executable's name.
 static string DesktopEntry() => """

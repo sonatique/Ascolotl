@@ -1,5 +1,4 @@
 #:project ../../../tests/Ascolotl.Tests.Unit/Ascolotl.Tests.Unit.csproj
-#:package Avalonia.Skia@11.3.12
 #:property PublishAot=false
 // Renders the Store screenshots: the real app, real renderer and fonts, an interface language and a sample document.
 // Args: <out-dir> <sample.adoc> [<ui-language> <display-name>]; anchors come from the sample's own lines.
@@ -16,7 +15,7 @@ using Ascolotl.Core.Services;
 using Ascolotl.Core.ViewModels;
 using Ascolotl.Tests.Unit.Mocks;
 
-var outDir = args[0];
+var outDir = Directory.CreateDirectory(args[0]).FullName;
 var sample = File.ReadAllText(args[1]);
 UiLanguage.Apply(args.Length > 2 ? args[2] : "en");
 var lines = sample.ReplaceLineEndings("\n").Split("\n");

@@ -1,15 +1,16 @@
 name: Release
 
-# Builds the Windows archives on GitHub-hosted runners, as SignPath's free signing for open-source
-# projects requires, has SignPath sign Ascolotl.exe, and attaches the archives to the release.
-# Publishing a release starts it; "Run workflow" in the Actions tab builds them as run artifacts only.
+# Builds the Windows archives on GitHub-hosted runners, has SignPath sign Ascolotl.exe, and
+# attaches the signed archives to the release. Publishing a release starts it; "Run workflow" in
+# the Actions tab builds them as run artifacts only.
 #
-# Setup, once SignPath Foundation has accepted the project (https://signpath.org/apply):
+# Setup, with a SignPath subscription (https://docs.signpath.io/change-subscription):
 #   - In SignPath: a project using .signpath/artifact-configuration.xml, a release signing policy
 #     with manual approval, and GitHub.com as its trusted build system.
 #   - In this repository, Settings > Secrets and variables > Actions: the secret SIGNPATH_API_TOKEN
 #     and the variables SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG and SIGNPATH_POLICY_SLUG.
-# Until SIGNPATH_ORGANIZATION_ID is set, the archives are built and attached unsigned.
+# Until SIGNPATH_ORGANIZATION_ID is set, the archives are only built, as run artifacts: the
+# release keeps the archives uploaded to it.
 
 on:
   release:
@@ -32,6 +33,15 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+
+      - name: Check the tag matches the app version
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          $version = ([xml](Get-Content src/Ascolotl.App/Ascolotl.App.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          if ($env:TAG -ne "v$version") { throw "Release $env:TAG does not match the app version $version (src/Ascolotl.App/Ascolotl.App.csproj)." }
 
       - name: Test and publish
         shell: pwsh
@@ -73,7 +83,7 @@ jobs:
           path: publish/dist/*.zip
 
       - name: Attach it to the release
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && vars.SIGNPATH_ORGANIZATION_ID != ''
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}

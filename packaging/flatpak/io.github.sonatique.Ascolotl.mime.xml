@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- shared-mime-info has no AsciiDoc type: without one, file managers take .adoc files for plain text.
+     tools/package/pack.cs puts the same definition in the Linux archive. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="text/x-asciidoc">
+    <comment>AsciiDoc document</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.adoc"/>
+    <glob pattern="*.asciidoc"/>
+  </mime-type>
+</mime-info>

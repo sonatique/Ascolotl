@@ -8,10 +8,10 @@ The interface's own words are used for its views and commands.
 Ascolotl ist ein fokussierter Editor für AsciiDoc- und Markdown-Dokumente. Schreiben Sie links den Quelltext und sehen Sie rechts die Seite, oder bearbeiten Sie die gerenderte Seite direkt, und exportieren Sie sie dann als PDF, HTML, EPUB oder DocBook. Alles läuft auf Ihrem Computer: keine Browser-Engine, kein Ruby, kein Java, kein Konto und keine Cloud.
 
 Vier Ansichten, ein Dokument
-Lesen Sie die Seite ungestört, bearbeiten Sie sie direkt (WYSIWYG), arbeiten Sie mit Quelltext und Live-Vorschau nebeneinander (Geteilt) oder schreiben Sie nur den Quelltext. Mit Strg+1 bis Strg+4 wechseln Sie zwischen den Ansichten, und jeder Tab behält seine eigene. Klicken Sie auf einen gerenderten Block, um ihn direkt zu bearbeiten; der Quelltext bleibt immer die einzige maßgebliche Fassung.
+Lesen Sie die Seite ungestört, bearbeiten Sie sie direkt (WYSIWYG), arbeiten Sie mit Quelltext und Live-Vorschau nebeneinander (Geteilt) oder schreiben Sie nur den Quelltext. Mit Ctrl+1 bis Ctrl+4 wechseln Sie zwischen den Ansichten, und jeder Tab behält seine eigene. Klicken Sie auf einen gerenderten Block, um ihn direkt zu bearbeiten; der Quelltext bleibt immer die einzige maßgebliche Fassung.
 
 Schneller schreiben
-Eine Formatierungsleiste und ein Kontextmenü für Fett, Kursiv, Code, Links, Überschriften, Listen, Zitate, Codeblöcke, Bilder und Tabellen. Vervollständigung für Makros, Attribute, Linkziele und Codesprachen, eine durchsuchbare Syntaxreferenz (F1) und eine Befehlspalette (Strg+Umschalt+P), die jeden Befehl über seinen Namen erreicht. Listen, Zitate und Codeblöcke werden mit der Eingabetaste fortgesetzt.
+Eine Formatierungsleiste und ein Kontextmenü für Fett, Kursiv, Code, Links, Überschriften, Listen, Zitate, Codeblöcke, Bilder und Tabellen. Vervollständigung für Makros, Attribute, Linkziele und Codesprachen, eine durchsuchbare Syntaxreferenz (F1) und eine Befehlspalette (Ctrl+Shift+P), die jeden Befehl über seinen Namen erreicht. Listen, Zitate und Codeblöcke werden mit der Eingabetaste fortgesetzt.
 
 Tabellen leicht gemacht
 Zeilen und Spalten einfügen, löschen, verschieben und sortieren, über die Symbolleiste oder per Rechtsklick, im Quelltext oder auf der Seite; AsciiDoc-Zellen verbinden und teilen.

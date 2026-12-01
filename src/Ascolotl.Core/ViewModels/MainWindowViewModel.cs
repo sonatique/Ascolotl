@@ -84,8 +84,13 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void SetDiagramMode(DiagramMode mode) => DiagramMode = mode;
 
+    /// <summary>False in a Flatpak: its sandbox can't run the diagram programs installed on the host.</summary>
+    public static bool LocalDiagramToolsReachable => Environment.GetEnvironmentVariable("FLATPAK_ID") is null;
+
     partial void OnDiagramModeChanged(DiagramMode value)
     {
+        // Off, not Kroki: nothing may start leaving the computer unless the user chooses it.
+        if (value == DiagramMode.LocalTools && !LocalDiagramToolsReachable) { DiagramMode = DiagramMode.Off; return; }
         Diagrams.Configure(value, KrokiServer);
         OnPropertyChanged(nameof(IsDiagramsOff));
         OnPropertyChanged(nameof(IsDiagramsLocal));

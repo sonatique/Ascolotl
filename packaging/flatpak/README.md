@@ -8,6 +8,7 @@ Ascolotl for Flathub, as `io.github.sonatique.Ascolotl`. The other builds don't 
 | `nuget-sources.json` | The app's NuGet packages, for the offline build |
 | `io.github.sonatique.Ascolotl.metainfo.xml` | AppStream data: the Flathub page |
 | `io.github.sonatique.Ascolotl.desktop` | The applications-menu entry, as `tools/package/pack.cs` writes it |
+| `io.github.sonatique.Ascolotl.mime.xml` | The AsciiDoc file type (`text/x-asciidoc`, `*.adoc`), which Linux lacks |
 
 The build is `publish.ps1`'s Linux publish (self-contained, single file, trimmed, ReadyToRun) for
 linux-x64 and linux-arm64, except that the native libraries stay beside the executable: the
@@ -83,8 +84,8 @@ Only the owner of the `sonatique` GitHub account can do these:
 
 1. Fork [flathub/flathub](https://github.com/flathub/flathub) with all branches, and branch off
    `new-pr`.
-2. Add the manifest, `nuget-sources.json`, the metainfo and the desktop file at the top of that
-   branch.
+2. Add the manifest, `nuget-sources.json`, the metainfo, the desktop file and the MIME file at
+   the top of that branch.
 3. Open a pull request against `new-pr` titled `Add io.github.sonatique.Ascolotl`, and answer its
    checklist and the reviewers. A comment `bot, build` starts a test build.
 4. After the merge, accept the invitation to `flathub/io.github.sonatique.Ascolotl` (GitHub
@@ -92,6 +93,5 @@ Only the owner of the `sonatique` GitHub account can do these:
 5. Sign in to flathub.org with that GitHub account and verify the app, which `io.github.sonatique`
    allows.
 
-Before submitting: confirm the license (`GPL-3.0-only` in the metainfo: the project says GPL v3
-and nowhere "or later"), and keep the two screenshots on `main` at their paths, since the
-metainfo links them.
+The license is `GPL-3.0-only`, as the owner confirmed. The metainfo's screenshots link the release
+tag's copies, so change their URLs with each new `<release>`.

@@ -11,7 +11,7 @@ Cuatro vistas, un documento
 Lea la página sin distracciones, edítela directamente (WYSIWYG), trabaje con el código y la vista previa en directo uno junto a otra (Dividido) o escriba solo el código. Ctrl+1 a Ctrl+4 cambian de una vista a otra, y cada pestaña conserva la suya. Haga clic en un bloque renderizado para editarlo directamente; el texto fuente sigue siendo siempre la única referencia.
 
 Escriba más rápido
-Una barra de formato y un menú contextual para negrita, cursiva, código, enlaces, encabezados, listas, citas, bloques de código, imágenes y tablas. Autocompletado de macros, atributos, destinos de enlaces y lenguajes de código, una referencia de sintaxis con búsqueda (F1) y una paleta de comandos (Ctrl+Mayús+P) que llega a cada comando por su nombre. Las listas, las citas y los bloques de código continúan al pulsar Entrar.
+Una barra de formato y un menú contextual para negrita, cursiva, código, enlaces, encabezados, listas, citas, bloques de código, imágenes y tablas. Autocompletado de macros, atributos, destinos de enlaces y lenguajes de código, una referencia de sintaxis con búsqueda (F1) y una paleta de comandos (Ctrl+Shift+P) que llega a cada comando por su nombre. Las listas, las citas y los bloques de código continúan al pulsar Entrar.
 
 Tablas fáciles
 Inserte, elimine, mueva y ordene filas y columnas desde la barra de herramientas o con un clic derecho, en el código o en la página; combine y divida celdas de AsciiDoc.

@@ -47,6 +47,8 @@ modules:
         path: io.github.sonatique.Ascolotl.desktop
       - type: file
         path: io.github.sonatique.Ascolotl.metainfo.xml
+      - type: file
+        path: io.github.sonatique.Ascolotl.mime.xml
     build-commands:
       # publish.ps1's Linux publish, offline, with the native libraries beside the executable
       # instead of extracted at every start into ~/.net. The SDK extension's own feed brings the
@@ -63,4 +65,5 @@ modules:
       - ln -s ../lib/ascolotl/Ascolotl $FLATPAK_DEST/bin/Ascolotl
       - install -Dm644 -t $FLATPAK_DEST/share/applications io.github.sonatique.Ascolotl.desktop
       - install -Dm644 -t $FLATPAK_DEST/share/metainfo io.github.sonatique.Ascolotl.metainfo.xml
+      - install -Dm644 io.github.sonatique.Ascolotl.mime.xml $FLATPAK_DEST/share/mime/packages/$FLATPAK_ID.xml
       - for size in 128 256 512; do install -Dm644 docs/branding/icons/icon-$size.png $FLATPAK_DEST/share/icons/hicolor/${size}x$size/apps/$FLATPAK_ID.png; done

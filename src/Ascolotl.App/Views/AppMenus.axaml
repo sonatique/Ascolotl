@@ -195,6 +195,7 @@
                       IsChecked="{Binding IsDiagramsOff, Mode=OneWay}"
                       ToolTip.Tip="{x:Static res:Strings.DiagramsOffTip}" />
             <MenuItem Header="{x:Static res:Strings.DiagramsLocal}"
+                      IsVisible="{x:Static vm:MainWindowViewModel.LocalDiagramToolsReachable}"
                       Command="{Binding SetDiagramModeCommand}"
                       CommandParameter="{x:Static models:DiagramMode.LocalTools}"
                       ToggleType="Radio"

@@ -11,7 +11,7 @@ Quattro viste, un documento
 Leggi la pagina senza distrazioni, modificala direttamente (WYSIWYG), lavora con il sorgente e l'anteprima dal vivo affiancati (Divisa) oppure scrivi solo il sorgente. Con Ctrl+1 a Ctrl+4 passi da una vista all'altra, e ogni scheda mantiene la propria. Fai clic su un blocco renderizzato per modificarlo direttamente; il testo sorgente resta sempre l'unico riferimento.
 
 Scrivi più velocemente
-Una barra di formattazione e un menu contestuale per grassetto, corsivo, codice, link, titoli, elenchi, citazioni, blocchi di codice, immagini e tabelle. Completamento per macro, attributi, destinazioni dei link e linguaggi di codice, una guida alla sintassi con ricerca (F1) e una tavolozza dei comandi (Ctrl+Maiusc+P) che raggiunge ogni comando per nome. Elenchi, citazioni e blocchi di codice proseguono premendo Invio.
+Una barra di formattazione e un menu contestuale per grassetto, corsivo, codice, link, titoli, elenchi, citazioni, blocchi di codice, immagini e tabelle. Completamento per macro, attributi, destinazioni dei link e linguaggi di codice, una guida alla sintassi con ricerca (F1) e una tavolozza dei comandi (Ctrl+Shift+P) che raggiunge ogni comando per nome. Elenchi, citazioni e blocchi di codice proseguono premendo Invio.
 
 Tabelle semplici
 Inserisci, elimina, sposta e ordina righe e colonne dalla barra degli strumenti o con un clic destro, nel sorgente o sulla pagina; unisci e dividi le celle AsciiDoc.

@@ -147,6 +147,15 @@ install -Dm644 ascolotl.desktop ~/.local/share/applications/ascolotl.desktop
 install -Dm644 ascolotl.png ~/.local/share/icons/hicolor/256x256/apps/ascolotl.png
 ```
 
+To open `.adoc` files with it from your file manager, register the AsciiDoc file type
+(Linux has none of its own):
+
+```bash
+install -Dm644 ascolotl-mime.xml ~/.local/share/mime/packages/ascolotl.xml
+update-mime-database ~/.local/share/mime
+update-desktop-database ~/.local/share/applications
+```
+
 ## Keyboard shortcuts
 
 On a Mac, `Cmd` stands for `Ctrl` in these keys, except in `Ctrl+Tab` and `Ctrl+Space`.
@@ -251,21 +260,9 @@ Ascolotl is built on [Avalonia](https://avaloniaui.net/),
 [AdocNet](https://github.com/sonatique/Adoc.Net), a managed AsciiDoc (and
 Markdown) parser and renderer.
 
-## Code signing policy
+## Privacy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
-[SignPath Foundation](https://signpath.org).
-
-The Windows archives are built from this repository by the
-[Release workflow](.github/workflows/release.yml) on GitHub-hosted runners, and
-each signing request is approved by hand. Builds are signed once SignPath
-Foundation has accepted the project; until then, the SmartScreen note under
-[Install](#install) applies.
-
-- Committers and reviewers: [Sylvain Fasel](https://github.com/sonatique)
-- Approvers: [Sylvain Fasel](https://github.com/sonatique)
-
-Privacy: this program will not transfer any information to other networked
+This program will not transfer any information to other networked
 systems unless specifically requested by the user or the person installing or
 operating it.
 

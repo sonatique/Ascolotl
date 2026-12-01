@@ -165,6 +165,25 @@ public sealed class DiagramsTests : IDisposable
         Assert.Null(Diagrams.Pass);
     }
 
+    [Fact]
+    public void ViewModel_InAFlatpak_TurnsLocalToolsOff()
+    {
+        Environment.SetEnvironmentVariable("FLATPAK_ID", "io.github.sonatique.Ascolotl");
+        try
+        {
+            var vm = new MainWindowViewModel(new MockFileService(), new MockDialogService(), new MockRenderService());
+            Assert.False(MainWindowViewModel.LocalDiagramToolsReachable);
+
+            vm.SetDiagramModeCommand.Execute(DiagramMode.LocalTools);
+            Assert.True(vm.IsDiagramsOff);
+            Assert.Null(Diagrams.Pass);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("FLATPAK_ID", null);
+        }
+    }
+
     [Theory]
     [InlineData(ExportFormat.Html, "src=\"data:image/png;base64,")]
     [InlineData(ExportFormat.DocBook, "fileref=\"")]

@@ -11,7 +11,7 @@ Quatre vues, un seul document
 Lisez la page sans distraction, modifiez-la sur place (WYSIWYG), travaillez avec la source et l'aperçu en direct côte à côte (Partagé), ou écrivez la source seule. Ctrl+1 à Ctrl+4 passent d'une vue à l'autre, et chaque onglet garde sa propre vue. Cliquez sur un bloc rendu pour le modifier sur place ; le texte source reste toujours la seule référence.
 
 Écrire plus vite
-Une barre d'outils de mise en forme et un menu contextuel pour le gras, l'italique, le code, les liens, les titres, les listes, les citations, les blocs de code, les images et les tableaux. La complétion des macros, des attributs, des cibles de liens et des langages de code, un aide-mémoire de la syntaxe avec recherche (F1) et une palette de commandes (Ctrl+Maj+P) qui atteint chaque commande par son nom. Les listes, les citations et les blocs de code se poursuivent avec Entrée.
+Une barre d'outils de mise en forme et un menu contextuel pour le gras, l'italique, le code, les liens, les titres, les listes, les citations, les blocs de code, les images et les tableaux. La complétion des macros, des attributs, des cibles de liens et des langages de code, un aide-mémoire de la syntaxe avec recherche (F1) et une palette de commandes (Ctrl+Shift+P) qui atteint chaque commande par son nom. Les listes, les citations et les blocs de code se poursuivent avec Entrée.
 
 Des tableaux faciles
 Insérez, supprimez, déplacez et triez lignes et colonnes depuis la barre d'outils ou d'un clic droit, dans la source ou sur la page ; fusionnez et scindez les cellules AsciiDoc.

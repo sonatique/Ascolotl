@@ -45,3 +45,8 @@ _tmp_npm/
 package.json
 package-lock.json
 example-documents/test-export.html
+
+# Flatpak local builds (packaging/flatpak/README.md)
+packaging/flatpak/builddir/
+packaging/flatpak/repo/
+packaging/flatpak/.flatpak-builder/
