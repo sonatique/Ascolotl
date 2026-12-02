@@ -40,8 +40,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/sonatique/Ascolotl.git
-        tag: v1.0.0
-        commit: 6e1ea0b2753efe7d5191ca3b8bb1f60e01b82397
+        tag: v1.0.1
+        commit: 7c0c2345f4da427f85aa5e9bf51f7afa452d105b
       - nuget-sources.json
       - type: file
         path: io.github.sonatique.Ascolotl.desktop
@@ -66,4 +66,7 @@ modules:
       - install -Dm644 -t $FLATPAK_DEST/share/applications io.github.sonatique.Ascolotl.desktop
       - install -Dm644 -t $FLATPAK_DEST/share/metainfo io.github.sonatique.Ascolotl.metainfo.xml
       - install -Dm644 io.github.sonatique.Ascolotl.mime.xml $FLATPAK_DEST/share/mime/packages/$FLATPAK_ID.xml
+      # The export only reaches the host's database; inside the sandbox, .adoc files stay text/plain
+      # without this cache.
+      - update-mime-database $FLATPAK_DEST/share/mime
       - for size in 128 256 512; do install -Dm644 docs/branding/icons/icon-$size.png $FLATPAK_DEST/share/icons/hicolor/${size}x$size/apps/$FLATPAK_ID.png; done

@@ -59,7 +59,10 @@ build's AppStream data point at Flathub's mirror, as Flathub's build does; witho
 
 In a Docker container (`--privileged`, any distro's `flatpak`): run `mount --make-rshared /`
 first, or the build fails at "Finishing app" with `Command 'Ascolotl' not found`, and run
-flatpak under `dbus-run-session` with `XDG_RUNTIME_DIR` set to an existing folder.
+flatpak under `dbus-run-session` with `XDG_RUNTIME_DIR` set to an existing folder before
+`dbus-run-session` starts, or the export fails with `... is not a valid icon: Format not
+recognized`. Work outside `/root`: the generator's sandbox can't see it, and it then writes an
+empty list.
 
 ## Sandbox
 

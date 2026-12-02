@@ -1,94 +1,94 @@
 [
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.ast/1.0.47/adocnet.ast.1.0.47.nupkg",
-        "sha512": "e2c8cace9aa14b32ac0a7f920bc1ac427cdb2a54fa2fc6c8865ec64d37ce30bb199b749f65eda87751e538dd0505c8512f2f13d8d2436c375b43d0bfd101d7eb",
+        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.ast/1.0.48/adocnet.ast.1.0.48.nupkg",
+        "sha512": "52c9881e3e70a989a4013bcb3f9dcb3e8ce2dd8137e5d8c132dd9c61fa9beda40d1a1b649fd740825ef5aeb131f9bc0d1c7b86e2b001b23a03fc38b5bf5d299e",
         "dest": "nuget-sources",
-        "dest-filename": "adocnet.ast.1.0.47.nupkg"
+        "dest-filename": "adocnet.ast.1.0.48.nupkg"
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.avalonia/1.0.47/adocnet.avalonia.1.0.47.nupkg",
-        "sha512": "54e9de351685700fa5bff90c7ffb67c98465efb567b97b8c0092c344ca25e176d6256c078b985a7c78eee545b8e2494f873986253e77e5e188e60bc3237c8e8d",
+        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.avalonia/1.0.48/adocnet.avalonia.1.0.48.nupkg",
+        "sha512": "9576b3df2393c2e5caac9918e1ab73134b5fb9521cd5fa7d21232eae76ed69d17fb8c35432a008e247c04426cf4ee066b6a0c826a7fcab26c5260408e4011850",
         "dest": "nuget-sources",
-        "dest-filename": "adocnet.avalonia.1.0.47.nupkg"
+        "dest-filename": "adocnet.avalonia.1.0.48.nupkg"
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.converters.docbook/1.0.47/adocnet.converters.docbook.1.0.47.nupkg",
-        "sha512": "02f9f18be08411ef89fda84bc2a7527d896522a8cb6f18bd161117d34bdf8538b715459179184b214181fb949a1bea9b251755a8299f38770808017f65774890",
+        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.converters.docbook/1.0.48/adocnet.converters.docbook.1.0.48.nupkg",
+        "sha512": "431e1330465127dc641b4bf4223192f49cca0182529aa343282040d713bc9c7b5022622e308f2207c4cd7b9773f7fd2b3b8397eecd17a04c594c2e36f8bd85be",
         "dest": "nuget-sources",
-        "dest-filename": "adocnet.converters.docbook.1.0.47.nupkg"
+        "dest-filename": "adocnet.converters.docbook.1.0.48.nupkg"
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.converters.epub/1.0.47/adocnet.converters.epub.1.0.47.nupkg",
-        "sha512": "38d378b01ebff7ad334160beb6f1798f5e02588a2e213247eb693123919163521e54ae39b40abe6c616da1905e882af1e6d9a27a0d2dc0ec558c8df43e5607c0",
+        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.converters.epub/1.0.48/adocnet.converters.epub.1.0.48.nupkg",
+        "sha512": "9cf149e1f6acc1d8c732222fd71ed14bd6ba5783566ede9ba51dcdbe0daad132acdc7b1fa6442268d10cd266ba8e1a2d7cef5d390b885749b264893657118840",
         "dest": "nuget-sources",
-        "dest-filename": "adocnet.converters.epub.1.0.47.nupkg"
+        "dest-filename": "adocnet.converters.epub.1.0.48.nupkg"
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.converters.html/1.0.47/adocnet.converters.html.1.0.47.nupkg",
-        "sha512": "b8bf310de66d848fc071164b6c6732f6aafffdded00132697c48cd3a915bb5ad7d21ca81253fc80eae09239b64da6656b8b86a9dbd34b81885a1a2836e668af4",
+        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.converters.html/1.0.48/adocnet.converters.html.1.0.48.nupkg",
+        "sha512": "6988ea5469ea9dc9e9f7e9ed8f5379fef47ad3c15ad203ada55c861787cf09a66037d0ade832722f6a98017bcc7ae03cc16113624647befd0fcb3dc35feb20c7",
         "dest": "nuget-sources",
-        "dest-filename": "adocnet.converters.html.1.0.47.nupkg"
+        "dest-filename": "adocnet.converters.html.1.0.48.nupkg"
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.converters.pdf/1.0.47/adocnet.converters.pdf.1.0.47.nupkg",
-        "sha512": "0475aacc1bdb40d44ebdf9ae0f329a6134d12808402783aac717dcbd38371f367c47129a5a3131775dc1f690dd3780bf5424ba50e142f894c7cac10a34079017",
+        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.converters.pdf/1.0.48/adocnet.converters.pdf.1.0.48.nupkg",
+        "sha512": "01dc4e9762306234530e8961b9f7861eca288576a372d113316bcc92b57870f8f629bbbe646685e062e3888e846cf766a2ce647c7e7c190ee3ee84b4adba9111",
         "dest": "nuget-sources",
-        "dest-filename": "adocnet.converters.pdf.1.0.47.nupkg"
+        "dest-filename": "adocnet.converters.pdf.1.0.48.nupkg"
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.core/1.0.47/adocnet.core.1.0.47.nupkg",
-        "sha512": "139b3d56438a728ad355cc1e36667a9e6cb11de62f008422e6af8a7913c5811cbe9e2b3840c3736ea877bd3cfadd612004087132cc8edb564cf9b878db77ba80",
+        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.core/1.0.48/adocnet.core.1.0.48.nupkg",
+        "sha512": "1e508c92bd3787e575b03e82ec4db3f316977cfa7580015bd64ed34a8f92972348e247530faee59d5d91e2fa090c684ab098b6d8e119e9c2f2845d8d68be362a",
         "dest": "nuget-sources",
-        "dest-filename": "adocnet.core.1.0.47.nupkg"
+        "dest-filename": "adocnet.core.1.0.48.nupkg"
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.emitter/1.0.47/adocnet.emitter.1.0.47.nupkg",
-        "sha512": "f70fe0d3ebe3b766787d8581f3798d840cd8dddf6194aedfb4429fabe69492b8a34771fba3bb65391f3ffc755d8da24e8d1d8e207acaf19c08df8de95baaeba5",
+        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.emitter/1.0.48/adocnet.emitter.1.0.48.nupkg",
+        "sha512": "3e76077ada4797f1a3dbe1abb3ba239cfc430d777d96e7a75ba11948142539775d3dce8ee2c88acf2a09ff1cb3700ec258605259bcfde34dc8870ddf96b728c7",
         "dest": "nuget-sources",
-        "dest-filename": "adocnet.emitter.1.0.47.nupkg"
+        "dest-filename": "adocnet.emitter.1.0.48.nupkg"
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.importers/1.0.47/adocnet.importers.1.0.47.nupkg",
-        "sha512": "642f79c659a360d07c58d32eb072de1462e025f0a1f7dc2507bee8c39744d2709b8b230d30469ae43ff84c47dcf9185008e00d65244e83745782d1cd15e3e546",
+        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.importers/1.0.48/adocnet.importers.1.0.48.nupkg",
+        "sha512": "3d905a88cdc438889f0e4136c4c33d04a0c420087bae88b9862beaffdea5b14fd766a0817c97b62e4f7a6409892441a9a8f28d461b269f4dc8c1dde10b154fb7",
         "dest": "nuget-sources",
-        "dest-filename": "adocnet.importers.1.0.47.nupkg"
+        "dest-filename": "adocnet.importers.1.0.48.nupkg"
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.importers.docx/1.0.47/adocnet.importers.docx.1.0.47.nupkg",
-        "sha512": "8b1c134bd86044e8bc6f1b441f8c1ee3ec207920bdf1743459f0bf81ea07c5b1719d2dcaf9aaf5124108041ded2a3300a70a8dafa39436662431db4d5c2da535",
+        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.importers.docx/1.0.48/adocnet.importers.docx.1.0.48.nupkg",
+        "sha512": "ab6c88c0d29a791479adf99173e00ba312719fb459a2624641202c57256e3bd45f25efa64c29a69f5c7c8b482093e6019f99d92d1de2ffa4bcf2599e1b09de38",
         "dest": "nuget-sources",
-        "dest-filename": "adocnet.importers.docx.1.0.47.nupkg"
+        "dest-filename": "adocnet.importers.docx.1.0.48.nupkg"
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.layout/1.0.47/adocnet.layout.1.0.47.nupkg",
-        "sha512": "9ec53d246205b42d327fdc472f8f255c04eff53ca3da23d5e14331054120ae2beffd0fcd4d69630ba1e6e8083125adf647b5007fc333d61a4bdfc266c2463e5b",
+        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.layout/1.0.48/adocnet.layout.1.0.48.nupkg",
+        "sha512": "7140f94d32348c56d47fb5ce6f97e27a1b1b29952f37d2cf42dd8c7b8594b6f20e0625e5df85419e246749078b4f2c9bd00dbe7f4d697917919c864b77e18c39",
         "dest": "nuget-sources",
-        "dest-filename": "adocnet.layout.1.0.47.nupkg"
+        "dest-filename": "adocnet.layout.1.0.48.nupkg"
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.parser/1.0.47/adocnet.parser.1.0.47.nupkg",
-        "sha512": "449b883790d76da560e14fdfd6d182b00296237411852fe76ba36bfd04d38edfabd5d4375a430720ccb1f4add82706f4b967d3ce08c65bea18adf00b8d0dd8c7",
+        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.parser/1.0.48/adocnet.parser.1.0.48.nupkg",
+        "sha512": "4204ff472b906aafa7378bd00f880fe865ba7158cfeff0d4180e5aadab20069bad2bcabedb57c63736788cd694105c30f4871a4c06cd14e202b18d9d21d14f0a",
         "dest": "nuget-sources",
-        "dest-filename": "adocnet.parser.1.0.47.nupkg"
+        "dest-filename": "adocnet.parser.1.0.48.nupkg"
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.stem/1.0.47/adocnet.stem.1.0.47.nupkg",
-        "sha512": "af54b6af89ae9dd119ab0e4658d6aec9bfe3e5f0e9b4363d3f3410ef8be8cccacc472d0f01c962466505bfc8251fa44dffa614b1c56a91931b4edc8c350e5e0b",
+        "url": "https://api.nuget.org/v3-flatcontainer/adocnet.stem/1.0.48/adocnet.stem.1.0.48.nupkg",
+        "sha512": "aeb372253b059b970bd41095210269f7614a38ab6f69b795ed1ff2afaec0a822b735d534b61088c7413b2df438b58013e4604b51608afc8cff645292af1a2e1d",
         "dest": "nuget-sources",
-        "dest-filename": "adocnet.stem.1.0.47.nupkg"
+        "dest-filename": "adocnet.stem.1.0.48.nupkg"
     },
     {
         "type": "file",
