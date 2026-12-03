@@ -1,3 +1,4 @@
+using Ascolotl.App.Services;
 using Ascolotl.App.Views.Assist;
 using Ascolotl.Core.Models;
 using Avalonia;
@@ -48,11 +49,56 @@ public sealed class PreviewThemeTests
         }
     }
 
-    private static Color BoxUnder(Window window, string text)
+    /// <summary>A style's page is paper in the light theme and a dark page in the dark one,
+    /// where the style's navy heading reads light blue.</summary>
+    [AvaloniaFact]
+    public void DarkTheme_TurnsTheStyledPageDark()
     {
-        var shown = Preview(window).GetVisualDescendants().OfType<TextBlock>().First(t => PageSpelling.ShownText(t).Trim() == text);
-        return shown.GetVisualAncestors().OfType<Border>().Select(b => b.Background).OfType<ISolidColorBrush>().First().Color;
+        var app = Application.Current!;
+        var before = app.RequestedThemeVariant;
+        var dir = Directory.CreateTempSubdirectory("ascolotl-style-").FullName;
+        try
+        {
+            var theme = Path.Combine(dir, "navy.yml");
+            File.WriteAllText(theme, "extends: default\nheading:\n  font-color: '#000099'\n");
+            app.RequestedThemeVariant = ThemeVariant.Light;
+            var (window, vm) = Open("== Section\n\nSome text.\n", EditorMode.Wysiwyg);
+            vm.StylePath = theme;
+            Pump(window);
+            Assert.Equal(Colors.White, BoxUnder(window, "Some text."));
+
+            app.RequestedThemeVariant = ThemeVariant.Dark;
+            Pump(window);
+            Assert.Equal(PreviewStyle.DarkPaper, BoxUnder(window, "Some text."));
+            var heading = ((ISolidColorBrush)Shown(window, "Section").Foreground!).Color;
+            Assert.True(heading.B > heading.R + 60 && Luminance(heading) > 0.6, $"light blue heading, not {heading}");
+        }
+        finally
+        {
+            app.RequestedThemeVariant = before;
+            Directory.Delete(dir, true);
+        }
     }
+
+    [Fact]
+    public void OnDarkPaper_TurnsLightnessOverAndKeepsHue()
+    {
+        Assert.Equal(PreviewStyle.DarkPaper, PreviewStyle.OnDarkPaper(Colors.White));
+        Assert.Equal(PreviewStyle.DarkInk, PreviewStyle.OnDarkPaper(Colors.Black));
+        // Darker ink on paper is lighter on the dark page.
+        Assert.True(Luminance(PreviewStyle.OnDarkPaper(Color.Parse("#333333"))) > Luminance(PreviewStyle.OnDarkPaper(Color.Parse("#777777"))));
+        var red = PreviewStyle.OnDarkPaper(Color.Parse("#B22222"));
+        Assert.True(red.R > red.G + 60 && red.R > red.B + 60, $"still red: {red}");
+        // Lightened, pure blue leaves sRGB: it gives up saturation and stays a readable blue.
+        var blue = PreviewStyle.OnDarkPaper(Color.Parse("#0000FF"));
+        Assert.True(blue.B > blue.R + 60 && Luminance(blue) > 0.55, $"readable blue: {blue}");
+    }
+
+    private static TextBlock Shown(Window window, string text) =>
+        Preview(window).GetVisualDescendants().OfType<TextBlock>().First(t => PageSpelling.ShownText(t).Trim() == text);
+
+    private static Color BoxUnder(Window window, string text) =>
+        Shown(window, text).GetVisualAncestors().OfType<Border>().Select(b => b.Background).OfType<ISolidColorBrush>().First().Color;
 
     private static bool Paper(Window window) =>
         Preview(window).GetVisualDescendants().OfType<Border>().Any(b => b.Background is ISolidColorBrush { Color: var c } && c == Colors.White);

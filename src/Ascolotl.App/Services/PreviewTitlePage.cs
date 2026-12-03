@@ -19,17 +19,26 @@ public static class PreviewTitlePage
 {
     private const double Dip = PreviewStyle.DipPerPoint;
 
-    /// <summary>The title sheet for <paramref name="document"/>; null when the theme defines no title page.</summary>
-    public static Control? Build(PdfRenderOptions o, DocumentNode document)
+    /// <summary>The title sheet for <paramref name="document"/>, on paper or, when
+    /// <paramref name="dark"/>, on <see cref="PreviewStyle.DarkPaper"/>; null when the
+    /// theme defines no title page.</summary>
+    public static Control? Build(PdfRenderOptions o, DocumentNode document, bool dark)
     {
         if (o.TitlePage is not { } tp || document.Title is null)
             return null;
 
         double pageW = o.PageWidth * Dip, pageH = o.PageHeight * Dip;
         double left = o.MarginLeft * Dip, contentW = (o.PageWidth - o.MarginLeft - o.MarginRight) * Dip;
-        var sheet = new Canvas { Width = pageW, Height = pageH, Background = Brushes.White, ClipToBounds = true };
+        var background = tp.BackgroundImagePath is { } bg ? LoadImage(bg) : null;
+        // A background picture covers the page, and the theme chose its text colours for it.
+        dark &= background is null;
+        var sheet = new Canvas
+        {
+            Width = pageW, Height = pageH, ClipToBounds = true,
+            Background = dark ? new SolidColorBrush(PreviewStyle.DarkPaper) : Brushes.White,
+        };
 
-        if (tp.BackgroundImagePath is { } bg && LoadImage(bg) is { } background)
+        if (background is not null)
             sheet.Children.Add(new Image { Source = background, Width = pageW, Height = pageH, Stretch = Stretch.Fill });
 
         if (tp.LogoImagePath is { } logoPath && LoadImage(logoPath) is { } logo && logo.Size.Width > 0)
@@ -50,13 +59,13 @@ public static class PreviewTitlePage
 
         var (main, subtitle) = TitlePageLayout.Partition(document.Title, document.Attributes);
         var blocks = new StackPanel { Width = contentW };
-        blocks.Children.Add(Text(main, tp.Title, tp.Alignment, o));
+        blocks.Children.Add(Text(main, tp.Title, tp.Alignment, o, dark));
         if (subtitle is not null)
-            blocks.Children.Add(Text(subtitle, tp.Subtitle, tp.Alignment, o));
+            blocks.Children.Add(Text(subtitle, tp.Subtitle, tp.Alignment, o, dark));
         if (TitlePageLayout.AuthorLine(document.Attributes) is { } authors)
-            blocks.Children.Add(Text(authors, tp.Authors, tp.Alignment, o));
+            blocks.Children.Add(Text(authors, tp.Authors, tp.Alignment, o, dark));
         if (TitlePageLayout.RevisionLine(document.Attributes) is { } revision)
-            blocks.Children.Add(Text(revision, tp.Revision, tp.Alignment, o));
+            blocks.Children.Add(Text(revision, tp.Revision, tp.Alignment, o, dark));
 
         Canvas.SetLeft(blocks, left);
         Canvas.SetTop(blocks, (tp.Title.Top is { } top ? TitlePageLayout.ResolveTop(top, o) : o.MarginTop) * Dip);
@@ -64,7 +73,7 @@ public static class PreviewTitlePage
         return sheet;
     }
 
-    private static TextBlock Text(string text, PdfTitlePageText style, PdfAlignment alignment, PdfRenderOptions o)
+    private static TextBlock Text(string text, PdfTitlePageText style, PdfAlignment alignment, PdfRenderOptions o, bool dark)
     {
         double size = (style.FontSize ?? o.FontSize) * Dip;
         var block = new TextBlock
@@ -75,7 +84,8 @@ public static class PreviewTitlePage
             LineHeight = size * (style.LineHeight ?? o.LineSpacing),
             FontWeight = style.Bold ? FontWeight.Bold : FontWeight.Normal,
             FontStyle = style.Italic ? FontStyle.Italic : FontStyle.Normal,
-            Foreground = PreviewStyle.Brush(style.Color ?? o.BodyColor) ?? Brushes.Black,
+            Foreground = PreviewStyle.Brush(style.Color ?? o.BodyColor, dark)
+                ?? (dark ? new SolidColorBrush(PreviewStyle.DarkInk) : Brushes.Black),
             Margin = new Thickness(0, style.MarginTop * Dip, 0, style.MarginBottom * Dip),
             TextAlignment = alignment switch
             {
