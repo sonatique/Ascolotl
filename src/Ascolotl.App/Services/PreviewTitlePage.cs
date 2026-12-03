@@ -81,7 +81,11 @@ public static class PreviewTitlePage
             Text = TitlePageLayout.TitlePageText(text),
             TextWrapping = TextWrapping.Wrap,
             FontSize = size,
-            LineHeight = size * (style.LineHeight ?? o.LineSpacing),
+            // As in the PDF, each line keeps the font's own height and the theme's line height
+            // adds leading, (line-height - 1) × size, negative when tight. A LineHeight of
+            // line-height × size is shorter than the glyphs, and the box cut their bottoms off.
+            LineSpacing = size * ((style.LineHeight ?? o.LineSpacing) - 1),
+            ClipToBounds = false, // a very tight line height still draws whole glyphs, as the PDF does
             FontWeight = style.Bold ? FontWeight.Bold : FontWeight.Normal,
             FontStyle = style.Italic ? FontStyle.Italic : FontStyle.Normal,
             Foreground = PreviewStyle.Brush(style.Color ?? o.BodyColor, dark)
