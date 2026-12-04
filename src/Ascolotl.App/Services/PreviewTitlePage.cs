@@ -52,9 +52,11 @@ public static class PreviewTitlePage
                 _ => left,
             };
             var image = new Image { Source = logo, Width = width, Height = height, Stretch = Stretch.Uniform };
-            Canvas.SetLeft(image, x);
-            Canvas.SetTop(image, TitlePageLayout.ResolveTop(tp.LogoTop, o) * Dip);
-            sheet.Children.Add(image);
+            // On the dark page the logo keeps a light ground, as the body's images do.
+            Control placed = dark ? new Border { Background = new SolidColorBrush(PreviewStyle.DarkInk), Child = image } : image;
+            Canvas.SetLeft(placed, x);
+            Canvas.SetTop(placed, TitlePageLayout.ResolveTop(tp.LogoTop, o) * Dip);
+            sheet.Children.Add(placed);
         }
 
         var (main, subtitle) = TitlePageLayout.Partition(document.Title, document.Attributes);

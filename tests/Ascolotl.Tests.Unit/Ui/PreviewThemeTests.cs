@@ -80,6 +80,17 @@ public sealed class PreviewThemeTests
         }
     }
 
+    /// <summary>On the dark page, built-in or styled, images sit on a light ground: a diagram
+    /// drawn black on transparent stays visible. Paper needs none.</summary>
+    [AvaloniaFact]
+    public void DarkTheme_PutsImagesOnALightGround()
+    {
+        var style = new AdocNet.Converters.Pdf.PdfRenderOptions();
+        foreach (var theme in new[] { PreviewStyle.DarkTheme(), PreviewStyle.ThemeFor(style, dark: true) })
+            Assert.Equal(PreviewStyle.DarkInk, ((ISolidColorBrush)theme.ImageBackground!).Color);
+        Assert.Null(PreviewStyle.ThemeFor(style, dark: false).ImageBackground);
+    }
+
     [Fact]
     public void OnDarkPaper_TurnsLightnessOverAndKeepsHue()
     {

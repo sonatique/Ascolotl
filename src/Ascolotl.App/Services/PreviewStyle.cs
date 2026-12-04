@@ -67,6 +67,7 @@ public static class PreviewStyle
         DescriptionTermForeground = Rgb(0xD6, 0xD1, 0xCB),
         QuoteBorderBrush = Rgb(0x4A, 0x45, 0x40),
         QuoteAttributionForeground = Rgb(0xA0, 0x9A, 0x93),
+        ImageBackground = new SolidColorBrush(DarkInk), // a picture drawn for paper, black on transparent, keeps a light ground
         AdmonitionPalettes = new Dictionary<AdmonitionKind, AdmonitionPalette>
         {
             [AdmonitionKind.Note] = new(Color.FromRgb(70, 130, 180), Color.FromRgb(0x1C, 0x26, 0x31), Color.FromRgb(0x86, 0xB8, 0xE8)),
