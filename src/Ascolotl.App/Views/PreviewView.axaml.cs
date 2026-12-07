@@ -182,7 +182,8 @@ public partial class PreviewView : UserControl
         // OS-shell navigation while editing — a stray click on a link in
         // the preview shouldn't yank the user into a browser. The
         // click-to-source handler still runs and moves the editor caret to
-        // the link's source. In Read view the link opens. Wired once: the
+        // the link's source. In Read view the link opens; in Page Preview, which
+        // can't be edited, a link within the document (a TOC line) does too. Wired once: the
         // renderer is shared/static, so multiple PreviewView instances must
         // not each add a handler.
         _linkView = this;
@@ -192,7 +193,8 @@ public partial class PreviewView : UserControl
             _avaloniaRenderer.LinkClicked += (_, args) =>
             {
                 args.Handled = true;
-                if (_linkView is { Reading: true } view) view.OpenLink(args.Url);
+                if (_linkView is { } view && (view.Reading || view._mainVm?.PagePreview == true && args.Url.StartsWith('#')))
+                    view.OpenLink(args.Url);
             };
         }
 

@@ -117,12 +117,13 @@ public sealed class ViewSwitchTests
     }
 
     [AvaloniaTheory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void ReadView_TocLines_GoToTheirSections(bool pages)
+    [InlineData(EditorMode.Read, false)]
+    [InlineData(EditorMode.Read, true)]
+    [InlineData(EditorMode.Split, true)] // pages can't be edited: their TOC lines go too
+    public void TocLines_GoToTheirSections(EditorMode mode, bool pages)
     {
         var filler = string.Concat(Enumerable.Range(1, 40).Select(i => $"Paragraph {i}.\n\n"));
-        var (window, vm) = Open($"= Doc\n:toc:\n\n== One\n\n{filler}== Two\n\n{filler}", EditorMode.Read);
+        var (window, vm) = Open($"= Doc\n:toc:\n\n== One\n\n{filler}== Two\n\n{filler}", mode);
         vm.ShowTitleAndToc = true;
         vm.PagePreview = pages;
         Pump(window);
@@ -149,6 +150,12 @@ public sealed class ViewSwitchTests
         PressOn(texts.First(t => PageSpelling.ShownText(t).EndsWith("Two")), "Two"); // the TOC's line, first on the page
         Assert.True(page.Offset.Y > 0);
         Assert.InRange(HeadingTop(), -1, 1); // the section at the top
+        for (var i = 0; i < 10; i++)
+        {
+            Thread.Sleep(20);
+            Pump(window);
+        }
+        Assert.InRange(HeadingTop(), -1, 1); // and there it stays, Split's scroll sync settled
     }
 
     [AvaloniaFact]
