@@ -492,6 +492,24 @@ public sealed class MainWindowViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task UserManual_KeepsItsTableOfContents_WithShowTitleAndTocOff()
+    {
+        var vm = CreateViewModel();
+        vm.ShowTitleAndToc = false;
+        vm.NewDocumentCommand.Execute(null);
+        vm.SelectedDocument!.SourceText = "= Other";
+        await vm.PendingRenderTask;
+        Assert.False(_renderService.LastStandalone);
+
+        _fileService.ReadFileResult = UserManual.Text;
+        await vm.ShowUserManualCommand.ExecuteAsync(null);
+        vm.RequestRender(immediate: true);
+        await vm.PendingRenderTask;
+        Assert.Equal(UserManual.Text, _renderService.LastSource);
+        Assert.True(_renderService.LastStandalone);
+    }
+
+    [Fact]
     public async Task OpenRecentFile_FileNotFound_RemovesFromList()
     {
         var vm = CreateViewModel();

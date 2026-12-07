@@ -1684,7 +1684,9 @@ public partial class MainWindowViewModel : ObservableObject
 
             var basePath = doc.BaseDirectory;
 
-            var result = await _renderService.RenderAsync(source, basePath, doc.IsMarkdown, ShowTitleAndToc, ct, ProjectFolderPath);
+            // The manual keeps its table of contents: it is how the reader finds a chapter.
+            var withToc = ShowTitleAndToc || FilePaths.Same(doc.FilePath, UserManual.FilePath);
+            var result = await _renderService.RenderAsync(source, basePath, doc.IsMarkdown, withToc, ct, ProjectFolderPath);
 
             if (ct.IsCancellationRequested || doc != SelectedDocument)
                 return;
