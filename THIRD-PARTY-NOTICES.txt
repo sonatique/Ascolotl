@@ -9,67 +9,67 @@ components carry themselves.
 Components
 ==============================================================================
 
-AdocNet.Ast 1.0.51
+AdocNet.Ast 1.0.52
   License: MIT
   Copyright (c) 2026 Sylvain Fasel
   https://github.com/sonatique/Adoc.Net
 
-AdocNet.Avalonia 1.0.51
+AdocNet.Avalonia 1.0.52
   License: MIT
   Copyright (c) 2026 Sylvain Fasel
   https://github.com/sonatique/Adoc.Net
 
-AdocNet.Converters.DocBook 1.0.51
+AdocNet.Converters.DocBook 1.0.52
   License: MIT
   Copyright (c) 2026 Sylvain Fasel
   https://github.com/sonatique/Adoc.Net
 
-AdocNet.Converters.Epub 1.0.51
+AdocNet.Converters.Epub 1.0.52
   License: MIT
   Copyright (c) 2026 Sylvain Fasel
   https://github.com/sonatique/Adoc.Net
 
-AdocNet.Converters.Html 1.0.51
+AdocNet.Converters.Html 1.0.52
   License: MIT
   Copyright (c) 2026 Sylvain Fasel
   https://github.com/sonatique/Adoc.Net
 
-AdocNet.Converters.Pdf 1.0.51
+AdocNet.Converters.Pdf 1.0.52
   License: MIT
   Copyright (c) 2026 Sylvain Fasel
   https://github.com/sonatique/Adoc.Net
 
-AdocNet.Core 1.0.51
+AdocNet.Core 1.0.52
   License: MIT
   Copyright (c) 2026 Sylvain Fasel
   https://github.com/sonatique/Adoc.Net
 
-AdocNet.Emitter 1.0.51
+AdocNet.Emitter 1.0.52
   License: MIT
   Copyright (c) 2026 Sylvain Fasel
   https://github.com/sonatique/Adoc.Net
 
-AdocNet.Importers 1.0.51
+AdocNet.Importers 1.0.52
   License: MIT
   Copyright (c) 2026 Sylvain Fasel
   https://github.com/sonatique/Adoc.Net
 
-AdocNet.Importers.Docx 1.0.51
+AdocNet.Importers.Docx 1.0.52
   License: MIT
   Copyright (c) 2026 Sylvain Fasel
   https://github.com/sonatique/Adoc.Net
 
-AdocNet.Layout 1.0.51
+AdocNet.Layout 1.0.52
   License: MIT
   Copyright (c) 2026 Sylvain Fasel
   https://github.com/sonatique/Adoc.Net
 
-AdocNet.Parser 1.0.51
+AdocNet.Parser 1.0.52
   License: MIT
   Copyright (c) 2026 Sylvain Fasel
   https://github.com/sonatique/Adoc.Net
 
-AdocNet.Stem 1.0.51
+AdocNet.Stem 1.0.52
   License: MIT
   Copyright (c) 2026 Sylvain Fasel
   https://github.com/sonatique/Adoc.Net
@@ -804,6 +804,17 @@ application that ships `AdocNet.Stem` ships these too.
 | `latinmodern-math.otf` | Latin Modern Math, B. Jackowski, P. Strzelczyk, P. Pianowski (GUST) | GUST Font License |
 | `AMS-Capital-Blackboard-Bold.otf` | Extracted from the AMS fonts (MSBM), American Mathematical Society | SIL Open Font License 1.1 |
 | `cyrillic-modern-nmr10.otf` | Cyrillic Modern, Andrey V. Panov, after the AMS CMR10 | SIL Open Font License 1.1 |
+
+## Used by `AdocNet.Avalonia`
+
+`AdocNet.Avalonia` draws SVG images with the Svg.Controls.Skia.Avalonia package
+(a NuGet dependency, not bundled in the AdocNet package itself). An
+application that ships `AdocNet.Avalonia` ships these too.
+
+| Component | Source | License |
+|-----------|--------|---------|
+| Svg.Controls.Skia.Avalonia, Svg.Skia, Svg.Model, ShimSkiaSharp | github.com/wieslawsoltes/Svg.Skia | MIT |
+| Svg.Custom (a build of the SVG library) | github.com/svg-net/SVG | Microsoft Public License (Ms-PL) |
 
 ## Derived in `AdocNet.Converters.Html`
 

@@ -28,6 +28,10 @@ public sealed class LayoutEqualityTests
         Assert.False(LayoutEquality.Same(Blocks("Some *text*.")[0], Blocks("Some _text_.")[0]));
         Assert.False(LayoutEquality.Same(Blocks("== Title")[0], Blocks("=== Title")[0]));
         Assert.False(LayoutEquality.Same(Blocks("NOTE: Wet.")[0], Blocks(":note-caption: Hinweis\n\nNOTE: Wet.")[0]));
+        Assert.False(LayoutEquality.Same(Blocks("[cols=\"<,<\"]\n|===\n| a | b\n|===")[0], Blocks("[cols=\"<,>\"]\n|===\n| a | b\n|===")[0]));
+        Assert.False(LayoutEquality.Same(Blocks("An image:a.png[x,48] here.")[0], Blocks("An image:a.png[x,64] here.")[0]));
+        const string code = "[source]\n----\nx // <1>\n----\n<1> ";
+        Assert.False(LayoutEquality.Same(Blocks(code + "One.")[0], Blocks(code + "Two.")[0]));
     }
 
     [Fact]
@@ -52,15 +56,18 @@ public sealed class LayoutEqualityTests
         [
             "AdmonitionLayout.Blocks", "AdmonitionLayout.Caption", "AdmonitionLayout.Kind", "AdmonitionLayout.Source",
             "BoldRun.Children", "BoldRun.Source",
-            "CodeBlockLayout.Language", "CodeBlockLayout.Source", "CodeBlockLayout.Text",
+            "CalloutLayout.Inlines", "CalloutLayout.Line", "CalloutLayout.Number",
+            "CodeBlockLayout.Callouts", "CodeBlockLayout.Language", "CodeBlockLayout.Source", "CodeBlockLayout.Text",
             "DescriptionItemLayout.Description", "DescriptionItemLayout.Term",
             "DescriptionListLayout.Items", "DescriptionListLayout.Source",
+            "ExampleLayout.Blocks", "ExampleLayout.Source", "ExampleLayout.Title",
             "HeadingLayout.Inlines", "HeadingLayout.Level", "HeadingLayout.Source",
             "HighlightRun.Children", "HighlightRun.Source",
             "ImageLayout.Alt", "ImageLayout.Height", "ImageLayout.Source", "ImageLayout.Target",
             "ImageLayout.Title", "ImageLayout.Width",
-            "ImageRun.Alt", "ImageRun.Source", "ImageRun.Target",
+            "ImageRun.Alt", "ImageRun.Height", "ImageRun.Source", "ImageRun.Target", "ImageRun.Width",
             "ItalicRun.Children", "ItalicRun.Source",
+            "KeyboardRun.Keys", "KeyboardRun.Source",
             "LineBreakRun.Source",
             "LinkRun.Children", "LinkRun.Href", "LinkRun.Source",
             "ListItemLayout.Blocks", "ListItemLayout.Checked", "ListItemLayout.Inlines", "ListItemLayout.Source",
@@ -69,12 +76,13 @@ public sealed class LayoutEqualityTests
             "PageBreakLayout.Source",
             "ParagraphLayout.Inlines", "ParagraphLayout.Source",
             "QuoteLayout.Attribution", "QuoteLayout.Blocks", "QuoteLayout.Citation", "QuoteLayout.Source",
+            "SidebarLayout.Blocks", "SidebarLayout.Source", "SidebarLayout.Title",
             "StemLayout.Content", "StemLayout.Source", "StemLayout.StemType", "StemLayout.Title",
             "StemRun.Content", "StemRun.Source", "StemRun.StemType",
             "StrikethroughRun.Children", "StrikethroughRun.Source",
             "SubscriptRun.Children", "SubscriptRun.Source",
             "SuperscriptRun.Children", "SuperscriptRun.Source",
-            "TableCellLayout.ColSpan", "TableCellLayout.Inlines", "TableCellLayout.IsHeader",
+            "TableCellLayout.Alignment", "TableCellLayout.ColSpan", "TableCellLayout.Inlines", "TableCellLayout.IsHeader",
             "TableCellLayout.RowSpan", "TableCellLayout.Source",
             "TableLayout.HasFooter", "TableLayout.HasHeader", "TableLayout.Rows", "TableLayout.Source",
             "TableLayout.Title",

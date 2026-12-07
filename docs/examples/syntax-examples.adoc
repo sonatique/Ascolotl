@@ -30,7 +30,7 @@ Inside a word, double the marks: **B**old, __i__talic, ``m``ono.
 
 This is #highlighted#, H~2~O has a subscript, and E = mc^2^ a superscript.
 
-Press kbd:[Ctrl+S] to save, or click btn:[OK].
+Press kbd:[Ctrl+S] to save, click btn:[OK], or choose menu:File[Save As].
 
 == Headings
 
@@ -71,7 +71,7 @@ A plus sign on a line of its own attaches this paragraph to the item.
 
 A web address becomes a link by itself: https://asciidoc.org.
 Give it your own text: https://docs.asciidoctor.org[the AsciiDoc documentation].
-A mail address becomes a link too: someone@example.com.
+A mail address becomes a link too: someone@example.com, or mailto:someone@example.com[with your own text].
 
 [[a-target]]
 This paragraph has the id `a-target`.
@@ -83,6 +83,9 @@ Elsewhere, <<a-target,this link>> goes to it, and <<tables>> goes to the section
 image::syntax-examples.png[A sun over hills and water,240]
 
 The text in brackets describes the picture for those who can't see it; the number sets its width.
+
+An inline image sits in the text: image:syntax-examples.png[A small landscape,48] like this.
+
 The path is relative to the document's folder, or to `:imagesdir:` when the header sets it.
 
 == Admonitions
@@ -115,9 +118,10 @@ A source block names its language for highlighting:
 ----
 public static int Add(int a, int b)
 {
-    return a + b;
+    return a + b; // <1>
 }
 ----
+<1> A callout explains a line of the code.
 
  A line indented by one space is literal text:
  it keeps its spaces    and its line breaks.
@@ -162,6 +166,14 @@ Four asterisks open and close a sidebar, for text aside from the main flow.
 | Apple | Red | 1.20
 | Banana | Yellow | 0.50
 | Grape | Green | 2.80
+|===
+
+The signs in `cols` align each column: left, centred, right.
+
+[cols="<,^,>"]
+|===
+| Left aligned | Centred | Right aligned
+| a | b | c
 |===
 
 == Footnotes

@@ -158,7 +158,7 @@ public sealed partial class LocalizationTests
         Assert.Equal(File.ReadAllText(Path.Combine(Src, "..", "docs", "examples", file)), text);
         var parsed = DocumentParser.Parse(text, markdown, basePath: null);
         Assert.Empty(parsed.Diagnostics);
-        if (!markdown) Assert.NotNull(WithId(parsed.Document, "tables")); // the examples' link to the tables lands
+        Assert.NotNull(WithId(parsed.Document, "tables")); // the examples' link to the tables lands
     }
 
     private static AdocNet.Ast.BlockNode? WithId(AdocNet.Ast.AstNode node, string id) => node is AdocNet.Ast.BlockNode { Id: var own } block && own == id

@@ -153,7 +153,7 @@ public sealed class ExportService : IExportService
         });
     }
 
-    // Every layout kind AdocNet 1.0.44 has (see LayoutEquality); the rest, formulas included, hold no images.
+    // Every layout kind AdocNet 1.0.52 has (see LayoutEquality); the rest, formulas included, hold no images.
     private static IEnumerable<string> ImageTargets(IEnumerable<BlockLayout> blocks) => blocks.SelectMany(b => b switch
     {
         ImageLayout i => [i.Target],
@@ -161,6 +161,9 @@ public sealed class ExportService : IExportService
         HeadingLayout h => ImageTargets(h.Inlines),
         AdmonitionLayout a => ImageTargets(a.Blocks),
         QuoteLayout q => ImageTargets(q.Blocks),
+        ExampleLayout e => ImageTargets(e.Blocks),
+        SidebarLayout s => ImageTargets(s.Blocks),
+        CodeBlockLayout c => c.Callouts.SelectMany(callout => ImageTargets(callout.Inlines)),
         ListLayout l => ImageTargets(l.Items),
         ListItemLayout li => ImageTargets(li.Inlines).Concat(ImageTargets(li.Blocks)),
         DescriptionListLayout d => d.Items.SelectMany(i => ImageTargets(i.Term).Concat(ImageTargets(i.Description))),

@@ -26,10 +26,12 @@ public sealed class LayoutEquality
         {
             (ParagraphLayout x, ParagraphLayout y) => Inlines(x.Inlines, y.Inlines),
             (HeadingLayout x, HeadingLayout y) => x.Level == y.Level && Inlines(x.Inlines, y.Inlines),
-            (CodeBlockLayout x, CodeBlockLayout y) => x.Text == y.Text && x.Language == y.Language,
+            (CodeBlockLayout x, CodeBlockLayout y) => x.Text == y.Text && x.Language == y.Language && All(x.Callouts, y.Callouts, Callout),
             (AdmonitionLayout x, AdmonitionLayout y) => x.Kind == y.Kind && x.Caption == y.Caption && Blocks(x.Blocks, y.Blocks),
             (ListLayout x, ListLayout y) => x.Ordered == y.Ordered && All(x.Items, y.Items, Block),
             (ListItemLayout x, ListItemLayout y) => x.Checked == y.Checked && Inlines(x.Inlines, y.Inlines) && Blocks(x.Blocks, y.Blocks),
+            (ExampleLayout x, ExampleLayout y) => x.Title == y.Title && Blocks(x.Blocks, y.Blocks),
+            (SidebarLayout x, SidebarLayout y) => x.Title == y.Title && Blocks(x.Blocks, y.Blocks),
             (QuoteLayout x, QuoteLayout y) => x.Attribution == y.Attribution && x.Citation == y.Citation && Blocks(x.Blocks, y.Blocks),
             (ImageLayout x, ImageLayout y) => x.Target == y.Target && x.Alt == y.Alt && x.Title == y.Title
                 && x.Width == y.Width && x.Height == y.Height,
@@ -47,7 +49,9 @@ public sealed class LayoutEquality
 
     private bool Cell(TableCellLayout a, TableCellLayout b)
         => Range(a.Source, b.Source) && a.ColSpan == b.ColSpan && a.RowSpan == b.RowSpan
-           && a.IsHeader == b.IsHeader && Inlines(a.Inlines, b.Inlines);
+           && a.IsHeader == b.IsHeader && a.Alignment == b.Alignment && Inlines(a.Inlines, b.Inlines);
+
+    private bool Callout(CalloutLayout a, CalloutLayout b) => a.Number == b.Number && a.Line == b.Line && Inlines(a.Inlines, b.Inlines);
 
     private bool Inline(InlineLayout a, InlineLayout b)
     {
@@ -63,7 +67,8 @@ public sealed class LayoutEquality
             (SuperscriptRun x, SuperscriptRun y) => Inlines(x.Children, y.Children),
             (StrikethroughRun x, StrikethroughRun y) => Inlines(x.Children, y.Children),
             (HighlightRun x, HighlightRun y) => Inlines(x.Children, y.Children),
-            (ImageRun x, ImageRun y) => x.Target == y.Target && x.Alt == y.Alt,
+            (ImageRun x, ImageRun y) => x.Target == y.Target && x.Alt == y.Alt && x.Width == y.Width && x.Height == y.Height,
+            (KeyboardRun x, KeyboardRun y) => x.Keys.SequenceEqual(y.Keys),
             (StemRun x, StemRun y) => x.Content == y.Content && x.StemType == y.StemType,
             (LineBreakRun, LineBreakRun) => true,
             _ => false,

@@ -58,6 +58,8 @@ A reference link keeps long addresses out of the text: [the GitHub flavour][gfm]
 
 [gfm]: https://github.github.com/gfm/
 
+A heading is a target too: [go to the tables](#tables).
+
 ## Images
 
 ![A sun over hills and water](syntax-examples.png "A block image")
@@ -90,10 +92,12 @@ public static int Add(int a, int b)
 ## Tables
 
 | Fruit  | Colour | Price |
-| ------ | ------ | ----- |
+| :----- | :----: | ----: |
 | Apple  | Red    |  1.20 |
 | Banana | Yellow |  0.50 |
 | Grape  | Green  |  2.80 |
+
+The colons in the line under the header align each column: left, centred, right.
 
 ## Footnotes
 

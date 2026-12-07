@@ -43,6 +43,9 @@ public class ExportServiceTests
     [InlineData("image::/dev/zero[]")]
     [InlineData("|===\n| A | image:/dev/zero[] in a cell\n|===")]
     [InlineData("* item\n+\nNOTE: In a *bold image:/dev/zero[] run*.")]
+    [InlineData(".An example\n====\nimage::/dev/zero[]\n====")]
+    [InlineData("****\nAside image:/dev/zero[] here.\n****")]
+    [InlineData("[source]\n----\nx // <1>\n----\n<1> See image:/dev/zero[].")]
     public async Task Export_ImageOnADevicePath_IsRefused(string body)
     {
         var path = Path.Combine(Path.GetTempPath(), $"ascolotl-export-{Guid.NewGuid():N}.pdf");
