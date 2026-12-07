@@ -42,11 +42,11 @@
   <screenshots>
     <screenshot type="default">
       <caption>Split view: AsciiDoc source, live preview and the outline</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.1/docs/screenshots/split.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.2/docs/screenshots/split.png</image>
     </screenshot>
     <screenshot>
       <caption>WYSIWYG view: edit the rendered page</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.1/docs/screenshots/wysiwyg.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.2/docs/screenshots/wysiwyg.png</image>
     </screenshot>
   </screenshots>
 
@@ -77,6 +77,17 @@
   </branding>
 
   <releases>
+    <release version="1.0.2" date="2026-12-07">
+      <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.2</url>
+      <description>
+        <ul>
+          <li>In the dark theme, a document shown with a style now sits on a dark page, with the style's colors adapted, instead of on a white sheet</li>
+          <li>In the dark theme, images in the preview sit on a light ground, so diagrams and logos drawn in black on a transparent background stay visible</li>
+          <li>The preview's title page no longer cuts off the bottoms of letters such as g and y</li>
+          <li>Page Preview: the table of contents no longer covers the first section</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.1" date="2026-12-01">
       <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.1</url>
       <description>

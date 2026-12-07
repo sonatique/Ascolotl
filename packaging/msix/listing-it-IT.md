@@ -37,12 +37,12 @@ Ascolotl è software libero e open source, con licenza GNU General Public Licens
 
 ## What's new in this version
 
-Version 1.0.1. Leave the field empty if this is the app's first submission.
+Version 1.0.2. Leave the field empty if this is the app's first submission.
 
-- Nuova icona: l'axolotl ora nuota in un'acqua acquamarina chiara, di un verde petrolio più intenso nel tema scuro. Nella barra delle applicazioni e in Start segue il tema di Windows.
-- I documenti con molte inclusioni si aprono e si visualizzano molto più velocemente.
-- Anteprima pagine: un titolo dopo un paragrafo con una formula mantiene la sua spaziatura, e le pagine non traboccano più.
-- I riquadri NOTE, TIP ecc. usano l'etichetta di :note-caption:, :tip-caption: e degli attributi simili anche nell'anteprima e nelle esportazioni PDF, non solo in HTML.
+- Nel tema scuro, un documento con uno stile ora appare su una pagina scura, con i colori adattati, invece che su un foglio bianco.
+- Nel tema scuro, le immagini dell'anteprima poggiano su uno sfondo chiaro, così diagrammi e loghi disegnati in nero su sfondo trasparente restano visibili.
+- Il frontespizio dell'anteprima non taglia più la parte inferiore di lettere come g e y.
+- Anteprima pagine: l'indice non copre più la prima sezione.
 
 ## Product features
 

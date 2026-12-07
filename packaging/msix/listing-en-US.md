@@ -36,12 +36,12 @@ Ascolotl is free and open source under the GNU General Public License v3.0: http
 
 ## What's new in this version
 
-Version 1.0.1. Leave the field empty if this is the app's first submission.
+Version 1.0.2. Leave the field empty if this is the app's first submission.
 
-- A new icon: the axolotl now swims in pale aqua water, a deeper teal in the dark theme. On the taskbar and in Start, it follows the Windows theme.
-- Documents with many includes open and preview much faster.
-- Page Preview: a heading after a paragraph with an inline formula keeps its space, and pages no longer overfill.
-- Admonition labels follow the document's :note-caption:, :tip-caption: and similar attributes in the preview and in PDF exports, not only in HTML.
+- In the dark theme, a document shown with a style now sits on a dark page, with the style's colors adapted, instead of on a white sheet.
+- In the dark theme, images in the preview sit on a light ground, so diagrams and logos drawn in black on a transparent background stay visible.
+- The preview's title page no longer cuts off the bottoms of letters such as g and y.
+- Page Preview: the table of contents no longer covers the first section.
 
 ## Product features
 

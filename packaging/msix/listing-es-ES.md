@@ -37,12 +37,12 @@ Ascolotl es software libre y de código abierto, con licencia GNU General Public
 
 ## What's new in this version
 
-Version 1.0.1. Leave the field empty if this is the app's first submission.
+Version 1.0.2. Leave the field empty if this is the app's first submission.
 
-- Nuevo icono: el ajolote nada ahora en un agua aguamarina pálida, de un verde azulado más intenso en el tema oscuro. En la barra de tareas y en Inicio sigue el tema de Windows.
-- Los documentos con muchas inclusiones se abren y se muestran en la vista previa mucho más rápido.
-- Vista previa de páginas: un encabezado tras un párrafo con una fórmula conserva su espacio, y las páginas ya no se desbordan.
-- Los bloques NOTE, TIP, etc. usan la etiqueta de :note-caption:, :tip-caption: y atributos similares también en la vista previa y en las exportaciones a PDF, no solo en HTML.
+- En el tema oscuro, un documento con estilo se muestra ahora en una página oscura, con los colores adaptados, en lugar de en una hoja blanca.
+- En el tema oscuro, las imágenes de la vista previa se muestran sobre un fondo claro, de modo que los diagramas y logotipos dibujados en negro sobre fondo transparente siguen siendo visibles.
+- La portada de la vista previa ya no corta la parte inferior de letras como la g y la y.
+- Vista previa de páginas: la tabla de contenido ya no tapa la primera sección.
 
 ## Product features
 
