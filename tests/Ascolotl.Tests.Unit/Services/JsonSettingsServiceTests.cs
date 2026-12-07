@@ -68,6 +68,7 @@ public sealed class JsonSettingsServiceTests : IDisposable
             Theme = AppTheme.Dark,
             ShowTitleAndToc = true,
             SyncScrolling = false,
+            ShowOutlinePane = false, // a hidden outline stays hidden, though shown by default
             WindowWidth = 1920,
             WindowHeight = 1080,
             WindowMaximized = true,
@@ -80,6 +81,7 @@ public sealed class JsonSettingsServiceTests : IDisposable
         Assert.Equal(AppTheme.Dark, loaded.Theme);
         Assert.True(loaded.ShowTitleAndToc);
         Assert.False(loaded.SyncScrolling);
+        Assert.False(loaded.ShowOutlinePane);
         Assert.Equal(1920, loaded.WindowWidth);
         Assert.Equal(1080, loaded.WindowHeight);
         Assert.True(loaded.WindowMaximized);
@@ -117,6 +119,7 @@ public sealed class JsonSettingsServiceTests : IDisposable
         Assert.Equal(AppTheme.System, settings.Theme);
         Assert.False(settings.ShowTitleAndToc);
         Assert.True(settings.SyncScrolling);
+        Assert.True(settings.ShowOutlinePane);
         Assert.Equal(1280, settings.WindowWidth);
         Assert.Equal(800, settings.WindowHeight);
         Assert.Equal(100, settings.WindowX);
