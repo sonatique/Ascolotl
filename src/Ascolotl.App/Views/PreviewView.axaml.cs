@@ -351,27 +351,6 @@ public partial class PreviewView : UserControl
         ? block
         : node.Children.Select(child => WithId(child, id)).FirstOrDefault(found => found is not null);
 
-    /// <summary>
-    /// The table of contents' lines as links to their sections, as in the HTML export: AdocNet lays them
-    /// out as plain text. The TOC's list is the one with no place in the source and a line per entry.
-    /// </summary>
-    internal static DocumentLayout LinkToc(DocumentLayout layout, AstNode document)
-    {
-        if (document.Children.OfType<TocNode>().FirstOrDefault() is not { Entries.Count: > 0 } toc) return layout;
-        var children = layout.Children.ToList();
-        var at = children.FindIndex(b => b is ListLayout { Source.IsNone: true } list && list.Items.Count == toc.Entries.Count);
-        if (at < 0) return layout;
-        children[at] = Linked((ListLayout)children[at], toc.Entries);
-        return new DocumentLayout(layout.Title, children);
-    }
-
-    private static ListLayout Linked(ListLayout list, IReadOnlyList<TocEntry> entries) => new(list.Ordered,
-    [
-        .. list.Items.Select((item, i) => new ListItemLayout(
-            string.IsNullOrEmpty(entries[i].Id) ? item.Inlines : [new LinkRun("#" + entries[i].Id, item.Inlines)],
-            [.. item.Blocks.Select(b => b is ListLayout sub && sub.Items.Count == entries[i].Children.Count ? Linked(sub, entries[i].Children) : b)])),
-    ]);
-
     /// <summary>Opens links instead of the system's launcher (tests).</summary>
     internal Action<Uri>? LinkOpener { get; set; }
 
@@ -1063,7 +1042,7 @@ public partial class PreviewView : UserControl
             // replaces the whole-document Render(layout) + positional pairing,
             // which drifted whenever a block emitted ≠1 visual and produced a
             // non-monotonic line map.
-            var layout = LinkToc(_layoutBuilder.Build(doc.RenderedDocument), doc.RenderedDocument);
+            var layout = _layoutBuilder.Build(doc.RenderedDocument);
 
             // The active style re-themes the renderer (shared, so set it on
             // every render: another document may carry its own :pdf-theme:).

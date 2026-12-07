@@ -14,6 +14,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
 using static Ascolotl.Tests.Unit.Ui.PreviewEditingTests;
@@ -115,13 +116,22 @@ public sealed class ViewSwitchTests
         Assert.Equal([new Uri("https://example.com/page")], opened);
     }
 
-    [AvaloniaFact]
-    public void ReadView_TocLines_GoToTheirSections()
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ReadView_TocLines_GoToTheirSections(bool pages)
     {
         var filler = string.Concat(Enumerable.Range(1, 40).Select(i => $"Paragraph {i}.\n\n"));
         var (window, vm) = Open($"= Doc\n:toc:\n\n== One\n\n{filler}== Two\n\n{filler}", EditorMode.Read);
         vm.ShowTitleAndToc = true;
+        vm.PagePreview = pages;
         Pump(window);
+        for (var i = 0; pages && i < 250 && !Preview(window).GetVisualDescendants().OfType<Border>()
+                 .Any(b => b.Background is ISolidColorBrush { Color: var c } && c == Colors.White); i++)
+        {
+            Thread.Sleep(20); // the pages laid out, off the UI thread
+            Pump(window);
+        }
         var page = Preview(window).FindControl<ScrollViewer>("PreviewScroll")!;
         var texts = Preview(window).GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).ToList();
         void PressOn(TextBlock text, string word)
@@ -133,7 +143,7 @@ public sealed class ViewSwitchTests
                 new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed), KeyModifiers.None));
             Pump(window);
         }
-        var heading = texts.Single(t => PageSpelling.ShownText(t) == "Two");
+        var heading = texts.Last(t => PageSpelling.ShownText(t) == "Two");
         double HeadingTop() => heading.TranslatePoint(default, page)!.Value.Y;
 
         PressOn(texts.First(t => PageSpelling.ShownText(t).EndsWith("Two")), "Two"); // the TOC's line, first on the page
