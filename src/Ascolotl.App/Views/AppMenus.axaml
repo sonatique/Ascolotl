@@ -52,6 +52,17 @@
                   Command="{Binding RedoCommand}"
                   InputGesture="Ctrl+Y" />
     </MenuItem>
+    <!-- Document style: an asciidoctor-pdf YAML theme used by
+         the preview and by PDF/HTML/EPUB export. -->
+    <MenuItem Header="{x:Static res:Strings.Style}">
+        <MenuItem Header="{Binding StyleMenuHeader}" IsEnabled="False" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.LoadStyle}"
+                  Command="{Binding LoadStyleCommand}" />
+        <MenuItem Header="{x:Static res:Strings.UseBuiltInStyle}"
+                  Command="{Binding ResetStyleCommand}"
+                  IsEnabled="{Binding HasStyle}" />
+    </MenuItem>
     <MenuItem Header="{x:Static res:Strings.Import}">
         <MenuItem Header="{x:Static res:Strings.WordDocument}"
                   Command="{Binding ImportCommand}"
@@ -284,17 +295,6 @@
                       ToggleType="Radio"
                       IsChecked="{Binding IsLanguageSpanish, Mode=OneWay}" />
         </MenuItem>
-    </MenuItem>
-    <!-- Document style: an asciidoctor-pdf YAML theme used by
-         the preview and by PDF/HTML/EPUB export. -->
-    <MenuItem Header="{x:Static res:Strings.Style}">
-        <MenuItem Header="{Binding StyleMenuHeader}" IsEnabled="False" />
-        <Separator />
-        <MenuItem Header="{x:Static res:Strings.LoadStyle}"
-                  Command="{Binding LoadStyleCommand}" />
-        <MenuItem Header="{x:Static res:Strings.UseBuiltInStyle}"
-                  Command="{Binding ResetStyleCommand}"
-                  IsEnabled="{Binding HasStyle}" />
     </MenuItem>
     <MenuItem Header="{x:Static res:Strings.Help}">
         <MenuItem Header="{x:Static res:Strings.MenuCommandPalette}"
