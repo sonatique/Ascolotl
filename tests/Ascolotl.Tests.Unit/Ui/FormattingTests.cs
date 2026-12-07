@@ -3,6 +3,7 @@ using Ascolotl.App.Views.Assist;
 using Ascolotl.Core.Editing;
 using Ascolotl.Core.Models;
 using Ascolotl.Core.Resources;
+using Ascolotl.Core.ViewModels;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -19,15 +20,24 @@ namespace Ascolotl.Tests.Unit.Ui;
 /// <summary>The formatting toolbar and the editors' right-click menu.</summary>
 public sealed class FormattingTests
 {
-    private static TextEditor SourceEditor(Window window) =>
+    // Wide enough that no tool folds behind » (ToolbarTests tries a narrow window).
+    private static (MainWindow Window, MainWindowViewModel Vm) Open(string text, EditorMode mode)
+    {
+        var (window, vm) = PreviewEditingTests.Open(text, mode);
+        window.Width = 1600;
+        Pump(window);
+        return (window, vm);
+    }
+
+    internal static TextEditor SourceEditor(Window window) =>
         window.GetVisualDescendants().OfType<SourceEditorView>().Single()
             .GetVisualDescendants().OfType<TextEditor>().First();
 
-    private static Button ToolbarButton(Window window, string name) =>
-        window.GetVisualDescendants().OfType<FormatToolbar>().Single()
+    internal static Button ToolbarButton(Window window, string name) =>
+        window.GetVisualDescendants().OfType<Toolbar>().Single()
             .GetVisualDescendants().OfType<Button>().Single(b => AutomationProperties.GetName(b) == name);
 
-    private static void Click(Window window, Control control)
+    internal static void Click(Window window, Control control)
     {
         var p = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
         window.MouseDown(p, MouseButton.Left);
@@ -215,14 +225,15 @@ public sealed class FormattingTests
     }
 
     [AvaloniaFact]
-    public void Toolbar_IsHiddenInTheSourceView()
+    public void FormattingTools_AreHiddenInTheSourceView_TheRestOfTheToolbarStays()
     {
         var (window, vm) = Open("text", EditorMode.Split);
-        Assert.True(window.GetVisualDescendants().OfType<FormatToolbar>().Single().IsEffectivelyVisible);
+        Assert.True(ToolbarButton(window, Strings.FormatBold).IsEffectivelyVisible);
 
         vm.EditorMode = EditorMode.Source;
         Pump(window);
-        Assert.False(window.GetVisualDescendants().OfType<FormatToolbar>().Single().IsEffectivelyVisible);
+        Assert.False(ToolbarButton(window, Strings.FormatBold).IsEffectivelyVisible);
+        Assert.True(ToolbarButton(window, Strings.CommandSave).IsEffectivelyVisible);
     }
 
     [AvaloniaFact]

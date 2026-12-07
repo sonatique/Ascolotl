@@ -58,9 +58,15 @@ Un bloc fermé peut être déplacé (`Ctrl+Shift+↑` et `Ctrl+Shift+↓`), dupl
 
 Sur la page, le texte se sélectionne à la souris comme dans un traitement de texte, à travers paragraphes et cellules de tableau. Les liens vers des pages web et des adresses e-mail s'ouvrent dans votre navigateur ou votre messagerie.
 
-=== La barre de mise en forme
+=== La barre d'outils
 
-En vue Partagé et WYSIWYG, la barre d'outils écrit la syntaxe du fichier pour vous : gras, italique, code, liens, titres, listes, citations, blocs de code, images, tableaux et, en AsciiDoc, notes. Chaque outil s'applique à la sélection ou insère au curseur. Les mêmes outils se trouvent dans le menu du clic droit.
+Sous les onglets, la barre d'outils réunit ce qui sert le plus. De gauche à droite : Nouveau document, Ouvrir un document (la flèche à côté liste les fichiers récents) et Enregistrer ; Annuler et Rétablir ; Style et Importer, qui ouvrent ces menus, puis Exporter en PDF et, sous sa flèche, le menu Exporter.
+
+En vue Partagé et WYSIWYG, les outils de mise en forme suivent et écrivent la syntaxe du fichier pour vous : gras, italique, code, liens, titres, listes, citations, blocs de code, images, tableaux et, en AsciiDoc, notes. Chaque outil s'applique à la sélection ou insère au curseur. Les mêmes outils se trouvent dans le menu du clic droit.
+
+À droite, à côté des vues, les réglages de la vue s'allument quand ils sont actifs : Afficher le titre et la table des matières et Aperçu des pages partout où il y a un aperçu, Ajuster à la largeur avec l'aperçu des pages, Défilement synchronisé en vue Partagé, et Afficher le plan.
+
+Quand la fenêtre est trop étroite pour tous les outils, les derniers se replient dans » au bout de la rangée, dont le menu les contient.
 
 === Tableaux
 

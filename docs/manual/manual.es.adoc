@@ -58,9 +58,15 @@ Un bloque cerrado se puede mover (`Ctrl+Shift+↑` y `Ctrl+Shift+↓`), duplicar
 
 El texto de la página se selecciona con el ratón como en un procesador de textos, a través de párrafos y celdas de tabla. Los enlaces a páginas web y direcciones de correo se abren en su navegador o su programa de correo.
 
-=== La barra de formato
+=== La barra de herramientas
 
-En las vistas Dividido y WYSIWYG, la barra de herramientas escribe por usted la sintaxis del archivo: negrita, cursiva, código, enlaces, títulos, listas, citas, bloques de código, imágenes, tablas y, en AsciiDoc, notas. Cada herramienta se aplica a la selección o inserta en el cursor. Las mismas herramientas están en el menú del clic derecho.
+La barra de herramientas bajo las pestañas reúne lo que más se usa. De izquierda a derecha: Nuevo documento, Abrir documento (la flecha de al lado lista los archivos recientes) y Guardar; Deshacer y Rehacer; Estilo e Importar, que abren esos menús, luego Exportar como PDF y, bajo su flecha, el menú Exportar.
+
+En las vistas Dividido y WYSIWYG siguen las herramientas de formato, que escriben por usted la sintaxis del archivo: negrita, cursiva, código, enlaces, títulos, listas, citas, bloques de código, imágenes, tablas y, en AsciiDoc, notas. Cada herramienta se aplica a la selección o inserta en el cursor. Las mismas herramientas están en el menú del clic derecho.
+
+En el extremo derecho, junto a las vistas, están los interruptores de la vista, resaltados cuando están activos: Mostrar título e índice y Vista previa de páginas donde hay una vista previa, Ajustar al ancho con la vista previa de páginas, Desplazamiento sincronizado en Dividido y Mostrar esquema.
+
+Cuando la ventana es demasiado estrecha para todas las herramientas, las últimas se recogen en » al final de la fila, cuyo menú las contiene.
 
 === Tablas
 

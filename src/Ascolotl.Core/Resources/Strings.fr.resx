@@ -516,7 +516,8 @@ Ce fichier existe mais n'a pas pu être lu. Il est peut-être verrouillé par un
   <data name="FormatQuote" xml:space="preserve"><value>Citation</value></data>
   <data name="FormatImage" xml:space="preserve"><value>Image</value></data>
   <data name="FormatInsertMenu" xml:space="preserve"><value>Insérer</value></data>
-  <data name="FormattingToolbar" xml:space="preserve"><value>Mise en forme</value></data>
+  <data name="Toolbar" xml:space="preserve"><value>Barre d’outils</value></data>
+  <data name="ToolbarMore" xml:space="preserve"><value>Plus d’outils</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Couper</value></data>
   <data name="MenuCopy" xml:space="preserve"><value>Copier</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Coller</value></data>

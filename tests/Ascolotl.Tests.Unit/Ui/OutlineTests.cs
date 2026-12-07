@@ -55,7 +55,7 @@ public sealed class OutlineTests
         double Top(Visual v) => v.TranslatePoint(default, window)!.Value.Y;
         double Left(Visual v) => v.TranslatePoint(default, window)!.Value.X;
 
-        var toolbar = window.FindControl<Control>("FormatBar")!;
+        var toolbar = window.FindControl<Control>("Tools")!;
         var pane = window.FindControl<Border>("OutlinePane")!;
         var preview = window.FindControl<Control>("PreviewPane")!;
         Assert.True(Top(pane) >= Top(toolbar) + toolbar.Bounds.Height);

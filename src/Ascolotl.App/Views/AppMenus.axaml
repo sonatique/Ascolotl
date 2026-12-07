@@ -1,6 +1,7 @@
-<!-- The application menus (File, Import, Export, View, Style), defined once and
-     built twice: inside the hamburger button and as the menu bar. The window shows
-     one set or the other; nothing is moved between them at runtime. -->
+<!-- The application menus, defined once and built three times: inside the hamburger
+     button, as the menu bar, and for the toolbar, whose Style, Import and Export buttons
+     open theirs. The window shows the hamburger or the bar; nothing is moved between
+     sets at runtime. -->
 <MenuItem xmlns="https://github.com/avaloniaui"
           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:res="using:Ascolotl.Core.Resources"
@@ -54,7 +55,7 @@
     </MenuItem>
     <!-- Document style: an asciidoctor-pdf YAML theme used by
          the preview and by PDF/HTML/EPUB export. -->
-    <MenuItem Header="{x:Static res:Strings.Style}">
+    <MenuItem x:Name="StyleMenu" Header="{x:Static res:Strings.Style}">
         <MenuItem Header="{Binding StyleMenuHeader}" IsEnabled="False" />
         <Separator />
         <MenuItem Header="{x:Static res:Strings.LoadStyle}"
@@ -63,7 +64,7 @@
                   Command="{Binding ResetStyleCommand}"
                   IsEnabled="{Binding HasStyle}" />
     </MenuItem>
-    <MenuItem Header="{x:Static res:Strings.Import}">
+    <MenuItem x:Name="ImportMenu" Header="{x:Static res:Strings.Import}">
         <MenuItem Header="{x:Static res:Strings.WordDocument}"
                   Command="{Binding ImportCommand}"
                   CommandParameter="{x:Static models:ImportFormat.Word}"

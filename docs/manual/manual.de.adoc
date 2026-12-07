@@ -58,9 +58,15 @@ Ein geschlossener Block lässt sich verschieben (`Ctrl+Shift+↑` und `Ctrl+Shif
 
 Text auf der Seite wählen Sie mit der Maus aus wie in einer Textverarbeitung, über Absätze und Tabellenzellen hinweg. Links zu Webseiten und Mailadressen öffnen sich in Ihrem Browser oder Mailprogramm.
 
-=== Die Formatierungsleiste
+=== Die Symbolleiste
 
-In den Ansichten Geteilt und WYSIWYG schreibt die Symbolleiste die Syntax der Datei für Sie: fett, kursiv, Code, Links, Überschriften, Listen, Zitate, Codeblöcke, Bilder, Tabellen und, in AsciiDoc, Hinweise. Jedes Werkzeug wirkt auf die Auswahl oder fügt an der Einfügemarke ein. Dieselben Werkzeuge stehen im Kontextmenü.
+Die Symbolleiste unter den Tabs hält bereit, was Sie am häufigsten brauchen. Von links: Neues Dokument, Dokument öffnen (der Pfeil daneben listet die zuletzt geöffneten Dateien) und Speichern; Rückgängig und Wiederholen; Stil und Importieren, die diese Menüs öffnen, dann Als PDF exportieren und, unter seinem Pfeil, das Menü Exportieren.
+
+In den Ansichten Geteilt und WYSIWYG folgen die Formatierungswerkzeuge und schreiben die Syntax der Datei für Sie: fett, kursiv, Code, Links, Überschriften, Listen, Zitate, Codeblöcke, Bilder, Tabellen und, in AsciiDoc, Hinweise. Jedes Werkzeug wirkt auf die Auswahl oder fügt an der Einfügemarke ein. Dieselben Werkzeuge stehen im Kontextmenü.
+
+Am rechten Ende, neben den Ansichten, stehen die Schalter der Ansicht, hervorgehoben, wenn sie an sind: Titel und Inhaltsverzeichnis anzeigen und Seitenvorschau, wo es eine Vorschau gibt, An Breite anpassen mit der Seitenvorschau, Synchrones Scrollen in Geteilt und Gliederung anzeigen.
+
+Ist das Fenster zu schmal für alle Werkzeuge, klappen die letzten in » am Ende der Leiste ein; sein Menü enthält sie.
 
 === Tabellen
 

@@ -516,7 +516,8 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="FormatQuote" xml:space="preserve"><value>Cita</value></data>
   <data name="FormatImage" xml:space="preserve"><value>Imagen</value></data>
   <data name="FormatInsertMenu" xml:space="preserve"><value>Insertar</value></data>
-  <data name="FormattingToolbar" xml:space="preserve"><value>Formato</value></data>
+  <data name="Toolbar" xml:space="preserve"><value>Barra de herramientas</value></data>
+  <data name="ToolbarMore" xml:space="preserve"><value>Más herramientas</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Cortar</value></data>
   <data name="MenuCopy" xml:space="preserve"><value>Copiar</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Pegar</value></data>

@@ -58,9 +58,15 @@ Un blocco chiuso si può spostare (`Ctrl+Shift+↑` e `Ctrl+Shift+↓`), duplica
 
 Sulla pagina il testo si seleziona con il mouse come in un elaboratore di testi, attraverso paragrafi e celle di tabella. I link a pagine web e indirizzi e-mail si aprono nel browser o nel programma di posta.
 
-=== La barra di formattazione
+=== La barra degli strumenti
 
-Nelle viste Divisa e WYSIWYG, la barra degli strumenti scrive per te la sintassi del file: grassetto, corsivo, codice, link, titoli, elenchi, citazioni, blocchi di codice, immagini, tabelle e, in AsciiDoc, note. Ogni strumento si applica alla selezione o inserisce al cursore. Gli stessi strumenti sono nel menu del clic destro.
+La barra degli strumenti sotto le schede raccoglie ciò che usi di più. Da sinistra: Nuovo documento, Apri documento (la freccia accanto elenca i file recenti) e Salva; Annulla e Ripeti; Stile e Importa, che aprono quei menu, poi Esporta in PDF e, sotto la sua freccia, il menu Esporta.
+
+Nelle viste Divisa e WYSIWYG seguono gli strumenti di formattazione, che scrivono per te la sintassi del file: grassetto, corsivo, codice, link, titoli, elenchi, citazioni, blocchi di codice, immagini, tabelle e, in AsciiDoc, note. Ogni strumento si applica alla selezione o inserisce al cursore. Gli stessi strumenti sono nel menu del clic destro.
+
+All'estremità destra, accanto alle viste, ci sono gli interruttori della vista, evidenziati quando sono attivi: Mostra titolo e indice e Anteprima pagine dove c'è un'anteprima, Adatta alla larghezza con l'anteprima pagine, Scorrimento sincronizzato in Divisa e Mostra struttura.
+
+Quando la finestra è troppo stretta per tutti gli strumenti, gli ultimi si raccolgono in » alla fine della riga, il cui menu li contiene.
 
 === Tabelle
 

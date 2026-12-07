@@ -516,7 +516,8 @@ Diese Datei existiert, konnte aber nicht gelesen werden. Vielleicht ist sie durc
   <data name="FormatQuote" xml:space="preserve"><value>Zitat</value></data>
   <data name="FormatImage" xml:space="preserve"><value>Bild</value></data>
   <data name="FormatInsertMenu" xml:space="preserve"><value>Neu einfügen</value></data>
-  <data name="FormattingToolbar" xml:space="preserve"><value>Formatierung</value></data>
+  <data name="Toolbar" xml:space="preserve"><value>Symbolleiste</value></data>
+  <data name="ToolbarMore" xml:space="preserve"><value>Weitere Werkzeuge</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Ausschneiden</value></data>
   <data name="MenuCopy" xml:space="preserve"><value>Kopieren</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Einfügen</value></data>

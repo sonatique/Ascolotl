@@ -47,13 +47,13 @@ public partial class MainWindow : Window
         AddHandler(DragDrop.DropEvent, OnDrop);
 
         // The toolbar formats the editor that last had the keyboard.
-        FormatBar.FormatRequested += OnFormatRequested;
-        FormatBar.TableRequested += op =>
+        Tools.FormatRequested += OnFormatRequested;
+        Tools.TableRequested += op =>
         {
             if (FormatTarget() is { } target && CompletionController.For(target) is { } assist) assist.Table(op);
             else if (_viewModel is not null) _viewModel.StatusText = Strings.StatusClickTextToFormat;
         };
-        FormatBar.EditActionRequested += apply =>
+        Tools.EditActionRequested += apply =>
             (apply ? _viewModel?.FlushPendingEdits : _viewModel?.CancelPendingEdits)?.Invoke();
         AddHandler(GotFocusEvent, OnAnyGotFocus, RoutingStrategies.Bubble, handledEventsToo: true);
         // Before the editor, which binds some of them itself (Ctrl+I indents).
@@ -117,13 +117,10 @@ public partial class MainWindow : Window
             _barMenus.Add(menu);
         }
         _menuSets = [HamburgerMenuItem, bar];
-        // The menus' keys are written with Ctrl: on a Mac, Cmd.
-        if (CommandKey.Modifier != KeyModifiers.Control)
-            foreach (var item in _barMenus.Prepend<MenuItem>(HamburgerMenuItem).SelectMany(m => m.GetLogicalDescendants().Prepend(m)).OfType<MenuItem>())
-                if (item.InputGesture is { } written) item.InputGesture = CommandKey.OnPlatform(written);
+        AppMenus.ShowPlatformKeys(_barMenus.Prepend<MenuItem>(HamburgerMenuItem));
 
         // Export profiles management
-        foreach (var set in _menuSets)
+        foreach (var set in _menuSets.Append(Tools.Menus))
             set.ManageExportProfilesItem.Click += OnManageExportProfiles;
 
         // Tab middle-click
@@ -207,21 +204,21 @@ public partial class MainWindow : Window
 
     // --- Export profiles ---
 
-    private readonly Dictionary<MenuItem, List<Control>> _exportProfileMenuItems = [];
+    private readonly Dictionary<ItemCollection, List<Control>> _exportProfileMenuItems = [];
 
     /// <summary>Profile entries live at the top of the Export submenu, above
     /// the raw format items, so the one-click path is the shortest one.</summary>
     private void RebuildExportMenu()
     {
-        foreach (var set in _menuSets)
-            RebuildExportMenu(set.ExportMenu);
+        foreach (var items in _menuSets.Select(s => s.ExportMenu.Items).Append(Tools.ExportItems))
+            RebuildExportMenu(items);
     }
 
-    private void RebuildExportMenu(MenuItem exportMenu)
+    private void RebuildExportMenu(ItemCollection exportMenu)
     {
         if (_exportProfileMenuItems.TryGetValue(exportMenu, out var previous))
             foreach (var item in previous)
-                exportMenu.Items.Remove(item);
+                exportMenu.Remove(item);
         var added = _exportProfileMenuItems[exportMenu] = [];
 
         if (_viewModel is null || _viewModel.ExportProfiles.Count == 0)
@@ -239,12 +236,12 @@ public partial class MainWindow : Window
             ToolTip.SetTip(item,
                 $"{profile.Format.DisplayName()} · {profile.Theme.DisplayName()} → {profile.OutputFolder ?? Strings.ProfileNextToDocument}");
             added.Add(item);
-            exportMenu.Items.Insert(index++, item);
+            exportMenu.Insert(index++, item);
         }
 
         var separator = new Separator();
         added.Add(separator);
-        exportMenu.Items.Insert(index, separator);
+        exportMenu.Insert(index, separator);
     }
 
     private async void OnManageExportProfiles(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -438,7 +435,7 @@ public partial class MainWindow : Window
             _caretWatched = target;
             if (target is not null) target.TextArea.Caret.PositionChanged += OnTargetCaretMoved;
         }
-        FormatBar.InTable = target is not null && CompletionController.For(target)?.InTable == true;
+        Tools.InTable = target is not null && CompletionController.For(target)?.InTable == true;
     }
 
     private void OnTargetCaretMoved(object? sender, EventArgs e) => UpdateTableTools();
@@ -581,16 +578,16 @@ public partial class MainWindow : Window
     private void RebuildRecentFilesMenu(MainWindowViewModel vm)
     {
         foreach (var set in _menuSets)
+            set.RecentFilesMenu.IsEnabled = vm.RecentFiles.Count > 0;
+        foreach (var recent in _menuSets.Select(s => s.RecentFilesMenu.Items).Append(Tools.RecentItems))
         {
-            var recent = set.RecentFilesMenu;
-            recent.Items.Clear();
+            recent.Clear();
             foreach (var path in vm.RecentFiles)
             {
                 var item = new MenuItem { Header = path.Replace("_", "__") }; // "_" marks access keys in menu headers
                 item.Click += (_, _) => vm.OpenRecentFileCommand.Execute(path);
-                recent.Items.Add(item);
+                recent.Add(item);
             }
-            recent.IsEnabled = vm.RecentFiles.Count > 0;
         }
     }
 
@@ -756,7 +753,7 @@ public partial class MainWindow : Window
     /// <summary>Bold, italic, inline code and link, as the toolbar's tooltips say, in the source or an open block.</summary>
     private void OnFormatKey(object? sender, KeyEventArgs e)
     {
-        if (Enum.GetValues<FormatCommand>().Where(c => FormatToolbar.KeyFor(c)?.Matches(e) == true).Cast<FormatCommand?>().FirstOrDefault() is { } format
+        if (Enum.GetValues<FormatCommand>().Where(c => Toolbar.KeyFor(c)?.Matches(e) == true).Cast<FormatCommand?>().FirstOrDefault() is { } format
             && format is not (FormatCommand.Heading1 or FormatCommand.Heading2 or FormatCommand.Heading3) // the headings' own handling
             && (e.Source as Visual)?.FindAncestorOfType<TextEditor>(includeSelf: true) is { } editor
             && CompletionController.For(editor) is { } assist)

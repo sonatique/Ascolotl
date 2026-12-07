@@ -6,6 +6,7 @@ using Ascolotl.Export;
 using System.Text;
 using Ascolotl.Tests.Unit.Mocks;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -31,6 +32,7 @@ public sealed class ViewSwitchTests
         var right = modeSwitch.TranslatePoint(new Point(modeSwitch.Bounds.Width, 0), window)!.Value.X;
         Assert.InRange(right, window.Bounds.Width - 20, window.Bounds.Width); // apart from the formatting tools
 
+        Control Bold() => window.GetVisualDescendants().OfType<Button>().Single(b => AutomationProperties.GetName(b) == Strings.FormatBold);
         void Click(EditorMode mode)
         {
             var b = buttons.Single(b => Equals(b.CommandParameter, mode));
@@ -45,11 +47,11 @@ public sealed class ViewSwitchTests
         Assert.Equal([EditorMode.Read, EditorMode.Wysiwyg, EditorMode.Split, EditorMode.Source], buttons.Select(b => (EditorMode)b.CommandParameter!)); // from reading to source
         Assert.Equal(new[] { "Ctrl+1", "Ctrl+2", "Ctrl+3", "Ctrl+4" }.Select(k => CommandKey.Text(k)), buttons.Select(b => ToolTip.GetTip(b) as string)); // each view's own key; Cmd on a Mac
         Click(EditorMode.Source);
-        Assert.False(window.FindControl<Control>("FormatBar")!.IsEffectivelyVisible);
+        Assert.False(Bold().IsEffectivelyVisible);
         Assert.True(modeSwitch.IsEffectivelyVisible); // still there to leave Source
         Click(EditorMode.Wysiwyg);
         Click(EditorMode.Read);
-        Assert.False(window.FindControl<Control>("FormatBar")!.IsEffectivelyVisible); // nothing to format while reading
+        Assert.False(Bold().IsEffectivelyVisible); // nothing to format while reading
         Click(EditorMode.Split);
     }
 

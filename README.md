@@ -16,7 +16,11 @@ no Ruby and no Java.
 
 ![Split view: AsciiDoc source, live preview and the outline](docs/screenshots/split.png)
 
-![WYSIWYG view: edit the rendered page](docs/screenshots/wysiwyg.png)
+<p align="center">
+  <a href="docs/screenshots/wysiwyg.png"><img src="docs/screenshots/wysiwyg.png" alt="WYSIWYG view: edit the rendered page" width="32%"></a>
+  <a href="docs/screenshots/read.png"><img src="docs/screenshots/read.png" alt="Read view in the dark theme: the page to read" width="32%"></a>
+  <a href="docs/screenshots/page-preview.png"><img src="docs/screenshots/page-preview.png" alt="Page Preview: the document on its pages" width="32%"></a>
+</p>
 
 ## User manual
 
@@ -44,9 +48,14 @@ and inside the app under Help → User Manual, in the interface's language.
   place (in Split, the source pane jumps there too), then apply with
   `Ctrl+Enter` or cancel with `Esc`. The source text stays the single source of
   truth.
-- **Formatting toolbar and right-click menu** in Split and WYSIWYG: bold,
-  italic, code, links, headings, lists, quotes, code blocks, images, tables and,
-  in AsciiDoc, notes. Each applies to the selection or inserts at the caret.
+- **Toolbar:** New, Open (with the recent files) and Save; Undo and Redo; the
+  Style and Import menus, Export as PDF and the Export menu. In Split and
+  WYSIWYG, the formatting tools follow: bold, italic, code, links, headings,
+  lists, quotes, code blocks, images, tables and, in AsciiDoc, notes, each
+  applied to the selection or inserted at the caret; the right-click menu offers
+  them too. At the right end, beside the views, the view's switches: Show Title
+  & TOC, Page Preview, Fit Width, Sync Scrolling and the Outline, lit when on.
+  In a narrow window, the tools that don't fit fold into » at the end.
 - **Spell checking** (View → Check spelling) underlines misspelled words in the
   source and on the rendered page, a moment after typing; in the source and in
   a block being edited, a right-click offers suggestions, *Add to dictionary*

@@ -1,13 +1,16 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 
 namespace Ascolotl.App.Views;
 
 /// <summary>
 /// The application menus, built once per menu layout (hamburger and menu bar)
-/// so switching layouts only changes which set is visible.
+/// so switching layouts only changes which set is visible, and once for the
+/// toolbar, whose Style, Import and Export buttons open its menus' items.
 /// </summary>
 public partial class AppMenus : MenuItem
 {
@@ -17,6 +20,14 @@ public partial class AppMenus : MenuItem
     public AppMenus()
     {
         InitializeComponent();
+    }
+
+    /// <summary>The menus' keys are written with Ctrl: on a Mac, they show Cmd.</summary>
+    internal static void ShowPlatformKeys(IEnumerable<MenuItem> menus)
+    {
+        if (CommandKey.Modifier == KeyModifiers.Control) return;
+        foreach (var item in menus.SelectMany(m => m.GetLogicalDescendants().Prepend(m)).OfType<MenuItem>())
+            if (item.InputGesture is { } written) item.InputGesture = CommandKey.OnPlatform(written);
     }
 
     // The menu-bar set's items live in the window's Menu, not under this

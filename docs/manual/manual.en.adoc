@@ -57,9 +57,15 @@ A closed block can be moved (`Ctrl+Shift+↑` and `Ctrl+Shift+↓`), duplicated 
 
 Text on the page is selected with the mouse as in a word processor, across paragraphs and table cells. Links to web pages and mail addresses open in your browser or mail program.
 
-=== The formatting toolbar
+=== The toolbar
 
-In Split and WYSIWYG, the toolbar writes the file's syntax for you: bold, italic, code, links, headings, lists, quotes, code blocks, images, tables and, in AsciiDoc, notes. Each tool applies to the selection or inserts at the caret. The same tools are in the right-click menu.
+The toolbar under the tabs holds what you reach for most. From the left: New Document, Open Document (the arrow beside it lists the recent files) and Save; Undo and Redo; Style and Import, which open those menus, then Export as PDF and, under its arrow, the Export menu.
+
+In Split and WYSIWYG, the formatting tools follow and write the file's syntax for you: bold, italic, code, links, headings, lists, quotes, code blocks, images, tables and, in AsciiDoc, notes. Each tool applies to the selection or inserts at the caret. The same tools are in the right-click menu.
+
+At the right end, beside the views, are the view's switches, lit when on: Show Title & TOC and Page Preview wherever there is a preview, Fit Width with Page Preview, Sync Scrolling in Split, and Toggle Outline.
+
+When the window is too narrow for every tool, the last ones fold into » at the end of the row, whose menu holds them.
 
 === Tables
 

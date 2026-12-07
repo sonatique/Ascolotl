@@ -243,8 +243,7 @@
                     </Panel>
                 </Grid>
 
-                <!-- Toolbar: the view switch at the right end, in every view; the
-                     formatting tools, for the split and WYSIWYG views. -->
+                <!-- Toolbar: the tools (Toolbar.cs), then the view switch at the right end. -->
                 <Border DockPanel.Dock="Top"
                         IsVisible="{Binding !HasNoDocuments}"
                         Height="27"
@@ -279,11 +278,11 @@
                                 CommandParameter="{x:Static models:EditorMode.Source}"
                                 Content="{x:Static res:Strings.ModeSource}" />
                     </StackPanel>
-                    <views:FormatToolbar x:Name="FormatBar"
-                                         IsVisible="{Binding IsFormattingShown}"
-                                         Markdown="{Binding SelectedDocument.IsMarkdown, FallbackValue=False}"
-                                         EditOpen="{Binding InPlaceEditOpen}"
-                                         AutomationProperties.Name="{x:Static res:Strings.FormattingToolbar}" />
+                    <views:Toolbar x:Name="Tools"
+                                   FormattingShown="{Binding IsFormattingShown}"
+                                   Markdown="{Binding SelectedDocument.IsMarkdown, FallbackValue=False}"
+                                   EditOpen="{Binding InPlaceEditOpen}"
+                                   AutomationProperties.Name="{x:Static res:Strings.Toolbar}" />
                     </DockPanel>
                 </Border>
 

@@ -516,7 +516,8 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="FormatQuote" xml:space="preserve"><value>Quote</value></data>
   <data name="FormatImage" xml:space="preserve"><value>Image</value></data>
   <data name="FormatInsertMenu" xml:space="preserve"><value>Insert</value></data>
-  <data name="FormattingToolbar" xml:space="preserve"><value>Formatting</value></data>
+  <data name="Toolbar" xml:space="preserve"><value>Toolbar</value></data>
+  <data name="ToolbarMore" xml:space="preserve"><value>More tools</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Cut</value></data>
   <data name="MenuCopy" xml:space="preserve"><value>Copy</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Paste</value></data>
