@@ -18,6 +18,14 @@ no Ruby and no Java.
 
 ![WYSIWYG view: edit the rendered page](docs/screenshots/wysiwyg.png)
 
+## User manual
+
+The [user manual](docs/manual/manual.en.adoc) shows how to write, preview, style,
+export and import, from a first document to your own PDF style. It is also in
+[French](docs/manual/manual.fr.adoc), [German](docs/manual/manual.de.adoc),
+[Italian](docs/manual/manual.it.adoc) and [Spanish](docs/manual/manual.es.adoc),
+and inside the app under Help → User Manual, in the interface's language.
+
 ## Features
 
 - **AsciiDoc and Markdown:** open, edit, preview and export `.adoc` and `.md`
@@ -86,7 +94,7 @@ no Ruby and no Java.
 - **Tabs and session restore:** reopen a closed tab, and come back to the tab
   you were on, each tab in its view and where it was scrolled. Unsaved work is
   recovered after a crash.
-- **Light, dark or system theme**, with zoom for each pane and word wrap for the source.
+- **Light, dark or system theme**, with zoom for each tab and word wrap for the source.
 - **English, French, German, Italian or Spanish** interface, following the system language by
   default (View → Language).
 
@@ -253,6 +261,7 @@ then publishes one self-contained, trimmed executable per runtime to
 | `src/Ascolotl.Infrastructure` | Settings, session, crash-recovery storage and the log |
 | `src/Ascolotl.Export` | PDF, HTML, EPUB, DocBook and website export; Word, Markdown, HTML and PDF import |
 | `tests/Ascolotl.Tests.Unit` | Unit tests |
+| `docs/manual` | The user manual, one file per interface language; the app carries it |
 | `example-documents/` | Sample AsciiDoc files for manual testing |
 
 Ascolotl is built on [Avalonia](https://avaloniaui.net/),

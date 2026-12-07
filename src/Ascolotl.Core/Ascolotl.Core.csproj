@@ -20,6 +20,9 @@
     <!-- Hunspell dictionaries from LibreOffice, inside the assembly: the single-file app
          carries them compressed. Their licenses are in the README files beside them. -->
     <EmbeddedResource Include="Dictionaries\*.aff;Dictionaries\*.dic" LogicalName="Dictionaries.%(Filename)%(Extension)" />
+    <!-- The user manual in each interface language, opened from Help > User Manual
+         (Services/UserManual.cs). WithCulture: kept in this assembly, not a satellite one. -->
+    <EmbeddedResource Include="..\..\docs\manual\manual.*.adoc" LogicalName="%(Filename)%(Extension)" WithCulture="false" Link="Manual\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,4 +1,5 @@
 using Ascolotl.Core.Models;
+using Ascolotl.Core.Services;
 using Ascolotl.Core.ViewModels;
 using Ascolotl.Tests.Unit.Mocks;
 
@@ -470,6 +471,24 @@ public sealed class MainWindowViewModelTests : IDisposable
 
         await vm.OpenFileByPathAsync("/tmp/b.adoc"); // from inside the app: as before
         Assert.Equal(EditorMode.Wysiwyg, vm.SelectedDocument!.EditorMode);
+    }
+
+    [Fact]
+    public async Task UserManual_OpensInRead_FromTheCopyTheAppCarries()
+    {
+        var vm = CreateViewModel();
+        _fileService.ReadFileResult = UserManual.Text;
+
+        await vm.ShowUserManualCommand.ExecuteAsync(null);
+
+        Assert.Equal(UserManual.FilePath, vm.SelectedDocument!.FilePath);
+        Assert.Equal(EditorMode.Read, vm.SelectedDocument.EditorMode);
+        Assert.Equal(UserManual.Text, File.ReadAllText(UserManual.FilePath));
+
+        var manual = vm.SelectedDocument;
+        vm.NewDocumentCommand.Execute(null);
+        await vm.ShowUserManualCommand.ExecuteAsync(null);
+        Assert.Same(manual, vm.SelectedDocument); // its tab comes back, not a second one
     }
 
     [Fact]

@@ -297,6 +297,8 @@
         </MenuItem>
     </MenuItem>
     <MenuItem Header="{x:Static res:Strings.Help}">
+        <MenuItem Header="{x:Static res:Strings.MenuUserManual}"
+                  Command="{Binding ShowUserManualCommand}" />
         <MenuItem Header="{x:Static res:Strings.MenuCommandPalette}"
                   Command="{Binding ToggleCommandPaletteCommand}"
                   InputGesture="Ctrl+Shift+P" />

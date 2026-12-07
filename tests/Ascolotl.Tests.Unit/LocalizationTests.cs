@@ -127,6 +127,53 @@ public sealed partial class LocalizationTests
         Assert.Empty(clashes);
     }
 
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void UserManual_IsTheRepositoryCopy_InTheInterfaceLanguage(string code)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(code);
+        try
+        {
+            Assert.Equal(code, UserManual.Language);
+            Assert.Equal(File.ReadAllText(Path.Combine(Src, "..", "docs", "manual", $"manual.{code}.adoc")), UserManual.Text);
+            Assert.Equal(Strings.UserManualTitle + ".adoc", Path.GetFileName(UserManual.FilePath));
+            Assert.Empty(DocumentParser.Parse(UserManual.Text, markdown: false, basePath: null).Diagnostics); // it opens with no problem to show
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Translations))]
+    public void UserManual_Translation_HasTheEnglishChapters(string code)
+    {
+        var english = UserManual.Read("en");
+        var translated = UserManual.Read(code);
+        Assert.NotEqual(english, translated);
+        Assert.Equal(Headings().Matches(english).Select(m => m.Value), Headings().Matches(translated).Select(m => m.Value));
+    }
+
+    /// <summary>A menu path in the manual, *File → Open*, names the menus as they read in its language.</summary>
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void UserManual_MenuPaths_UseTheInterfaceLabels(string code)
+    {
+        var labels = Read(code == "en" ? "Strings.resx" : $"Strings.{code}.resx").Values
+            .Select(v => v.Replace("_", "").TrimEnd('.', '…')) // no access key, no "..."
+            .ToHashSet();
+        var unknown = MenuPath().Matches(UserManual.Read(code))
+            .SelectMany(m => m.Groups[1].Value.Split(" → "))
+            .Where(segment => !labels.Contains(segment))
+            .ToList();
+        Assert.Empty(unknown);
+    }
+
+    [GeneratedRegex(@"^=+ ", RegexOptions.Multiline)] private static partial Regex Headings();
+    [GeneratedRegex(@"\*([^*\n]+ → [^*\n]+)\*")] private static partial Regex MenuPath();
+
     private static HashSet<string> Placeholders(string text) => [.. NumberedPlaceholder().Matches(text).Select(m => m.Value)];
 
     private static bool HasAccessKey(string text) => AccessKey().IsMatch(text);

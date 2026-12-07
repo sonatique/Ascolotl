@@ -536,6 +536,8 @@ Questo file esiste ma non è stato possibile leggerlo. Forse è bloccato da un a
   <data name="MenuCommandPalette" xml:space="preserve"><value>_Tavolozza dei comandi</value></data>
   <data name="MenuSyntaxReference" xml:space="preserve"><value>_Guida alla sintassi</value></data>
   <data name="MenuKeyboardShortcuts" xml:space="preserve"><value>S_corciatoie da tastiera</value></data>
+  <data name="MenuUserManual" xml:space="preserve"><value>_Manuale utente</value></data>
+  <data name="UserManualTitle" xml:space="preserve"><value>Manuale utente</value></data>
   <data name="AboutLicenseNotice" xml:space="preserve"><value>Software libero con licenza GNU GPL v3, senza garanzia.</value></data>
   <data name="CheckSpelling" xml:space="preserve"><value>Controlla l’ortografia</value></data>
   <data name="DiagramsMenu" xml:space="preserve"><value>_Visualizza diagrammi</value></data>

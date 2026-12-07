@@ -1,0 +1,325 @@
+= Ascolotl Benutzerhandbuch
+:toc:
+:toclevels: 2
+:lang: de
+:toc-title: Inhalt
+
+Ascolotl ist ein Editor für AsciiDoc- und Markdown-Dokumente. Sie schreiben auf der einen Seite und sehen die fertige Seite auf der anderen, oder Sie arbeiten direkt auf der Seite. Ist das Dokument fertig, exportieren Sie es als PDF, HTML, EPUB oder DocBook. Alles geschieht auf Ihrem Computer.
+
+Dieses Handbuch zeigt, wie Sie mit Ascolotl arbeiten, vom ersten Dokument bis zu Ihrem eigenen PDF-Stil.
+
+== Erste Schritte
+
+=== Dokumente und Tabs
+
+*Datei → Neu* (`Ctrl+N`) beginnt ein leeres AsciiDoc-Dokument in einem eigenen Tab. *Datei → Öffnen* (`Ctrl+O`) öffnet `.adoc`- und `.md`-Dateien; eine bereits geöffnete Datei kommt nach vorn, statt ein zweites Mal aufzugehen. *Datei → Zuletzt geöffnet* behält die letzten zwanzig.
+
+`Ctrl+Tab` und `Ctrl+Shift+Tab` wechseln zwischen den Tabs, `Ctrl+W` schließt einen und `Ctrl+Shift+T` holt den zuletzt geschlossenen zurück. Beim nächsten Start kommen Ihre Tabs wieder, jeder in seiner Ansicht und an der Stelle, an der Sie waren.
+
+Die Menüs liegen hinter der Schaltfläche ☰. Wenn Sie eine Menüleiste vorziehen, schalten Sie *Ansicht → Hamburger-Menü* aus.
+
+=== Die vier Ansichten
+
+Der Umschalter am rechten Ende der Symbolleiste, oder `Ctrl+1` bis `Ctrl+4`, wählt, wie Sie das Dokument sehen:
+
+Lesen (`Ctrl+1`):: Die Seite zum Lesen, ohne alles andere: keine Bearbeitungsrahmen und keine Rechtschreibmarkierungen. Dateien, die Sie aus dem Explorer oder von der Befehlszeile öffnen, beginnen hier.
+WYSIWYG (`Ctrl+2`):: Die gesetzte Seite, die Sie Block für Block bearbeiten. Dateien, die Sie in der App öffnen, beginnen hier.
+Geteilt (`Ctrl+3`):: Links der Quelltext, rechts die Live-Seite.
+Quelltext (`Ctrl+4`):: Nur der Quelltext.
+
+Jeder Tab behält seine eigene Ansicht. In jeder Ansicht ist der Quelltext das Dokument: Die Seite wird daraus gezeichnet, und nichts wird anderswo aufbewahrt.
+
+=== Die Gliederung und Projektordner
+
+Die Gliederung rechts listet die Abschnitte des Dokuments; ein Klick führt Sie dorthin. *Ansicht → Gliederung anzeigen* (`Ctrl+Shift+L`) blendet sie ein oder aus, und Sie können ihren Rand ziehen, um sie breiter zu machen.
+
+*Datei → Ordner öffnen* (`Ctrl+Shift+O`) zeigt einen Ordner als Dateibaum in derselben Seitenleiste, sodass ein Buch oder eine Dokumentation aus vielen Dateien nur einen Klick entfernt ist. Der Baum zeigt die Dokumente (`.adoc`, `.asciidoc`, `.md`, `.markdown`) und die Ordner, die sie enthalten. Doppelklicken Sie auf eine Datei oder drücken Sie `Enter`, um sie zu öffnen. Der Baum beobachtet die Festplatte nicht: Nachdem Sie Dateien hinzugefügt haben, führen Sie Ordner aktualisieren aus der Befehlspalette aus. *Datei → Ordner schließen* legt den Ordner weg; Ihre Tabs bleiben offen. Beim nächsten Start öffnet sich der Ordner wieder.
+
+`F6` bewegt die Tastatur zwischen Quelltext, Seite und Seitenleiste (`Shift+F6` rückwärts).
+
+== Schreiben
+
+=== Der Quelltext
+
+In den Ansichten Geteilt und Quelltext tippen Sie AsciiDoc oder Markdown. Die Farben folgen dem Format jeder Datei. Beim Tippen hilft Ascolotl, wo es kann:
+
+* Listen, Zitate und Codeblöcke werden mit `Enter` fortgesetzt oder geschlossen.
+* `Ctrl+Space` (oder `Tab`) vervollständigt in AsciiDoc Makros, Attribute und Blockvorlagen; in Markdown Linkziele (Dateien, Überschriften, Referenzbezeichnungen), Sprachen von Codeblöcken und Blockanfänge.
+* `Ctrl+B`, `Ctrl+I`, `Ctrl+Shift+C` und `Ctrl+K` machen die Auswahl fett, kursiv, zu Code oder zu einem Link.
+* `Ctrl+Shift+1` bis `Ctrl+Shift+6` machen die Zeile zu einer Überschrift dieser Ebene, `Ctrl+Shift+0` wieder zu einem Absatz.
+
+=== Auf der Seite bearbeiten
+
+In WYSIWYG, und auf der Seite in der Ansicht Geteilt, hat immer ein Block die Tastatur. `↑` und `↓` wechseln zwischen den Blöcken; `Enter` oder ein Klick öffnet einen, sodass Sie seinen Quelltext an Ort und Stelle bearbeiten. `Ctrl+Enter` übernimmt die Änderung, `Esc` verwirft sie. Ist ein Block offen, übernimmt eine Pfeiltaste, die darin nicht weiterkommt, die Änderung und öffnet den nächsten Block.
+
+In einem offenen Absatz teilt `Enter` ihn an der Einfügemarke in zwei, und `Backspace` an seinem Anfang verbindet ihn mit dem vorigen. Unter dem letzten Block beginnt `↓` einen neuen Absatz.
+
+Ein geschlossener Block lässt sich verschieben (`Ctrl+Shift+↑` und `Ctrl+Shift+↓`), duplizieren (`Ctrl+Alt+D`), löschen (`Delete`) oder in eine Überschrift, Liste, ein Zitat oder einen Codeblock umwandeln (`Ctrl+/`). `Shift+F10` oder ein Rechtsklick öffnet das Menü des Blocks. `Ctrl+C` kopiert einen Block als Quelltext für Editoren und formatiert für Word, Outlook, Teams oder einen GitHub-Kommentar.
+
+Text auf der Seite wählen Sie mit der Maus aus wie in einer Textverarbeitung, über Absätze und Tabellenzellen hinweg. Links zu Webseiten und Mailadressen öffnen sich in Ihrem Browser oder Mailprogramm.
+
+=== Die Formatierungsleiste
+
+In den Ansichten Geteilt und WYSIWYG schreibt die Symbolleiste die Syntax der Datei für Sie: fett, kursiv, Code, Links, Überschriften, Listen, Zitate, Codeblöcke, Bilder, Tabellen und, in AsciiDoc, Hinweise. Jedes Werkzeug wirkt auf die Auswahl oder fügt an der Einfügemarke ein. Dieselben Werkzeuge stehen im Kontextmenü.
+
+=== Tabellen
+
+Fügen Sie eine Tabelle über die Symbolleiste ein. Dann fügen Sie Zeilen und Spalten hinzu oder löschen sie, über die Symbolleiste oder einen Rechtsklick, im Quelltext, auf der Seite oder während Sie eine Zelle bearbeiten. Der Rechtsklick verschiebt auch Zeilen und Spalten und sortiert die Zeilen nach einer Spalte. AsciiDoc-Zellen lassen sich verbinden und teilen; Markdown-Tabellen bleiben beim Tippen ausgerichtet.
+
+In einer Zelle gehen `Tab` und `Shift+Tab` zur nächsten und vorigen Zelle, und `Ctrl+Enter` übernimmt die Zelle und fügt darunter eine Zeile an.
+
+=== Bilder
+
+Fügen Sie ein Bild (einen Screenshot, ein aus einem anderen Programm kopiertes Bild) in ein gespeichertes Dokument ein: Ascolotl speichert es als PNG neben dem Dokument, in dessen `:imagesdir:` oder in `images/`, und fügt es ein.
+
+Geben Sie jedem Bild eine kurze Beschreibung, wie in `image::umsatz.png[Umsatz pro Monat]`. Screenreader lesen sie vor, und ein barrierefreies PDF braucht sie.
+
+=== Einbindungen
+
+Ein AsciiDoc-Dokument kann andere Dateien einbinden, wie in `include::kapitel-1.adoc[]`. Der Pfad ist relativ zur einbindenden Datei, und Einbindungen können zehn Ebenen tief verschachtelt sein. Die Seite und jeder Export zeigen den eingebundenen Text.
+
+Ascolotl liest eingebundene Dateien nur aus dem Ordner, der in der Seitenleiste offen ist, sonst aus dem Git-Repository des Dokuments, sonst aus dem eigenen Ordner des Dokuments. Alles außerhalb, und jede Datei auf einem Netzwerk- oder Gerätepfad, bleibt draußen und wird als Problem gemeldet. Blöcke aus einer Einbindung lassen sich nicht an Ort und Stelle bearbeiten: Öffnen Sie dazu die eingebundene Datei. Markdown hat keine Einbindungen.
+
+=== Formeln
+
+Formeln werden auf Ihrem Computer gesetzt, auf der Seite und in jedem Export: `+stem:[…]+`, `+latexmath:[…]+` und `+asciimath:[…]+` im Text und `[stem]`-Blöcke in AsciiDoc; `$…$` im Text und `$$`-Blöcke in Markdown.
+
+=== Diagramme
+
+Diagrammblöcke (`[graphviz]`, `[plantuml]`, `[mermaid]`…) bleiben Code, bis Sie unter *Ansicht → Diagramme* wählen, wie sie gezeichnet werden:
+
+*Ansicht → Diagramme → Aus*:: Die Voreinstellung. Diagramme bleiben Code, und nichts verlässt Ihren Computer.
+*Ansicht → Diagramme → Lokale Programme (Graphviz, PlantUML, Mermaid)*:: Ascolotl startet die Programme auf Ihrem Computer: `dot` für `[graphviz]` und `[dot]`, `plantuml` für `[plantuml]`, `mmdc` für `[mermaid]`. Sie müssen im `PATH` liegen. Ein Diagramm, dessen Programm fehlt, bleibt Code.
+*Ansicht → Diagramme → Kroki-Webdienst*:: Der Quelltext jedes Diagramms wird an https://kroki.io gesendet, das alle Arten zeichnet, die es kennt. Für Ihren eigenen Kroki-Server schließen Sie Ascolotl und tragen `"krokiServer"` in `settings.json` ein (siehe <<where-ascolotl-keeps-things>>).
+
+Die Seite zeigt zuerst den Code und einen Moment später die Zeichnung. Zeichnungen bleiben auf Ihrem Computer und werden wiederverwendet, solange sich das Diagramm nicht ändert.
+
+=== Rechtschreibung
+
+*Ansicht → Rechtschreibung prüfen* unterstreicht falsch geschriebene Wörter im Quelltext und auf der Seite, einen Moment nach dem Tippen. Ein Rechtsklick darauf bietet Vorschläge, *Zum Wörterbuch hinzufügen* oder *Ignorieren*. Code, Adressen, Attribute und Auszeichnungen bleiben unberührt.
+
+Die Sprache ist das Attribut `:lang:` des Dokuments (in Markdown `lang:` im Front Matter), sonst die der Oberfläche. Wörterbücher für Englisch (USA und Großbritannien), Französisch, Deutsch, Italienisch und Spanisch sind dabei. Für eine andere Sprache siehe <<dictionaries>>.
+
+=== Sich zurechtfinden
+
+Die Befehlspalette (`Ctrl+Shift+P`) erreicht jeden Befehl über seinen Namen: Tippen Sie ein paar Buchstaben, dann `Enter`. `F1` öffnet die Syntaxreferenz für das Format der Datei, jedes Element mit einem Beispiel; in den Ansichten Quelltext und Geteilt fügt `Enter` das gewählte an der Einfügemarke ein. `Ctrl+F` sucht Text auf der Seite.
+
+Die Statusleiste zählt die Fehler und Warnungen des Dokuments. `F8` und `Shift+F8` springen zur nächsten und vorigen Meldung und zeigen ihren Text in der Statusleiste.
+
+== Vorschau
+
+=== Was die Seite zeigt
+
+Die Seite zeigt das Dokument so, wie es aussehen wird: Bilder, Checklisten, Zitate, hervorgehobenen Text, Formeln, Diagramme. Ein Klick darauf springt zu dieser Stelle im Quelltext. In der Ansicht Geteilt scrollen Quelltext und Seite gemeinsam, solange *Ansicht → Synchrones Scrollen* eingeschaltet ist.
+
+*Ansicht → Titel und Inhaltsverzeichnis anzeigen* zeigt den Titel des Dokuments (mit einem Stil, der eine hat, seine Titelseite) und ein Inhaltsverzeichnis über dem Text. Das ändert nur, was Sie sehen: Ein Export hat ein Inhaltsverzeichnis, wenn das Dokument `:toc:` setzt.
+
+=== Seitenvorschau
+
+*Ansicht → Seitenvorschau* zeigt das Dokument als die Seiten des exportierten PDFs, gezeichnet mit dem aktiven Stil: sein Seitenformat und seine Ränder, die Titelseite, das Inhaltsverzeichnis mit Seitenzahlen, die Kopf- und Fußzeilen. *Ansicht → An Breite anpassen* passt die Seite ans Fenster an. In der Seitenvorschau lassen sich Blöcke nicht bearbeiten; schalten Sie sie zum Schreiben aus.
+
+=== Zoom und Designs
+
+*Ansicht → Vergrößern* (`Ctrl` und `+`), *Ansicht → Verkleinern* (`Ctrl` und `-`) und *Ansicht → Zoom zurücksetzen* (`Ctrl+0`) ändern die Textgröße von 50 bis 300 %, ebenso `Ctrl` mit dem Mausrad. Jeder Tab behält seinen eigenen Zoom, für Quelltext und Seite zusammen. *Ansicht → Zeilenumbruch im Editor* bricht lange Quelltextzeilen um.
+
+*Ansicht → Design: hell*, *Ansicht → Design: dunkel* und *Ansicht → Design: System* geben ein helles oder dunkles Fenster oder eines, das Ihrem System folgt. Auf der dunklen Seite werden auch die Farben dunkel, und Bilder, die für Papier gezeichnet sind (schwarze Linien auf transparentem Grund), behalten einen hellen Grund und bleiben so sichtbar. Die Seitenvorschau bleibt auf weißem Papier.
+
+== Stile
+
+Ein Stil gibt Ihren Dokumenten ihr Aussehen: Schriften, Farben, Größen, Seitenformat und Ränder, Titelseite, Kopf- und Fußzeilen. Ascolotl liest die Theme-Dateien von asciidoctor-pdf, dem PDF-Konverter von Asciidoctor, sodass ein Stil für beide dient.
+
+=== Einen Stil wählen
+
+*Stil → Stil laden* wählt eine Theme-Datei (`.yml`). Von da an gestaltet sie die Seite, die Seitenvorschau und jeden PDF-, HTML- und EPUB-Export, in jedem Dokument. Die erste Zeile des Menüs Stil nennt den aktiven Stil. *Stil → Integrierten Stil verwenden* kehrt zum eigenen Aussehen von Ascolotl zurück.
+
+Ascolotl merkt sich, wo die Datei liegt; eine Kopie behält es nicht. Bearbeiten Sie das Theme in einem beliebigen Editor, und die nächste Darstellung zeigt die Änderung. Fehlt die Datei beim nächsten Start, wird das integrierte Aussehen verwendet.
+
+=== Einen Stil schreiben
+
+Ein Theme ist eine YAML-Datei. Beginnen Sie mit dem Standard-Theme von asciidoctor-pdf und ändern Sie nur, was Sie brauchen:
+
+[source,yaml]
+----
+extends: default
+page:
+  size: A4
+  margin: [2cm, 2.5cm, 2cm, 2.5cm]
+base:
+  font-color: #333333
+  font-size: 11
+heading:
+  font-color: #1f4e79
+link:
+  font-color: #1f6feb
+footer:
+  height: 1.5cm
+  recto:
+    right:
+      content: '{page-number} / {page-count}'
+  verso:
+    left:
+      content: '{page-number} / {page-count}'
+----
+
+Der https://docs.asciidoctor.org/pdf-converter/latest/theme/[Theming-Leitfaden von asciidoctor-pdf] (auf Englisch) beschreibt jeden Schlüssel.
+
+Ohne Stil hat ein PDF A4-Seiten mit Rändern von einem Zoll und keine Kopf-, Fußzeilen oder Seitenzahlen.
+
+=== Schriften und Bilder eines Stils
+
+Ein Theme kann eigene Schriften nennen. Ascolotl sucht sie in dieser Reihenfolge:
+
+. in den Ordnern des Attributs `:pdf-fontsdir:` des Dokuments, relativ zum Dokument und getrennt durch `;` oder `,`;
+. im Ordner der Theme-Datei;
+. im Schriftenordner Ihres Systems.
+
+Werden die Schriften nicht gefunden, gelten Farben und Layout des Themes trotzdem, mit den integrierten Schriften. Seite, HTML und EPUB nennen Schriften nur nach ihrer Familie; sie zeigen eine Schrift also nur, wenn sie auf dem anzeigenden Computer installiert ist.
+
+Bilder eines Themes, etwa Logo oder Hintergrund einer Titelseite, werden relativ zum Ordner der Theme-Datei gesucht.
+
+=== Was die Seite von einem Stil übernimmt
+
+Die Seite übernimmt die Schriften des Stils, die Farben und Größen von Text, Überschriften, Links, Tabellen und Codeblöcken sowie Seitenbreite und seitliche Ränder, damit die Zeilen umbrechen wie im PDF. Kopfzeilen, Fußzeilen und Seitenumbrüche gehören zum PDF: Sie sehen sie in der Seitenvorschau.
+
+Die Seite zeigt die Titelseite des Stils, wenn *Ansicht → Titel und Inhaltsverzeichnis anzeigen* eingeschaltet ist, das Theme eine Titelseite festlegt und das Dokument einen Titel hat und `:title-page:` oder `:doctype: book` setzt.
+
+=== Ein Stil für ein einzelnes Dokument
+
+Ein Dokument kann in seinem Kopf einen eigenen Stil nennen:
+
+[source,asciidoc]
+----
+= Jahresbericht
+:pdf-theme: bericht
+:pdf-themesdir: stile
+----
+
+`bericht` bedeutet die Datei `bericht-theme.yml`; ein Wert, der auf `.yml` endet, ist selbst der Dateiname. Ascolotl sucht sie in `:pdf-themesdir:` (relativ zum Dokument), sonst im Ordner des Dokuments. `default` oder `base` verlangt das integrierte Aussehen.
+
+Der eigene Stil des Dokuments hat Vorrang vor dem geladenen, sogar bei einem Export mit anderem Stil. Wird seine Datei nicht gefunden, bricht der Export mit einer Meldung ab, und die Seite fällt auf das integrierte Aussehen zurück. Ein Theme auf einem Netzwerk- oder Gerätepfad wird nicht verwendet.
+
+=== HTML, EPUB und DocBook
+
+HTML und EPUB übernehmen Schriften, Farben und Größen des Stils. Seitenformat, Ränder, Titelseite, Kopf- und Fußzeilen gelten nur für PDF. DocBook wird nie gestaltet: Es ist für andere Werkzeuge gedacht.
+
+== Exportieren
+
+=== PDF
+
+*Exportieren → PDF* (`Ctrl+E`) speichert das Dokument als PDF; *Exportieren → PDF (Querformat)* dreht die Seiten für breite Tabellen. Ein Export nimmt den Text im Tab, wie er gerade ist, ungespeicherte Änderungen eingeschlossen.
+
+Das PDF hat ein Inhaltsverzeichnis, wenn das Dokument `:toc:` setzt. Bilder werden aus dem Ordner des Dokuments und seinem `:imagesdir:` geladen. Ist das PDF in einem anderen Programm geöffnet, kann Ascolotl es nicht ersetzen: Schließen Sie es dort und exportieren Sie erneut.
+
+=== Der Titel des PDFs
+
+Ein PDF speichert einen Titel in seinen Dokumenteigenschaften, den Betrachter in ihrer Titelleiste zeigen. *Exportieren → PDF-Titel* wählt ihn:
+
+*Exportieren → PDF-Titel → Vollständiger Titel*:: Der ganze Titel des Dokuments.
+*Exportieren → PDF-Titel → Bis zum ersten Doppelpunkt*:: Der Titel bis zu seinem ersten Doppelpunkt, sodass „Jahresbericht: Ergebnisse 2026“ zu „Jahresbericht“ wird. Die Voreinstellung.
+*Exportieren → PDF-Titel → Vor jedem PDF-Export bearbeiten*:: Ascolotl fragt bei jedem PDF-Export nach dem Titel.
+
+Titelseite und Kopfzeilen behalten den vollständigen Titel.
+
+=== Barrierefreies PDF
+
+Ist *Exportieren → Barrierefreies PDF (PDF/UA)* eingeschaltet, ist jedes PDF eine getaggte PDF/UA-1-Datei, der Screenreader folgen können. Alle Schriften sind eingebettet, die Datei ist daher größer. Setzen Sie die Sprache des Dokuments mit `:lang:` und geben Sie jedem Bild eine Beschreibung; nach dem Export zählt die Statusleiste die Bilder ohne Beschreibung.
+
+=== HTML, EPUB und DocBook
+
+*Exportieren → HTML* schreibt eine Webseite. Ihre Bilder bleiben eigene Dateien, verlinkt über ihren Pfad: Halten Sie sie neben der Seite, oder setzen Sie `:data-uri:` im Dokument, um sie in die Seite aufzunehmen. *Exportieren → EPUB* schreibt ein E-Book, das seine Bilder enthält. *Exportieren → DocBook* schreibt DocBook-XML für andere Publikationswerkzeuge, mit den gezeichneten Diagrammen in einem Ordner daneben.
+
+=== Ein anderer Stil für einen Export
+
+*Exportieren → Mit anderem Stil* exportiert eine einzelne PDF-, Querformat-PDF-, HTML- oder EPUB-Datei mit einem Theme, das Sie nur dafür wählen. Der geladene Stil bleibt für alles andere aktiv.
+
+=== Exportprofile
+
+Ein Profil speichert einen Export, den Sie wiederholen. *Exportieren → Profile verwalten* legt sie an: Geben Sie jedem einen Namen, ein Format, ein Theme (Asciidoctor, Schlicht oder GitHub) und einen Ausgabeordner, oder keinen, um neben das Dokument zu schreiben. Änderungen werden sofort übernommen.
+
+Profile erscheinen oben im Menü Exportieren. Ein Klick exportiert sofort, ohne Dialog, und ersetzt die Datei vom letzten Mal. Bei PDF hat ein geladener Stil oder der eigene Stil des Dokuments Vorrang vor dem Theme des Profils.
+
+=== Eine Website
+
+Ist ein Ordner in der Seitenleiste offen, macht *Exportieren → Website* aus jedem seiner Dokumente eine Webseite, in einem Ausgabeordner Ihrer Wahl:
+
+* Unterordner bleiben erhalten, und jedes Dokument wird zu einer Seite gleichen Namens.
+* Links zwischen Dokumenten werden zu Links zwischen den Seiten.
+* Andere Dateien, etwa Bilder, werden mitkopiert.
+* Eine `index.html` listet die Seiten, es sei denn, der Ordner hat eine eigene `index.adoc` oder `index.md`.
+
+Die Website liest die Dateien von der Festplatte: Speichern Sie Ihre Änderungen also zuerst. Ihre Seiten haben das schlichte Asciidoctor-Aussehen; Ihr Stil gilt dort nicht.
+
+== Importieren
+
+Das Menü Importieren wandelt andere Formate in AsciiDoc um:
+
+*Importieren → Word-Dokument*:: Eine `.docx`-Datei, mit ihren Bildern.
+*Importieren → Markdown*:: Eine Markdown-Datei. `title`, `date` und `version` aus ihrem Front Matter werden zu Titel, Datum und Version des Dokuments.
+*Importieren → HTML*:: Eine als Datei gespeicherte Webseite.
+*Importieren → PDF*:: Überschriften, Text, Tabellen und Hinweise eines PDFs. Das Layout wird angenähert.
+*Importieren → Nur-Text*:: Eine Textdatei. Leerzeilen trennen Absätze; Zeilen, die mit einem Strich, einem Sternchen oder einem Aufzählungszeichen beginnen, werden zu Listen, und Zeilen, die mit `1.` oder `1)` beginnen, zu nummerierten Listen.
+
+Das Ergebnis öffnet sich als neuer, ungespeicherter AsciiDoc-Tab, benannt nach der Quelldatei; die Quelldatei wird nie verändert. Die Statusleiste sagt, wie viel vom Dokument übernommen wurde.
+
+Bilder aus einem importierten Dokument warten beiseite, bis Sie speichern. Das erste Speichern kopiert sie neben das neue Dokument, ohne dort vorhandene Dateien zu ersetzen. Schließen Sie den Tab ohne zu speichern, werden sie gelöscht.
+
+== Markdown
+
+Eine Datei ist Markdown, wenn ihr Name auf `.md` oder `.markdown` endet. Ein neues Dokument ist AsciiDoc; speichern Sie es als `.md`, wird es zu Markdown.
+
+Markdown-Dateien öffnen, zeigen und exportieren sich wie AsciiDoc-Dateien, Stile eingeschlossen. Ascolotl folgt CommonMark mit den Erweiterungen von GitHub: Tabellen, Aufgabenlisten, Durchstreichen, automatische Links und Fußnoten. Das Front Matter kann Titel, Autor, Datum, Version und Rechtschreibsprache (`lang:`) festlegen.
+
+Symbolleiste, Menüs und `F1` folgen dem Format: In Markdown schreiben sie Markdown. Einiges gibt es nur in AsciiDoc, Markdown-Dateien bieten es daher nicht an: Hinweise, verbundene Tabellenzellen und Einbindungen.
+
+== Ihre Arbeit und Ihre Einstellungen
+
+=== Nichts geht verloren
+
+Alle 30 Sekunden legt Ascolotl eine Kopie jedes Tabs mit ungespeicherten Änderungen beiseite, neue Dokumente eingeschlossen. Nach einem Absturz oder Stromausfall bietet der nächste Start an, sie wiederherzustellen. Wiederhergestellte Tabs tragen den Vermerk `[Wiederhergestellt]` und sind noch ungespeichert; hat sich die Datei auf der Festplatte inzwischen geändert, warnt Ascolotl Sie, bevor es sie überschreibt.
+
+=== Sprache der Oberfläche
+
+*Ansicht → Sprache* wählt Englisch, Französisch, Deutsch, Italienisch oder Spanisch oder folgt Ihrem System. Starten Sie Ascolotl neu, um die neue Sprache zu sehen.
+
+[[where-ascolotl-keeps-things]]
+=== Wo Ascolotl seine Dateien ablegt
+
+Einstellungen und Arbeitsdateien liegen in einem Ordner:
+
+* Windows: `%APPDATA%\Ascolotl`
+* macOS und Linux: `~/.config/Ascolotl`
+
+Er enthält `settings.json` (Ihre Einstellungen, bei jeder Änderung gespeichert), `session.json` (die offenen Tabs), `recovery` (Kopien ungespeicherter Arbeit), `logs` (sieben Tage aufbewahrt), `dictionaries` und `words.txt`. Um `settings.json` von Hand zu bearbeiten, schließen Sie Ascolotl zuerst: Es schreibt die Datei bei jeder Änderung einer Einstellung neu.
+
+[[dictionaries]]
+=== Wörterbücher
+
+Um eine andere Sprache zu prüfen, legen Sie ihr Hunspell-Wörterbuch, eine `.aff`- und eine `.dic`-Datei mit gleichem Namen (zum Beispiel `pt_BR.aff` und `pt_BR.dic`), in den Ordner `dictionaries` und starten Ascolotl neu. Ein Wörterbuch dort hat Vorrang vor dem mitgelieferten.
+
+Wörter, die Sie hinzufügen, kommen in `words.txt`, eines pro Zeile, für alle Sprachen. *Ignorieren* gilt, bis Sie Ascolotl schließen.
+
+=== Datenschutz
+
+Ascolotl sendet nichts irgendwohin, es sei denn, Sie wählen den Kroki-Webdienst für Diagramme. Links öffnen sich in Ihrem eigenen Browser.
+
+== Hilfe und Tasten
+
+Das Menü Hilfe enthält dieses Handbuch, die Befehlspalette, die Syntaxreferenz und *Hilfe → Tastenkürzel*, das jede Taste auflistet. *Hilfe → Problem oder Vorschlag melden* öffnet die Seite des Projekts auf GitHub, wo Fragen und Ideen willkommen sind.
+
+Die Tasten, die Sie am häufigsten brauchen:
+
+[cols="3,2"]
+|===
+| Aktion | Tasten
+
+| Neu / Öffnen / Speichern | `Ctrl+N` / `Ctrl+O` / `Ctrl+S`
+| Lesen / WYSIWYG / Geteilt / Quelltext | `Ctrl+1` / `Ctrl+2` / `Ctrl+3` / `Ctrl+4`
+| Als PDF exportieren | `Ctrl+E`
+| Befehlspalette | `Ctrl+Shift+P`
+| Syntaxreferenz | `F1`
+| Änderung auf der Seite übernehmen / verwerfen | `Ctrl+Enter` / `Esc`
+| Gliederung ein- oder ausblenden | `Ctrl+Shift+L`
+| Nächstes / voriges Problem | `F8` / `Shift+F8`
+|===
+
+Auf dem Mac steht `Cmd` für `Ctrl`, außer in `Ctrl+Tab` und `Ctrl+Space`.

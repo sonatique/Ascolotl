@@ -536,6 +536,8 @@ Diese Datei existiert, konnte aber nicht gelesen werden. Vielleicht ist sie durc
   <data name="MenuCommandPalette" xml:space="preserve"><value>_Befehlspalette</value></data>
   <data name="MenuSyntaxReference" xml:space="preserve"><value>_Syntaxreferenz</value></data>
   <data name="MenuKeyboardShortcuts" xml:space="preserve"><value>_Tastenkürzel</value></data>
+  <data name="MenuUserManual" xml:space="preserve"><value>Benutzer_handbuch</value></data>
+  <data name="UserManualTitle" xml:space="preserve"><value>Benutzerhandbuch</value></data>
   <data name="AboutLicenseNotice" xml:space="preserve"><value>Freie Software unter der GNU GPL v3, ohne Gewährleistung.</value></data>
   <data name="CheckSpelling" xml:space="preserve"><value>Rechtschreibung prüfen</value></data>
   <data name="DiagramsMenu" xml:space="preserve"><value>Diagra_mme</value></data>

@@ -221,6 +221,25 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ShowKeyboardShortcuts() => KeyboardShortcutsRequested?.Invoke();
 
+    /// <summary>Opens the user manual in Read, or brings its tab to the front.</summary>
+    [RelayCommand]
+    private async Task ShowUserManualAsync()
+    {
+        if (!Documents.Any(d => FilePaths.Same(d.FilePath, UserManual.FilePath)))
+        {
+            try
+            {
+                UserManual.Write();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                StatusText = string.Format(Strings.StatusCouldNotOpen, Path.GetFileName(UserManual.FilePath));
+                return;
+            }
+        }
+        await OpenFileByPathAsync(UserManual.FilePath, EditorMode.Read);
+    }
+
     public event Action? RecentFilesChanged;
     public event Action<int>? NavigateToLineRequested;
 
@@ -1796,6 +1815,7 @@ public partial class MainWindowViewModel : ObservableObject
             new(Strings.CommandSwitchPane, "F6", Strings.CommandCategoryNavigation, () => SwitchPaneCommand.Execute(null)),
             new(Strings.NextProblem, "F8", Strings.CommandCategoryNavigation, () => NextProblemCommand.Execute(null)),
             new(Strings.PreviousProblem, "Shift+F8", Strings.CommandCategoryNavigation, () => PreviousProblemCommand.Execute(null)),
+            new(Strings.UserManualTitle, null, Strings.CommandCategoryHelp, () => ShowUserManualCommand.Execute(null)),
             new(Strings.CommandAsciiDocSyntaxReference, "F1", Strings.CommandCategoryHelp, () => ShowSyntaxReferenceCommand.Execute(null)),
             new(Strings.KeyboardShortcutsTitle, null, Strings.CommandCategoryHelp, () => ShowKeyboardShortcutsCommand.Execute(null)),
             new(Strings.CommandAbout, null, Strings.CommandCategoryHelp, () => ShowAboutCommand.Execute(null)),

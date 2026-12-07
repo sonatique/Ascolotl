@@ -536,6 +536,8 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="MenuCommandPalette" xml:space="preserve"><value>Paleta de _comandos</value></data>
   <data name="MenuSyntaxReference" xml:space="preserve"><value>Referencia de _sintaxis</value></data>
   <data name="MenuKeyboardShortcuts" xml:space="preserve"><value>Atajos de _teclado</value></data>
+  <data name="MenuUserManual" xml:space="preserve"><value>_Manual de usuario</value></data>
+  <data name="UserManualTitle" xml:space="preserve"><value>Manual de usuario</value></data>
   <data name="AboutLicenseNotice" xml:space="preserve"><value>Software libre bajo la GNU GPL v3, sin garantía.</value></data>
   <data name="CheckSpelling" xml:space="preserve"><value>Revisar la ortografía</value></data>
   <data name="DiagramsMenu" xml:space="preserve"><value>Dia_gramas</value></data>
