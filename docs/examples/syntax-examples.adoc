@@ -1,0 +1,205 @@
+= AsciiDoc Syntax Examples
+:toc:
+:toclevels: 1
+:experimental:
+:stem: latexmath
+:product: Ascolotl
+
+Each section below shows one kind of AsciiDoc construct.
+Read the source on the left and the page on the right: they scroll together.
+Change anything you like to see what it does.
+Your changes are forgotten when you close this tab; *File → Save As* keeps a copy.
+
+// A line that starts with two slashes is a comment: it never reaches the page.
+
+== Paragraphs and line breaks
+
+A paragraph is lines of text with a blank line before and after.
+Lines that follow each other join into one paragraph,
+however the source breaks them.
+
+A plus sign at the end of a line +
+keeps the line break on the page.
+
+== Text formatting
+
+This is *bold*, this is _italic_, and this is `monospace`.
+They combine: *_bold italic_*, and `*bold code*`.
+
+Inside a word, double the marks: **B**old, __i__talic, ``m``ono.
+
+This is #highlighted#, H~2~O has a subscript, and E = mc^2^ a superscript.
+
+Press kbd:[Ctrl+S] to save, or click btn:[OK].
+
+== Headings
+
+A heading starts with equal signs, one more than its level.
+The document title above has one; this section has two.
+
+=== A level 2 section
+
+==== A level 3 section
+
+Sections nest by their number of equal signs.
+
+== Lists
+
+* An item of an unordered list
+* Another item
+** A nested item
+*** Deeper still
+
+. The first step
+. The second step
+.. A sub-step
+. The third step
+
+* [x] A task that is done
+* [ ] A task still to do
+
+CPU:: The processor.
+RAM:: The memory.
+Disk:: The storage.
+
+. A list item can hold more than one paragraph.
++
+A plus sign on a line of its own attaches this paragraph to the item.
+. The list goes on.
+
+== Links and cross references
+
+A web address becomes a link by itself: https://asciidoc.org.
+Give it your own text: https://docs.asciidoctor.org[the AsciiDoc documentation].
+A mail address becomes a link too: someone@example.com.
+
+[[a-target]]
+This paragraph has the id `a-target`.
+Elsewhere, <<a-target,this link>> goes to it, and <<tables>> goes to the section on tables, under its title.
+
+== Images
+
+.A block image, with a title
+image::syntax-examples.png[A sun over hills and water,240]
+
+The text in brackets describes the picture for those who can't see it; the number sets its width.
+The path is relative to the document's folder, or to `:imagesdir:` when the header sets it.
+
+== Admonitions
+
+NOTE: A note, for information worth knowing.
+
+TIP: A tip, for a better way to do something.
+
+IMPORTANT: Something not to miss.
+
+WARNING: A warning, for what could go wrong.
+
+CAUTION: A caution, for what could do damage.
+
+[NOTE]
+====
+An admonition can hold several paragraphs.
+
+* and lists,
+* in a delimited block.
+====
+
+== Code
+
+Inline code goes between backticks: `git status`.
+
+A source block names its language for highlighting:
+
+[source,csharp]
+----
+public static int Add(int a, int b)
+{
+    return a + b;
+}
+----
+
+ A line indented by one space is literal text:
+ it keeps its spaces    and its line breaks.
+
+....
+A literal block, between four dots,
+does the same for longer text.
+....
+
+== Quotes and other blocks
+
+[quote, William Shakespeare, Hamlet]
+____
+Brevity is the soul of wit.
+____
+
+[verse, A haiku]
+____
+Blank line, then a block:
+the source stays plain and simple,
+the page takes its shape.
+____
+
+.An example block
+====
+Four equal signs open and close an example block.
+====
+
+.A sidebar
+****
+Four asterisks open and close a sidebar, for text aside from the main flow.
+****
+
+[[tables]]
+== Tables
+
+.A table with a header row
+[cols="2,1,1",options="header"]
+|===
+| Fruit | Colour | Price
+
+| Apple | Red | 1.20
+| Banana | Yellow | 0.50
+| Grape | Green | 2.80
+|===
+
+== Footnotes
+
+A sentence can carry a footnote.footnote:[The footnote's text appears at the end of the document.]
+
+== Attributes
+
+The header defines the attribute `product`. The text then names {product} wherever the source refers to the attribute, in braces.
+
+== Math
+
+Inline math: stem:[\sqrt{a^2 + b^2}].
+
+[stem]
+++++
+\sum_{k=1}^{n} k = \frac{n(n+1)}{2}
+++++
+
+== Diagrams
+
+A diagram is drawn from its source once diagrams are switched on in the settings; until then it stays as code.
+
+[graphviz]
+----
+digraph {
+  Write -> Preview -> Export
+}
+----
+
+== Breaks
+
+Three apostrophes draw a line across the page:
+
+'''
+
+Three less-than signs start a new page in the PDF:
+
+<<<
+
+That's the tour. The syntax reference (kbd:[F1]) lists every construct, and inserts any of them at the caret.

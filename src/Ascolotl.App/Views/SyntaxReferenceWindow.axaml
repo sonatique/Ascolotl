@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Ascolotl.Core.ViewModels"
         xmlns:assist="using:Ascolotl.Core.Editing.Assist"
+        xmlns:res="using:Ascolotl.Core.Resources"
         x:Class="Ascolotl.App.Views.SyntaxReferenceWindow"
         x:DataType="vm:SyntaxReferenceViewModel"
         Title="{Binding Title}"
@@ -23,6 +24,12 @@
                        FontSize="12" FontWeight="Medium"
                        Foreground="{DynamicResource ForgeTextBrush}" />
         </Border>
+        <TextBlock DockPanel.Dock="Bottom"
+                   Text="{x:Static res:Strings.SyntaxReferenceInsertHint}"
+                   Margin="10,4,10,8"
+                   FontSize="11"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource ForgeTextMutedBrush}" />
         <TextBox Name="SyntaxReferenceFilter"
                  DockPanel.Dock="Top"
                  Watermark="{Binding Watermark}"

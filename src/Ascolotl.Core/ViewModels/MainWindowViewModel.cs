@@ -223,21 +223,32 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Opens the user manual in Read, or brings its tab to the front.</summary>
     [RelayCommand]
-    private async Task ShowUserManualAsync()
+    private Task ShowUserManualAsync() => OpenShippedAsync(UserManual.FilePath, UserManual.Write, EditorMode.Read);
+
+    /// <summary>Opens the AsciiDoc syntax examples in Split, the source beside its page.</summary>
+    [RelayCommand]
+    private Task ShowAsciiDocExamplesAsync() => OpenShippedAsync(SyntaxExamples.FilePath(false), () => SyntaxExamples.Write(false), EditorMode.Split);
+
+    /// <summary>Opens the Markdown syntax examples in Split.</summary>
+    [RelayCommand]
+    private Task ShowMarkdownExamplesAsync() => OpenShippedAsync(SyntaxExamples.FilePath(true), () => SyntaxExamples.Write(true), EditorMode.Split);
+
+    /// <summary>Writes one of the app's own documents afresh, unless its tab is open, then opens it.</summary>
+    private async Task OpenShippedAsync(string path, Action write, EditorMode mode)
     {
-        if (!Documents.Any(d => FilePaths.Same(d.FilePath, UserManual.FilePath)))
+        if (!Documents.Any(d => FilePaths.Same(d.FilePath, path)))
         {
             try
             {
-                UserManual.Write();
+                write();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                StatusText = string.Format(Strings.StatusCouldNotOpen, Path.GetFileName(UserManual.FilePath));
+                StatusText = string.Format(Strings.StatusCouldNotOpen, Path.GetFileName(path));
                 return;
             }
         }
-        await OpenFileByPathAsync(UserManual.FilePath, EditorMode.Read);
+        await OpenFileByPathAsync(path, mode);
     }
 
     public event Action? RecentFilesChanged;
@@ -929,8 +940,8 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private async Task SaveDocumentAsync()
     {
-        if (SelectedDocument is not { } doc)
-            return;
+        if (SelectedDocument is not { } doc || doc.IsShipped)
+            return; // the app's own documents are never saved: changes to them are play, Save As keeps a copy
 
         // Check for external file modification
         if (doc.FilePath is not null && await CheckFileConflictAsync(doc))
@@ -1684,8 +1695,8 @@ public partial class MainWindowViewModel : ObservableObject
 
             var basePath = doc.BaseDirectory;
 
-            // The manual keeps its table of contents: it is how the reader finds a chapter.
-            var withToc = ShowTitleAndToc || FilePaths.Same(doc.FilePath, UserManual.FilePath);
+            // The manual and the examples keep their table of contents: it is how the reader finds a chapter.
+            var withToc = ShowTitleAndToc || doc.IsShipped;
             var result = await _renderService.RenderAsync(source, basePath, doc.IsMarkdown, withToc, ct, ProjectFolderPath);
 
             if (ct.IsCancellationRequested || doc != SelectedDocument)
@@ -1819,6 +1830,8 @@ public partial class MainWindowViewModel : ObservableObject
             new(Strings.PreviousProblem, "Shift+F8", Strings.CommandCategoryNavigation, () => PreviousProblemCommand.Execute(null)),
             new(Strings.UserManualTitle, null, Strings.CommandCategoryHelp, () => ShowUserManualCommand.Execute(null)),
             new(Strings.CommandAsciiDocSyntaxReference, "F1", Strings.CommandCategoryHelp, () => ShowSyntaxReferenceCommand.Execute(null)),
+            new(Strings.AsciiDocSyntaxExamplesTitle, null, Strings.CommandCategoryHelp, () => ShowAsciiDocExamplesCommand.Execute(null)),
+            new(Strings.MarkdownSyntaxExamplesTitle, null, Strings.CommandCategoryHelp, () => ShowMarkdownExamplesCommand.Execute(null)),
             new(Strings.KeyboardShortcutsTitle, null, Strings.CommandCategoryHelp, () => ShowKeyboardShortcutsCommand.Execute(null)),
             new(Strings.CommandAbout, null, Strings.CommandCategoryHelp, () => ShowAboutCommand.Execute(null)),
         ];

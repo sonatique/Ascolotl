@@ -109,7 +109,7 @@ La lingua è l'attributo `:lang:` del documento (in Markdown, `lang:` nel front 
 
 === Orientarsi
 
-La tavolozza dei comandi (`Ctrl+Shift+P`) raggiunge ogni comando per nome: digita qualche lettera, poi `Enter`. `F1` apre la guida alla sintassi del formato del file, ogni costrutto con un esempio; nelle viste Sorgente e Divisa, `Enter` inserisce quello scelto al cursore. `Ctrl+F` cerca testo sulla pagina.
+La tavolozza dei comandi (`Ctrl+Shift+P`) raggiunge ogni comando per nome: digita qualche lettera, poi `Enter`. `F1` apre la guida alla sintassi del formato del file, ogni costrutto con un esempio; nelle viste Sorgente e Divisa, `Enter` o un doppio clic inserisce quello scelto al cursore. `Ctrl+F` cerca testo sulla pagina.
 
 La barra di stato conta gli errori e gli avvisi del documento. `F8` e `Shift+F8` vanno al successivo e al precedente, e ne mostrano il messaggio nella barra di stato.
 
@@ -311,7 +311,7 @@ Ascolotl non invia nulla da nessuna parte, a meno che tu non scelga il servizio 
 
 == Aiuto e tasti
 
-Il menu Aiuto contiene questo manuale, la tavolozza dei comandi, la guida alla sintassi e *Aiuto → Scorciatoie da tastiera*, che elenca ogni tasto. *Aiuto → Segnala un problema o un suggerimento* apre la pagina del progetto su GitHub, dove domande e idee sono benvenute.
+Il menu Aiuto contiene questo manuale, la guida alla sintassi, gli esempi di sintassi, *Aiuto → Scorciatoie da tastiera*, che elenca ogni tasto, e la tavolozza dei comandi. *Aiuto → Esempi di sintassi AsciiDoc* e *Aiuto → Esempi di sintassi Markdown* aprono un documento che mostra i costrutti comuni del formato, nella vista Divisa: il sorgente accanto alla pagina che produce. Modificali liberamente per fare delle prove. Come questo manuale, dimenticano le tue modifiche quando li chiudi, senza chiedere; *File → Salva con nome* ne tiene una copia. *Aiuto → Segnala un problema o un suggerimento* apre la pagina del progetto su GitHub, dove domande e idee sono benvenute.
 
 I tasti che usi più spesso:
 

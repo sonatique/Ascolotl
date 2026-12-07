@@ -491,6 +491,62 @@ public sealed class MainWindowViewModelTests : IDisposable
         Assert.Same(manual, vm.SelectedDocument); // its tab comes back, not a second one
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SyntaxExamples_OpenInSplit_WithTheirPicture(bool markdown)
+    {
+        var vm = CreateViewModel();
+        _fileService.ReadFileResult = SyntaxExamples.Text(markdown);
+
+        await (markdown ? vm.ShowMarkdownExamplesCommand : vm.ShowAsciiDocExamplesCommand).ExecuteAsync(null);
+
+        Assert.Equal(SyntaxExamples.FilePath(markdown), vm.SelectedDocument!.FilePath);
+        Assert.Equal(EditorMode.Split, vm.SelectedDocument.EditorMode);
+        Assert.Equal(markdown, vm.SelectedDocument.IsMarkdown);
+        Assert.True(File.Exists(Path.Combine(Path.GetDirectoryName(SyntaxExamples.FilePath(markdown))!, "syntax-examples.png")));
+    }
+
+    [Fact]
+    public async Task ShippedDocuments_ChangedFreely_AreNeverSavedNorAskedAbout()
+    {
+        var vm = CreateViewModel();
+        _fileService.ReadFileResult = UserManual.Text;
+        await vm.ShowUserManualCommand.ExecuteAsync(null);
+        var manual = vm.SelectedDocument!;
+
+        manual.SourceText += "\nPlaying.";
+        Assert.False(manual.IsDirty); // no star on the tab
+        await vm.SaveDocumentCommand.ExecuteAsync(null);
+        Assert.Equal(0, _fileService.SaveFileCalled);
+        Assert.Equal(UserManual.Text, File.ReadAllText(UserManual.FilePath));
+
+        Assert.True(await vm.HandleAppClosingAsync()); // quits without asking
+        await vm.CloseTabCommand.ExecuteAsync(null);
+        Assert.Equal(0, _dialogService.ShowSaveConfirmationCalled);
+        Assert.DoesNotContain(manual, vm.Documents);
+
+        vm.NewDocumentCommand.Execute(null);
+        vm.SelectedDocument!.SourceText = "Mine.";
+        Assert.True(vm.SelectedDocument.IsDirty); // the user's own documents as before
+    }
+
+    [Fact]
+    public async Task ShippedDocument_SavedAsACopyBesideIt_IsTheUsersOwn()
+    {
+        var vm = CreateViewModel();
+        _fileService.ReadFileResult = SyntaxExamples.Text(false);
+        await vm.ShowAsciiDocExamplesCommand.ExecuteAsync(null);
+        var examples = vm.SelectedDocument!;
+
+        // Save As offers the document's own folder: a copy there must keep its changes.
+        _fileService.SaveFileAsResult = Path.Combine(Path.GetDirectoryName(SyntaxExamples.FilePath(false))!, "My notes.adoc");
+        await vm.SaveDocumentAsCommand.ExecuteAsync(null);
+        Assert.False(examples.IsShipped);
+        examples.SourceText += "\nMore.";
+        Assert.True(examples.IsDirty);
+    }
+
     [Fact]
     public async Task UserManual_KeepsItsTableOfContents_WithShowTitleAndTocOff()
     {

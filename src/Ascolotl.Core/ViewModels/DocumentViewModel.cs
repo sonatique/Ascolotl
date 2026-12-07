@@ -2,6 +2,7 @@ using AdocNet.Ast;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Ascolotl.Core.Models;
 using Ascolotl.Core.Resources;
+using Ascolotl.Core.Services;
 
 namespace Ascolotl.Core.ViewModels;
 
@@ -85,6 +86,9 @@ public partial class DocumentViewModel : ObservableObject
     /// <summary>Markdown rather than AsciiDoc: follows the file's extension, so
     /// saving as .md switches it. Untitled documents are AsciiDoc.</summary>
     public bool IsMarkdown => MarkdownFile.Is(FilePath);
+
+    /// <summary>The manual or a syntax example: free to play with, its changes dropped on closing, never saved.</summary>
+    public bool IsShipped => UserManual.IsShipped(FilePath);
 
     /// <summary>
     /// Private folder holding an unsaved import's images. Relative image paths
@@ -285,6 +289,11 @@ public partial class DocumentViewModel : ObservableObject
 
     partial void OnIsDirtyChanged(bool value)
     {
+        if (value && IsShipped)
+        {
+            IsDirty = false; // nothing to save, to ask about on closing, nor to recover
+            return;
+        }
         OnPropertyChanged(nameof(TabTitle));
         OnPropertyChanged(nameof(State));
     }
@@ -295,6 +304,7 @@ public partial class DocumentViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(State));
         OnPropertyChanged(nameof(IsMarkdown));
+        OnPropertyChanged(nameof(IsShipped));
     }
 
     partial void OnZoomLevelChanged(int value) => OnPropertyChanged(nameof(FontSize));

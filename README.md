@@ -30,6 +30,11 @@ export and import, from a first document to your own PDF style. It is also in
 [Italian](docs/manual/manual.it.adoc) and [Spanish](docs/manual/manual.es.adoc),
 and inside the app under Help → User Manual, in the interface's language.
 
+To learn the syntax by example, Help → AsciiDoc Syntax Examples and Help →
+Markdown Syntax Examples open [a document](docs/examples/syntax-examples.adoc) of
+each format's common constructs ([Markdown](docs/examples/syntax-examples.md)),
+its source beside the page.
+
 ## Features
 
 - **AsciiDoc and Markdown:** open, edit, preview and export `.adoc` and `.md`

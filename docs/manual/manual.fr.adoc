@@ -109,7 +109,7 @@ La langue est celle de l'attribut `:lang:` du document (en Markdown, `lang:` dan
 
 === S'y retrouver
 
-La palette de commandes (`Ctrl+Shift+P`) donne accès à chaque commande par son nom : tapez quelques lettres, puis `Enter`. `F1` ouvre l'aide-mémoire de la syntaxe du format du fichier, chaque construction avec un exemple ; en vue Source et Partagé, `Enter` insère celle choisie au curseur. `Ctrl+F` cherche du texte sur la page.
+La palette de commandes (`Ctrl+Shift+P`) donne accès à chaque commande par son nom : tapez quelques lettres, puis `Enter`. `F1` ouvre l'aide-mémoire de la syntaxe du format du fichier, chaque construction avec un exemple ; en vue Source et Partagé, `Enter` ou un double-clic insère celle choisie au curseur. `Ctrl+F` cherche du texte sur la page.
 
 La barre d'état compte les erreurs et avertissements du document. `F8` et `Shift+F8` vont au suivant et au précédent, et affichent son message dans la barre d'état.
 
@@ -311,7 +311,7 @@ Ascolotl n'envoie rien nulle part, sauf si vous choisissez le service web Kroki 
 
 == Aide et raccourcis
 
-Le menu Aide contient ce manuel, la palette de commandes, l'aide-mémoire de la syntaxe et *Aide → Raccourcis clavier*, qui liste chaque raccourci. *Aide → Signaler un problème ou une suggestion* ouvre la page du projet sur GitHub, où questions et idées sont les bienvenues.
+Le menu Aide contient ce manuel, l'aide-mémoire de la syntaxe, les exemples de syntaxe, *Aide → Raccourcis clavier*, qui liste chaque raccourci, et la palette de commandes. *Aide → Exemples de syntaxe AsciiDoc* et *Aide → Exemples de syntaxe Markdown* ouvrent un document qui montre les constructions courantes du format, en vue Partagé : la source à côté de la page qu'elle donne. Modifiez-les librement pour essayer. Comme ce manuel, ils oublient vos modifications à leur fermeture, sans rien demander ; *Fichier → Enregistrer sous* en garde une copie. *Aide → Signaler un problème ou une suggestion* ouvre la page du projet sur GitHub, où questions et idées sont les bienvenues.
 
 Les raccourcis les plus utiles :
 

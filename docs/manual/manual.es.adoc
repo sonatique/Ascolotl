@@ -109,7 +109,7 @@ El idioma es el atributo `:lang:` del documento (en Markdown, `lang:` en el fron
 
 === Orientarse
 
-La paleta de comandos (`Ctrl+Shift+P`) llega a cada comando por su nombre: escriba unas letras y pulse `Enter`. `F1` abre la referencia de sintaxis del formato del archivo, cada construcción con un ejemplo; en las vistas Código y Dividido, `Enter` inserta la elegida en el cursor. `Ctrl+F` busca texto en la página.
+La paleta de comandos (`Ctrl+Shift+P`) llega a cada comando por su nombre: escriba unas letras y pulse `Enter`. `F1` abre la referencia de sintaxis del formato del archivo, cada construcción con un ejemplo; en las vistas Código y Dividido, `Enter` o un doble clic inserta la elegida en el cursor. `Ctrl+F` busca texto en la página.
 
 La barra de estado cuenta los errores y advertencias del documento. `F8` y `Shift+F8` van al siguiente y al anterior, y muestran su mensaje en la barra de estado.
 
@@ -311,7 +311,7 @@ Ascolotl no envía nada a ninguna parte, salvo que elija el servicio web Kroki p
 
 == Ayuda y teclas
 
-El menú Ayuda contiene este manual, la paleta de comandos, la referencia de sintaxis y *Ayuda → Atajos de teclado*, que lista cada tecla. *Ayuda → Informar de un problema o sugerencia* abre la página del proyecto en GitHub, donde las preguntas y las ideas son bienvenidas.
+El menú Ayuda contiene este manual, la referencia de sintaxis, los ejemplos de sintaxis, *Ayuda → Atajos de teclado*, que lista cada tecla, y la paleta de comandos. *Ayuda → Ejemplos de sintaxis AsciiDoc* y *Ayuda → Ejemplos de sintaxis Markdown* abren un documento que muestra las construcciones habituales del formato, en la vista Dividido: el código junto a la página que produce. Modifíquelos libremente para probar. Como este manual, olvidan sus cambios al cerrarlos, sin preguntar; *Archivo → Guardar como* guarda una copia. *Ayuda → Informar de un problema o sugerencia* abre la página del proyecto en GitHub, donde las preguntas y las ideas son bienvenidas.
 
 Las teclas que más usará:
 

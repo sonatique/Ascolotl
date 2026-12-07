@@ -23,6 +23,7 @@
     <!-- The user manual in each interface language, opened from Help > User Manual
          (Services/UserManual.cs). WithCulture: kept in this assembly, not a satellite one. -->
     <EmbeddedResource Include="..\..\docs\manual\manual.*.adoc" LogicalName="%(Filename)%(Extension)" WithCulture="false" Link="Manual\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\docs\examples\syntax-examples.*" LogicalName="%(Filename)%(Extension)" WithCulture="false" Link="Manual\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

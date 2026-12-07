@@ -150,6 +150,22 @@ public sealed partial class LocalizationTests
     }
 
     [Theory]
+    [InlineData(false, "syntax-examples.adoc")]
+    [InlineData(true, "syntax-examples.md")]
+    public void SyntaxExamples_AreTheRepositoryCopies_AndOpenWithNoProblem(bool markdown, string file)
+    {
+        var text = SyntaxExamples.Text(markdown);
+        Assert.Equal(File.ReadAllText(Path.Combine(Src, "..", "docs", "examples", file)), text);
+        var parsed = DocumentParser.Parse(text, markdown, basePath: null);
+        Assert.Empty(parsed.Diagnostics);
+        if (!markdown) Assert.NotNull(WithId(parsed.Document, "tables")); // the examples' link to the tables lands
+    }
+
+    private static AdocNet.Ast.BlockNode? WithId(AdocNet.Ast.AstNode node, string id) => node is AdocNet.Ast.BlockNode { Id: var own } block && own == id
+        ? block
+        : node.Children.Select(child => WithId(child, id)).FirstOrDefault(found => found is not null);
+
+    [Theory]
     [MemberData(nameof(Translations))]
     public void UserManual_Translation_HasTheEnglishChapters(string code)
     {

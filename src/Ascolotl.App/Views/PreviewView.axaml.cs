@@ -1069,7 +1069,7 @@ public partial class PreviewView : UserControl
                 return;
             }
 
-            var frame = new PreviewFrame(doc, doc.BaseDirectory, _avaloniaRenderer.Theme, style, _mainVm?.ShowTitleAndToc ?? true,
+            var frame = new PreviewFrame(doc, doc.BaseDirectory, _avaloniaRenderer.Theme, style, (_mainVm?.ShowTitleAndToc ?? true) || doc.IsShipped,
                 HeaderKey(doc.RenderedDocument),
                 _mainVm?.PreviewFitWidth == true ? Math.Round(PreviewScroll.Viewport.Width) : 0);
             if (reuseBlocks && frame == shownFrame && TryReuseBlocks(layout))
@@ -1098,8 +1098,8 @@ public partial class PreviewView : UserControl
             // Gated on the "Show Title & TOC" toggle: AdocNet always populates
             // DocumentLayout.Title (it doesn't honour :notitle:), so we skip
             // emitting it here when the toggle is off. (The TOC itself is
-            // dropped upstream by omitting the toc parse attribute.)
-            var showTitleAndToc = _mainVm?.ShowTitleAndToc ?? true;
+            // dropped upstream by omitting the toc parse attribute.) The app's own documents always show theirs.
+            var showTitleAndToc = (_mainVm?.ShowTitleAndToc ?? true) || doc.IsShipped;
             // A styled document that asks for a title page gets the theme's
             // title sheet above the body, as the PDF prints it; otherwise the
             // title is one heading line, like the PDF without a title page.
@@ -1108,16 +1108,18 @@ public partial class PreviewView : UserControl
                 : null;
             if (titlePage is null && showTitleAndToc && !string.IsNullOrWhiteSpace(layout.Title))
             {
-                panel.Children.Add(new TextBlock
+                var title = new TextBlock
                 {
                     Text = TitlePageLayout.PlainTitle(layout.Title),
                     FontWeight = style is null ? FontWeight.Bold : FontWeight.Normal,
                     FontSize = _avaloniaRenderer.Theme.DocumentTitleFontSize,
                     TextWrapping = TextWrapping.Wrap,
                     Margin = new Thickness(0, 0, 0, style is null ? 12 : style.TitleMarginBottom * PreviewStyle.DipPerPoint),
-                    Foreground = _avaloniaRenderer.Theme.HeadingForeground(0),
                     FontFamily = _avaloniaRenderer.Theme.HeadingFont ?? FontFamily.Default,
-                });
+                };
+                // No heading colour: the page's text colour, as AdocNet's headings take; a null brush draws nothing.
+                if (_avaloniaRenderer.Theme.HeadingForeground(0) is { } colour) title.Foreground = colour;
+                panel.Children.Add(title);
             }
 
             foreach (var block in layout.Children)

@@ -300,14 +300,18 @@
     <MenuItem Header="{x:Static res:Strings.Help}">
         <MenuItem Header="{x:Static res:Strings.MenuUserManual}"
                   Command="{Binding ShowUserManualCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuCommandPalette}"
-                  Command="{Binding ToggleCommandPaletteCommand}"
-                  InputGesture="Ctrl+Shift+P" />
         <MenuItem Header="{x:Static res:Strings.MenuSyntaxReference}"
                   Command="{Binding ShowSyntaxReferenceCommand}"
                   InputGesture="F1" />
+        <MenuItem Header="{x:Static res:Strings.MenuAsciiDocSyntaxExamples}"
+                  Command="{Binding ShowAsciiDocExamplesCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuMarkdownSyntaxExamples}"
+                  Command="{Binding ShowMarkdownExamplesCommand}" />
         <MenuItem Header="{x:Static res:Strings.MenuKeyboardShortcuts}"
                   Command="{Binding ShowKeyboardShortcutsCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuCommandPalette}"
+                  Command="{Binding ToggleCommandPaletteCommand}"
+                  InputGesture="Ctrl+Shift+P" />
         <Separator />
         <MenuItem Header="{x:Static res:Strings.MenuReportIssue}"
                   Tag="{x:Static views:AppLinks.Issues}"

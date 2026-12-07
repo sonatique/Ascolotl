@@ -9,6 +9,7 @@
   <data name="AddAProfileToGetOne" xml:space="preserve"><value>Ajoutez un profil pour exporter en un clic depuis le menu Exporter.</value></data>
   <data name="AddProfile" xml:space="preserve"><value>Ajouter un profil</value></data>
   <data name="AllOpenDocuments" xml:space="preserve"><value>Tous les documents ouverts</value></data>
+  <data name="AsciiDocSyntaxExamplesTitle" xml:space="preserve"><value>Exemples de syntaxe AsciiDoc</value></data>
   <data name="Ascolotl" xml:space="preserve"><value>Ascolotl</value></data>
   <data name="AscolotlExportProfiles" xml:space="preserve"><value>Ascolotl — Profils d'export</value></data>
   <data name="AscolotlFileChanged" xml:space="preserve"><value>Ascolotl — Fichier modifié</value></data>
@@ -339,7 +340,9 @@
   <data name="MainMenuName" xml:space="preserve"><value>Menu principal</value></data>
   <data name="ManageProfiles" xml:space="preserve"><value>_Gérer les profils...</value></data>
   <data name="Markdown" xml:space="preserve"><value>_Markdown...</value></data>
+  <data name="MarkdownSyntaxExamplesTitle" xml:space="preserve"><value>Exemples de syntaxe Markdown</value></data>
   <data name="Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="MenuAsciiDocSyntaxExamples" xml:space="preserve"><value>_Exemples de syntaxe AsciiDoc</value></data>
   <data name="MenuColumn" xml:space="preserve"><value>Colonne</value></data>
   <data name="MenuDeleteBlock" xml:space="preserve"><value>Supprimer le bloc</value></data>
   <data name="MenuDeleteColumn" xml:space="preserve"><value>Supprimer la colonne</value></data>
@@ -354,6 +357,7 @@
   <data name="MenuInsertBelow" xml:space="preserve"><value>Insérer en dessous</value></data>
   <data name="MenuInsertLeft" xml:space="preserve"><value>Insérer à gauche</value></data>
   <data name="MenuInsertRight" xml:space="preserve"><value>Insérer à droite</value></data>
+  <data name="MenuMarkdownSyntaxExamples" xml:space="preserve"><value>E_xemples de syntaxe Markdown</value></data>
   <data name="MenuMerge" xml:space="preserve"><value>Fusionner</value></data>
   <data name="MenuMergeDown" xml:space="preserve"><value>Fusionner vers le bas</value></data>
   <data name="MenuMergeRight" xml:space="preserve"><value>Fusionner vers la droite</value></data>
@@ -477,6 +481,7 @@ Ce fichier existe mais n'a pas pu être lu. Il est peut-être verrouillé par un
   <data name="StyleCurrent" xml:space="preserve"><value>Actuel : {0}</value></data>
   <data name="StylesHTMLAndPDFOutputConsistently" xml:space="preserve"><value>Met en forme le HTML et le PDF de façon cohérente</value></data>
   <data name="SyncScrolling" xml:space="preserve"><value>_Défilement synchronisé</value></data>
+  <data name="SyntaxReferenceInsertHint" xml:space="preserve"><value>Un double-clic ou Entrée insère l'exemple au curseur, en mode source ou partagé.</value></data>
   <data name="TabNotSavedYet" xml:space="preserve"><value>Pas encore enregistré</value></data>
   <data name="TabRecovered" xml:space="preserve"><value>[Récupéré] {0}</value></data>
   <data name="Theme" xml:space="preserve"><value>Thème</value></data>

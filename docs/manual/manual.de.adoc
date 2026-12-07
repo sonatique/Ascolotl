@@ -109,7 +109,7 @@ Die Sprache ist das Attribut `:lang:` des Dokuments (in Markdown `lang:` im Fron
 
 === Sich zurechtfinden
 
-Die Befehlspalette (`Ctrl+Shift+P`) erreicht jeden Befehl über seinen Namen: Tippen Sie ein paar Buchstaben, dann `Enter`. `F1` öffnet die Syntaxreferenz für das Format der Datei, jedes Element mit einem Beispiel; in den Ansichten Quelltext und Geteilt fügt `Enter` das gewählte an der Einfügemarke ein. `Ctrl+F` sucht Text auf der Seite.
+Die Befehlspalette (`Ctrl+Shift+P`) erreicht jeden Befehl über seinen Namen: Tippen Sie ein paar Buchstaben, dann `Enter`. `F1` öffnet die Syntaxreferenz für das Format der Datei, jedes Element mit einem Beispiel; in den Ansichten Quelltext und Geteilt fügt `Enter` oder ein Doppelklick das gewählte an der Einfügemarke ein. `Ctrl+F` sucht Text auf der Seite.
 
 Die Statusleiste zählt die Fehler und Warnungen des Dokuments. `F8` und `Shift+F8` springen zur nächsten und vorigen Meldung und zeigen ihren Text in der Statusleiste.
 
@@ -311,7 +311,7 @@ Ascolotl sendet nichts irgendwohin, es sei denn, Sie wählen den Kroki-Webdienst
 
 == Hilfe und Tasten
 
-Das Menü Hilfe enthält dieses Handbuch, die Befehlspalette, die Syntaxreferenz und *Hilfe → Tastenkürzel*, das jede Taste auflistet. *Hilfe → Problem oder Vorschlag melden* öffnet die Seite des Projekts auf GitHub, wo Fragen und Ideen willkommen sind.
+Das Menü Hilfe enthält dieses Handbuch, die Syntaxreferenz, die Syntaxbeispiele, *Hilfe → Tastenkürzel*, das jede Taste auflistet, und die Befehlspalette. *Hilfe → AsciiDoc-Syntaxbeispiele* und *Hilfe → Markdown-Syntaxbeispiele* öffnen ein Dokument, das die gängigen Elemente des Formats zeigt, in der Ansicht Geteilt: der Quelltext neben der Seite, die er ergibt. Ändern Sie sie nach Belieben, um etwas auszuprobieren. Wie dieses Handbuch vergessen sie Ihre Änderungen beim Schließen, ohne zu fragen; *Datei → Speichern unter* behält eine Kopie. *Hilfe → Problem oder Vorschlag melden* öffnet die Seite des Projekts auf GitHub, wo Fragen und Ideen willkommen sind.
 
 Die Tasten, die Sie am häufigsten brauchen:
 

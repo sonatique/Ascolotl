@@ -108,7 +108,7 @@ The language is the document's `:lang:` attribute (in Markdown, `lang:` in the f
 
 === Finding your way
 
-The command palette (`Ctrl+Shift+P`) reaches every command by name: type a few letters, then `Enter`. `F1` opens the syntax reference for the file's format, every construct with an example; in Source and Split, `Enter` inserts the chosen one at the caret. `Ctrl+F` finds text on the page.
+The command palette (`Ctrl+Shift+P`) reaches every command by name: type a few letters, then `Enter`. `F1` opens the syntax reference for the file's format, every construct with an example; in Source and Split, `Enter` or a double-click inserts the chosen one at the caret. `Ctrl+F` finds text on the page.
 
 The status bar counts the document's errors and warnings. `F8` and `Shift+F8` go to the next and previous one, and show its message in the status bar.
 
@@ -310,7 +310,7 @@ Ascolotl sends nothing anywhere unless you choose the Kroki web service for diag
 
 == Help and keys
 
-The Help menu has this manual, the command palette, the syntax reference and *Help → Keyboard Shortcuts*, which lists every key. *Help → Report an Issue or Suggestion* opens the project's page on GitHub, where questions and ideas are welcome.
+The Help menu has this manual, the syntax reference, the syntax examples, *Help → Keyboard Shortcuts*, which lists every key, and the command palette. *Help → AsciiDoc Syntax Examples* and *Help → Markdown Syntax Examples* open a document that shows the format's common constructs, in Split: the source beside the page it makes. Change them freely to try things out. Like this manual, they forget your changes when you close them, without asking; *File → Save As* keeps a copy. *Help → Report an Issue or Suggestion* opens the project's page on GitHub, where questions and ideas are welcome.
 
 The keys you reach for most:
 
