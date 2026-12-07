@@ -319,14 +319,58 @@ public partial class PreviewView : UserControl
 
     private bool Reading => _mainVm?.EditorMode == EditorMode.Read;
 
-    /// <summary>Opens a web or mail link in the system's browser or mail program; any other link
-    /// (a file, another program's scheme, an anchor in the page) stays shut.</summary>
+    /// <summary>Opens a web or mail link in the system's browser or mail program, and goes to an
+    /// anchor in the page; any other link (a file, another program's scheme) stays shut.</summary>
     private void OpenLink(string url)
     {
+        if (url.StartsWith('#'))
+        {
+            GoToAnchor(url[1..]);
+            return;
+        }
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https" or "mailto")) return;
         if (LinkOpener is { } open) open(uri);
         else _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(uri);
     }
+
+    /// <summary>Scrolls the section or block with this id (a TOC line's, a cross reference's) to the top of the page.</summary>
+    private void GoToAnchor(string id)
+    {
+        if (_doc?.RenderedDocument is not { } document || Shown is not { } shown
+            || WithId(document, id) is not { Source.IsNone: false } target) return;
+        // Its first text on the page: inlines carry their source lines, in Page Preview too.
+        var line = target.Source.Start.Line;
+        var text = shown.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t =>
+            t.Inlines?.Select(AvaloniaRenderer.GetSourceRange).FirstOrDefault(r => !r.IsNone) is { IsNone: false } range
+            && CurrentRange(t, range).Start.Line >= line);
+        if (text?.TranslatePoint(default, PreviewScroll) is { } at)
+            PreviewScroll.Offset = new Vector(PreviewScroll.Offset.X, PreviewScroll.Offset.Y + at.Y);
+    }
+
+    private static BlockNode? WithId(AstNode node, string id) => node is BlockNode { Id: var own } block && own == id
+        ? block
+        : node.Children.Select(child => WithId(child, id)).FirstOrDefault(found => found is not null);
+
+    /// <summary>
+    /// The table of contents' lines as links to their sections, as in the HTML export: AdocNet lays them
+    /// out as plain text. The TOC's list is the one with no place in the source and a line per entry.
+    /// </summary>
+    internal static DocumentLayout LinkToc(DocumentLayout layout, AstNode document)
+    {
+        if (document.Children.OfType<TocNode>().FirstOrDefault() is not { Entries.Count: > 0 } toc) return layout;
+        var children = layout.Children.ToList();
+        var at = children.FindIndex(b => b is ListLayout { Source.IsNone: true } list && list.Items.Count == toc.Entries.Count);
+        if (at < 0) return layout;
+        children[at] = Linked((ListLayout)children[at], toc.Entries);
+        return new DocumentLayout(layout.Title, children);
+    }
+
+    private static ListLayout Linked(ListLayout list, IReadOnlyList<TocEntry> entries) => new(list.Ordered,
+    [
+        .. list.Items.Select((item, i) => new ListItemLayout(
+            string.IsNullOrEmpty(entries[i].Id) ? item.Inlines : [new LinkRun("#" + entries[i].Id, item.Inlines)],
+            [.. item.Blocks.Select(b => b is ListLayout sub && sub.Items.Count == entries[i].Children.Count ? Linked(sub, entries[i].Children) : b)])),
+    ]);
 
     /// <summary>Opens links instead of the system's launcher (tests).</summary>
     internal Action<Uri>? LinkOpener { get; set; }
@@ -1019,7 +1063,7 @@ public partial class PreviewView : UserControl
             // replaces the whole-document Render(layout) + positional pairing,
             // which drifted whenever a block emitted ≠1 visual and produced a
             // non-monotonic line map.
-            var layout = _layoutBuilder.Build(doc.RenderedDocument);
+            var layout = LinkToc(_layoutBuilder.Build(doc.RenderedDocument), doc.RenderedDocument);
 
             // The active style re-themes the renderer (shared, so set it on
             // every render: another document may carry its own :pdf-theme:).

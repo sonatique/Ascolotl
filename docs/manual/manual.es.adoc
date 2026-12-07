@@ -2,6 +2,7 @@
 :toc:
 :toclevels: 2
 :lang: es
+:pdf-theme: default
 :toc-title: Índice
 
 Ascolotl es un editor de documentos AsciiDoc y Markdown. Usted escribe en un lado y ve la página en el otro, o trabaja directamente sobre la página. Cuando el documento está listo, lo exporta a PDF, HTML, EPUB o DocBook. Todo ocurre en su ordenador.
@@ -96,7 +97,7 @@ Los bloques de diagrama (`[graphviz]`, `[plantuml]`, `[mermaid]`…) siguen sien
 
 *Ver → Diagramas → Desactivados*:: El valor predeterminado. Los diagramas siguen siendo código, y nada sale de su ordenador.
 *Ver → Diagramas → Herramientas locales (Graphviz, PlantUML, Mermaid)*:: Ascolotl ejecuta los programas instalados en su ordenador: `dot` para `[graphviz]` y `[dot]`, `plantuml` para `[plantuml]`, `mmdc` para `[mermaid]`. Deben estar en su `PATH`. Un diagrama cuyo programa falta sigue siendo código.
-*Ver → Diagramas → Servicio web Kroki*:: El código de cada diagrama se envía a https://kroki.io, que dibuja todos los tipos que conoce. Para usar su propio servidor Kroki, cierre Ascolotl y defina `"krokiServer"` en `settings.json` (vea <<where-ascolotl-keeps-things>>).
+*Ver → Diagramas → Servicio web Kroki*:: El código de cada diagrama se envía a https://kroki.io, que dibuja todos los tipos que conoce. Para usar su propio servidor Kroki, cierre Ascolotl y defina `"krokiServer"` en `settings.json` (vea <<where-ascolotl-keeps-things,Dónde guarda Ascolotl sus archivos>>).
 
 La página muestra primero el código y, un momento después, el dibujo. Los dibujos se guardan en su ordenador y se reutilizan mientras el diagrama no cambie.
 
@@ -104,7 +105,7 @@ La página muestra primero el código y, un momento después, el dibujo. Los dib
 
 *Ver → Revisar la ortografía* subraya las palabras mal escritas en el código y en la página, un momento después de escribir. Un clic derecho sobre una ofrece sugerencias, *Añadir al diccionario* o *Ignorar*. El código, las direcciones, los atributos y el marcado se dejan aparte.
 
-El idioma es el atributo `:lang:` del documento (en Markdown, `lang:` en el front matter); si no, el de la interfaz. La aplicación incluye diccionarios de inglés (EE. UU. y Reino Unido), francés, alemán, italiano y español. Para otro idioma, vea <<dictionaries>>.
+El idioma es el atributo `:lang:` del documento (en Markdown, `lang:` en el front matter); si no, el de la interfaz. La aplicación incluye diccionarios de inglés (EE. UU. y Reino Unido), francés, alemán, italiano y español. Para otro idioma, vea <<dictionaries,Diccionarios>>.
 
 === Orientarse
 

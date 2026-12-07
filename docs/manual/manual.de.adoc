@@ -2,6 +2,7 @@
 :toc:
 :toclevels: 2
 :lang: de
+:pdf-theme: default
 :toc-title: Inhalt
 
 Ascolotl ist ein Editor für AsciiDoc- und Markdown-Dokumente. Sie schreiben auf der einen Seite und sehen die fertige Seite auf der anderen, oder Sie arbeiten direkt auf der Seite. Ist das Dokument fertig, exportieren Sie es als PDF, HTML, EPUB oder DocBook. Alles geschieht auf Ihrem Computer.
@@ -96,7 +97,7 @@ Diagrammblöcke (`[graphviz]`, `[plantuml]`, `[mermaid]`…) bleiben Code, bis S
 
 *Ansicht → Diagramme → Aus*:: Die Voreinstellung. Diagramme bleiben Code, und nichts verlässt Ihren Computer.
 *Ansicht → Diagramme → Lokale Programme (Graphviz, PlantUML, Mermaid)*:: Ascolotl startet die Programme auf Ihrem Computer: `dot` für `[graphviz]` und `[dot]`, `plantuml` für `[plantuml]`, `mmdc` für `[mermaid]`. Sie müssen im `PATH` liegen. Ein Diagramm, dessen Programm fehlt, bleibt Code.
-*Ansicht → Diagramme → Kroki-Webdienst*:: Der Quelltext jedes Diagramms wird an https://kroki.io gesendet, das alle Arten zeichnet, die es kennt. Für Ihren eigenen Kroki-Server schließen Sie Ascolotl und tragen `"krokiServer"` in `settings.json` ein (siehe <<where-ascolotl-keeps-things>>).
+*Ansicht → Diagramme → Kroki-Webdienst*:: Der Quelltext jedes Diagramms wird an https://kroki.io gesendet, das alle Arten zeichnet, die es kennt. Für Ihren eigenen Kroki-Server schließen Sie Ascolotl und tragen `"krokiServer"` in `settings.json` ein (siehe <<where-ascolotl-keeps-things,Wo Ascolotl seine Dateien ablegt>>).
 
 Die Seite zeigt zuerst den Code und einen Moment später die Zeichnung. Zeichnungen bleiben auf Ihrem Computer und werden wiederverwendet, solange sich das Diagramm nicht ändert.
 
@@ -104,7 +105,7 @@ Die Seite zeigt zuerst den Code und einen Moment später die Zeichnung. Zeichnun
 
 *Ansicht → Rechtschreibung prüfen* unterstreicht falsch geschriebene Wörter im Quelltext und auf der Seite, einen Moment nach dem Tippen. Ein Rechtsklick darauf bietet Vorschläge, *Zum Wörterbuch hinzufügen* oder *Ignorieren*. Code, Adressen, Attribute und Auszeichnungen bleiben unberührt.
 
-Die Sprache ist das Attribut `:lang:` des Dokuments (in Markdown `lang:` im Front Matter), sonst die der Oberfläche. Wörterbücher für Englisch (USA und Großbritannien), Französisch, Deutsch, Italienisch und Spanisch sind dabei. Für eine andere Sprache siehe <<dictionaries>>.
+Die Sprache ist das Attribut `:lang:` des Dokuments (in Markdown `lang:` im Front Matter), sonst die der Oberfläche. Wörterbücher für Englisch (USA und Großbritannien), Französisch, Deutsch, Italienisch und Spanisch sind dabei. Für eine andere Sprache siehe <<dictionaries,Wörterbücher>>.
 
 === Sich zurechtfinden
 

@@ -3,6 +3,7 @@
 :toclevels: 2
 :toc-title: Sommaire
 :lang: fr
+:pdf-theme: default
 
 Ascolotl est un éditeur de documents AsciiDoc et Markdown. Vous écrivez d'un côté et voyez la page de l'autre, ou vous travaillez directement sur la page. Quand le document est prêt, vous l'exportez en PDF, HTML, EPUB ou DocBook. Tout se passe sur votre ordinateur.
 
@@ -96,7 +97,7 @@ Les blocs de diagramme (`[graphviz]`, `[plantuml]`, `[mermaid]`…) restent du c
 
 *Affichage → Diagrammes → Désactivés*:: Le réglage par défaut. Les diagrammes restent du code, et rien ne quitte votre ordinateur.
 *Affichage → Diagrammes → Outils locaux (Graphviz, PlantUML, Mermaid)*:: Ascolotl lance les programmes installés sur votre ordinateur : `dot` pour `[graphviz]` et `[dot]`, `plantuml` pour `[plantuml]`, `mmdc` pour `[mermaid]`. Ils doivent se trouver dans votre `PATH`. Un diagramme dont le programme manque reste du code.
-*Affichage → Diagrammes → Service web Kroki*:: La source de chaque diagramme est envoyée à https://kroki.io, qui dessine tous les types qu'il connaît. Pour utiliser votre propre serveur Kroki, fermez Ascolotl et renseignez `"krokiServer"` dans `settings.json` (voir <<where-ascolotl-keeps-things>>).
+*Affichage → Diagrammes → Service web Kroki*:: La source de chaque diagramme est envoyée à https://kroki.io, qui dessine tous les types qu'il connaît. Pour utiliser votre propre serveur Kroki, fermez Ascolotl et renseignez `"krokiServer"` dans `settings.json` (voir <<where-ascolotl-keeps-things,Où Ascolotl range ses fichiers>>).
 
 La page montre d'abord le code, puis le dessin un instant plus tard. Les dessins sont gardés sur votre ordinateur et réutilisés tant que le diagramme ne change pas.
 
@@ -104,7 +105,7 @@ La page montre d'abord le code, puis le dessin un instant plus tard. Les dessins
 
 *Affichage → Vérifier l’orthographe* souligne les mots mal orthographiés dans la source et sur la page, un instant après la saisie. Un clic droit sur l'un d'eux propose des suggestions, *Ajouter au dictionnaire* ou *Ignorer*. Le code, les adresses, les attributs et le balisage sont laissés de côté.
 
-La langue est celle de l'attribut `:lang:` du document (en Markdown, `lang:` dans l'en-tête YAML), sinon celle de l'interface. Les dictionnaires anglais (États-Unis et Royaume-Uni), français, allemand, italien et espagnol sont fournis avec l'application. Pour une autre langue, voir <<dictionaries>>.
+La langue est celle de l'attribut `:lang:` du document (en Markdown, `lang:` dans l'en-tête YAML), sinon celle de l'interface. Les dictionnaires anglais (États-Unis et Royaume-Uni), français, allemand, italien et espagnol sont fournis avec l'application. Pour une autre langue, voir <<dictionaries,Dictionnaires>>.
 
 === S'y retrouver
 

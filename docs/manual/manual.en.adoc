@@ -2,6 +2,7 @@
 :toc:
 :toclevels: 2
 :lang: en
+:pdf-theme: default
 
 Ascolotl is an editor for AsciiDoc and Markdown documents. You write on one side and see the page on the other, or you work on the page itself. When the document is ready, you export it to PDF, HTML, EPUB or DocBook. Everything happens on your computer.
 
@@ -95,7 +96,7 @@ Diagram blocks (`[graphviz]`, `[plantuml]`, `[mermaid]`…) stay as code until y
 
 *View → Diagrams → Off*:: The default. Diagrams stay as code, and nothing leaves your computer.
 *View → Diagrams → Local tools (Graphviz, PlantUML, Mermaid)*:: Ascolotl runs the programs installed on your computer: `dot` for `[graphviz]` and `[dot]`, `plantuml` for `[plantuml]`, `mmdc` for `[mermaid]`. They must be on your `PATH`. A diagram whose program is missing stays as code.
-*View → Diagrams → Kroki web service*:: Each diagram's source is sent to https://kroki.io, which draws every type it knows. To use your own Kroki server, close Ascolotl and set `"krokiServer"` in `settings.json` (see <<where-ascolotl-keeps-things>>).
+*View → Diagrams → Kroki web service*:: Each diagram's source is sent to https://kroki.io, which draws every type it knows. To use your own Kroki server, close Ascolotl and set `"krokiServer"` in `settings.json` (see <<where-ascolotl-keeps-things,Where Ascolotl keeps things>>).
 
 The page shows the code first and the drawing a moment later. Drawings are kept on your computer and reused while the diagram doesn't change.
 
@@ -103,7 +104,7 @@ The page shows the code first and the drawing a moment later. Drawings are kept 
 
 *View → Check spelling* underlines misspelled words in the source and on the page, a moment after you type. Right-click one for suggestions, *Add to dictionary* or *Ignore*. Code, addresses, attributes and markup are left alone.
 
-The language is the document's `:lang:` attribute (in Markdown, `lang:` in the front matter), otherwise the interface's. Dictionaries for English (US and UK), French, German, Italian and Spanish come with the app. For another language, see <<dictionaries>>.
+The language is the document's `:lang:` attribute (in Markdown, `lang:` in the front matter), otherwise the interface's. Dictionaries for English (US and UK), French, German, Italian and Spanish come with the app. For another language, see <<dictionaries,Dictionaries>>.
 
 === Finding your way
 

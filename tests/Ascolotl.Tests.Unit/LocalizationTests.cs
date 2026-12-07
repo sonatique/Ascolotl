@@ -4,6 +4,7 @@ using System.Xml.Linq;
 using Ascolotl.Core.Editing.Assist;
 using Ascolotl.Core.Resources;
 using Ascolotl.Core.Services;
+using Ascolotl.Export;
 
 namespace Ascolotl.Tests.Unit;
 
@@ -138,7 +139,9 @@ public sealed partial class LocalizationTests
             Assert.Equal(code, UserManual.Language);
             Assert.Equal(File.ReadAllText(Path.Combine(Src, "..", "docs", "manual", $"manual.{code}.adoc")), UserManual.Text);
             Assert.Equal(Strings.UserManualTitle + ".adoc", Path.GetFileName(UserManual.FilePath));
-            Assert.Empty(DocumentParser.Parse(UserManual.Text, markdown: false, basePath: null).Diagnostics); // it opens with no problem to show
+            var parsed = DocumentParser.Parse(UserManual.Text, markdown: false, basePath: null);
+            Assert.Empty(parsed.Diagnostics); // it opens with no problem to show
+            Assert.Null(PdfThemeResolver.ResolveThemePath(parsed.Document.Attributes, Path.GetTempPath(), "mine.yml")); // the built-in style, whatever the user's
         }
         finally
         {

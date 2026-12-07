@@ -2,6 +2,7 @@
 :toc:
 :toclevels: 2
 :lang: it
+:pdf-theme: default
 :toc-title: Indice
 
 Ascolotl è un editor di documenti AsciiDoc e Markdown. Scrivi da una parte e vedi la pagina dall'altra, oppure lavori direttamente sulla pagina. Quando il documento è pronto, lo esporti in PDF, HTML, EPUB o DocBook. Tutto avviene sul tuo computer.
@@ -96,7 +97,7 @@ I blocchi di diagramma (`[graphviz]`, `[plantuml]`, `[mermaid]`…) restano codi
 
 *Visualizza → Visualizza diagrammi → Disattivati*:: L'impostazione predefinita. I diagrammi restano codice, e nulla lascia il tuo computer.
 *Visualizza → Visualizza diagrammi → Strumenti locali (Graphviz, PlantUML, Mermaid)*:: Ascolotl avvia i programmi installati sul tuo computer: `dot` per `[graphviz]` e `[dot]`, `plantuml` per `[plantuml]`, `mmdc` per `[mermaid]`. Devono trovarsi nel `PATH`. Un diagramma il cui programma manca resta codice.
-*Visualizza → Visualizza diagrammi → Servizio web Kroki*:: Il sorgente di ogni diagramma viene inviato a https://kroki.io, che disegna tutti i tipi che conosce. Per usare un tuo server Kroki, chiudi Ascolotl e imposta `"krokiServer"` in `settings.json` (vedi <<where-ascolotl-keeps-things>>).
+*Visualizza → Visualizza diagrammi → Servizio web Kroki*:: Il sorgente di ogni diagramma viene inviato a https://kroki.io, che disegna tutti i tipi che conosce. Per usare un tuo server Kroki, chiudi Ascolotl e imposta `"krokiServer"` in `settings.json` (vedi <<where-ascolotl-keeps-things,Dove Ascolotl tiene i suoi file>>).
 
 La pagina mostra prima il codice e, un attimo dopo, il disegno. I disegni restano sul tuo computer e vengono riusati finché il diagramma non cambia.
 
@@ -104,7 +105,7 @@ La pagina mostra prima il codice e, un attimo dopo, il disegno. I disegni restan
 
 *Visualizza → Controlla l’ortografia* sottolinea le parole errate nel sorgente e sulla pagina, un attimo dopo che hai scritto. Un clic destro su una parola offre suggerimenti, *Aggiungi al dizionario* o *Ignora*. Codice, indirizzi, attributi e marcatura vengono lasciati stare.
 
-La lingua è l'attributo `:lang:` del documento (in Markdown, `lang:` nel front matter), altrimenti quella dell'interfaccia. I dizionari per inglese (USA e Regno Unito), francese, tedesco, italiano e spagnolo sono inclusi nell'app. Per un'altra lingua, vedi <<dictionaries>>.
+La lingua è l'attributo `:lang:` del documento (in Markdown, `lang:` nel front matter), altrimenti quella dell'interfaccia. I dizionari per inglese (USA e Regno Unito), francese, tedesco, italiano e spagnolo sono inclusi nell'app. Per un'altra lingua, vedi <<dictionaries,Dizionari>>.
 
 === Orientarsi
 

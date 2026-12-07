@@ -116,6 +116,32 @@ public sealed class ViewSwitchTests
     }
 
     [AvaloniaFact]
+    public void ReadView_TocLines_GoToTheirSections()
+    {
+        var filler = string.Concat(Enumerable.Range(1, 40).Select(i => $"Paragraph {i}.\n\n"));
+        var (window, vm) = Open($"= Doc\n:toc:\n\n== One\n\n{filler}== Two\n\n{filler}", EditorMode.Read);
+        vm.ShowTitleAndToc = true;
+        Pump(window);
+        var page = Preview(window).FindControl<ScrollViewer>("PreviewScroll")!;
+        var texts = Preview(window).GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).ToList();
+        void PressOn(TextBlock text, string word)
+        {
+            // On the word itself: the headless platform hit-tests no text.
+            var r = text.TextLayout.HitTestTextPosition(PageSpelling.ShownText(text).IndexOf(word) + 1);
+            var at = text.TranslatePoint(new Point(r.X + text.Padding.Left, r.Y + text.Padding.Top + r.Height / 2), window)!.Value;
+            text.RaiseEvent(new PointerPressedEventArgs(text, new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true), window, at, 0,
+                new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed), KeyModifiers.None));
+            Pump(window);
+        }
+        var heading = texts.Single(t => PageSpelling.ShownText(t) == "Two");
+        double HeadingTop() => heading.TranslatePoint(default, page)!.Value.Y;
+
+        PressOn(texts.First(t => PageSpelling.ShownText(t).EndsWith("Two")), "Two"); // the TOC's line, first on the page
+        Assert.True(page.Offset.Y > 0);
+        Assert.InRange(HeadingTop(), -1, 1); // the section at the top
+    }
+
+    [AvaloniaFact]
     public void ReadView_DragSelectsText_AcrossParagraphsAndIntoATable()
     {
         var (window, _) = Open("Alpha beta.\n\nGamma delta.\n\n|===\n| a1 | b1\n| a2 | b2\n|===\n", EditorMode.Read);
