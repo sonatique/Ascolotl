@@ -32,6 +32,16 @@ public sealed record DocumentDiagnostic(
     /// <summary>True when the diagnostic can't be anchored to an editor line.</summary>
     public bool IsUnanchored => Line < 0;
 
+    public bool IsError => Severity == DiagnosticSeverity.Error;
+    public bool IsWarning => Severity == DiagnosticSeverity.Warning;
+
+    /// <summary>Where the problems list points: the 1-based editor line, or
+    /// <c>file:line</c> for a problem inside an include; empty when the problem
+    /// has no source location at all.</summary>
+    public string Location => !IsUnanchored
+        ? (Line + 1).ToString(CultureInfo.InvariantCulture)
+        : SourceFile is { } file ? $"{file}:{SourceFileLine}" : "";
+
     // AdocNet's malformed-table warning carries the cell deficit in its prose,
     // e.g. "...expected 6 cell(s) but found 1...". We parse those two numbers to
     // turn the diagnostic into a concrete edit the user can act on.

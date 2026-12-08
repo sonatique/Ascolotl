@@ -205,6 +205,7 @@
   <data name="CommandToggleFitWidth" xml:space="preserve"><value>Ajustar al ancho</value></data>
   <data name="CommandToggleOutlinePane" xml:space="preserve"><value>Mostrar esquema</value></data>
   <data name="CommandTogglePagePreview" xml:space="preserve"><value>Vista previa de páginas</value></data>
+  <data name="CommandToggleProblemsPane" xml:space="preserve"><value>Mostrar problemas</value></data>
   <data name="CommandToggleSyncScrolling" xml:space="preserve"><value>Desplazamiento sincronizado</value></data>
   <data name="CommandToggleTitleTOC" xml:space="preserve"><value>Mostrar título e índice</value></data>
   <data name="CommandUndo" xml:space="preserve"><value>Deshacer</value></data>
@@ -382,6 +383,7 @@
   <data name="PDFTitle" xml:space="preserve"><value>_Título del PDF</value></data>
   <data name="PlainText" xml:space="preserve"><value>_Texto sin formato...</value></data>
   <data name="Press" xml:space="preserve"><value>pulse</value></data>
+  <data name="Problems" xml:space="preserve"><value>Problemas</value></data>
   <data name="ProfileNew" xml:space="preserve"><value>Nuevo perfil</value></data>
   <data name="ProfileNextToDocument" xml:space="preserve"><value>junto al documento</value></data>
   <data name="ProfileNumbered" xml:space="preserve"><value>Perfil {0}</value></data>
@@ -491,6 +493,7 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="ThemeSystem" xml:space="preserve"><value>Tema: siste_ma</value></data>
   <data name="TitleStoredInThePDFS" xml:space="preserve"><value>Título guardado en las propiedades del PDF:</value></data>
   <data name="ToggleOutline" xml:space="preserve"><value>Mostrar _esquema</value></data>
+  <data name="ToggleProblems" xml:space="preserve"><value>Mostrar problemas</value></data>
   <data name="ToOpenAFile" xml:space="preserve"><value>para abrir un archivo</value></data>
   <data name="TypeACommand" xml:space="preserve"><value>Escriba un comando...</value></data>
   <data name="Undo" xml:space="preserve"><value>_Deshacer</value></data>

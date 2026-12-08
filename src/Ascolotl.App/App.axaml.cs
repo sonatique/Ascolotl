@@ -123,6 +123,7 @@ public class App : Application
                 SyncScrolling = _settings.SyncScrolling,
                 CheckSpelling = _settings.CheckSpelling,
                 ShowOutlinePane = _settings.ShowOutlinePane,
+                ShowProblemsPane = _settings.ShowProblemsPane,
                 HamburgerMenu = _settings.HamburgerMenu,
                 PagePreview = _settings.PagePreview,
                 // A theme file deleted since last run falls back to the built-in look.
@@ -168,6 +169,11 @@ public class App : Application
                 else if (e.PropertyName == nameof(MainWindowViewModel.ShowOutlinePane))
                 {
                     _settings.ShowOutlinePane = _viewModel.ShowOutlinePane;
+                    SaveSettings();
+                }
+                else if (e.PropertyName == nameof(MainWindowViewModel.ShowProblemsPane))
+                {
+                    _settings.ShowProblemsPane = _viewModel.ShowProblemsPane;
                     SaveSettings();
                 }
                 else if (e.PropertyName == nameof(MainWindowViewModel.HamburgerMenu))

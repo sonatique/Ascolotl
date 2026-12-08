@@ -90,8 +90,9 @@ public partial class MainWindow : Window
         foreach (var button in ModeSwitch.Children.OfType<Button>())
             ToolTip.SetTip(button, CommandKey.Text($"Ctrl+{Array.IndexOf(ViewKeys, (EditorMode)button.CommandParameter!) + 1}"));
 
-        // A click on an outline row goes to its section.
+        // A click on an outline row goes to its section; a problem row to its line.
         OutlineList.Tapped += OnOutlineItemTapped;
+        ProblemsList.Tapped += OnProblemItemTapped;
 
         // A sidebar dragged wide stays inside a narrower window, and widens again with it.
         OuterGrid.SizeChanged += (_, e) => OuterGrid.ColumnDefinitions[2].MaxWidth =
@@ -105,6 +106,7 @@ public partial class MainWindow : Window
         SidebarOutlineTab.KeyDown += (_, e) => OnSidebarKey(e, () => SetSidebarFilesActive(false), space: true);
         SidebarFilesTab.KeyDown += (_, e) => OnSidebarKey(e, () => SetSidebarFilesActive(true), space: true);
         OutlineList.KeyDown += (_, e) => OnSidebarKey(e, () => _viewModel?.NavigateToOutlineItemCommand.Execute(OutlineList.SelectedItem));
+        ProblemsList.KeyDown += (_, e) => OnSidebarKey(e, () => _viewModel?.NavigateToProblemCommand.Execute(ProblemsList.SelectedItem));
         ProjectTree.KeyDown += (_, e) => OnSidebarKey(e, () => OnProjectTreeDoubleTapped(null, e));
 
         // The menu-bar set of the application menus (the hamburger holds the
@@ -1005,6 +1007,12 @@ public partial class MainWindow : Window
     {
         if (_viewModel is not null && (e.Source as StyledElement)?.DataContext is OutlineItem item)
             _viewModel.NavigateToOutlineItemCommand.Execute(item);
+    }
+
+    private void OnProblemItemTapped(object? sender, TappedEventArgs e)
+    {
+        if (_viewModel is not null && (e.Source as StyledElement)?.DataContext is DocumentDiagnostic problem)
+            _viewModel.NavigateToProblemCommand.Execute(problem);
     }
 
     private void OnNavigateToLine(int lineNumber)

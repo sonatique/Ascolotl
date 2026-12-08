@@ -11,6 +11,9 @@ public sealed class AppSettings
     /// <summary>Misspellings marked in the editors.</summary>
     public bool CheckSpelling { get; set; } = true;
     public bool ShowOutlinePane { get; set; } = true;
+
+    /// <summary>The problems list below the outline, shown by default.</summary>
+    public bool ShowProblemsPane { get; set; } = true;
     public double SidebarWidth { get; set; } = 220;
     public bool HamburgerMenu { get; set; } = true;
 

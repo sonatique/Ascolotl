@@ -229,6 +229,10 @@
                   InputGesture="Ctrl+Shift+L"
                   ToggleType="CheckBox"
                   IsChecked="{Binding ShowOutlinePane, Mode=OneWay}" />
+        <MenuItem Header="{x:Static res:Strings.ToggleProblems}"
+                  Command="{Binding ToggleProblemsPaneCommand}"
+                  ToggleType="CheckBox"
+                  IsChecked="{Binding ShowProblemsPane, Mode=OneWay}" />
         <MenuItem Header="{x:Static res:Strings.HamburgerMenu}"
                   Command="{Binding ToggleHamburgerMenuCommand}"
                   ToggleType="CheckBox"

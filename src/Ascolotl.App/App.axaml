@@ -25,7 +25,7 @@
                     <SolidColorBrush x:Key="ForgeAccentTextBrush" Color="#F0889E" />
                     <SolidColorBrush x:Key="ForgeAccentDeepBrush" Color="#A03355" />
                     <SolidColorBrush x:Key="ForgeErrorBrush" Color="#CF5955" />
-                    <SolidColorBrush x:Key="ForgeWarningBrush" Color="#E73F39" />
+                    <SolidColorBrush x:Key="ForgeWarningBrush" Color="#C6943A" />
                     <SolidColorBrush x:Key="ForgeBgDeepBrush" Color="#161413" />
                     <SolidColorBrush x:Key="ForgeBgBrush" Color="#1F1D1B" />
                     <SolidColorBrush x:Key="ForgeBgSurfaceBrush" Color="#262321" />
@@ -81,7 +81,7 @@
                     <SolidColorBrush x:Key="ForgeAccentTextBrush" Color="#C2416C" />
                     <SolidColorBrush x:Key="ForgeAccentDeepBrush" Color="#8C2D4A" />
                     <SolidColorBrush x:Key="ForgeErrorBrush" Color="#C0241F" />
-                    <SolidColorBrush x:Key="ForgeWarningBrush" Color="#C82C26" />
+                    <SolidColorBrush x:Key="ForgeWarningBrush" Color="#9A5200" />
                     <SolidColorBrush x:Key="ForgeBgDeepBrush" Color="#ECE9E3" />
                     <SolidColorBrush x:Key="ForgeBgBrush" Color="#FBFAF8" />
                     <SolidColorBrush x:Key="ForgeBgSurfaceBrush" Color="#F4F2EE" />
@@ -140,6 +140,14 @@
             <Setter Property="StrokeJoin" Value="Round" />
             <Setter Property="Fill" Value="Transparent" />
             <Setter Property="Stretch" Value="Uniform" />
+        </Style>
+        <!-- Problems list: the severity colours an icon's own Stroke can't take
+             (the icon class above sets it first). -->
+        <Style Selector="Path.icon.error">
+            <Setter Property="Stroke" Value="{DynamicResource ForgeErrorBrush}" />
+        </Style>
+        <Style Selector="Path.icon.warning">
+            <Setter Property="Stroke" Value="{DynamicResource ForgeWarningBrush}" />
         </Style>
 
         <!-- Consistent keyboard focus ring on buttons (accent). -->
@@ -333,6 +341,19 @@
         </Style>
         <Style Selector="Border.format-separator">
             <Setter Property="Background" Value="{DynamicResource ForgeBorderBrush}" />
+        </Style>
+
+        <!-- Sidebar section tabs: quiet words over the outline, the active one underlined. -->
+        <Style Selector="Border.sidebar-section">
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="BorderThickness" Value="0,0,0,2" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="Border.sidebar-section.active">
+            <Setter Property="BorderBrush" Value="{DynamicResource ForgeAccentBrush}" />
+        </Style>
+        <Style Selector="Border.sidebar-section:pointerover">
+            <Setter Property="Background" Value="{DynamicResource ForgeHighlightBrush}" />
         </Style>
 
         <!-- ── Outline sidebar: tight rows, full-row hover, accent active ── -->

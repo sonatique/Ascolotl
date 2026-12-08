@@ -349,37 +349,55 @@
                             Name="OutlinePane"
                             IsVisible="{Binding ShowOutlinePane}"
                             Background="{DynamicResource ForgeBgDeepBrush}">
-                        <DockPanel>
-                            <DockPanel DockPanel.Dock="Top" Margin="14,6,8,4">
-                                <Button Name="SidebarCloseButton"
-                                        DockPanel.Dock="Right"
-                                        Classes="close-tab"
-                                        Focusable="False"
-                                        Command="{Binding ToggleOutlinePaneCommand}"
-                                        ToolTip.Tip="{x:Static res:Strings.Close}"
-                                        AutomationProperties.Name="{x:Static res:Strings.Close}">
-                                    <Path Classes="icon"
-                                          Data="{StaticResource IconCloseGeometry}"
-                                          Width="9" Height="9"
-                                          Stroke="{Binding $parent[Button].Foreground}" />
-                                </Button>
-                                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                                    <TextBlock Name="SidebarOutlineTab"
-                                               Focusable="True"
-                                               Text="{x:Static res:Strings.Outline}"
-                                               FontSize="11"
-                                               Cursor="Hand"
-                                               Foreground="{DynamicResource ForgeTextMutedBrush}" />
-                                    <TextBlock Name="SidebarFilesTab"
-                                               Focusable="True"
-                                               Text="{x:Static res:Strings.Files}"
-                                               FontSize="11"
-                                               Cursor="Hand"
-                                               IsVisible="{Binding HasProject}"
-                                               Foreground="{DynamicResource ForgeTextMutedBrush}" />
-                                </StackPanel>
-                            </DockPanel>
-                            <Panel>
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <!-- Section switcher and close: a real header bar, the active
+                                 section underlined, over a hairline. -->
+                            <Border Name="SidebarHeader"
+                                    Grid.Row="0"
+                                    Height="34"
+                                    Padding="2,0,6,0"
+                                    BorderBrush="{DynamicResource ForgeBorderBrush}"
+                                    BorderThickness="0,0,0,1">
+                                <DockPanel>
+                                    <Button Name="SidebarCloseButton"
+                                            DockPanel.Dock="Right"
+                                            Classes="close-tab"
+                                            Focusable="False"
+                                            VerticalAlignment="Center"
+                                            Command="{Binding ToggleOutlinePaneCommand}"
+                                            ToolTip.Tip="{x:Static res:Strings.Close}"
+                                            AutomationProperties.Name="{x:Static res:Strings.Close}">
+                                        <Path Classes="icon"
+                                              Data="{StaticResource IconCloseGeometry}"
+                                              Width="9" Height="9"
+                                              Stroke="{Binding $parent[Button].Foreground}" />
+                                    </Button>
+                                    <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Stretch">
+                                        <Border Classes="sidebar-section"
+                                                Classes.active="{Binding !SidebarFilesActive}">
+                                            <TextBlock Name="SidebarOutlineTab"
+                                                       Focusable="True"
+                                                       Text="{x:Static res:Strings.Outline}"
+                                                       FontSize="11"
+                                                       Cursor="Hand"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource ForgeTextMutedBrush}" />
+                                        </Border>
+                                        <Border Classes="sidebar-section"
+                                                Classes.active="{Binding SidebarFilesActive}"
+                                                IsVisible="{Binding HasProject}">
+                                            <TextBlock Name="SidebarFilesTab"
+                                                       Focusable="True"
+                                                       Text="{x:Static res:Strings.Files}"
+                                                       FontSize="11"
+                                                       Cursor="Hand"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource ForgeTextMutedBrush}" />
+                                        </Border>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Panel Grid.Row="1">
                                 <ListBox Name="OutlineList"
                                          Classes="outline"
                                          ItemsSource="{Binding OutlineItems}"
@@ -412,7 +430,87 @@
                                     </TreeView.ItemTemplate>
                                 </TreeView>
                             </Panel>
-                        </DockPanel>
+                            <!-- Problems: every parse error and warning of the document in
+                                 front, below the outline; a row goes to its line, as an
+                                 outline row goes to its section. -->
+                            <Border Grid.Row="2"
+                                    Name="ProblemsPane"
+                                    IsVisible="{Binding ShowProblemsPane}"
+                                    MaxHeight="260"
+                                    BorderBrush="{DynamicResource ForgeBorderBrush}"
+                                    BorderThickness="0,1,0,0">
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Top" Height="28" Padding="12,0,6,0">
+                                        <DockPanel>
+                                            <Button Name="ProblemsCloseButton"
+                                                    DockPanel.Dock="Right"
+                                                    Classes="close-tab"
+                                                    Focusable="False"
+                                                    VerticalAlignment="Center"
+                                                    Command="{Binding ToggleProblemsPaneCommand}"
+                                                    ToolTip.Tip="{x:Static res:Strings.Close}"
+                                                    AutomationProperties.Name="{x:Static res:Strings.Close}">
+                                                <Path Classes="icon"
+                                                      Data="{StaticResource IconCloseGeometry}"
+                                                      Width="9" Height="9"
+                                                      Stroke="{Binding $parent[Button].Foreground}" />
+                                            </Button>
+                                            <TextBlock Text="{x:Static res:Strings.Problems}"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource ForgeTextMutedBrush}"
+                                                       VerticalAlignment="Center" />
+                                        </DockPanel>
+                                    </Border>
+                                    <Panel>
+                                        <ListBox Name="ProblemsList"
+                                                 Classes="outline"
+                                                 ItemsSource="{Binding SelectedDocument.Diagnostics}"
+                                                 SelectionMode="Single"
+                                                 Padding="0">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate x:DataType="models:DocumentDiagnostic">
+                                                    <Grid ColumnDefinitions="Auto,*,Auto"
+                                                          ToolTip.Tip="{Binding Message}">
+                                                        <Panel Grid.Column="0"
+                                                               Width="12" Height="12"
+                                                               Margin="0,0,7,0"
+                                                               VerticalAlignment="Center">
+                                                            <Path Classes="icon error"
+                                                                  Data="{StaticResource IconErrorGeometry}"
+                                                                  IsVisible="{Binding IsError}"
+                                                                  Width="12" Height="12" />
+                                                            <Path Classes="icon warning"
+                                                                  Data="{StaticResource IconWarningGeometry}"
+                                                                  IsVisible="{Binding IsWarning}"
+                                                                  Width="12" Height="12" />
+                                                        </Panel>
+                                                        <TextBlock Grid.Column="1"
+                                                                   Text="{Binding Message}"
+                                                                   FontSize="12"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="2"
+                                                                   Text="{Binding Location}"
+                                                                   Margin="8,0,0,0"
+                                                                   FontSize="11"
+                                                                   FontFeatures="tnum=1"
+                                                                   Foreground="{DynamicResource ForgeTextMutedBrush}"
+                                                                   VerticalAlignment="Center" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                        <TextBlock Text="{x:Static res:Strings.NoProblems}"
+                                                   IsVisible="{Binding !SelectedDocument.HasDiagnostics, FallbackValue=True}"
+                                                   Margin="12,6"
+                                                   FontSize="12"
+                                                   FontStyle="Italic"
+                                                   Foreground="{DynamicResource ForgeTextMutedBrush}" />
+                                    </Panel>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
                     </Border>
                 </Grid>
             </DockPanel>

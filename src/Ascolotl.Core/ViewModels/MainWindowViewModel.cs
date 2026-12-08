@@ -59,6 +59,11 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private bool _showOutlinePane;
 
+    /// <summary>The problems list below the outline: the document in front's
+    /// parse errors and warnings, each a click away from its line.</summary>
+    [ObservableProperty]
+    private bool _showProblemsPane = true;
+
     [ObservableProperty]
     private bool _hamburgerMenu = true;
 
@@ -1506,10 +1511,13 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void TogglePreviewFitWidth() => PreviewFitWidth = !PreviewFitWidth;
 
-    // --- Outline pane ---
+    // --- Sidebar panes ---
 
     [RelayCommand]
     private void ToggleOutlinePane() => ShowOutlinePane = !ShowOutlinePane;
+
+    [RelayCommand]
+    private void ToggleProblemsPane() => ShowProblemsPane = !ShowProblemsPane;
 
     /// <summary>F6 from the menu or the palette: the view moves the keyboard between the source and the page.</summary>
     public event Action? SwitchPaneRequested;
@@ -1529,7 +1537,7 @@ public partial class MainWindowViewModel : ObservableObject
             NavigateToLineRequested?.Invoke(item.LineNumber);
     }
 
-    // The diagnostic F8 went to last, in which document.
+    // The problem F8 or a problems-list click went to last, in which document.
     private (DocumentViewModel? Doc, int Index) _problem;
 
     [RelayCommand]
@@ -1537,6 +1545,20 @@ public partial class MainWindowViewModel : ObservableObject
 
     [RelayCommand]
     private void PreviousProblem() => StepProblem(-1);
+
+    /// <summary>A click on a problem row: go to its line; F8 then carries on from it.</summary>
+    [RelayCommand]
+    private void NavigateToProblem(DocumentDiagnostic? problem)
+    {
+        if (problem is null || SelectedDocument is not { } doc) return;
+        var all = doc.Diagnostics;
+        for (var i = 0; i < all.Count; i++)
+        {
+            if (!ReferenceEquals(all[i], problem)) continue;
+            GoToProblem(doc, i);
+            return;
+        }
+    }
 
     /// <summary>F8 and Shift+F8: the next or previous error or warning, its line, and its message in the status bar.</summary>
     private void StepProblem(int step)
@@ -1549,11 +1571,17 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         }
         var from = _problem.Doc == doc ? _problem.Index : step > 0 ? -1 : 0;
-        var index = ((from + step) % all.Count + all.Count) % all.Count;
+        GoToProblem(doc, ((from + step) % all.Count + all.Count) % all.Count);
+    }
+
+    /// <summary>Shows problem <paramref name="index"/>: its message in the status bar and, when it has a source line, that line in view.</summary>
+    private void GoToProblem(DocumentViewModel doc, int index)
+    {
         _problem = (doc, index);
-        StatusText = DocumentViewModel.Describe(all[index], " ");
-        if (!all[index].IsUnanchored)
-            NavigateToLineRequested?.Invoke(all[index].Line);
+        var problem = doc.Diagnostics[index];
+        StatusText = DocumentViewModel.Describe(problem, " ");
+        if (!problem.IsUnanchored)
+            NavigateToLineRequested?.Invoke(problem.Line);
     }
 
     // --- Command palette ---
@@ -1816,6 +1844,7 @@ public partial class MainWindowViewModel : ObservableObject
             new(Strings.CommandToggleEditorWordWrap, null, Strings.CommandCategoryView, () => ToggleEditorWordWrapCommand.Execute(null)),
             new(Strings.CommandTogglePagePreview, null, Strings.CommandCategoryView, () => TogglePagePreviewCommand.Execute(null)),
             new(Strings.CommandToggleOutlinePane, "Ctrl+Shift+L", Strings.CommandCategoryView, () => ToggleOutlinePaneCommand.Execute(null)),
+            new(Strings.CommandToggleProblemsPane, null, Strings.CommandCategoryView, () => ToggleProblemsPaneCommand.Execute(null)),
             new(Strings.CommandZoomIn, "Ctrl++", Strings.CommandCategoryView, () => ZoomInCommand.Execute(null)),
             new(Strings.CommandZoomOut, "Ctrl+-", Strings.CommandCategoryView, () => ZoomOutCommand.Execute(null)),
             new(Strings.CommandResetZoom, "Ctrl+0", Strings.CommandCategoryView, () => ZoomResetCommand.Execute(null)),
