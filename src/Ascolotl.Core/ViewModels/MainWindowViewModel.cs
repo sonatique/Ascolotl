@@ -1640,9 +1640,6 @@ public partial class MainWindowViewModel : ObservableObject
             NavigateToLineRequested?.Invoke(item.LineNumber);
     }
 
-    // What the panel last showed, so an identical render doesn't rebuild its rows.
-    private IReadOnlyList<DocumentDiagnostic>? _shownProblems;
-
     /// <summary>Which problems the list shows; F8 and Shift+F8 keep to it too.</summary>
     [ObservableProperty]
     private DiagnosticFilter _problemsFilter;
@@ -1716,7 +1713,7 @@ public partial class MainWindowViewModel : ObservableObject
     private void NavigateToProblem(DocumentDiagnostic? problem)
     {
         if (problem is null || SelectedDocument is not { } doc) return;
-        if (!doc.Diagnostics.Any(d => ReferenceEquals(d, problem))) return;
+        if (!doc.Diagnostics.Contains(problem)) return;
         GoToProblem(doc, problem);
     }
 
@@ -1735,12 +1732,13 @@ public partial class MainWindowViewModel : ObservableObject
         // A problem hidden by the filter (or none yet) starts the walk; switching
         // documents clears CurrentProblem, so it always belongs to this one.
         var from = CurrentProblem is { } last ? IndexOfProblem(shown, last) : -1;
+        if (from < 0 && step < 0) from = 0; // so Shift+F8 starts at the last one
         GoToProblem(doc, shown[((from + step) % shown.Count + shown.Count) % shown.Count]);
     }
 
     private static int IndexOfProblem(IReadOnlyList<DocumentDiagnostic> problems, DocumentDiagnostic problem)
     {
-        // A render hands the panel fresh records even when nothing changed, so the
+        // A render that changes one problem hands fresh records for all, so the
         // last problem is matched by value too; F8 then carries on where it was.
         var equal = -1;
         for (var i = 0; i < problems.Count; i++)
@@ -1815,7 +1813,6 @@ public partial class MainWindowViewModel : ObservableObject
 
         CurrentProblem = null;
         ActiveOutlineItem = null;
-        _shownProblems = newValue?.Diagnostics;
         OnPropertyChanged(nameof(Problems));
         OnPropertyChanged(nameof(HasProblems));
 
@@ -1868,11 +1865,6 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (e.PropertyName == nameof(DocumentViewModel.Diagnostics))
         {
-            // The render replaces the list every time even when the text still parses
-            // the same; only a real change rebuilds the panel's rows.
-            var diagnostics = SelectedDocument?.Diagnostics ?? [];
-            if (_shownProblems is { } shown && shown.SequenceEqual(diagnostics)) return;
-            _shownProblems = diagnostics;
             OnPropertyChanged(nameof(Problems));
             OnPropertyChanged(nameof(HasProblems));
         }
@@ -1928,7 +1920,11 @@ public partial class MainWindowViewModel : ObservableObject
 
             // Parser diagnostics: AdocNet 1.0.17 (Adoc.Net#67) reports these in
             // original source coordinates, so they map straight to editor lines.
-            doc.Diagnostics = DiagnosticMapper.Map(result.Diagnostics);
+            // A render that finds the same problems keeps the list, so the problems
+            // panel keeps its rows, its selection and its scroll while you type.
+            var diagnostics = DiagnosticMapper.Map(result.Diagnostics);
+            if (!diagnostics.SequenceEqual(doc.Diagnostics))
+                doc.Diagnostics = diagnostics;
             // Outline from the same parsed AST (title + section tree), mapped
             // back to editor lines via the render's line origins.
             OutlineItems.Clear();

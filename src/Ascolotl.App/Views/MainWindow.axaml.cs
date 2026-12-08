@@ -22,8 +22,6 @@ public partial class MainWindow : Window
 {
     private MainWindowViewModel? _viewModel;
     private DocumentViewModel? _statusBarDoc;
-    // The diagnostics the problems panel last synced, so a render that changed nothing is a no-op.
-    private IReadOnlyList<DocumentDiagnostic>? _shownDiagnostics;
     private readonly ContextMenu _problemMenu = new();
     private bool _syncingScroll;
     private bool _editorPaneHooked;
@@ -528,10 +526,10 @@ public partial class MainWindow : Window
     private double MaxProblemsHeight =>
         Math.Max(60, OutlinePane.Bounds.Height - SidebarHeader.Bounds.Height - 120);
 
+    // A cap, not a new height: a window made taller again gives the dragged height back.
     private void ClampProblemsHeight()
     {
-        if (double.IsNaN(ProblemsPane.Height)) return;
-        if (ProblemsPane.Height > MaxProblemsHeight) ProblemsPane.Height = MaxProblemsHeight;
+        if (!double.IsNaN(ProblemsPane.Height)) ProblemsPane.MaxHeight = MaxProblemsHeight;
     }
 
     private void OnProblemsResizePressed(object? sender, PointerPressedEventArgs e)
@@ -750,10 +748,6 @@ public partial class MainWindow : Window
         }
         else if (e.PropertyName == nameof(DocumentViewModel.Diagnostics))
         {
-            // A render replaces the list even when the diagnostics read the same;
-            // only a real change touches the panel's rows and scroll.
-            if (_shownDiagnostics is { } shown && shown.SequenceEqual(doc.Diagnostics)) return;
-            _shownDiagnostics = doc.Diagnostics;
             // The rows are rebuilt: keep the list's place, and the current problem's row.
             var offset = ProblemsScrollViewer?.Offset ?? default;
             Dispatcher.UIThread.Post(() =>

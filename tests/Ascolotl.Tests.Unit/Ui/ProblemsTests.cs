@@ -238,19 +238,50 @@ public sealed class ProblemsTests
     }
 
     [AvaloniaFact]
-    public void ARenderWithTheSameDiagnostics_DoesNotRebuildTheRows()
+    public void ARenderThatFindsTheSameProblems_KeepsTheRows_AndAClickStillGoesToTheLine()
     {
-        var (window, vm) = OpenWithProblems();
-        var shown = 0;
-        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainWindowViewModel.Problems)) shown++; };
+        var (window, vm) = Open("Intro.\n\n[cols=\"1,1\"]\n|===\n|a |b\n|c\n|===\n", EditorMode.Split);
+        vm.ShowOutlinePane = true;
+        Pump(window);
+        var problem = Assert.Single(vm.Problems);
+        var rebuilt = 0;
+        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainWindowViewModel.Problems)) rebuilt++; };
 
-        vm.SelectedDocument!.Diagnostics =
-        [
-            new DocumentDiagnostic(2, 0, 4, DiagnosticSeverity.Warning, "Second problem"),
-            new DocumentDiagnostic(4, 0, 6, DiagnosticSeverity.Error, "Third problem"),
-        ];
+        vm.SelectedDocument!.SourceText += "\nMore text.\n"; // below the table: the same problem
+        vm.RequestRender(immediate: true);
         Pump(window);
 
-        Assert.Equal(0, shown);
+        Assert.Equal(0, rebuilt);
+        Click(window, window.GetVisualDescendants().OfType<ListBoxItem>().Single(i => i.DataContext is DocumentDiagnostic));
+        Assert.Contains(problem.Message, vm.StatusText);
+    }
+
+    [AvaloniaFact]
+    public void PreviousProblem_FromNone_GoesToTheLast()
+    {
+        var (_, vm) = OpenWithProblems();
+
+        vm.PreviousProblemCommand.Execute(null);
+
+        Assert.Equal("Third problem", vm.CurrentProblem!.Message);
+    }
+
+    [AvaloniaFact]
+    public void AShorterWindow_CapsTheDraggedHeight_AndATallerOneGivesItBack()
+    {
+        var (window, _) = OpenWithProblems();
+        var pane = window.FindControl<Border>("ProblemsPane")!;
+        window.ProblemsPaneHeight = 300;
+        Pump(window);
+        Assert.Equal(300, pane.Bounds.Height);
+
+        window.Height = 400;
+        Pump(window);
+        Assert.True(pane.Bounds.Height < 300, $"height {pane.Bounds.Height}");
+        Assert.Equal(300, window.ProblemsPaneHeight); // what the next run gets
+
+        window.Height = 700;
+        Pump(window);
+        Assert.Equal(300, pane.Bounds.Height);
     }
 }
