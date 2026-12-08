@@ -302,6 +302,19 @@ public sealed class ProblemsTests
     }
 
     [AvaloniaFact]
+    public void TheList_ShowsFiveRows_UntilItsEdgeIsDragged()
+    {
+        var (window, vm) = OpenWithProblems();
+        vm.SelectedDocument!.Diagnostics =
+            [.. Enumerable.Range(0, 8).Select(i => new DocumentDiagnostic(i, 0, 1, DiagnosticSeverity.Warning, $"Problem {i}"))];
+        Pump(window);
+
+        var list = window.FindControl<ListBox>("ProblemsList")!;
+        var row = list.GetVisualDescendants().OfType<ListBoxItem>().First();
+        Assert.Equal(5, Math.Round(list.Bounds.Height / row.Bounds.Height));
+    }
+
+    [AvaloniaFact]
     public void PreviousProblem_FromNone_GoesToTheLast()
     {
         var (_, vm) = OpenWithProblems();

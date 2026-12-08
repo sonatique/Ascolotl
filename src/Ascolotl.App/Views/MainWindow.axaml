@@ -485,15 +485,21 @@
                                     Cursor="SizeNorthSouth" />
                             <!-- Problems: every parse error and warning of the document in
                                  front, below the outline; a row goes to its line, as an
-                                 outline row goes to its section. -->
+                                 outline row goes to its section. About five rows high
+                                 until its top edge is dragged. -->
                             <Border Grid.Row="3"
                                     Name="ProblemsPane"
                                     IsVisible="{Binding ShowProblemsPane}"
-                                    MaxHeight="260"
+                                    Height="135"
                                     BorderBrush="{DynamicResource ForgeBorderBrush}"
                                     BorderThickness="0,1,0,0">
                                 <DockPanel>
-                                    <Border DockPanel.Dock="Top" Height="28" Padding="12,0,6,0">
+                                    <!-- The same header bar as the outline's, its title a section tab. -->
+                                    <Border DockPanel.Dock="Top"
+                                            Height="34"
+                                            Padding="2,0,6,0"
+                                            BorderBrush="{DynamicResource ForgeBorderBrush}"
+                                            BorderThickness="0,0,0,1">
                                         <DockPanel>
                                             <Button Name="ProblemsCloseButton"
                                                     DockPanel.Dock="Right"
@@ -541,11 +547,14 @@
                                                     </MenuFlyout>
                                                 </Button.Flyout>
                                             </Button>
-                                            <TextBlock Text="{x:Static res:Strings.Problems}"
-                                                       FontSize="11"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource ForgeTextMutedBrush}"
-                                                       VerticalAlignment="Center" />
+                                            <Border Classes="sidebar-section active"
+                                                    HorizontalAlignment="Left"
+                                                    IsHitTestVisible="False">
+                                                <TextBlock Text="{x:Static res:Strings.Problems}"
+                                                           FontSize="11"
+                                                           Foreground="{DynamicResource ForgeTextBrush}"
+                                                           VerticalAlignment="Center" />
+                                            </Border>
                                         </DockPanel>
                                     </Border>
                                     <Panel>

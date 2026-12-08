@@ -510,10 +510,10 @@ public partial class MainWindow : Window
     private double _resizeStartY;
     private double _resizeStartHeight;
 
-    /// <summary>The problems list's height once dragged, kept by App across runs; 0 fits its content.</summary>
+    /// <summary>The problems list's height, about five rows until dragged, kept by App across runs.</summary>
     public double ProblemsPaneHeight
     {
-        get => double.IsNaN(ProblemsPane.Height) ? 0 : ProblemsPane.Height;
+        get => ProblemsPane.Height;
         set
         {
             if (value is < 60 or > 4000) return; // the settings file can hold anything
@@ -527,10 +527,7 @@ public partial class MainWindow : Window
         Math.Max(60, OutlinePane.Bounds.Height - SidebarHeader.Bounds.Height - 120);
 
     // A cap, not a new height: a window made taller again gives the dragged height back.
-    private void ClampProblemsHeight()
-    {
-        if (!double.IsNaN(ProblemsPane.Height)) ProblemsPane.MaxHeight = MaxProblemsHeight;
-    }
+    private void ClampProblemsHeight() => ProblemsPane.MaxHeight = MaxProblemsHeight;
 
     private void OnProblemsResizePressed(object? sender, PointerPressedEventArgs e)
     {

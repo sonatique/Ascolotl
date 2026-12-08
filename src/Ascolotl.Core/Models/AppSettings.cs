@@ -15,7 +15,7 @@ public sealed class AppSettings
     /// <summary>The problems list below the outline, shown by default.</summary>
     public bool ShowProblemsPane { get; set; } = true;
 
-    /// <summary>The height the user dragged the problems list to; 0 fits its content.</summary>
+    /// <summary>The problems list's height; 0 keeps the default of about five rows.</summary>
     public double ProblemsPaneHeight { get; set; }
 
     /// <summary>Which problems the panel lists: all, errors only or warnings only.</summary>
