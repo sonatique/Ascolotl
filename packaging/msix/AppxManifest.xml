@@ -17,7 +17,7 @@
     <DisplayName>Ascolotl</DisplayName>
     <PublisherDisplayName>$PublisherDisplayName$</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
-    <Description>A focused AsciiDoc editor with live preview and export to PDF, HTML, EPUB and DocBook.</Description>
+    <Description>A focused AsciiDoc and Markdown editor with live preview and export to PDF, HTML, EPUB and DocBook.</Description>
   </Properties>
 
   <Dependencies>

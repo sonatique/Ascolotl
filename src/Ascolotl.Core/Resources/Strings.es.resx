@@ -530,7 +530,7 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="Help" xml:space="preserve"><value>Ay_uda</value></data>
   <data name="MenuAbout" xml:space="preserve"><value>_Acerca de Ascolotl</value></data>
   <data name="CommandAbout" xml:space="preserve"><value>Acerca de Ascolotl</value></data>
-  <data name="AboutTagline" xml:space="preserve"><value>Forjado para AsciiDoc y Markdown.</value></data>
+  <data name="AboutTagline" xml:space="preserve"><value>Un editor de AsciiDoc y Markdown</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>Versión {0}</value></data>
   <data name="AboutSourceLink" xml:space="preserve"><value>Código fuente en GitHub</value></data>
   <data name="AboutStoreLink" xml:space="preserve"><value>Microsoft Store</value></data>

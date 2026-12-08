@@ -6,7 +6,7 @@
   <project_license>GPL-3.0-only</project_license>
 
   <name>Ascolotl</name>
-  <summary>Write AsciiDoc and Markdown</summary>
+  <summary>An AsciiDoc and Markdown editor</summary>
   <developer id="io.github.sonatique">
     <name>Sonatique</name>
   </developer>

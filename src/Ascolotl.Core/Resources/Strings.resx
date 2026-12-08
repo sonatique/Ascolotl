@@ -530,7 +530,7 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="Help" xml:space="preserve"><value>_Help</value></data>
   <data name="MenuAbout" xml:space="preserve"><value>_About Ascolotl</value></data>
   <data name="CommandAbout" xml:space="preserve"><value>About Ascolotl</value></data>
-  <data name="AboutTagline" xml:space="preserve"><value>Forged for AsciiDoc and Markdown.</value></data>
+  <data name="AboutTagline" xml:space="preserve"><value>An AsciiDoc and Markdown editor</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>Version {0}</value></data>
   <data name="AboutSourceLink" xml:space="preserve"><value>Source code on GitHub</value></data>
   <data name="AboutStoreLink" xml:space="preserve"><value>Microsoft Store</value></data>

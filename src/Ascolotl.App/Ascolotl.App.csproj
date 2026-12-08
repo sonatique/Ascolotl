@@ -13,7 +13,7 @@
     <Version>1.0.2</Version>
     <Product>Ascolotl</Product>
     <Copyright>Copyright (C) 2026 Sylvain Fasel</Copyright>
-    <Description>AsciiDoc source editor with live preview and PDF export</Description>
+    <Description>An AsciiDoc and Markdown editor with live preview and export</Description>
     <!-- Settings and recovery files use reflection-based System.Text.Json, which a
          trimmed publish disables by default (settings would silently reset). -->
     <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>

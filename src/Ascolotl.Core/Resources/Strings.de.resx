@@ -530,7 +530,7 @@ Diese Datei existiert, konnte aber nicht gelesen werden. Vielleicht ist sie durc
   <data name="Help" xml:space="preserve"><value>_Hilfe</value></data>
   <data name="MenuAbout" xml:space="preserve"><value>_Über Ascolotl</value></data>
   <data name="CommandAbout" xml:space="preserve"><value>Über Ascolotl</value></data>
-  <data name="AboutTagline" xml:space="preserve"><value>Geschmiedet für AsciiDoc und Markdown.</value></data>
+  <data name="AboutTagline" xml:space="preserve"><value>Ein Editor für AsciiDoc und Markdown</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>Version {0}</value></data>
   <data name="AboutSourceLink" xml:space="preserve"><value>Quellcode auf GitHub</value></data>
   <data name="AboutStoreLink" xml:space="preserve"><value>Microsoft Store</value></data>

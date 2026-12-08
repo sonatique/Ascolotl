@@ -530,7 +530,7 @@ Ce fichier existe mais n'a pas pu être lu. Il est peut-être verrouillé par un
   <data name="Help" xml:space="preserve"><value>Ai_de</value></data>
   <data name="MenuAbout" xml:space="preserve"><value>À _propos d'Ascolotl</value></data>
   <data name="CommandAbout" xml:space="preserve"><value>À propos d'Ascolotl</value></data>
-  <data name="AboutTagline" xml:space="preserve"><value>Forgé pour AsciiDoc et Markdown.</value></data>
+  <data name="AboutTagline" xml:space="preserve"><value>Un éditeur AsciiDoc et Markdown</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>Version {0}</value></data>
   <data name="AboutSourceLink" xml:space="preserve"><value>Code source sur GitHub</value></data>
   <data name="AboutStoreLink" xml:space="preserve"><value>Microsoft Store</value></data>
