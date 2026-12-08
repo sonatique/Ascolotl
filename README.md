@@ -102,8 +102,10 @@ its source beside the page.
   filter.
 - **Spelling pane:** under the problems panel, the document's misspelled words
   with their lines, shown by default. View → Spelling Pane shows or hides it,
-  its ✕ closes only it, its top edge drags to resize, and its height is kept for
-  the next start; click a row, or press `Enter`, to go to the word. The empty
+  its ✕ closes only it, its top edge drags to resize, and its height is kept for the
+  next start; click a row, or press `Enter`, to go to the word, or right-click one
+  for suggestions, *Add to dictionary* or *Ignore*, or to copy it or its file and
+  line. The empty
   list says No spelling errors, or Spelling is off while View → Check spelling
   is off. `F8` and `Shift+F8` walk whichever of the two lists you last used —
   click in one, or move into it with the keyboard — and the status bar shows the
