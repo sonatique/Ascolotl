@@ -388,9 +388,11 @@
   <data name="ProblemsErrors" xml:space="preserve"><value>Errors</value></data>
   <data name="ProblemsFilter" xml:space="preserve"><value>Filter problems</value></data>
   <data name="ProblemsWarnings" xml:space="preserve"><value>Warnings</value></data>
+  <data name="ProblemsSpelling" xml:space="preserve"><value>Spelling</value></data>
   <data name="CommandProblemsAll" xml:space="preserve"><value>Show All Problems</value></data>
   <data name="CommandProblemsErrors" xml:space="preserve"><value>Show Errors Only</value></data>
   <data name="CommandProblemsWarnings" xml:space="preserve"><value>Show Warnings Only</value></data>
+  <data name="CommandToggleSpellingPane" xml:space="preserve"><value>Toggle Spelling Pane</value></data>
   <data name="CommandShowFiles" xml:space="preserve"><value>Show Files</value></data>
   <data name="CommandShowOutline" xml:space="preserve"><value>Show Outline</value></data>
   <data name="CopyProblemLocation" xml:space="preserve"><value>Copy location</value></data>
@@ -398,9 +400,12 @@
   <data name="FilterFiles" xml:space="preserve"><value>Filter files</value></data>
   <data name="NoErrors" xml:space="preserve"><value>No errors</value></data>
   <data name="NoWarnings" xml:space="preserve"><value>No warnings</value></data>
+  <data name="NoSpellingErrors" xml:space="preserve"><value>No spelling errors</value></data>
+  <data name="SpellingOff" xml:space="preserve"><value>Spelling is off</value></data>
   <data name="SeverityError" xml:space="preserve"><value>Error</value></data>
   <data name="SeverityInfo" xml:space="preserve"><value>Note</value></data>
   <data name="SeverityWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="SeveritySpelling" xml:space="preserve"><value>Spelling</value></data>
   <data name="ProfileNew" xml:space="preserve"><value>New profile</value></data>
   <data name="ProfileNextToDocument" xml:space="preserve"><value>next to the document</value></data>
   <data name="ProfileNumbered" xml:space="preserve"><value>Profile {0}</value></data>
@@ -511,6 +516,7 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="TitleStoredInThePDFS" xml:space="preserve"><value>Title stored in the PDF's document properties:</value></data>
   <data name="ToggleOutline" xml:space="preserve"><value>Toggle _Outline</value></data>
   <data name="ToggleProblems" xml:space="preserve"><value>Toggle Problems</value></data>
+  <data name="ToggleSpelling" xml:space="preserve"><value>Spelling Pane</value></data>
   <data name="ToOpenAFile" xml:space="preserve"><value>to open a file</value></data>
   <data name="TypeACommand" xml:space="preserve"><value>Type a command...</value></data>
   <data name="Undo" xml:space="preserve"><value>_Undo</value></data>

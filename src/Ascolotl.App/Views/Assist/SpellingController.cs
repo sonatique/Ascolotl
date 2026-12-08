@@ -1,4 +1,3 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -92,7 +91,7 @@ internal sealed class SpellingController : IBackgroundRenderer
     private string Language() => Language(_documentText(), _markdown());
 
     /// <summary>The document's language (its <c>:lang:</c>), else the interface's.</summary>
-    internal static string Language(string document, bool markdown) => Speller.DocumentLanguage(document, markdown) ?? CultureInfo.CurrentUICulture.Name;
+    internal static string Language(string document, bool markdown) => SpellingDiagnostics.Language(document, markdown);
 
     private async void Check()
     {

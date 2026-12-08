@@ -388,9 +388,11 @@
   <data name="ProblemsErrors" xml:space="preserve"><value>Errores</value></data>
   <data name="ProblemsFilter" xml:space="preserve"><value>Filtrar problemas</value></data>
   <data name="ProblemsWarnings" xml:space="preserve"><value>Advertencias</value></data>
+  <data name="ProblemsSpelling" xml:space="preserve"><value>Ortografía</value></data>
   <data name="CommandProblemsAll" xml:space="preserve"><value>Mostrar todos los problemas</value></data>
   <data name="CommandProblemsErrors" xml:space="preserve"><value>Mostrar solo errores</value></data>
   <data name="CommandProblemsWarnings" xml:space="preserve"><value>Mostrar solo advertencias</value></data>
+  <data name="CommandToggleSpellingPane" xml:space="preserve"><value>Mostrar el panel de ortografía</value></data>
   <data name="CommandShowFiles" xml:space="preserve"><value>Mostrar archivos</value></data>
   <data name="CommandShowOutline" xml:space="preserve"><value>Mostrar esquema</value></data>
   <data name="CopyProblemLocation" xml:space="preserve"><value>Copiar ubicación</value></data>
@@ -398,9 +400,12 @@
   <data name="FilterFiles" xml:space="preserve"><value>Filtrar archivos</value></data>
   <data name="NoErrors" xml:space="preserve"><value>Sin errores</value></data>
   <data name="NoWarnings" xml:space="preserve"><value>Sin advertencias</value></data>
+  <data name="NoSpellingErrors" xml:space="preserve"><value>Sin errores de ortografía</value></data>
+  <data name="SpellingOff" xml:space="preserve"><value>La revisión ortográfica está desactivada</value></data>
   <data name="SeverityError" xml:space="preserve"><value>Error</value></data>
   <data name="SeverityInfo" xml:space="preserve"><value>Nota</value></data>
   <data name="SeverityWarning" xml:space="preserve"><value>Advertencia</value></data>
+  <data name="SeveritySpelling" xml:space="preserve"><value>Ortografía</value></data>
   <data name="ProfileNew" xml:space="preserve"><value>Nuevo perfil</value></data>
   <data name="ProfileNextToDocument" xml:space="preserve"><value>junto al documento</value></data>
   <data name="ProfileNumbered" xml:space="preserve"><value>Perfil {0}</value></data>
@@ -511,6 +516,7 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="TitleStoredInThePDFS" xml:space="preserve"><value>Título guardado en las propiedades del PDF:</value></data>
   <data name="ToggleOutline" xml:space="preserve"><value>Mostrar _esquema</value></data>
   <data name="ToggleProblems" xml:space="preserve"><value>Mostrar problemas</value></data>
+  <data name="ToggleSpelling" xml:space="preserve"><value>Panel de ortografía</value></data>
   <data name="ToOpenAFile" xml:space="preserve"><value>para abrir un archivo</value></data>
   <data name="TypeACommand" xml:space="preserve"><value>Escriba un comando...</value></data>
   <data name="Undo" xml:space="preserve"><value>_Deshacer</value></data>

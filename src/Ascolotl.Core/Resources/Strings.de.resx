@@ -388,9 +388,11 @@
   <data name="ProblemsErrors" xml:space="preserve"><value>Fehler</value></data>
   <data name="ProblemsFilter" xml:space="preserve"><value>Probleme filtern</value></data>
   <data name="ProblemsWarnings" xml:space="preserve"><value>Warnungen</value></data>
+  <data name="ProblemsSpelling" xml:space="preserve"><value>Rechtschreibung</value></data>
   <data name="CommandProblemsAll" xml:space="preserve"><value>Alle Probleme anzeigen</value></data>
   <data name="CommandProblemsErrors" xml:space="preserve"><value>Nur Fehler anzeigen</value></data>
   <data name="CommandProblemsWarnings" xml:space="preserve"><value>Nur Warnungen anzeigen</value></data>
+  <data name="CommandToggleSpellingPane" xml:space="preserve"><value>Rechtschreibbereich anzeigen</value></data>
   <data name="CommandShowFiles" xml:space="preserve"><value>Dateien anzeigen</value></data>
   <data name="CommandShowOutline" xml:space="preserve"><value>Gliederung anzeigen</value></data>
   <data name="CopyProblemLocation" xml:space="preserve"><value>Fundstelle kopieren</value></data>
@@ -398,9 +400,12 @@
   <data name="FilterFiles" xml:space="preserve"><value>Dateien filtern</value></data>
   <data name="NoErrors" xml:space="preserve"><value>Keine Fehler</value></data>
   <data name="NoWarnings" xml:space="preserve"><value>Keine Warnungen</value></data>
+  <data name="NoSpellingErrors" xml:space="preserve"><value>Keine Rechtschreibfehler</value></data>
+  <data name="SpellingOff" xml:space="preserve"><value>Rechtschreibprüfung ist aus</value></data>
   <data name="SeverityError" xml:space="preserve"><value>Fehler</value></data>
   <data name="SeverityInfo" xml:space="preserve"><value>Hinweis</value></data>
   <data name="SeverityWarning" xml:space="preserve"><value>Warnung</value></data>
+  <data name="SeveritySpelling" xml:space="preserve"><value>Rechtschreibung</value></data>
   <data name="ProfileNew" xml:space="preserve"><value>Neues Profil</value></data>
   <data name="ProfileNextToDocument" xml:space="preserve"><value>neben dem Dokument</value></data>
   <data name="ProfileNumbered" xml:space="preserve"><value>Profil {0}</value></data>
@@ -511,6 +516,7 @@ Diese Datei existiert, konnte aber nicht gelesen werden. Vielleicht ist sie durc
   <data name="TitleStoredInThePDFS" xml:space="preserve"><value>Titel in den Dokumenteigenschaften des PDF:</value></data>
   <data name="ToggleOutline" xml:space="preserve"><value>G_liederung anzeigen</value></data>
   <data name="ToggleProblems" xml:space="preserve"><value>Probleme anzeigen</value></data>
+  <data name="ToggleSpelling" xml:space="preserve"><value>Rechtschreibbereich</value></data>
   <data name="ToOpenAFile" xml:space="preserve"><value>um eine Datei zu öffnen</value></data>
   <data name="TypeACommand" xml:space="preserve"><value>Befehl eingeben...</value></data>
   <data name="Undo" xml:space="preserve"><value>_Rückgängig</value></data>

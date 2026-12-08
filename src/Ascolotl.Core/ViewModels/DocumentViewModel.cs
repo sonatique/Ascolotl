@@ -128,6 +128,11 @@ public partial class DocumentViewModel : ObservableObject
     [ObservableProperty]
     private IReadOnlyList<DocumentDiagnostic> _diagnostics = [];
 
+    /// <summary>The spell check's misspellings, as rows of the problems panel: kept apart
+    /// from the parser's diagnostics so they never count as errors or warnings.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<DocumentDiagnostic> _spellingDiagnostics = [];
+
     public int ErrorCount => Diagnostics.Count(d => d.Severity == DiagnosticSeverity.Error);
     public int WarningCount => Diagnostics.Count(d => d.Severity == DiagnosticSeverity.Warning);
     public bool HasErrors => ErrorCount > 0;

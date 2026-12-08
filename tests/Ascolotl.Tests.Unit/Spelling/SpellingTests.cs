@@ -1,5 +1,6 @@
 namespace Ascolotl.Tests.Unit.Spelling;
 
+using Ascolotl.Core.Resources;
 using Ascolotl.Core.Spelling;
 using WeCantSpell.Hunspell;
 
@@ -88,6 +89,30 @@ public class SpellingTests
             Endd.
             """;
         Assert.Equal(["Let", "and", "cost", "or", "tottal", "Endd"], Words(md, markdown: true));
+    }
+
+    [Fact]
+    public void Diagnostics_ListMisspellingsInSourceOrder_WithoutCode()
+    {
+        Speller.Use("dq", new Speller(WordList.CreateFromWords(["Doc", "Some", "words", "here"])));
+        var text = "= Doc\n:lang: dq\n\nSome wrods here.\n\n----\nwrods\n----\n\nHelo words.\n";
+
+        var found = SpellingDiagnostics.Find(text, markdown: false, "dq");
+
+        Assert.Equal(["wrods", "Helo"], found.Select(d => d.Message));
+        Assert.All(found, d => Assert.True(d.IsSpelling));
+        Assert.Equal(3, found[0].Line);
+        Assert.Equal(6, found[0].StartColumn);
+        Assert.Equal(9, found[1].Line);
+        Assert.Contains(Strings.SeveritySpelling, found[0].AccessibleName);
+    }
+
+    [Fact]
+    public void Diagnostics_WithNoDictionaryForTheLanguage_AreEmpty()
+    {
+        Speller.Use("qz", null);
+
+        Assert.Empty(SpellingDiagnostics.Find("Some wrods here.", markdown: false, "qz"));
     }
 
     [Fact]

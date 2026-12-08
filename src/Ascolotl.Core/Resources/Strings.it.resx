@@ -388,9 +388,11 @@
   <data name="ProblemsErrors" xml:space="preserve"><value>Errori</value></data>
   <data name="ProblemsFilter" xml:space="preserve"><value>Filtra i problemi</value></data>
   <data name="ProblemsWarnings" xml:space="preserve"><value>Avvisi</value></data>
+  <data name="ProblemsSpelling" xml:space="preserve"><value>Ortografia</value></data>
   <data name="CommandProblemsAll" xml:space="preserve"><value>Mostra tutti i problemi</value></data>
   <data name="CommandProblemsErrors" xml:space="preserve"><value>Mostra solo gli errori</value></data>
   <data name="CommandProblemsWarnings" xml:space="preserve"><value>Mostra solo gli avvisi</value></data>
+  <data name="CommandToggleSpellingPane" xml:space="preserve"><value>Mostra il pannello ortografia</value></data>
   <data name="CommandShowFiles" xml:space="preserve"><value>Mostra file</value></data>
   <data name="CommandShowOutline" xml:space="preserve"><value>Mostra struttura</value></data>
   <data name="CopyProblemLocation" xml:space="preserve"><value>Copia posizione</value></data>
@@ -398,9 +400,12 @@
   <data name="FilterFiles" xml:space="preserve"><value>Filtra i file</value></data>
   <data name="NoErrors" xml:space="preserve"><value>Nessun errore</value></data>
   <data name="NoWarnings" xml:space="preserve"><value>Nessun avviso</value></data>
+  <data name="NoSpellingErrors" xml:space="preserve"><value>Nessun errore di ortografia</value></data>
+  <data name="SpellingOff" xml:space="preserve"><value>Il controllo ortografico è disattivato</value></data>
   <data name="SeverityError" xml:space="preserve"><value>Errore</value></data>
   <data name="SeverityInfo" xml:space="preserve"><value>Nota</value></data>
   <data name="SeverityWarning" xml:space="preserve"><value>Avviso</value></data>
+  <data name="SeveritySpelling" xml:space="preserve"><value>Ortografia</value></data>
   <data name="ProfileNew" xml:space="preserve"><value>Nuovo profilo</value></data>
   <data name="ProfileNextToDocument" xml:space="preserve"><value>accanto al documento</value></data>
   <data name="ProfileNumbered" xml:space="preserve"><value>Profilo {0}</value></data>
@@ -511,6 +516,7 @@ Questo file esiste ma non è stato possibile leggerlo. Forse è bloccato da un a
   <data name="TitleStoredInThePDFS" xml:space="preserve"><value>Titolo memorizzato nelle proprietà del PDF:</value></data>
   <data name="ToggleOutline" xml:space="preserve"><value>Mostra st_ruttura</value></data>
   <data name="ToggleProblems" xml:space="preserve"><value>Mostra problemi</value></data>
+  <data name="ToggleSpelling" xml:space="preserve"><value>Pannello ortografia</value></data>
   <data name="ToOpenAFile" xml:space="preserve"><value>per aprire un file</value></data>
   <data name="TypeACommand" xml:space="preserve"><value>Digita un comando...</value></data>
   <data name="Undo" xml:space="preserve"><value>_Annulla</value></data>

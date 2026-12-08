@@ -12,6 +12,13 @@ public enum DiagnosticSeverity
     Error,
 }
 
+/// <summary>Where a problem comes from: the parser, or the spell check.</summary>
+public enum DiagnosticCategory
+{
+    Syntax,
+    Spelling,
+}
+
 /// <summary>
 /// A parser diagnostic (from <c>ParseResult.Diagnostics</c>) translated into
 /// editor coordinates for display. <see cref="Line"/> is 0-based; it is
@@ -28,23 +35,27 @@ public sealed record DocumentDiagnostic(
     DiagnosticSeverity Severity,
     string Message,
     string? SourceFile = null,
-    int SourceFileLine = 0)
+    int SourceFileLine = 0,
+    DiagnosticCategory Category = DiagnosticCategory.Syntax)
 {
     /// <summary>True when the diagnostic can't be anchored to an editor line.</summary>
     public bool IsUnanchored => Line < 0;
 
-    public bool IsError => Severity == DiagnosticSeverity.Error;
-    public bool IsWarning => Severity == DiagnosticSeverity.Warning;
+    /// <summary>A misspelled word: its own category, not counted with the parser's errors and warnings.</summary>
+    public bool IsSpelling => Category == DiagnosticCategory.Spelling;
+
+    public bool IsError => !IsSpelling && Severity == DiagnosticSeverity.Error;
+    public bool IsWarning => !IsSpelling && Severity == DiagnosticSeverity.Warning;
 
     /// <summary>A severity the parser left unclassified: listed, never counted as an error or warning.</summary>
-    public bool IsInfo => Severity == DiagnosticSeverity.Info;
+    public bool IsInfo => !IsSpelling && Severity == DiagnosticSeverity.Info;
 
     /// <summary>What a screen reader says for the row: severity, message and where.</summary>
     public string AccessibleName => Location.Length > 0
         ? $"{SeverityName}: {Message} ({Location})"
         : $"{SeverityName}: {Message}";
 
-    private string SeverityName => Severity switch
+    private string SeverityName => IsSpelling ? Strings.SeveritySpelling : Severity switch
     {
         DiagnosticSeverity.Error => Strings.SeverityError,
         DiagnosticSeverity.Warning => Strings.SeverityWarning,
