@@ -1,5 +1,6 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
+using System.Text.RegularExpressions;
+
 using Ascolotl.Core.Resources;
 
 namespace Ascolotl.Core.Models;
@@ -35,12 +36,30 @@ public sealed record DocumentDiagnostic(
     public bool IsError => Severity == DiagnosticSeverity.Error;
     public bool IsWarning => Severity == DiagnosticSeverity.Warning;
 
+    /// <summary>A severity the parser left unclassified: listed, never counted as an error or warning.</summary>
+    public bool IsInfo => Severity == DiagnosticSeverity.Info;
+
+    /// <summary>What a screen reader says for the row: severity, message and where.</summary>
+    public string AccessibleName => Location.Length > 0
+        ? $"{SeverityName}: {Message} ({Location})"
+        : $"{SeverityName}: {Message}";
+
+    private string SeverityName => Severity switch
+    {
+        DiagnosticSeverity.Error => Strings.SeverityError,
+        DiagnosticSeverity.Warning => Strings.SeverityWarning,
+        _ => Strings.SeverityInfo,
+    };
+
     /// <summary>Where the problems list points: the 1-based editor line, or
     /// <c>file:line</c> for a problem inside an include; empty when the problem
     /// has no source location at all.</summary>
     public string Location => !IsUnanchored
         ? (Line + 1).ToString(CultureInfo.InvariantCulture)
         : SourceFile is { } file ? $"{file}:{SourceFileLine}" : "";
+
+    /// <summary>The row's tooltip: the message, and the actionable hint when there is one.</summary>
+    public string Tooltip => Hint is { Length: > 0 } hint ? $"{Message}\n{hint}" : Message;
 
     // AdocNet's malformed-table warning carries the cell deficit in its prose,
     // e.g. "...expected 6 cell(s) but found 1...". We parse those two numbers to

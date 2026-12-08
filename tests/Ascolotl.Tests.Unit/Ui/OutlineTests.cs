@@ -49,6 +49,19 @@ public sealed class OutlineTests
     }
 
     [AvaloniaFact]
+    public void TheOutline_FollowsTheCaret()
+    {
+        var (window, vm) = OpenWithOutline(EditorMode.Split);
+        var two = vm.OutlineItems.Single(i => i.Title == "Two");
+
+        vm.SelectedDocument!.CursorLine = two.LineNumber + 1; // CursorLine is 1-based
+        Pump(window);
+
+        Assert.Equal(two, vm.ActiveOutlineItem);
+        Assert.Equal(two, window.FindControl<ListBox>("OutlineList")!.SelectedItem);
+    }
+
+    [AvaloniaFact]
     public void Sidebar_SitsUnderTheToolbar_OnTheRight_AndTheTitleRowSpansTheWindow()
     {
         var (window, _) = OpenWithOutline(EditorMode.Split);

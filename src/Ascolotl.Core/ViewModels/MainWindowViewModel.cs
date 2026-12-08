@@ -850,6 +850,79 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void RefreshProject() => RefreshProjectTree();
 
+    /// <summary>The Files tree's name filter; empty shows everything.</summary>
+    [ObservableProperty]
+    private string _projectFilter = string.Empty;
+
+    partial void OnProjectFilterChanged(string value) => ApplyProjectFilter();
+
+    // Folders the user expanded, kept across refreshes and runs. Setting these while
+    // the filter opens a match is not a choice, so it doesn't record.
+    private readonly HashSet<string> _expandedFolders = new(StringComparer.OrdinalIgnoreCase);
+    private bool _adjustingProjectNodes;
+
+    /// <summary>The folders left expanded, for the next run.</summary>
+    public IReadOnlyCollection<string> ExpandedProjectFolders => _expandedFolders;
+
+    /// <summary>Brings back the folders expanded in a previous run, before the folder opens.</summary>
+    public void RestoreExpandedFolders(IEnumerable<string>? paths)
+    {
+        if (paths is null) return;
+        foreach (var path in paths)
+            _expandedFolders.Add(path);
+    }
+
+    /// <summary>Applies the remembered expansions and starts following each folder's.</summary>
+    private void PrepareProjectNode(ProjectNode node)
+    {
+        if (node.IsDirectory)
+        {
+            node.IsExpanded = _expandedFolders.Contains(node.FullPath);
+            node.PropertyChanged += OnProjectNodeChanged;
+        }
+        foreach (var child in node.Children)
+            PrepareProjectNode(child);
+    }
+
+    private void OnProjectNodeChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_adjustingProjectNodes || e.PropertyName != nameof(ProjectNode.IsExpanded)) return;
+        if (sender is not ProjectNode { IsDirectory: true } node) return;
+        if (node.IsExpanded) _expandedFolders.Add(node.FullPath);
+        else _expandedFolders.Remove(node.FullPath);
+    }
+
+    /// <summary>Hides the nodes whose names, and whose folders, don't match the filter.</summary>
+    private void ApplyProjectFilter()
+    {
+        if (ProjectRoots.Count == 0) return;
+        var filter = (ProjectFilter ?? "").Trim();
+        _adjustingProjectNodes = true;
+        try
+        {
+            foreach (var root in ProjectRoots)
+                ApplyFilterTo(root, filter);
+        }
+        finally
+        {
+            _adjustingProjectNodes = false;
+        }
+    }
+
+    /// <summary>Returns whether the node stays visible; a folder showing a match opens for it.</summary>
+    private static bool ApplyFilterTo(ProjectNode node, string filter)
+    {
+        var descendant = false;
+        foreach (var child in node.Children)
+            descendant |= ApplyFilterTo(child, filter);
+
+        var self = filter.Length == 0 || node.Name.Contains(filter, StringComparison.OrdinalIgnoreCase);
+        node.IsVisible = filter.Length == 0 || self || descendant;
+        if (filter.Length > 0 && descendant)
+            node.IsExpanded = true;
+        return node.IsVisible;
+    }
+
     // Bounds the tree so a folder accidentally opened at a drive root can't
     // hang the app; the status bar says when the cap was hit.
     private const int MaxProjectFiles = 5000;
@@ -866,7 +939,11 @@ public partial class MainWindowViewModel : ObservableObject
             if (capped) docs.RemoveAt(docs.Count - 1);
 
             foreach (var node in ProjectTreeBuilder.Build(ProjectFolderPath, docs))
+            {
+                PrepareProjectNode(node);
                 ProjectRoots.Add(node);
+            }
+            ApplyProjectFilter();
 
             if (capped)
                 StatusText = string.Format(Strings.StatusFolderLarge, MaxProjectFiles);
@@ -1516,8 +1593,34 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ToggleOutlinePane() => ShowOutlinePane = !ShowOutlinePane;
 
+    /// <summary>From the palette or a menu: the outline section, where its tab shows.</summary>
     [RelayCommand]
-    private void ToggleProblemsPane() => ShowProblemsPane = !ShowProblemsPane;
+    private void ShowOutlineSidebar()
+    {
+        ShowOutlinePane = true;
+        SidebarFilesActive = false;
+    }
+
+    /// <summary>From the palette or a menu: the Files section of the sidebar.</summary>
+    [RelayCommand]
+    private void ShowFilesSidebar()
+    {
+        SidebarFilesActive = true;
+        ShowOutlinePane = true;
+    }
+
+    /// <summary>Shows or hides the problems list; from a hidden sidebar, brings it in.</summary>
+    [RelayCommand]
+    private void ToggleProblemsPane()
+    {
+        if (!ShowOutlinePane)
+        {
+            ShowOutlinePane = true;
+            ShowProblemsPane = true;
+            return;
+        }
+        ShowProblemsPane = !ShowProblemsPane;
+    }
 
     /// <summary>F6 from the menu or the palette: the view moves the keyboard between the source and the page.</summary>
     public event Action? SwitchPaneRequested;
@@ -1537,8 +1640,70 @@ public partial class MainWindowViewModel : ObservableObject
             NavigateToLineRequested?.Invoke(item.LineNumber);
     }
 
-    // The problem F8 or a problems-list click went to last, in which document.
-    private (DocumentViewModel? Doc, int Index) _problem;
+    // What the panel last showed, so an identical render doesn't rebuild its rows.
+    private IReadOnlyList<DocumentDiagnostic>? _shownProblems;
+
+    /// <summary>Which problems the list shows; F8 and Shift+F8 keep to it too.</summary>
+    [ObservableProperty]
+    private DiagnosticFilter _problemsFilter;
+
+    partial void OnProblemsFilterChanged(DiagnosticFilter value)
+    {
+        OnPropertyChanged(nameof(Problems));
+        OnPropertyChanged(nameof(HasProblems));
+        OnPropertyChanged(nameof(ProblemsEmptyText));
+        OnPropertyChanged(nameof(IsProblemsFilterAll));
+        OnPropertyChanged(nameof(IsProblemsFilterErrors));
+        OnPropertyChanged(nameof(IsProblemsFilterWarnings));
+    }
+
+    public bool IsProblemsFilterAll => ProblemsFilter == DiagnosticFilter.All;
+    public bool IsProblemsFilterErrors => ProblemsFilter == DiagnosticFilter.Errors;
+    public bool IsProblemsFilterWarnings => ProblemsFilter == DiagnosticFilter.Warnings;
+
+    /// <summary>The problems list's rows: the document's diagnostics, as the filter chooses.</summary>
+    public IReadOnlyList<DocumentDiagnostic> Problems => SelectedDocument is not { } doc
+        ? []
+        : ProblemsFilter switch
+        {
+            DiagnosticFilter.Errors => [.. doc.Diagnostics.Where(d => d.IsError)],
+            DiagnosticFilter.Warnings => [.. doc.Diagnostics.Where(d => d.IsWarning)],
+            _ => doc.Diagnostics,
+        };
+
+    public bool HasProblems => Problems.Count > 0;
+
+    /// <summary>The empty list says what the filter left out, so "No problems" never
+    /// contradicts a warning the status bar counts.</summary>
+    public string ProblemsEmptyText => ProblemsFilter switch
+    {
+        DiagnosticFilter.Errors => Strings.NoErrors,
+        DiagnosticFilter.Warnings => Strings.NoWarnings,
+        _ => Strings.NoProblems,
+    };
+
+    /// <summary>The problem F8 or a row click went to last, for the list's highlight.</summary>
+    [ObservableProperty]
+    private DocumentDiagnostic? _currentProblem;
+
+    /// <summary>The outline row of the section the caret is in.</summary>
+    [ObservableProperty]
+    private OutlineItem? _activeOutlineItem;
+
+    private OutlineItem? ComputeActiveOutline()
+    {
+        if (SelectedDocument is not { } doc) return null;
+        OutlineItem? active = null;
+        foreach (var item in OutlineItems)
+        {
+            if (item.LineNumber > doc.CursorLine - 1) break;
+            active = item;
+        }
+        return active;
+    }
+
+    [RelayCommand]
+    private void SetProblemsFilter(DiagnosticFilter filter) => ProblemsFilter = filter;
 
     [RelayCommand]
     private void NextProblem() => StepProblem(1);
@@ -1551,34 +1716,45 @@ public partial class MainWindowViewModel : ObservableObject
     private void NavigateToProblem(DocumentDiagnostic? problem)
     {
         if (problem is null || SelectedDocument is not { } doc) return;
-        var all = doc.Diagnostics;
-        for (var i = 0; i < all.Count; i++)
-        {
-            if (!ReferenceEquals(all[i], problem)) continue;
-            GoToProblem(doc, i);
-            return;
-        }
+        if (!doc.Diagnostics.Any(d => ReferenceEquals(d, problem))) return;
+        GoToProblem(doc, problem);
     }
 
-    /// <summary>F8 and Shift+F8: the next or previous error or warning, its line, and its message in the status bar.</summary>
+    /// <summary>F8 and Shift+F8: the next or previous problem the list shows, its line,
+    /// and its message in the status bar. The filter governs both, so the key never
+    /// lands on a row the panel hides.</summary>
     private void StepProblem(int step)
     {
         if (SelectedDocument is not { } doc) return;
-        var all = doc.Diagnostics;
-        if (all.Count == 0)
+        var shown = Problems;
+        if (shown.Count == 0)
         {
-            StatusText = Strings.NoProblems;
+            StatusText = ProblemsEmptyText;
             return;
         }
-        var from = _problem.Doc == doc ? _problem.Index : step > 0 ? -1 : 0;
-        GoToProblem(doc, ((from + step) % all.Count + all.Count) % all.Count);
+        // A problem hidden by the filter (or none yet) starts the walk; switching
+        // documents clears CurrentProblem, so it always belongs to this one.
+        var from = CurrentProblem is { } last ? IndexOfProblem(shown, last) : -1;
+        GoToProblem(doc, shown[((from + step) % shown.Count + shown.Count) % shown.Count]);
     }
 
-    /// <summary>Shows problem <paramref name="index"/>: its message in the status bar and, when it has a source line, that line in view.</summary>
-    private void GoToProblem(DocumentViewModel doc, int index)
+    private static int IndexOfProblem(IReadOnlyList<DocumentDiagnostic> problems, DocumentDiagnostic problem)
     {
-        _problem = (doc, index);
-        var problem = doc.Diagnostics[index];
+        // A render hands the panel fresh records even when nothing changed, so the
+        // last problem is matched by value too; F8 then carries on where it was.
+        var equal = -1;
+        for (var i = 0; i < problems.Count; i++)
+        {
+            if (ReferenceEquals(problems[i], problem)) return i;
+            if (equal < 0 && problems[i].Equals(problem)) equal = i;
+        }
+        return equal;
+    }
+
+    /// <summary>Shows <paramref name="problem"/>: its message in the status bar and, when it has a source line, that line in view.</summary>
+    private void GoToProblem(DocumentViewModel doc, DocumentDiagnostic problem)
+    {
+        CurrentProblem = problem;
         StatusText = DocumentViewModel.Describe(problem, " ");
         if (!problem.IsUnanchored)
             NavigateToLineRequested?.Invoke(problem.Line);
@@ -1637,6 +1813,12 @@ public partial class MainWindowViewModel : ObservableObject
         if (oldValue is not null)
             oldValue.PropertyChanged -= OnSelectedDocumentPropertyChanged;
 
+        CurrentProblem = null;
+        ActiveOutlineItem = null;
+        _shownProblems = newValue?.Diagnostics;
+        OnPropertyChanged(nameof(Problems));
+        OnPropertyChanged(nameof(HasProblems));
+
         if (newValue is not null)
         {
             newValue.PropertyChanged += OnSelectedDocumentPropertyChanged;
@@ -1684,6 +1866,20 @@ public partial class MainWindowViewModel : ObservableObject
 
     private void OnSelectedDocumentPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(DocumentViewModel.Diagnostics))
+        {
+            // The render replaces the list every time even when the text still parses
+            // the same; only a real change rebuilds the panel's rows.
+            var diagnostics = SelectedDocument?.Diagnostics ?? [];
+            if (_shownProblems is { } shown && shown.SequenceEqual(diagnostics)) return;
+            _shownProblems = diagnostics;
+            OnPropertyChanged(nameof(Problems));
+            OnPropertyChanged(nameof(HasProblems));
+        }
+
+        if (e.PropertyName == nameof(DocumentViewModel.CursorLine))
+            ActiveOutlineItem = ComputeActiveOutline();
+
         // Saving as .md (or back) changes the parser, not the text.
         if (e.PropertyName is nameof(DocumentViewModel.SourceText) or nameof(DocumentViewModel.IsMarkdown))
             RequestRender();
@@ -1738,6 +1934,7 @@ public partial class MainWindowViewModel : ObservableObject
             OutlineItems.Clear();
             foreach (var item in OutlineBuilder.Build(result.Document, result.LineOrigins))
                 OutlineItems.Add(item);
+            ActiveOutlineItem = ComputeActiveOutline();
             if (EditorMode == EditorMode.Source)
                 return;
 
@@ -1845,6 +2042,11 @@ public partial class MainWindowViewModel : ObservableObject
             new(Strings.CommandTogglePagePreview, null, Strings.CommandCategoryView, () => TogglePagePreviewCommand.Execute(null)),
             new(Strings.CommandToggleOutlinePane, "Ctrl+Shift+L", Strings.CommandCategoryView, () => ToggleOutlinePaneCommand.Execute(null)),
             new(Strings.CommandToggleProblemsPane, null, Strings.CommandCategoryView, () => ToggleProblemsPaneCommand.Execute(null)),
+            new(Strings.CommandProblemsAll, null, Strings.CommandCategoryView, () => SetProblemsFilterCommand.Execute(DiagnosticFilter.All)),
+            new(Strings.CommandProblemsErrors, null, Strings.CommandCategoryView, () => SetProblemsFilterCommand.Execute(DiagnosticFilter.Errors)),
+            new(Strings.CommandProblemsWarnings, null, Strings.CommandCategoryView, () => SetProblemsFilterCommand.Execute(DiagnosticFilter.Warnings)),
+            new(Strings.CommandShowOutline, null, Strings.CommandCategoryView, () => ShowOutlineSidebarCommand.Execute(null)),
+            new(Strings.CommandShowFiles, null, Strings.CommandCategoryView, () => ShowFilesSidebarCommand.Execute(null), () => HasProject),
             new(Strings.CommandZoomIn, "Ctrl++", Strings.CommandCategoryView, () => ZoomInCommand.Execute(null)),
             new(Strings.CommandZoomOut, "Ctrl+-", Strings.CommandCategoryView, () => ZoomOutCommand.Execute(null)),
             new(Strings.CommandResetZoom, "Ctrl+0", Strings.CommandCategoryView, () => ZoomResetCommand.Execute(null)),

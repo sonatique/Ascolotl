@@ -14,6 +14,16 @@ public sealed class AppSettings
 
     /// <summary>The problems list below the outline, shown by default.</summary>
     public bool ShowProblemsPane { get; set; } = true;
+
+    /// <summary>The height the user dragged the problems list to; 0 fits its content.</summary>
+    public double ProblemsPaneHeight { get; set; }
+
+    /// <summary>Which problems the panel lists: all, errors only or warnings only.</summary>
+    public DiagnosticFilter ProblemsFilter { get; set; }
+
+    /// <summary>Folders left expanded in the Files tree.</summary>
+    public List<string> ExpandedProjectFolders { get; set; } = [];
+
     public double SidebarWidth { get; set; } = 220;
     public bool HamburgerMenu { get; set; } = true;
 

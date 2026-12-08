@@ -15,7 +15,7 @@ Questo manuale mostra come lavorare con Ascolotl, dal primo documento fino al tu
 
 *File → Nuovo* (`Ctrl+N`) apre un documento AsciiDoc vuoto in una scheda tutta sua. *File → Apri* (`Ctrl+O`) apre file `.adoc` e `.md`; un file già aperto passa in primo piano invece di aprirsi una seconda volta. *File → File recenti* conserva gli ultimi venti.
 
-`Ctrl+Tab` e `Ctrl+Shift+Tab` passano da una scheda all'altra, `Ctrl+W` ne chiude una e `Ctrl+Shift+T` riapre l'ultima chiusa. Al prossimo avvio le schede tornano, ognuna nella sua vista e al punto in cui l'avevi lasciata.
+`Ctrl+Tab` e `Ctrl+Shift+Tab` passano da una scheda all'altra, `Ctrl+W` ne chiude una e `Ctrl+Shift+T` riapre l'ultima chiusa. Al prossimo avvio le schede tornano, ognuna nella sua vista e al punto in cui l'avevi lasciata. Una scheda porta un piccolo punto rosso quando il documento contiene errori, e ambra quando ha solo avvisi: un documento con problemi si vede senza passarci.
 
 I menu stanno dietro il pulsante ☰. Se preferisci una barra dei menu, disattiva *Visualizza → Menu hamburger*.
 
@@ -32,9 +32,11 @@ Ogni scheda conserva la sua vista. In ogni vista il testo sorgente è il documen
 
 === La struttura e le cartelle di progetto
 
-La struttura a destra elenca le sezioni del documento; un clic ti porta lì. *Visualizza → Mostra struttura* (`Ctrl+Shift+L`) la mostra o la nasconde, e puoi trascinarne il bordo per allargarla.
+La struttura a destra elenca le sezioni del documento; un clic ti porta lì. *Visualizza → Mostra struttura* (`Ctrl+Shift+L`) la mostra o la nasconde, e puoi trascinarne il bordo per allargarla. La sezione in cui si trova il cursore resta evidenziata mentre scrivi.
 
-*File → Apri cartella* (`Ctrl+Shift+O`) mostra una cartella come albero di file nello stesso pannello laterale, così un libro o una documentazione divisa in molti file è a un clic di distanza. L'albero mostra i documenti (`.adoc`, `.asciidoc`, `.md`, `.markdown`) e le cartelle che li contengono. Fai doppio clic su un file, o premi `Enter`, per aprirlo. L'albero non sorveglia il disco: dopo aver aggiunto dei file, esegui Aggiorna cartella dalla tavolozza dei comandi. *File → Chiudi cartella* mette via la cartella; le schede restano aperte. La cartella si riapre al prossimo avvio.
+Sotto la struttura, il pannello dei problemi elenca gli errori e gli avvisi di sintassi del documento; un clic ti porta alla riga interessata. *Visualizza → Mostra problemi* mostra o nasconde il pannello, e la sua ✕ chiude solo quello. Il pulsante a imbuto filtra la lista su errori o solo avvisi, e il suo bordo superiore si trascina per ingrandirla o ridurla; Ascolotl conserva quell'altezza al prossimo avvio. Il filtro è conservato per il prossimo avvio, e i comandi Mostra tutti i problemi, Mostra solo gli errori e Mostra solo gli avvisi della tavolozza lo impostano anch'essi. Quando il filtro non lascia nulla, il pannello lo dice: Nessun errore, Nessun avviso o Nessun problema per un documento senza segnalazioni. Un clic destro su una riga copia il messaggio, o il file e la riga, da incollare altrove.
+
+*File → Apri cartella* (`Ctrl+Shift+O`) mostra una cartella come albero di file nello stesso pannello laterale, così un libro o una documentazione divisa in molti file è a un clic di distanza. L'albero mostra i documenti (`.adoc`, `.asciidoc`, `.md`, `.markdown`) e le cartelle che li contengono. Fai doppio clic su un file, o premi `Enter`, per aprirlo. L'albero non sorveglia il disco: dopo aver aggiunto dei file, esegui Aggiorna cartella dalla tavolozza dei comandi. *File → Chiudi cartella* mette via la cartella; le schede restano aperte. La cartella si riapre al prossimo avvio. Nella sezione File, il pulsante di aggiornamento accanto alla ✕ rilegge la cartella. Un campo in cima alla sezione File restringe l'albero ai nomi digitati; le cartelle che contengono un risultato restano e si aprono per mostrarlo. Le cartelle che espandi sono ricordate per il prossimo avvio.
 
 `F6` sposta la tastiera tra sorgente, pagina e pannello laterale (`Shift+F6` all'indietro).
 
@@ -109,9 +111,9 @@ La lingua è l'attributo `:lang:` del documento (in Markdown, `lang:` nel front 
 
 === Orientarsi
 
-La tavolozza dei comandi (`Ctrl+Shift+P`) raggiunge ogni comando per nome: digita qualche lettera, poi `Enter`. `F1` apre la guida alla sintassi del formato del file, ogni costrutto con un esempio; nelle viste Sorgente e Divisa, `Enter` o un doppio clic inserisce quello scelto al cursore. `Ctrl+F` cerca testo sulla pagina.
+La tavolozza dei comandi (`Ctrl+Shift+P`) raggiunge ogni comando per nome: digita qualche lettera, poi `Enter`. `F1` apre la guida alla sintassi del formato del file, ogni costrutto con un esempio; nelle viste Sorgente e Divisa, `Enter` o un doppio clic inserisce quello scelto al cursore. `Ctrl+F` cerca testo sulla pagina. La tavolozza cambia anche la sezione del pannello laterale tra Mostra file e Mostra struttura.
 
-La barra di stato conta gli errori e gli avvisi del documento. `F8` e `Shift+F8` vanno al successivo e al precedente, e ne mostrano il messaggio nella barra di stato.
+La barra di stato conta gli errori e gli avvisi del documento, e il pannello sotto la struttura li elenca. `F8` e `Shift+F8` vanno al successivo e al precedente tra quelli che il filtro mostra, e ne mostrano il messaggio nella barra di stato.
 
 == Anteprima
 

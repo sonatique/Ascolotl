@@ -1,5 +1,6 @@
 using Ascolotl.App.Views;
 using Ascolotl.Core.Models;
+using Ascolotl.Core.Resources;
 using Ascolotl.Core.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
@@ -68,5 +69,188 @@ public sealed class ProblemsTests
         vm.ToggleProblemsPaneCommand.Execute(null);
         Pump(window);
         Assert.True(pane.IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void ItsToggle_FromAHiddenSidebar_BringsTheSidebarIn()
+    {
+        var (window, vm) = OpenWithProblems();
+        vm.ShowProblemsPane = false;
+        vm.ShowOutlinePane = false;
+        Pump(window);
+
+        vm.ToggleProblemsPaneCommand.Execute(null);
+        Pump(window);
+
+        Assert.True(vm.ShowOutlinePane);
+        Assert.True(vm.ShowProblemsPane);
+        Assert.True(window.FindControl<Control>("ProblemsPane")!.IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void TheFilter_LimitsTheRows_ToErrorsOrWarnings()
+    {
+        var (window, vm) = OpenWithProblems();
+        var list = window.FindControl<ListBox>("ProblemsList")!;
+
+        vm.SetProblemsFilterCommand.Execute(DiagnosticFilter.Errors);
+        Pump(window);
+        Assert.Equal(1, list.ItemCount);
+        Assert.Equal("Third problem", Assert.IsType<DocumentDiagnostic>(list.Items[0]).Message);
+
+        vm.SetProblemsFilterCommand.Execute(DiagnosticFilter.Warnings);
+        Pump(window);
+        Assert.Equal(1, list.ItemCount);
+        Assert.Equal("Second problem", Assert.IsType<DocumentDiagnostic>(list.Items[0]).Message);
+
+        vm.SetProblemsFilterCommand.Execute(DiagnosticFilter.All);
+        Pump(window);
+        Assert.Equal(2, list.ItemCount);
+    }
+
+    [AvaloniaFact]
+    public void TheFilterMenu_AppliesItsChoice()
+    {
+        var (window, vm) = OpenWithProblems();
+        var button = window.FindControl<Button>("ProblemsFilterButton")!;
+        var flyout = Assert.IsType<MenuFlyout>(button.Flyout);
+        flyout.ShowAt(button);
+        Pump(window);
+
+        var errors = flyout.Items.OfType<MenuItem>().Single(i => i.CommandParameter is DiagnosticFilter.Errors);
+        Assert.NotNull(errors.Command);
+        errors.Command!.Execute(errors.CommandParameter);
+        Pump(window);
+        flyout.Hide();
+
+        Assert.Equal(DiagnosticFilter.Errors, vm.ProblemsFilter);
+        Assert.Equal(1, window.FindControl<ListBox>("ProblemsList")!.ItemCount);
+    }
+
+    [AvaloniaFact]
+    public void DraggingItsTopEdge_ResizesTheList()
+    {
+        var (window, _) = OpenWithProblems();
+        var handle = window.FindControl<Border>("ProblemsResizeHandle")!;
+        var pane = window.FindControl<Border>("ProblemsPane")!;
+        var before = pane.Bounds.Height;
+
+        var p = handle.TranslatePoint(new Point(handle.Bounds.Width / 2, 2), window)!.Value;
+        window.MouseDown(p, MouseButton.Left);
+        window.MouseMove(p - new Vector(0, 40));
+        window.MouseUp(p - new Vector(0, 40), MouseButton.Left);
+        Pump(window);
+
+        Assert.True(pane.Bounds.Height > before, $"height {before} -> {pane.Bounds.Height}");
+        Assert.True(window.ProblemsPaneHeight > 0);
+    }
+
+    [AvaloniaFact]
+    public void TheCurrentProblem_IsTheRowSelected()
+    {
+        var (window, vm) = OpenWithProblems();
+        var list = window.FindControl<ListBox>("ProblemsList")!;
+
+        vm.NextProblemCommand.Execute(null);
+        Pump(window);
+
+        Assert.NotNull(vm.CurrentProblem);
+        Assert.Same(vm.CurrentProblem, list.SelectedItem);
+    }
+
+    [AvaloniaFact]
+    public void NextProblem_KeepsToTheFilter()
+    {
+        var (window, vm) = OpenWithProblems();
+
+        vm.SetProblemsFilterCommand.Execute(DiagnosticFilter.Errors);
+        vm.NextProblemCommand.Execute(null);
+        Pump(window);
+        Assert.True(vm.CurrentProblem!.IsError);
+
+        vm.NextProblemCommand.Execute(null); // one error: it wraps to itself
+        Assert.True(vm.CurrentProblem!.IsError);
+
+        vm.SetProblemsFilterCommand.Execute(DiagnosticFilter.Warnings);
+        vm.NextProblemCommand.Execute(null);
+        Pump(window);
+        Assert.True(vm.CurrentProblem!.IsWarning);
+    }
+
+    [AvaloniaFact]
+    public void TheEmptyList_SaysWhatTheFilterLeftOut()
+    {
+        var (window, vm) = OpenWithProblems();
+        vm.SelectedDocument!.Diagnostics =
+        [
+            new DocumentDiagnostic(2, 0, 4, DiagnosticSeverity.Warning, "Second problem"),
+        ];
+        Pump(window);
+
+        vm.SetProblemsFilterCommand.Execute(DiagnosticFilter.Errors);
+        Pump(window);
+        var empty = window.FindControl<TextBlock>("ProblemsEmptyText")!;
+        Assert.True(empty.IsVisible);
+        Assert.Equal(Strings.NoErrors, empty.Text);
+
+        vm.SetProblemsFilterCommand.Execute(DiagnosticFilter.Warnings);
+        Pump(window);
+        Assert.False(empty.IsVisible);
+
+        vm.SelectedDocument!.Diagnostics =
+        [
+            new DocumentDiagnostic(4, 0, 6, DiagnosticSeverity.Error, "Third problem"),
+        ];
+        Pump(window);
+        Assert.True(empty.IsVisible);
+        Assert.Equal(Strings.NoWarnings, empty.Text);
+    }
+
+    [AvaloniaFact]
+    public void AnUnclassifiedSeverity_HasARowAndAnAccessibleName()
+    {
+        var (window, vm) = OpenWithProblems();
+        var note = new DocumentDiagnostic(1, 0, 1, DiagnosticSeverity.Info, "A note");
+        vm.SelectedDocument!.Diagnostics = [note, .. vm.SelectedDocument.Diagnostics];
+        Pump(window);
+
+        Assert.Equal(3, window.FindControl<ListBox>("ProblemsList")!.ItemCount);
+        Assert.True(note.IsInfo);
+        Assert.Contains(Strings.SeverityInfo, note.AccessibleName);
+
+        vm.SetProblemsFilterCommand.Execute(DiagnosticFilter.Errors);
+        Pump(window);
+        Assert.Equal(1, window.FindControl<ListBox>("ProblemsList")!.ItemCount);
+    }
+
+    [AvaloniaFact]
+    public void ThePalette_OffersTheFiltersAndTheSidebarSections()
+    {
+        var (_, vm) = OpenWithProblems();
+
+        vm.CommandPalette.FilterText = Strings.CommandProblemsErrors;
+        var errors = vm.CommandPalette.FilteredCommands.Single(c => c.Name == Strings.CommandProblemsErrors);
+        errors.Execute();
+        Assert.Equal(DiagnosticFilter.Errors, vm.ProblemsFilter);
+
+        vm.CommandPalette.FilterText = Strings.CommandShowOutline;
+        Assert.Contains(vm.CommandPalette.FilteredCommands, c => c.Name == Strings.CommandShowOutline);
+    }
+
+    [AvaloniaFact]
+    public void ARenderWithTheSameDiagnostics_DoesNotRebuildTheRows()
+    {
+        var (window, vm) = OpenWithProblems();
+        var shown = 0;
+        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainWindowViewModel.Problems)) shown++; };
+
+        vm.SelectedDocument!.Diagnostics =
+        [
+            new DocumentDiagnostic(2, 0, 4, DiagnosticSeverity.Warning, "Second problem"),
+            new DocumentDiagnostic(4, 0, 6, DiagnosticSeverity.Error, "Third problem"),
+        ];
+        Pump(window);
+
+        Assert.Equal(0, shown);
     }
 }

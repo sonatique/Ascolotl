@@ -22,6 +22,9 @@ public partial class MainWindow : Window
 {
     private MainWindowViewModel? _viewModel;
     private DocumentViewModel? _statusBarDoc;
+    // The diagnostics the problems panel last synced, so a render that changed nothing is a no-op.
+    private IReadOnlyList<DocumentDiagnostic>? _shownDiagnostics;
+    private readonly ContextMenu _problemMenu = new();
     private bool _syncingScroll;
     private bool _editorPaneHooked;
     private ScrollViewer? _editorScrollViewer;
@@ -107,7 +110,16 @@ public partial class MainWindow : Window
         SidebarFilesTab.KeyDown += (_, e) => OnSidebarKey(e, () => SetSidebarFilesActive(true), space: true);
         OutlineList.KeyDown += (_, e) => OnSidebarKey(e, () => _viewModel?.NavigateToOutlineItemCommand.Execute(OutlineList.SelectedItem));
         ProblemsList.KeyDown += (_, e) => OnSidebarKey(e, () => _viewModel?.NavigateToProblemCommand.Execute(ProblemsList.SelectedItem));
+        ProblemsList.ContextRequested += OnProblemsContextRequested;
         ProjectTree.KeyDown += (_, e) => OnSidebarKey(e, () => OnProjectTreeDoubleTapped(null, e));
+
+        // A height saved on a taller window gives way to the outline's room here.
+        OutlinePane.SizeChanged += (_, _) => ClampProblemsHeight();
+
+        // The problems list's top edge drags its height.
+        ProblemsResizeHandle.PointerPressed += OnProblemsResizePressed;
+        ProblemsResizeHandle.PointerMoved += OnProblemsResizeMoved;
+        ProblemsResizeHandle.PointerReleased += OnProblemsResizeReleased;
 
         // The menu-bar set of the application menus (the hamburger holds the
         // other). Its menus join the bar here, before they've ever been shown.
@@ -178,6 +190,7 @@ public partial class MainWindow : Window
             UpdateStatusBarExtras();
             ApplyMenuMode(_viewModel.HamburgerMenu);
             UpdateSidebarTabs();
+            SyncProblemSelection();
             _viewModel.ExportProfilesChanged += RebuildExportMenu;
             RebuildExportMenu();
         }
@@ -290,6 +303,15 @@ public partial class MainWindow : Window
         if (e.PropertyName == nameof(MainWindowViewModel.SelectedDocument) && _viewModel.SelectedDocument is { } shown)
             Dispatcher.UIThread.Post(() => DocumentTabStrip.ContainerFromItem(shown)?.BringIntoView());
 
+        if (e.PropertyName == nameof(MainWindowViewModel.SelectedDocument))
+            Dispatcher.UIThread.Post(RevealActiveDocumentInProjectTree, DispatcherPriority.Loaded);
+
+        if (e.PropertyName is nameof(MainWindowViewModel.CurrentProblem) or nameof(MainWindowViewModel.Problems))
+            Dispatcher.UIThread.Post(() => SyncProblemSelection(), DispatcherPriority.Loaded);
+
+        if (e.PropertyName == nameof(MainWindowViewModel.ActiveOutlineItem))
+            Dispatcher.UIThread.Post(ShowActiveOutlineItem, DispatcherPriority.Loaded);
+
         if (e.PropertyName == nameof(MainWindowViewModel.PreviewFitWidth) && _viewModel.SelectedDocument is { } fitDoc)
             ZoomText.Text = ZoomLabel(fitDoc);
 
@@ -298,7 +320,11 @@ public partial class MainWindow : Window
 
         if (e.PropertyName is nameof(MainWindowViewModel.SidebarFilesActive)
             or nameof(MainWindowViewModel.HasProject))
+        {
             UpdateSidebarTabs();
+            if (_viewModel.SidebarFilesActive)
+                Dispatcher.UIThread.Post(RevealActiveDocumentInProjectTree, DispatcherPriority.Loaded);
+        }
     }
 
     // --- Project sidebar ---
@@ -482,6 +508,156 @@ public partial class MainWindow : Window
         col.Width = show ? _sidebarWidth : new GridLength(0);
     }
 
+    private bool _resizingProblems;
+    private double _resizeStartY;
+    private double _resizeStartHeight;
+
+    /// <summary>The problems list's height once dragged, kept by App across runs; 0 fits its content.</summary>
+    public double ProblemsPaneHeight
+    {
+        get => double.IsNaN(ProblemsPane.Height) ? 0 : ProblemsPane.Height;
+        set
+        {
+            if (value is < 60 or > 4000) return; // the settings file can hold anything
+            ProblemsPane.MaxHeight = double.PositiveInfinity;
+            ProblemsPane.Height = value;
+        }
+    }
+
+    // The outline keeps its own room, however small the window.
+    private double MaxProblemsHeight =>
+        Math.Max(60, OutlinePane.Bounds.Height - SidebarHeader.Bounds.Height - 120);
+
+    private void ClampProblemsHeight()
+    {
+        if (double.IsNaN(ProblemsPane.Height)) return;
+        if (ProblemsPane.Height > MaxProblemsHeight) ProblemsPane.Height = MaxProblemsHeight;
+    }
+
+    private void OnProblemsResizePressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+        _resizingProblems = true;
+        _resizeStartY = e.GetPosition(this).Y;
+        _resizeStartHeight = ProblemsPane.Bounds.Height;
+        e.Pointer.Capture(ProblemsResizeHandle);
+        e.Handled = true;
+    }
+
+    private void OnProblemsResizeMoved(object? sender, PointerEventArgs e)
+    {
+        if (!_resizingProblems) return;
+        ProblemsPane.MaxHeight = double.PositiveInfinity;
+        ProblemsPane.Height = Math.Clamp(_resizeStartHeight - (e.GetPosition(this).Y - _resizeStartY), 60, MaxProblemsHeight);
+        e.Handled = true;
+    }
+
+    private void OnProblemsResizeReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (!_resizingProblems) return;
+        _resizingProblems = false;
+        e.Pointer.Capture(null);
+        e.Handled = true;
+    }
+
+    private ScrollViewer? ProblemsScrollViewer =>
+        ProblemsList.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
+
+    /// <summary>The current problem's row: selected, and scrolled into view when far off.</summary>
+    private void SyncProblemSelection(bool reveal = true)
+    {
+        if (_viewModel is null) return;
+
+        // A row the user picked stays put while typing; only one that left the list is dropped.
+        var current = _viewModel.CurrentProblem;
+        if (current is not null && _viewModel.Problems.Contains(current))
+            ProblemsList.SelectedItem = current;
+        else if (ProblemsList.SelectedItem is { } selected && !_viewModel.Problems.Contains(selected))
+            ProblemsList.SelectedItem = null;
+
+        if (reveal && ProblemsList.SelectedItem is { } shown)
+            Dispatcher.UIThread.Post(() => ProblemsList.ContainerFromItem(shown)?.BringIntoView(), DispatcherPriority.Loaded);
+    }
+
+    /// <summary>A problem row's right-click menu: its message or its place, for pasting elsewhere.</summary>
+    private void OnProblemsContextRequested(object? sender, ContextRequestedEventArgs e)
+    {
+        if ((e.Source as Control)?.DataContext is not DocumentDiagnostic problem) return;
+
+        var message = new MenuItem { Header = Strings.CopyProblemMessage };
+        message.Click += async (_, _) => await CopyProblemTextAsync(problem.Message);
+
+        var where = ProblemLocationText(problem);
+        var location = new MenuItem { Header = Strings.CopyProblemLocation, IsEnabled = where.Length > 0 };
+        if (where.Length > 0)
+            location.Click += async (_, _) => await CopyProblemTextAsync(where);
+
+        _problemMenu.ItemsSource = new[] { message, location };
+        _problemMenu.Open(ProblemsList);
+        e.Handled = true;
+    }
+
+    private async Task CopyProblemTextAsync(string text)
+    {
+        if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+            await clipboard.SetTextAsync(text);
+    }
+
+    /// <summary>The document's path and line, or the include's own; empty when the parser gave no place.</summary>
+    private string ProblemLocationText(DocumentDiagnostic problem)
+    {
+        if (problem.SourceFile is { } file) return $"{file}:{problem.SourceFileLine}";
+        if (problem.IsUnanchored) return "";
+        var path = _viewModel?.SelectedDocument?.FilePath;
+        return path is { Length: > 0 } ? $"{path}:{problem.Line + 1}" : problem.Location;
+    }
+
+    /// <summary>The outline follows the caret: its section's row is selected and in view.</summary>
+    private void ShowActiveOutlineItem()
+    {
+        var active = _viewModel?.ActiveOutlineItem;
+        OutlineList.SelectedItem = active is not null && OutlineList.Items.Contains(active) ? active : null;
+        if (OutlineList.SelectedItem is { } shown)
+            Dispatcher.UIThread.Post(() => OutlineList.ContainerFromItem(shown)?.BringIntoView(), DispatcherPriority.Loaded);
+    }
+
+    /// <summary>Selects the open document in the Files tree, expanding the folders above it.</summary>
+    private void RevealActiveDocumentInProjectTree()
+    {
+        if (_viewModel is not { SidebarFilesActive: true } vm ||
+            vm.SelectedDocument?.FilePath is not { Length: > 0 } path)
+            return;
+
+        var trail = new List<ProjectNode>();
+        if (!TryPathTo(vm.ProjectRoots, path, trail)) return;
+
+        // The tree binds each row's expansion to the model, so the folders open without
+        // waiting for their containers; the selection needs no container either.
+        foreach (var folder in trail.Take(trail.Count - 1))
+            folder.IsExpanded = true;
+        ProjectTree.SelectedItem = trail[^1];
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (ProjectTree.TreeContainerFromItem(trail[^1]) is { } row)
+                row.BringIntoView();
+        }, DispatcherPriority.Loaded);
+    }
+
+    private static bool TryPathTo(IEnumerable<ProjectNode> nodes, string path, List<ProjectNode> trail)
+    {
+        foreach (var node in nodes)
+        {
+            trail.Add(node);
+            if (!node.IsDirectory && SamePath(node.FullPath, path)) return true;
+            if (node.IsDirectory && TryPathTo(node.Children, path, trail)) return true;
+            trail.RemoveAt(trail.Count - 1);
+        }
+        return false;
+    }
+
+    private static bool SamePath(string a, string b) =>
+        string.Equals(a, b, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
     private void UpdateEditorLayout(EditorMode mode)
     {
         var cols = ContentGrid.ColumnDefinitions;
@@ -571,6 +747,21 @@ public partial class MainWindow : Window
         else if (e.PropertyName == nameof(DocumentViewModel.ZoomLevel))
         {
             ZoomText.Text = ZoomLabel(doc);
+        }
+        else if (e.PropertyName == nameof(DocumentViewModel.Diagnostics))
+        {
+            // A render replaces the list even when the diagnostics read the same;
+            // only a real change touches the panel's rows and scroll.
+            if (_shownDiagnostics is { } shown && shown.SequenceEqual(doc.Diagnostics)) return;
+            _shownDiagnostics = doc.Diagnostics;
+            // The rows are rebuilt: keep the list's place, and the current problem's row.
+            var offset = ProblemsScrollViewer?.Offset ?? default;
+            Dispatcher.UIThread.Post(() =>
+            {
+                SyncProblemSelection(reveal: false); // the list keeps its place while typing
+                if (ProblemsScrollViewer is { } scroll && offset != default)
+                    scroll.Offset = offset;
+            }, DispatcherPriority.Loaded);
         }
     }
 
@@ -964,16 +1155,37 @@ public partial class MainWindow : Window
     {
         if (_viewModel is not { } vm)
             return;
+
+        Avalonia.Media.IBrush? Brush(string key) =>
+            this.TryFindResource(key, ActualThemeVariant, out var v) ? v as Avalonia.Media.IBrush : null;
+
         var flyout = new MenuFlyout();
         foreach (var doc in vm.Documents)
         {
+            var header = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 6 };
+            header.Children.Add(new TextBlock { Text = doc.TabTitle, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
+            // The tab's dot travels with its title, so a tab in the overflow still reports.
+            if (doc.HasErrors || doc.HasWarnings)
+            {
+                header.Children.Add(new Avalonia.Controls.Shapes.Ellipse
+                {
+                    Width = 6,
+                    Height = 6,
+                    VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                    Fill = Brush(doc.HasErrors ? "ForgeErrorBrush" : "ForgeWarningBrush"),
+                });
+            }
             var item = new MenuItem
             {
-                Header = doc.TabTitle.Replace("_", "__"), // "_" marks access keys in menu headers
+                Header = header,
                 ToggleType = MenuItemToggleType.Radio,
                 IsChecked = doc == vm.SelectedDocument,
             };
             ToolTip.SetTip(item, doc.FilePath ?? Strings.TabNotSavedYet);
+            // The dot is visual only: the name says what it marks.
+            var severity = doc.HasErrors ? Strings.SeverityError : doc.HasWarnings ? Strings.SeverityWarning : null;
+            Avalonia.Automation.AutomationProperties.SetName(item,
+                severity is null ? doc.TabTitle : $"{doc.TabTitle}, {severity}");
             item.Click += (_, _) => vm.SelectedDocument = doc;
             flyout.Items.Add(item);
         }

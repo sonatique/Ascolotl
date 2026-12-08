@@ -125,6 +125,9 @@
             <StreamGeometry x:Key="IconCloseGeometry">M6 6 L18 18 M18 6 L6 18</StreamGeometry>
             <StreamGeometry x:Key="IconWarningGeometry">M12 3 L22 21 H2 Z M12 9 V14 M12 17.3 v0.2</StreamGeometry>
             <StreamGeometry x:Key="IconErrorGeometry">M3 12 A9 9 0 1 1 21 12 A9 9 0 1 1 3 12 Z M8 8 L16 16 M16 8 L8 16</StreamGeometry>
+            <StreamGeometry x:Key="IconRefreshGeometry">M23 4 V10 H17 M20.49 15 A9 9 0 1 1 18.36 5.64 L23 10</StreamGeometry>
+            <StreamGeometry x:Key="IconFilterGeometry">M3 5 H21 L13.5 13.5 V20 L10.5 17.5 V13.5 Z</StreamGeometry>
+            <StreamGeometry x:Key="IconInfoGeometry">M3 12 A9 9 0 1 1 21 12 A9 9 0 1 1 3 12 Z M12 11 V17 M12 7.3 v0.2</StreamGeometry>
         </ResourceDictionary>
     </Application.Resources>
 
@@ -148,6 +151,9 @@
         </Style>
         <Style Selector="Path.icon.warning">
             <Setter Property="Stroke" Value="{DynamicResource ForgeWarningBrush}" />
+        </Style>
+        <Style Selector="Path.icon.info">
+            <Setter Property="Stroke" Value="{DynamicResource ForgeTextMutedBrush}" />
         </Style>
 
         <!-- Consistent keyboard focus ring on buttons (accent). -->
@@ -354,6 +360,14 @@
         </Style>
         <Style Selector="Border.sidebar-section:pointerover">
             <Setter Property="Background" Value="{DynamicResource ForgeHighlightBrush}" />
+        </Style>
+
+        <!-- The problems list's top edge: drag it to resize the list. -->
+        <Style Selector="Border.problems-resize">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Border.problems-resize:pointerover">
+            <Setter Property="Background" Value="{DynamicResource ForgeBorderBrush}" />
         </Style>
 
         <!-- ── Outline sidebar: tight rows, full-row hover, accent active ── -->

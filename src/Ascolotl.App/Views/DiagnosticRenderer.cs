@@ -17,6 +17,9 @@ internal sealed class DiagnosticRenderer : IBackgroundRenderer
 {
     public IReadOnlyList<DocumentDiagnostic> Diagnostics { get; set; } = Array.Empty<DocumentDiagnostic>();
 
+    /// <summary>Whether the editor is on the dark theme, where the amber needs to be lighter to read.</summary>
+    public bool DarkTheme { get; set; }
+
     public KnownLayer Layer => KnownLayer.Selection;
 
     public void Draw(TextView textView, DrawingContext drawingContext)
@@ -46,7 +49,7 @@ internal sealed class DiagnosticRenderer : IBackgroundRenderer
             }
             if (end <= start) continue; // genuinely empty line
 
-            var pen = new Pen(BrushFor(d.Severity), 1.4);
+            var pen = new Pen(BrushFor(d.Severity, DarkTheme), 1.4);
             var segment = new TextSegment { StartOffset = start, EndOffset = end };
             foreach (var rect in BackgroundGeometryBuilder.GetRectsForSegment(textView, segment))
                 DrawSquiggle(drawingContext, pen, rect);
@@ -72,10 +75,12 @@ internal sealed class DiagnosticRenderer : IBackgroundRenderer
         dc.DrawGeometry(null, pen, geometry);
     }
 
-    private static IBrush BrushFor(DiagnosticSeverity severity) => severity switch
+    // The warning amber is ForgeWarningBrush, the one the problems panel and the
+    // status bar use: a lighter amber on the dark page, a deep one on the light page.
+    private static IBrush BrushFor(DiagnosticSeverity severity, bool dark) => severity switch
     {
-        DiagnosticSeverity.Error => new SolidColorBrush(Color.Parse("#C0241F")),   // dark red
-        DiagnosticSeverity.Warning => new SolidColorBrush(Color.Parse("#E5322B")), // red
+        DiagnosticSeverity.Error => new SolidColorBrush(Color.Parse("#C0241F")), // dark red
+        DiagnosticSeverity.Warning => new SolidColorBrush(Color.Parse(dark ? "#C6943A" : "#9A5200")),
         _ => new SolidColorBrush(Color.Parse("#3B7FD6")),
     };
 }

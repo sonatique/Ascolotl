@@ -1,7 +1,9 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
 namespace Ascolotl.Core.Models;
 
 /// <summary>One entry in the project file tree — a folder or a document.</summary>
-public sealed class ProjectNode
+public sealed partial class ProjectNode : ObservableObject
 {
     public required string Name { get; init; }
 
@@ -11,4 +13,12 @@ public sealed class ProjectNode
     public bool IsDirectory { get; init; }
 
     public List<ProjectNode> Children { get; } = [];
+
+    /// <summary>The folder's contents show in the tree; folders keep this across runs.</summary>
+    [ObservableProperty]
+    private bool _isExpanded;
+
+    /// <summary>False while the Files filter hides this node, or everything under it.</summary>
+    [ObservableProperty]
+    private bool _isVisible = true;
 }

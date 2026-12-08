@@ -75,6 +75,7 @@ public partial class SourceEditorView : UserControl
         Editor.TextArea.SelectionBorder = null;
 
         _colorizer.UseTheme(isDark);
+        _diagnosticRenderer.DarkTheme = isDark; // the warning squiggle's amber follows the page
         Editor.TextArea.TextView.Redraw();
     }
 

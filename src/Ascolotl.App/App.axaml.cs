@@ -133,9 +133,11 @@ public class App : Application
                 AccessiblePdf = _settings.AccessiblePdf,
                 KrokiServer = _settings.KrokiServer,
                 DiagramMode = _settings.Diagrams,
+                ProblemsFilter = _settings.ProblemsFilter,
             };
 
             _viewModel.LoadRecentFiles(_settings.RecentFiles);
+            _viewModel.RestoreExpandedFolders(_settings.ExpandedProjectFolders);
             Diagrams.CleanCacheInBackground();
 
             _viewModel.PropertyChanged += (_, e) =>
@@ -174,6 +176,11 @@ public class App : Application
                 else if (e.PropertyName == nameof(MainWindowViewModel.ShowProblemsPane))
                 {
                     _settings.ShowProblemsPane = _viewModel.ShowProblemsPane;
+                    SaveSettings();
+                }
+                else if (e.PropertyName == nameof(MainWindowViewModel.ProblemsFilter))
+                {
+                    _settings.ProblemsFilter = _viewModel.ProblemsFilter;
                     SaveSettings();
                 }
                 else if (e.PropertyName == nameof(MainWindowViewModel.HamburgerMenu))
@@ -237,6 +244,7 @@ public class App : Application
 
             RestoreWindowBounds(mainWindow, _settings);
             mainWindow.SidebarWidth = _settings.SidebarWidth;
+            mainWindow.ProblemsPaneHeight = _settings.ProblemsPaneHeight;
 
             mainWindow.Opened += async (_, _) =>
             {
@@ -424,6 +432,9 @@ public class App : Application
             return;
 
         _settings.SidebarWidth = window.SidebarWidth;
+        _settings.ProblemsPaneHeight = window.ProblemsPaneHeight;
+        if (_viewModel is { } vm)
+            _settings.ExpandedProjectFolders = [.. vm.ExpandedProjectFolders];
         // A minimized window sits off-screen (-32000 on Windows): keep the bounds from before.
         if (window.WindowState == Avalonia.Controls.WindowState.Minimized)
         {

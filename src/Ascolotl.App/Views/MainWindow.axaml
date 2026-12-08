@@ -207,13 +207,29 @@
                               Name="DocumentTabStrip">
                     <TabStrip.ItemTemplate>
                         <DataTemplate>
-                            <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center"
+                            <Grid ColumnDefinitions="*,Auto,Auto" VerticalAlignment="Center"
                                   ToolTip.Tip="{Binding FilePath, TargetNullValue='Not saved yet'}">
                                 <TextBlock Grid.Column="0"
                                            Text="{Binding DisplayName}"
                                            TextTrimming="CharacterEllipsis"
                                            VerticalAlignment="Center" />
-                                <Panel Grid.Column="1" Width="16" Height="16" Margin="8,0,0,0"
+                                <!-- A broken tab in the background shows: red with any error,
+                                     amber with warnings only. -->
+                                <Panel Grid.Column="1"
+                                       Width="7" Height="7" Margin="6,0,0,0"
+                                       VerticalAlignment="Center"
+                                       IsVisible="{Binding HasDiagnostics}"
+                                       ToolTip.Tip="{Binding DiagnosticsSummary}">
+                                    <Ellipse Width="6" Height="6"
+                                             Fill="{DynamicResource ForgeErrorBrush}"
+                                             IsVisible="{Binding HasErrors}"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Ellipse Width="6" Height="6"
+                                             Fill="{DynamicResource ForgeWarningBrush}"
+                                             IsVisible="{Binding HasOnlyWarnings}"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Panel>
+                                <Panel Grid.Column="2" Width="16" Height="16" Margin="8,0,0,0"
                                        Classes.dirty="{Binding IsDirty}">
                                     <Ellipse Classes="modified-dot"
                                              Width="7" Height="7"
@@ -349,7 +365,7 @@
                             Name="OutlinePane"
                             IsVisible="{Binding ShowOutlinePane}"
                             Background="{DynamicResource ForgeBgDeepBrush}">
-                        <Grid RowDefinitions="Auto,*,Auto">
+                        <Grid RowDefinitions="Auto,*,Auto,Auto">
                             <!-- Section switcher and close: a real header bar, the active
                                  section underlined, over a hairline. -->
                             <Border Name="SidebarHeader"
@@ -370,6 +386,21 @@
                                         <Path Classes="icon"
                                               Data="{StaticResource IconCloseGeometry}"
                                               Width="9" Height="9"
+                                              Stroke="{Binding $parent[Button].Foreground}" />
+                                    </Button>
+                                    <Button Name="RefreshFolderButton"
+                                            DockPanel.Dock="Right"
+                                            Classes="close-tab"
+                                            Focusable="False"
+                                            Margin="0,0,2,0"
+                                            VerticalAlignment="Center"
+                                            IsVisible="{Binding SidebarFilesActive}"
+                                            Command="{Binding RefreshProjectCommand}"
+                                            ToolTip.Tip="{x:Static res:Strings.CommandRefreshFolder}"
+                                            AutomationProperties.Name="{x:Static res:Strings.CommandRefreshFolder}">
+                                        <Path Classes="icon"
+                                              Data="{StaticResource IconRefreshGeometry}"
+                                              Width="11" Height="11"
                                               Stroke="{Binding $parent[Button].Foreground}" />
                                     </Button>
                                     <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Stretch">
@@ -414,26 +445,48 @@
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
                                 </ListBox>
-                                <TreeView Name="ProjectTree"
-                                          ItemsSource="{Binding ProjectRoots}"
-                                          IsVisible="{Binding SidebarFilesActive}"
-                                          SelectionMode="Single"
-                                          Padding="4,0,0,0">
-                                    <TreeView.ItemTemplate>
-                                        <TreeDataTemplate ItemsSource="{Binding Children}"
-                                                          x:DataType="models:ProjectNode">
-                                            <TextBlock Text="{Binding Name}"
-                                                       FontSize="12.5"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       ToolTip.Tip="{Binding FullPath}" />
-                                        </TreeDataTemplate>
-                                    </TreeView.ItemTemplate>
-                                </TreeView>
+                                <DockPanel IsVisible="{Binding SidebarFilesActive}">
+                                    <!-- Narrows the tree to the folders and files matching a name. -->
+                                    <TextBox Name="ProjectFilterBox"
+                                             DockPanel.Dock="Top"
+                                             Margin="6,4,6,2"
+                                             Padding="4,2"
+                                             FontSize="12"
+                                             Text="{Binding ProjectFilter, Mode=TwoWay}"
+                                             Watermark="{x:Static res:Strings.FilterFiles}" />
+                                    <TreeView Name="ProjectTree"
+                                              ItemsSource="{Binding ProjectRoots}"
+                                              SelectionMode="Single"
+                                              Padding="4,0,0,0">
+                                        <TreeView.Styles>
+                                            <Style Selector="TreeViewItem">
+                                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                                                <Setter Property="IsVisible" Value="{Binding IsVisible}" />
+                                            </Style>
+                                        </TreeView.Styles>
+                                        <TreeView.ItemTemplate>
+                                            <TreeDataTemplate ItemsSource="{Binding Children}"
+                                                              x:DataType="models:ProjectNode">
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontSize="12.5"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip.Tip="{Binding FullPath}" />
+                                            </TreeDataTemplate>
+                                        </TreeView.ItemTemplate>
+                                    </TreeView>
+                                </DockPanel>
                             </Panel>
+                            <!-- Dragged edge: the problems list's height, kept for the next run. -->
+                            <Border Grid.Row="2"
+                                    Name="ProblemsResizeHandle"
+                                    Height="4"
+                                    Classes="problems-resize"
+                                    IsVisible="{Binding ShowProblemsPane}"
+                                    Cursor="SizeNorthSouth" />
                             <!-- Problems: every parse error and warning of the document in
                                  front, below the outline; a row goes to its line, as an
                                  outline row goes to its section. -->
-                            <Border Grid.Row="2"
+                            <Border Grid.Row="3"
                                     Name="ProblemsPane"
                                     IsVisible="{Binding ShowProblemsPane}"
                                     MaxHeight="260"
@@ -455,6 +508,39 @@
                                                       Width="9" Height="9"
                                                       Stroke="{Binding $parent[Button].Foreground}" />
                                             </Button>
+                                            <!-- Which problems: a compact menu, since the sidebar can
+                                                 be narrower than three words. -->
+                                            <Button Name="ProblemsFilterButton"
+                                                    DockPanel.Dock="Right"
+                                                    Classes="close-tab"
+                                                    Margin="0,0,2,0"
+                                                    VerticalAlignment="Center"
+                                                    ToolTip.Tip="{x:Static res:Strings.ProblemsFilter}"
+                                                    AutomationProperties.Name="{x:Static res:Strings.ProblemsFilter}">
+                                                <Path Classes="icon"
+                                                      Data="{StaticResource IconFilterGeometry}"
+                                                      Width="12" Height="12"
+                                                      Stroke="{Binding $parent[Button].Foreground}" />
+                                                <Button.Flyout>
+                                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                        <MenuItem Header="{x:Static res:Strings.ProblemsAll}"
+                                                                  Command="{Binding SetProblemsFilterCommand}"
+                                                                  CommandParameter="{x:Static models:DiagnosticFilter.All}"
+                                                                  ToggleType="Radio"
+                                                                  IsChecked="{Binding IsProblemsFilterAll, Mode=OneWay}" />
+                                                        <MenuItem Header="{x:Static res:Strings.ProblemsErrors}"
+                                                                  Command="{Binding SetProblemsFilterCommand}"
+                                                                  CommandParameter="{x:Static models:DiagnosticFilter.Errors}"
+                                                                  ToggleType="Radio"
+                                                                  IsChecked="{Binding IsProblemsFilterErrors, Mode=OneWay}" />
+                                                        <MenuItem Header="{x:Static res:Strings.ProblemsWarnings}"
+                                                                  Command="{Binding SetProblemsFilterCommand}"
+                                                                  CommandParameter="{x:Static models:DiagnosticFilter.Warnings}"
+                                                                  ToggleType="Radio"
+                                                                  IsChecked="{Binding IsProblemsFilterWarnings, Mode=OneWay}" />
+                                                    </MenuFlyout>
+                                                </Button.Flyout>
+                                            </Button>
                                             <TextBlock Text="{x:Static res:Strings.Problems}"
                                                        FontSize="11"
                                                        FontWeight="SemiBold"
@@ -465,13 +551,14 @@
                                     <Panel>
                                         <ListBox Name="ProblemsList"
                                                  Classes="outline"
-                                                 ItemsSource="{Binding SelectedDocument.Diagnostics}"
+                                                 ItemsSource="{Binding Problems}"
                                                  SelectionMode="Single"
                                                  Padding="0">
                                             <ListBox.ItemTemplate>
                                                 <DataTemplate x:DataType="models:DocumentDiagnostic">
                                                     <Grid ColumnDefinitions="Auto,*,Auto"
-                                                          ToolTip.Tip="{Binding Message}">
+                                                          ToolTip.Tip="{Binding Tooltip}"
+                                                          AutomationProperties.Name="{Binding AccessibleName}">
                                                         <Panel Grid.Column="0"
                                                                Width="12" Height="12"
                                                                Margin="0,0,7,0"
@@ -483,6 +570,11 @@
                                                             <Path Classes="icon warning"
                                                                   Data="{StaticResource IconWarningGeometry}"
                                                                   IsVisible="{Binding IsWarning}"
+                                                                  Width="12" Height="12" />
+                                                            <!-- An unclassified severity still gets a row and a mark. -->
+                                                            <Path Classes="icon info"
+                                                                  Data="{StaticResource IconInfoGeometry}"
+                                                                  IsVisible="{Binding IsInfo}"
                                                                   Width="12" Height="12" />
                                                         </Panel>
                                                         <TextBlock Grid.Column="1"
@@ -501,8 +593,9 @@
                                                 </DataTemplate>
                                             </ListBox.ItemTemplate>
                                         </ListBox>
-                                        <TextBlock Text="{x:Static res:Strings.NoProblems}"
-                                                   IsVisible="{Binding !SelectedDocument.HasDiagnostics, FallbackValue=True}"
+                                        <TextBlock Name="ProblemsEmptyText"
+                                                   Text="{Binding ProblemsEmptyText}"
+                                                   IsVisible="{Binding !HasProblems, FallbackValue=True}"
                                                    Margin="12,6"
                                                    FontSize="12"
                                                    FontStyle="Italic"

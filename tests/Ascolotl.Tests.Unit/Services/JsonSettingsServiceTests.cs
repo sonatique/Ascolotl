@@ -32,6 +32,8 @@ public sealed class JsonSettingsServiceTests : IDisposable
         Assert.Empty(settings.RecentFiles);
         Assert.Equal(1280, settings.WindowWidth);
         Assert.Equal(800, settings.WindowHeight);
+        Assert.Equal(DiagnosticFilter.All, settings.ProblemsFilter);
+        Assert.Empty(settings.ExpandedProjectFolders);
     }
 
     /// <summary>The compile-time JSON metadata writes the file earlier versions wrote, by reflection.</summary>
@@ -69,6 +71,7 @@ public sealed class JsonSettingsServiceTests : IDisposable
             ShowTitleAndToc = true,
             SyncScrolling = false,
             ShowOutlinePane = false, // a hidden outline stays hidden, though shown by default
+            ProblemsPaneHeight = 180,
             WindowWidth = 1920,
             WindowHeight = 1080,
             WindowMaximized = true,
@@ -82,6 +85,7 @@ public sealed class JsonSettingsServiceTests : IDisposable
         Assert.True(loaded.ShowTitleAndToc);
         Assert.False(loaded.SyncScrolling);
         Assert.False(loaded.ShowOutlinePane);
+        Assert.Equal(180, loaded.ProblemsPaneHeight);
         Assert.Equal(1920, loaded.WindowWidth);
         Assert.Equal(1080, loaded.WindowHeight);
         Assert.True(loaded.WindowMaximized);
@@ -120,6 +124,7 @@ public sealed class JsonSettingsServiceTests : IDisposable
         Assert.False(settings.ShowTitleAndToc);
         Assert.True(settings.SyncScrolling);
         Assert.True(settings.ShowOutlinePane);
+        Assert.Equal(0, settings.ProblemsPaneHeight);
         Assert.Equal(1280, settings.WindowWidth);
         Assert.Equal(800, settings.WindowHeight);
         Assert.Equal(100, settings.WindowX);

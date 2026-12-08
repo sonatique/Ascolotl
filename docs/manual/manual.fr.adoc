@@ -15,7 +15,7 @@ Ce manuel montre comment travailler avec Ascolotl, de votre premier document jus
 
 *Fichier → Nouveau* (`Ctrl+N`) ouvre un document AsciiDoc vide dans un nouvel onglet. *Fichier → Ouvrir* (`Ctrl+O`) ouvre les fichiers `.adoc` et `.md` ; un fichier déjà ouvert passe au premier plan au lieu de s'ouvrir une seconde fois. *Fichier → Fichiers récents* garde les vingt derniers.
 
-`Ctrl+Tab` et `Ctrl+Shift+Tab` passent d'un onglet à l'autre, `Ctrl+W` en ferme un et `Ctrl+Shift+T` rouvre le dernier fermé. Au démarrage suivant, vos onglets reviennent, chacun dans sa vue et à l'endroit où vous l'aviez laissé.
+`Ctrl+Tab` et `Ctrl+Shift+Tab` passent d'un onglet à l'autre, `Ctrl+W` en ferme un et `Ctrl+Shift+T` rouvre le dernier fermé. Au démarrage suivant, vos onglets reviennent, chacun dans sa vue et à l'endroit où vous l'aviez laissé. Un onglet porte un petit point rouge quand son document contient des erreurs, et ambre quand il n'a que des avertissements : un document en difficulté se voit sans y passer.
 
 Les menus se trouvent derrière le bouton ☰. Si vous préférez une barre de menus, décochez *Affichage → Menu hamburger*.
 
@@ -32,9 +32,11 @@ Chaque onglet garde sa propre vue. Dans toutes les vues, le texte source est le 
 
 === Le plan et les dossiers de projet
 
-Le plan, à droite, liste les sections du document ; un clic vous y emmène. *Affichage → Afficher le plan* (`Ctrl+Shift+L`) l'affiche ou le masque, et vous pouvez tirer son bord pour l'élargir.
+Le plan, à droite, liste les sections du document ; un clic vous y emmène. *Affichage → Afficher le plan* (`Ctrl+Shift+L`) l'affiche ou le masque, et vous pouvez tirer son bord pour l'élargir. La section où se trouve le curseur reste mise en évidence pendant que vous écrivez.
 
-*Fichier → Ouvrir un dossier* (`Ctrl+Shift+O`) affiche un dossier sous forme d'arborescence dans le même panneau latéral : un livre ou une documentation répartie sur de nombreux fichiers est alors à portée de clic. L'arborescence montre les documents (`.adoc`, `.asciidoc`, `.md`, `.markdown`) et les dossiers qui les contiennent. Double-cliquez sur un fichier, ou appuyez sur `Enter`, pour l'ouvrir. L'arborescence ne surveille pas le disque : après avoir ajouté des fichiers, lancez Actualiser le dossier depuis la palette de commandes. *Fichier → Fermer le dossier* range le dossier ; vos onglets restent ouverts. Le dossier se rouvre au démarrage suivant.
+Sous le plan, le panneau des problèmes liste les erreurs et avertissements de syntaxe du document ; un clic vous emmène à la ligne concernée. *Affichage → Afficher les problèmes* affiche ou masque le panneau, et son ✕ ne ferme que lui. Le bouton en entonnoir filtre la liste sur les erreurs ou sur les avertissements seuls, et son bord supérieur se fait glisser pour l'agrandir ou le réduire ; Ascolotl garde cette hauteur au démarrage suivant. Le filtre est conservé pour le démarrage suivant, et les commandes Afficher tous les problèmes, Afficher les erreurs seulement et Afficher les avertissements seulement de la palette le règlent aussi. Quand le filtre ne laisse rien, le panneau le dit : Aucune erreur, Aucun avertissement, ou Aucun problème pour un document sans rien à signaler. Un clic droit sur une ligne copie son message, ou son fichier et sa ligne, pour le coller ailleurs.
+
+*Fichier → Ouvrir un dossier* (`Ctrl+Shift+O`) affiche un dossier sous forme d'arborescence dans le même panneau latéral : un livre ou une documentation répartie sur de nombreux fichiers est alors à portée de clic. L'arborescence montre les documents (`.adoc`, `.asciidoc`, `.md`, `.markdown`) et les dossiers qui les contiennent. Double-cliquez sur un fichier, ou appuyez sur `Enter`, pour l'ouvrir. L'arborescence ne surveille pas le disque : après avoir ajouté des fichiers, lancez Actualiser le dossier depuis la palette de commandes. *Fichier → Fermer le dossier* range le dossier ; vos onglets restent ouverts. Le dossier se rouvre au démarrage suivant. Dans la section Fichiers, le bouton d'actualisation à côté du ✕ relit le dossier. Une zone en haut de la section Fichiers restreint l'arborescence aux noms saisis ; les dossiers qui contiennent un résultat restent et s'ouvrent pour le montrer. Les dossiers que vous dépliez sont retenus pour le démarrage suivant.
 
 `F6` déplace le clavier entre la source, la page et le panneau latéral (`Shift+F6` dans l'autre sens).
 
@@ -109,9 +111,9 @@ La langue est celle de l'attribut `:lang:` du document (en Markdown, `lang:` dan
 
 === S'y retrouver
 
-La palette de commandes (`Ctrl+Shift+P`) donne accès à chaque commande par son nom : tapez quelques lettres, puis `Enter`. `F1` ouvre l'aide-mémoire de la syntaxe du format du fichier, chaque construction avec un exemple ; en vue Source et Partagé, `Enter` ou un double-clic insère celle choisie au curseur. `Ctrl+F` cherche du texte sur la page.
+La palette de commandes (`Ctrl+Shift+P`) donne accès à chaque commande par son nom : tapez quelques lettres, puis `Enter`. `F1` ouvre l'aide-mémoire de la syntaxe du format du fichier, chaque construction avec un exemple ; en vue Source et Partagé, `Enter` ou un double-clic insère celle choisie au curseur. `Ctrl+F` cherche du texte sur la page. La palette bascule aussi le panneau latéral entre Afficher les fichiers et Afficher le plan.
 
-La barre d'état compte les erreurs et avertissements du document. `F8` et `Shift+F8` vont au suivant et au précédent, et affichent son message dans la barre d'état.
+La barre d'état compte les erreurs et avertissements du document, et le panneau sous le plan les liste. `F8` et `Shift+F8` vont au suivant et au précédent de ceux que le filtre affiche, et affichent son message dans la barre d'état.
 
 == Aperçu
 

@@ -15,7 +15,7 @@ Este manual muestra cómo trabajar con Ascolotl, desde su primer documento hasta
 
 *Archivo → Nuevo* (`Ctrl+N`) abre un documento AsciiDoc vacío en una pestaña propia. *Archivo → Abrir* (`Ctrl+O`) abre archivos `.adoc` y `.md`; un archivo que ya está abierto pasa al frente en lugar de abrirse dos veces. *Archivo → Archivos recientes* guarda los veinte últimos.
 
-`Ctrl+Tab` y `Ctrl+Shift+Tab` pasan de una pestaña a otra, `Ctrl+W` cierra una y `Ctrl+Shift+T` recupera la última que cerró. Al volver a iniciar Ascolotl, sus pestañas regresan, cada una en su vista y donde la dejó.
+`Ctrl+Tab` y `Ctrl+Shift+Tab` pasan de una pestaña a otra, `Ctrl+W` cierra una y `Ctrl+Shift+T` recupera la última que cerró. Al volver a iniciar Ascolotl, sus pestañas regresan, cada una en su vista y donde la dejó. Una pestaña lleva un pequeño punto rojo cuando su documento tiene errores, y ámbar cuando solo tiene advertencias: un documento con problemas se ve sin cambiar a él.
 
 Los menús están detrás del botón ☰. Si prefiere una barra de menús, desactive *Ver → Menú hamburguesa*.
 
@@ -32,9 +32,11 @@ Cada pestaña conserva su propia vista. En todas las vistas, el texto fuente es 
 
 === El esquema y las carpetas de proyecto
 
-El esquema, a la derecha, lista las secciones del documento; un clic le lleva allí. *Ver → Mostrar esquema* (`Ctrl+Shift+L`) lo muestra u oculta, y puede arrastrar su borde para ensancharlo.
+El esquema, a la derecha, lista las secciones del documento; un clic le lleva allí. *Ver → Mostrar esquema* (`Ctrl+Shift+L`) lo muestra u oculta, y puede arrastrar su borde para ensancharlo. La sección en la que está el cursor queda resaltada mientras escribe.
 
-*Archivo → Abrir carpeta* (`Ctrl+Shift+O`) muestra una carpeta como árbol de archivos en el mismo panel lateral, de modo que un libro o una documentación repartida en muchos archivos queda a un clic. El árbol muestra los documentos (`.adoc`, `.asciidoc`, `.md`, `.markdown`) y las carpetas que los contienen. Haga doble clic en un archivo, o pulse `Enter`, para abrirlo. El árbol no vigila el disco: después de añadir archivos, ejecute Actualizar carpeta desde la paleta de comandos. *Archivo → Cerrar carpeta* guarda la carpeta; sus pestañas siguen abiertas. La carpeta vuelve a abrirse en el siguiente inicio.
+Bajo el esquema, el panel de problemas lista los errores y advertencias de sintaxis del documento; un clic le lleva a la línea correspondiente. *Ver → Mostrar problemas* muestra u oculta el panel, y su ✕ solo cierra el panel. El botón de embudo filtra la lista a errores o solo advertencias, y su borde superior se arrastra para agrandarla o reducirla; Ascolotl conserva esa altura en el siguiente inicio. El filtro se conserva para el siguiente inicio, y los comandos Mostrar todos los problemas, Mostrar solo errores y Mostrar solo advertencias de la paleta también lo ajustan. Cuando el filtro no deja nada, el panel lo dice: Sin errores, Sin advertencias o Sin problemas para un documento sin avisos. Un clic derecho en una fila copia su mensaje, o su archivo y línea, para pegarlo en otro sitio.
+
+*Archivo → Abrir carpeta* (`Ctrl+Shift+O`) muestra una carpeta como árbol de archivos en el mismo panel lateral, de modo que un libro o una documentación repartida en muchos archivos queda a un clic. El árbol muestra los documentos (`.adoc`, `.asciidoc`, `.md`, `.markdown`) y las carpetas que los contienen. Haga doble clic en un archivo, o pulse `Enter`, para abrirlo. El árbol no vigila el disco: después de añadir archivos, ejecute Actualizar carpeta desde la paleta de comandos. *Archivo → Cerrar carpeta* guarda la carpeta; sus pestañas siguen abiertas. La carpeta vuelve a abrirse en el siguiente inicio. En la sección Archivos, el botón de actualizar junto a la ✕ vuelve a leer la carpeta. Un cuadro en la parte superior de la sección Archivos limita el árbol a los nombres escritos; las carpetas que contienen una coincidencia se quedan y se abren para mostrarla. Las carpetas que expande se recuerdan para el siguiente inicio.
 
 `F6` mueve el teclado entre el código, la página y el panel lateral (`Shift+F6` hacia atrás).
 
@@ -109,9 +111,9 @@ El idioma es el atributo `:lang:` del documento (en Markdown, `lang:` en el fron
 
 === Orientarse
 
-La paleta de comandos (`Ctrl+Shift+P`) llega a cada comando por su nombre: escriba unas letras y pulse `Enter`. `F1` abre la referencia de sintaxis del formato del archivo, cada construcción con un ejemplo; en las vistas Código y Dividido, `Enter` o un doble clic inserta la elegida en el cursor. `Ctrl+F` busca texto en la página.
+La paleta de comandos (`Ctrl+Shift+P`) llega a cada comando por su nombre: escriba unas letras y pulse `Enter`. `F1` abre la referencia de sintaxis del formato del archivo, cada construcción con un ejemplo; en las vistas Código y Dividido, `Enter` o un doble clic inserta la elegida en el cursor. `Ctrl+F` busca texto en la página. La paleta también cambia el panel lateral entre Mostrar archivos y Mostrar esquema.
 
-La barra de estado cuenta los errores y advertencias del documento. `F8` y `Shift+F8` van al siguiente y al anterior, y muestran su mensaje en la barra de estado.
+La barra de estado cuenta los errores y advertencias del documento, y el panel bajo el esquema los lista. `F8` y `Shift+F8` van al siguiente y al anterior de los que muestra el filtro, y muestran su mensaje en la barra de estado.
 
 == Vista previa
 

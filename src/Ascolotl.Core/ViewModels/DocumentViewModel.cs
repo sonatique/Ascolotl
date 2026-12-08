@@ -132,6 +132,10 @@ public partial class DocumentViewModel : ObservableObject
     public int WarningCount => Diagnostics.Count(d => d.Severity == DiagnosticSeverity.Warning);
     public bool HasErrors => ErrorCount > 0;
     public bool HasWarnings => WarningCount > 0;
+
+    /// <summary>Warnings with no errors of their own: the tab badge takes the amber only then.</summary>
+    public bool HasOnlyWarnings => HasWarnings && !HasErrors;
+
     public bool HasDiagnostics => Diagnostics.Count > 0;
 
     /// <summary>Human-readable list of all diagnostics, for tooltips. Each
@@ -158,6 +162,7 @@ public partial class DocumentViewModel : ObservableObject
         OnPropertyChanged(nameof(WarningCount));
         OnPropertyChanged(nameof(HasErrors));
         OnPropertyChanged(nameof(HasWarnings));
+        OnPropertyChanged(nameof(HasOnlyWarnings));
         OnPropertyChanged(nameof(HasDiagnostics));
         OnPropertyChanged(nameof(DiagnosticsSummary));
     }
