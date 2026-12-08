@@ -161,6 +161,23 @@ public sealed class SpellingPaneTests
     }
 
     [AvaloniaFact]
+    public void F8_FollowsTheKeyboardIntoEitherList()
+    {
+        var (window, vm) = OpenWithMisspellings();
+        vm.SelectedDocument!.Diagnostics =
+            [new DocumentDiagnostic(2, 0, 4, DiagnosticSeverity.Warning, "Second problem")];
+        Pump(window);
+
+        window.FindControl<ListBox>("SpellingList")!.ContainerFromIndex(0)!.Focus();
+        Pump(window);
+        Assert.True(vm.SpellingInFront);
+
+        window.FindControl<ListBox>("ProblemsList")!.ContainerFromIndex(0)!.Focus();
+        Pump(window);
+        Assert.False(vm.SpellingInFront);
+    }
+
+    [AvaloniaFact]
     public void F8_ReturnsToTheProblems_WhenAProblemRowIsPicked()
     {
         var (window, vm) = OpenWithMisspellings();

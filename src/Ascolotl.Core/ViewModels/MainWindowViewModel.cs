@@ -61,7 +61,6 @@ public partial class MainWindowViewModel : ObservableObject
         if (!value)
             foreach (var doc in Documents)
                 doc.SpellingDiagnostics = []; // off: no rows to track
-        OnPropertyChanged(nameof(ProblemsEmptyText));
         OnPropertyChanged(nameof(SpellingEmptyText));
         if (value && SelectedDocument is not null)
             RequestRender(); // on: one check for the panel
@@ -1727,8 +1726,8 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private DocumentDiagnostic? _currentSpelling;
 
-    /// <summary>The list F8 and Shift+F8 walk: whichever of the two last had the keyboard
-    /// or a click, so the misspellings step without keys of their own.</summary>
+    /// <summary>The list F8 and Shift+F8 walk: the one the keyboard is in, so the
+    /// misspellings step without keys of their own.</summary>
     [ObservableProperty]
     private bool _spellingInFront;
 
@@ -1786,7 +1785,7 @@ public partial class MainWindowViewModel : ObservableObject
     private void StepProblem(int step)
     {
         if (SelectedDocument is not { } doc) return;
-        var spelling = SpellingInFront && ShowSpellingPane;
+        var spelling = SpellingInFront; // hiding the pane clears it
         var shown = spelling ? SpellingProblems : Problems;
         var current = spelling ? CurrentSpelling : CurrentProblem;
         if (shown.Count == 0)

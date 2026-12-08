@@ -119,7 +119,7 @@ public partial class MainWindow : Window
         SpellingList.KeyDown += (_, e) => OnSidebarKey(e, () => _viewModel?.NavigateToSpellingCommand.Execute(SpellingList.SelectedItem));
         SpellingList.ContextRequested += OnProblemsContextRequested;
 
-        // F8 and Shift+F8 walk the list the user last worked in.
+        // F8 and Shift+F8 walk the list the keyboard is in.
         ProblemsList.GotFocus += (_, _) => SetSpellingInFront(false);
         SpellingList.GotFocus += (_, _) => SetSpellingInFront(true);
         ProjectTree.KeyDown += (_, e) => OnSidebarKey(e, () => OnProjectTreeDoubleTapped(null, e));
@@ -609,36 +609,25 @@ public partial class MainWindow : Window
 
     /// <summary>The current problem's row: selected, and scrolled into view when far off.</summary>
     private void SyncProblemSelection(bool reveal = true)
-    {
-        if (_viewModel is null) return;
-
-        // A row the user picked stays put while typing; only one that left the list is dropped.
-        // By position: two identical problems (a file included twice) are equal records.
-        var problems = _viewModel.Problems;
-        var index = _viewModel.CurrentProblem is { } current ? MainWindowViewModel.IndexOfProblem(problems, current) : -1;
-        if (index >= 0)
-            ProblemsList.SelectedIndex = index;
-        else if (ProblemsList.SelectedItem is { } selected && !problems.Contains(selected))
-            ProblemsList.SelectedItem = null;
-
-        if (reveal && ProblemsList.SelectedIndex is >= 0 and var row)
-            Dispatcher.UIThread.Post(() => ProblemsList.ContainerFromIndex(row)?.BringIntoView(), DispatcherPriority.Loaded);
-    }
+        => SyncSelection(ProblemsList, _viewModel?.Problems ?? [], _viewModel?.CurrentProblem, reveal);
 
     /// <summary>The current misspelling's row: selected, and scrolled into view when far off.</summary>
     private void SyncSpellingSelection(bool reveal = true)
+        => SyncSelection(SpellingList, _viewModel?.SpellingProblems ?? [], _viewModel?.CurrentSpelling, reveal);
+
+    /// <summary>The row <paramref name="current"/> stands for is selected; a row the user
+    /// picked stays put while typing, and only one that left the list is dropped.</summary>
+    private static void SyncSelection(ListBox list, IReadOnlyList<DocumentDiagnostic> shown, DocumentDiagnostic? current, bool reveal)
     {
-        if (_viewModel is null) return;
-
-        var shown = _viewModel.SpellingProblems;
-        var index = _viewModel.CurrentSpelling is { } current ? MainWindowViewModel.IndexOfProblem(shown, current) : -1;
+        // By position: two identical problems (a file included twice) are equal records.
+        var index = current is { } visited ? MainWindowViewModel.IndexOfProblem(shown, visited) : -1;
         if (index >= 0)
-            SpellingList.SelectedIndex = index;
-        else if (SpellingList.SelectedItem is { } selected && !shown.Contains(selected))
-            SpellingList.SelectedItem = null;
+            list.SelectedIndex = index;
+        else if (list.SelectedItem is { } selected && !shown.Contains(selected))
+            list.SelectedItem = null;
 
-        if (reveal && SpellingList.SelectedIndex is >= 0 and var row)
-            Dispatcher.UIThread.Post(() => SpellingList.ContainerFromIndex(row)?.BringIntoView(), DispatcherPriority.Loaded);
+        if (reveal && list.SelectedIndex is >= 0 and var row)
+            Dispatcher.UIThread.Post(() => list.ContainerFromIndex(row)?.BringIntoView(), DispatcherPriority.Loaded);
     }
 
     /// <summary>A problem row's right-click menu: its message or its place, for pasting elsewhere.</summary>
@@ -1285,16 +1274,14 @@ public partial class MainWindow : Window
 
     private void OnProblemItemTapped(object? sender, TappedEventArgs e)
     {
-        if (_viewModel is null || (e.Source as StyledElement)?.DataContext is not DocumentDiagnostic problem) return;
-        _viewModel.SpellingInFront = false; // F8 carries on here
-        _viewModel.NavigateToProblemCommand.Execute(problem);
+        if (_viewModel is not null && (e.Source as StyledElement)?.DataContext is DocumentDiagnostic problem)
+            _viewModel.NavigateToProblemCommand.Execute(problem);
     }
 
     private void OnSpellingItemTapped(object? sender, TappedEventArgs e)
     {
-        if (_viewModel is null || (e.Source as StyledElement)?.DataContext is not DocumentDiagnostic misspelling) return;
-        _viewModel.SpellingInFront = true; // F8 carries on here
-        _viewModel.NavigateToSpellingCommand.Execute(misspelling);
+        if (_viewModel is not null && (e.Source as StyledElement)?.DataContext is DocumentDiagnostic misspelling)
+            _viewModel.NavigateToSpellingCommand.Execute(misspelling);
     }
 
     private void SetSpellingInFront(bool spelling)
