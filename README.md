@@ -93,13 +93,21 @@ its source beside the page.
   folders you expand are kept for the next start.
 - **Problems panel:** under the outline, the document's syntax errors and
   warnings with their lines; click one to go there, or step through them with
-  `F8` and `Shift+F8`, which keep to the filter. A funnel filters it to errors
+  `F8` and `Shift+F8`. A funnel filters it to errors
   or warnings alone, and the filter is remembered for the next start; the empty
   list says No errors, No warnings or No problems. Its top edge drags to resize
   it, and its height is kept for the next start; right-click a row to copy its
   message or its location. View → Toggle Problems shows or hides it, and the
   palette's Show All Problems, Show Errors Only and Show Warnings Only set the
   filter.
+- **Spelling pane:** under the problems panel, the document's misspelled words
+  with their lines, shown by default. View → Spelling Pane shows or hides it,
+  its ✕ closes only it, its top edge drags to resize, and its height is kept for
+  the next start; click a row, or press `Enter`, to go to the word. The empty
+  list says No spelling errors, or Spelling is off while View → Check spelling
+  is off. `F8` and `Shift+F8` walk whichever of the two lists you last used —
+  click in one, or move into it with the keyboard — and the status bar shows the
+  message or the word they land on.
 - **Export** to PDF (portrait or landscape for wide tables), HTML, EPUB,
   DocBook XML and a linked static website of a whole folder. **Export
   profiles** save one-click export settings. PDFs can be made **accessible**
@@ -117,8 +125,8 @@ its source beside the page.
 - **Import** Word (`.docx`), Markdown, HTML, PDF and plain text files as
   AsciiDoc.
 - **Command palette** (`Ctrl+Shift+P`) to reach every command by name,
-  including the problems filters and switching the sidebar between the Files
-  and Outline sections.
+  including the problems filters, the spelling pane and switching the sidebar
+  between the Files and Outline sections.
 - **Tabs and session restore:** reopen a closed tab, and come back to the tab
   you were on, each tab in its view and where it was scrolled. A tab with errors
   or warnings carries a red or amber dot, so a broken document in the background
@@ -213,7 +221,7 @@ On a Mac, `Cmd` stands for `Ctrl` in these keys, except in `Ctrl+Tab` and `Ctrl+
 | Bold / italic / inline code / link (in the source or an open block) | `Ctrl+B` / `Ctrl+I` / `Ctrl+Shift+C` / `Ctrl+K` |
 | Zoom in / out / reset | `Ctrl++` / `Ctrl+-` / `Ctrl+0` |
 | Move between the source, the page and the sidebar (backwards: `Shift+F6`) | `F6` |
-| Next / previous problem the filter shows, with its message in the status bar | `F8` / `Shift+F8` |
+| Next / previous problem or misspelling, in the list last used, with its message in the status bar | `F8` / `Shift+F8` |
 
 On the WYSIWYG page (and the page in Split), one block at a time has the keyboard:
 

@@ -36,6 +36,8 @@ Die Gliederung rechts listet die Abschnitte des Dokuments; ein Klick führt Sie 
 
 Unter der Gliederung listet der Bereich Probleme die Syntaxfehler und Warnungen des Dokuments; ein Klick führt zur betroffenen Zeile. *Ansicht → Probleme anzeigen* blendet den Bereich ein oder aus, und sein ✕ schließt nur ihn. Die Trichter-Schaltfläche filtert die Liste auf Fehler oder nur Warnungen, und ihre Oberkante lässt sich ziehen, um sie zu vergrößern oder zu verkleinern; Ascolotl behält diese Höhe bis zum nächsten Start. Der Filter bleibt bis zum nächsten Start erhalten; auch die Befehle Alle Probleme anzeigen, Nur Fehler anzeigen und Nur Warnungen anzeigen in der Befehlspalette stellen ihn ein. Lässt der Filter nichts übrig, zeigt der Bereich Keine Fehler, Keine Warnungen oder Keine Probleme an. Ein Rechtsklick auf eine Zeile kopiert ihre Meldung oder ihre Fundstelle (Datei und Zeile) zum Einfügen anderswo.
 
+Unter den Problemen listet der Bereich Rechtschreibung die falsch geschriebenen Wörter des Dokuments mit ihren Zeilen und ist von Anfang an eingeblendet; *Ansicht → Rechtschreibbereich* blendet ihn ein oder aus, sein ✕ schließt nur ihn, und seine Oberkante lässt sich wie die des Problembereichs ziehen. Ein Klick auf eine Zeile oder `Enter` führt zum Wort; ein Rechtsklick kopiert es oder seine Fundstelle. Ist nichts zu zeigen, steht dort Keine Rechtschreibfehler, und Rechtschreibprüfung ist aus, solange *Ansicht → Rechtschreibung prüfen* aus ist.
+
 *Datei → Ordner öffnen* (`Ctrl+Shift+O`) zeigt einen Ordner als Dateibaum in derselben Seitenleiste, sodass ein Buch oder eine Dokumentation aus vielen Dateien nur einen Klick entfernt ist. Der Baum zeigt die Dokumente (`.adoc`, `.asciidoc`, `.md`, `.markdown`) und die Ordner, die sie enthalten. Doppelklicken Sie auf eine Datei oder drücken Sie `Enter`, um sie zu öffnen. Der Baum beobachtet die Festplatte nicht: Nachdem Sie Dateien hinzugefügt haben, führen Sie Ordner aktualisieren aus der Befehlspalette aus. *Datei → Ordner schließen* legt den Ordner weg; Ihre Tabs bleiben offen. Beim nächsten Start öffnet sich der Ordner wieder. Im Bereich Dateien liest die Schaltfläche zum Aktualisieren neben dem ✕ den Ordner erneut ein. Ein Feld oben im Bereich Dateien filtert den Baum nach den eingegebenen Namen; Ordner mit einem Treffer bleiben sichtbar und öffnen sich dafür. Aufgeklappte Ordner bleiben bis zum nächsten Start erhalten.
 
 `F6` bewegt die Tastatur zwischen Quelltext, Seite und Seitenleiste (`Shift+F6` rückwärts).
@@ -113,7 +115,7 @@ Die Sprache ist das Attribut `:lang:` des Dokuments (in Markdown `lang:` im Fron
 
 Die Befehlspalette (`Ctrl+Shift+P`) erreicht jeden Befehl über seinen Namen: Tippen Sie ein paar Buchstaben, dann `Enter`. `F1` öffnet die Syntaxreferenz für das Format der Datei, jedes Element mit einem Beispiel; in den Ansichten Quelltext und Geteilt fügt `Enter` oder ein Doppelklick das gewählte an der Einfügemarke ein. `Ctrl+F` sucht Text auf der Seite. Die Palette schaltet die Seitenleiste auch zwischen Dateien anzeigen und Gliederung anzeigen um.
 
-Die Statusleiste zählt die Fehler und Warnungen des Dokuments, und der Bereich Probleme unter der Gliederung listet sie. `F8` und `Shift+F8` springen zur nächsten und vorigen Meldung, die der Filter zeigt, und zeigen ihren Text in der Statusleiste.
+Die Statusleiste zählt die Fehler und Warnungen des Dokuments, und die Bereiche unter der Gliederung listen sie. `F8` und `Shift+F8` springen zur nächsten oder vorigen Zeile der Liste, in der Sie zuletzt waren — ein Klick hinein oder der Weg mit der Tastatur —, und zeigen ihren Text in der Statusleiste.
 
 == Vorschau
 
@@ -328,7 +330,7 @@ Die Tasten, die Sie am häufigsten brauchen:
 | Syntaxreferenz | `F1`
 | Änderung auf der Seite übernehmen / verwerfen | `Ctrl+Enter` / `Esc`
 | Gliederung ein- oder ausblenden | `Ctrl+Shift+L`
-| Nächstes / voriges Problem | `F8` / `Shift+F8`
+| Nächstes / voriges Problem oder Wort, in der zuletzt benutzten Liste | `F8` / `Shift+F8`
 |===
 
 Auf dem Mac steht `Cmd` für `Ctrl`, außer in `Ctrl+Tab` und `Ctrl+Space`.

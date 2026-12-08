@@ -36,6 +36,8 @@ La struttura a destra elenca le sezioni del documento; un clic ti porta lì. *Vi
 
 Sotto la struttura, il pannello dei problemi elenca gli errori e gli avvisi di sintassi del documento; un clic ti porta alla riga interessata. *Visualizza → Mostra problemi* mostra o nasconde il pannello, e la sua ✕ chiude solo quello. Il pulsante a imbuto filtra la lista su errori o solo avvisi, e il suo bordo superiore si trascina per ingrandirla o ridurla; Ascolotl conserva quell'altezza al prossimo avvio. Il filtro è conservato per il prossimo avvio; anche i comandi della tavolozza Mostra tutti i problemi, Mostra solo gli errori e Mostra solo gli avvisi lo impostano. Quando il filtro non lascia nulla, il pannello mostra Nessun errore, Nessun avviso o Nessun problema. Un clic destro su una riga copia il messaggio o la posizione (file e riga), da incollare altrove.
 
+Sotto i problemi, il pannello ortografia elenca le parole scritte male del documento con le loro righe, ed è mostrato all'avvio; *Visualizza → Pannello ortografia* lo mostra o nasconde, la sua ✕ chiude solo lui, e il suo bordo superiore si trascina come quello del pannello dei problemi. Un clic su una riga, o `Enter` su di essa, porta alla parola; un clic destro su una riga copia la parola o la sua posizione. Quando non ce ne sono dice Nessun errore di ortografia, oppure Il controllo ortografico è disattivato finché *Visualizza → Controlla l’ortografia* è spento.
+
 *File → Apri cartella* (`Ctrl+Shift+O`) mostra una cartella come albero di file nello stesso pannello laterale, così un libro o una documentazione divisa in molti file è a un clic di distanza. L'albero mostra i documenti (`.adoc`, `.asciidoc`, `.md`, `.markdown`) e le cartelle che li contengono. Fai doppio clic su un file, o premi `Enter`, per aprirlo. L'albero non sorveglia il disco: dopo aver aggiunto dei file, esegui Aggiorna cartella dalla tavolozza dei comandi. *File → Chiudi cartella* mette via la cartella; le schede restano aperte. La cartella si riapre al prossimo avvio. Nella sezione File, il pulsante di aggiornamento accanto alla ✕ rilegge la cartella. Un campo in cima alla sezione File filtra l'albero in base ai nomi digitati; le cartelle che contengono un risultato restano visibili e si aprono per mostrarlo. Le cartelle che espandi sono ricordate per il prossimo avvio.
 
 `F6` sposta la tastiera tra sorgente, pagina e pannello laterale (`Shift+F6` all'indietro).
@@ -113,7 +115,7 @@ La lingua è l'attributo `:lang:` del documento (in Markdown, `lang:` nel front 
 
 La tavolozza dei comandi (`Ctrl+Shift+P`) raggiunge ogni comando per nome: digita qualche lettera, poi `Enter`. `F1` apre la guida alla sintassi del formato del file, ogni costrutto con un esempio; nelle viste Sorgente e Divisa, `Enter` o un doppio clic inserisce quello scelto al cursore. `Ctrl+F` cerca testo sulla pagina. La tavolozza porta anche il pannello laterale su Mostra file o Mostra struttura.
 
-La barra di stato conta gli errori e gli avvisi del documento, e il pannello sotto la struttura li elenca. `F8` e `Shift+F8` vanno al problema successivo o precedente tra quelli che il filtro mostra, e ne mostrano il messaggio nella barra di stato.
+La barra di stato conta gli errori e gli avvisi del documento, e i pannelli sotto la struttura li elencano. `F8` e `Shift+F8` vanno alla riga successiva o precedente della lista in cui sei stato l'ultima volta — un clic dentro, o esserci arrivato con la tastiera —, e ne mostrano il messaggio nella barra di stato.
 
 == Anteprima
 
@@ -328,7 +330,7 @@ I tasti che usi più spesso:
 | Guida alla sintassi | `F1`
 | Applica / annulla una modifica sulla pagina | `Ctrl+Enter` / `Esc`
 | Mostra o nascondi la struttura | `Ctrl+Shift+L`
-| Problema successivo / precedente | `F8` / `Shift+F8`
+| Problema o parola successivo / precedente, nell'ultima lista usata | `F8` / `Shift+F8`
 |===
 
 Su Mac, `Cmd` sostituisce `Ctrl`, tranne in `Ctrl+Tab` e `Ctrl+Space`.

@@ -36,6 +36,8 @@ El esquema, a la derecha, lista las secciones del documento; un clic le lleva al
 
 Bajo el esquema, el panel de problemas lista los errores y advertencias de sintaxis del documento; un clic le lleva a la línea correspondiente. *Ver → Mostrar problemas* muestra u oculta el panel, y su ✕ solo cierra el panel. El botón de embudo filtra la lista a errores o solo advertencias, y su borde superior se arrastra para agrandarla o reducirla; Ascolotl conserva esa altura en el siguiente inicio. El filtro se conserva para el siguiente inicio; los comandos de la paleta Mostrar todos los problemas, Mostrar solo errores y Mostrar solo advertencias también lo ajustan. Cuando el filtro no deja nada, el panel muestra Sin errores, Sin advertencias o Sin problemas. Un clic derecho en una fila copia su mensaje o su ubicación (archivo y línea) para pegarlo en otro sitio.
 
+Bajo los problemas, el panel de ortografía lista las palabras mal escritas del documento con sus líneas, y aparece de forma predeterminada; *Ver → Panel de ortografía* lo muestra u oculta, su ✕ solo cierra el panel, y su borde superior se arrastra como el del panel de problemas. Un clic en una fila, o `Enter` sobre ella, lleva a la palabra; un clic derecho en una fila copia la palabra o su ubicación. Si no hay ninguna, muestra Sin errores de ortografía, o La revisión ortográfica está desactivada mientras *Ver → Revisar la ortografía* esté desactivado.
+
 *Archivo → Abrir carpeta* (`Ctrl+Shift+O`) muestra una carpeta como árbol de archivos en el mismo panel lateral, de modo que un libro o una documentación repartida en muchos archivos queda a un clic. El árbol muestra los documentos (`.adoc`, `.asciidoc`, `.md`, `.markdown`) y las carpetas que los contienen. Haga doble clic en un archivo, o pulse `Enter`, para abrirlo. El árbol no vigila el disco: después de añadir archivos, ejecute Actualizar carpeta desde la paleta de comandos. *Archivo → Cerrar carpeta* guarda la carpeta; sus pestañas siguen abiertas. La carpeta vuelve a abrirse en el siguiente inicio. En la sección Archivos, el botón de actualizar junto a la ✕ vuelve a leer la carpeta. Un cuadro en la parte superior de la sección Archivos filtra el árbol por los nombres escritos; las carpetas que contienen una coincidencia se quedan visibles y se abren para mostrarla. Las carpetas que expande se recuerdan para el siguiente inicio.
 
 `F6` mueve el teclado entre el código, la página y el panel lateral (`Shift+F6` hacia atrás).
@@ -113,7 +115,7 @@ El idioma es el atributo `:lang:` del documento (en Markdown, `lang:` en el fron
 
 La paleta de comandos (`Ctrl+Shift+P`) llega a cada comando por su nombre: escriba unas letras y pulse `Enter`. `F1` abre la referencia de sintaxis del formato del archivo, cada construcción con un ejemplo; en las vistas Código y Dividido, `Enter` o un doble clic inserta la elegida en el cursor. `Ctrl+F` busca texto en la página. La paleta también alterna el panel lateral entre Mostrar archivos y Mostrar esquema.
 
-La barra de estado cuenta los errores y advertencias del documento, y el panel bajo el esquema los lista. `F8` y `Shift+F8` van al problema siguiente o anterior de los que muestra el filtro, y muestran su mensaje en la barra de estado.
+La barra de estado cuenta los errores y advertencias del documento, y los paneles bajo el esquema los listan. `F8` y `Shift+F8` van a la fila siguiente o anterior de la lista en la que estuvo por última vez —con un clic en ella, o al llegar con el teclado—, y muestran su mensaje en la barra de estado.
 
 == Vista previa
 
@@ -328,7 +330,7 @@ Las teclas que más usará:
 | Referencia de sintaxis | `F1`
 | Aplicar / cancelar una edición en la página | `Ctrl+Enter` / `Esc`
 | Mostrar u ocultar el esquema | `Ctrl+Shift+L`
-| Problema siguiente / anterior | `F8` / `Shift+F8`
+| Problema o palabra siguiente / anterior, en la última lista usada | `F8` / `Shift+F8`
 |===
 
 En un Mac, `Cmd` sustituye a `Ctrl`, salvo en `Ctrl+Tab` y `Ctrl+Space`.
