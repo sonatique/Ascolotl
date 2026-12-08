@@ -124,6 +124,7 @@ public class App : Application
                 CheckSpelling = _settings.CheckSpelling,
                 ShowOutlinePane = _settings.ShowOutlinePane,
                 ShowProblemsPane = _settings.ShowProblemsPane,
+                ShowSpellingPane = _settings.ShowSpellingPane,
                 HamburgerMenu = _settings.HamburgerMenu,
                 PagePreview = _settings.PagePreview,
                 // A theme file deleted since last run falls back to the built-in look.
@@ -133,7 +134,8 @@ public class App : Application
                 AccessiblePdf = _settings.AccessiblePdf,
                 KrokiServer = _settings.KrokiServer,
                 DiagramMode = _settings.Diagrams,
-                ProblemsFilter = _settings.ProblemsFilter,
+                // A filter value a later build no longer knows falls back to All.
+                ProblemsFilter = Enum.IsDefined(_settings.ProblemsFilter) ? _settings.ProblemsFilter : DiagnosticFilter.All,
             };
 
             _viewModel.LoadRecentFiles(_settings.RecentFiles);
@@ -176,6 +178,11 @@ public class App : Application
                 else if (e.PropertyName == nameof(MainWindowViewModel.ShowProblemsPane))
                 {
                     _settings.ShowProblemsPane = _viewModel.ShowProblemsPane;
+                    SaveSettings();
+                }
+                else if (e.PropertyName == nameof(MainWindowViewModel.ShowSpellingPane))
+                {
+                    _settings.ShowSpellingPane = _viewModel.ShowSpellingPane;
                     SaveSettings();
                 }
                 else if (e.PropertyName == nameof(MainWindowViewModel.ProblemsFilter))
@@ -245,6 +252,7 @@ public class App : Application
             RestoreWindowBounds(mainWindow, _settings);
             mainWindow.SidebarWidth = _settings.SidebarWidth;
             mainWindow.ProblemsPaneHeight = _settings.ProblemsPaneHeight;
+            mainWindow.SpellingPaneHeight = _settings.SpellingPaneHeight;
 
             mainWindow.Opened += async (_, _) =>
             {
@@ -433,6 +441,7 @@ public class App : Application
 
         _settings.SidebarWidth = window.SidebarWidth;
         _settings.ProblemsPaneHeight = window.ProblemsPaneHeight;
+        _settings.SpellingPaneHeight = window.SpellingPaneHeight;
         if (_viewModel is { } vm)
             _settings.ExpandedProjectFolders = [.. vm.ExpandedProjectFolders];
         // A minimized window sits off-screen (-32000 on Windows): keep the bounds from before.

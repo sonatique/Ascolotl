@@ -365,7 +365,7 @@
                             Name="OutlinePane"
                             IsVisible="{Binding ShowOutlinePane}"
                             Background="{DynamicResource ForgeBgDeepBrush}">
-                        <Grid RowDefinitions="Auto,*,Auto,Auto">
+                        <Grid RowDefinitions="Auto,*,Auto,Auto,Auto,Auto">
                             <!-- Section switcher and close: a real header bar, the active
                                  section underlined, over a hairline. -->
                             <Border Name="SidebarHeader"
@@ -572,6 +572,10 @@
                                                                Width="12" Height="12"
                                                                Margin="0,0,7,0"
                                                                VerticalAlignment="Center">
+                                                            <Path Classes="icon spelling"
+                                                                  Data="{StaticResource IconSpellingGeometry}"
+                                                                  IsVisible="{Binding IsSpelling}"
+                                                                  Width="12" Height="12" />
                                                             <Path Classes="icon error"
                                                                   Data="{StaticResource IconErrorGeometry}"
                                                                   IsVisible="{Binding IsError}"
@@ -605,6 +609,96 @@
                                         <TextBlock Name="ProblemsEmptyText"
                                                    Text="{Binding ProblemsEmptyText}"
                                                    IsVisible="{Binding !HasProblems, FallbackValue=True}"
+                                                   Margin="12,6"
+                                                   FontSize="12"
+                                                   FontStyle="Italic"
+                                                   Foreground="{DynamicResource ForgeTextMutedBrush}" />
+                                    </Panel>
+                                </DockPanel>
+                            </Border>
+                            <!-- Dragged edge: the spelling list's height, kept for the next run. -->
+                            <Border Grid.Row="4"
+                                    Name="SpellingResizeHandle"
+                                    Height="4"
+                                    Classes="problems-resize"
+                                    IsVisible="{Binding ShowSpellingPane}"
+                                    Cursor="SizeNorthSouth" />
+                            <!-- Spelling: the misspellings of the document in front, below the
+                                 problems; a row goes to its line, as a problem row does. About
+                                 five rows high until its top edge is dragged. -->
+                            <Border Grid.Row="5"
+                                    Name="SpellingPane"
+                                    IsVisible="{Binding ShowSpellingPane}"
+                                    Height="135"
+                                    BorderBrush="{DynamicResource ForgeBorderBrush}"
+                                    BorderThickness="0,1,0,0">
+                                <DockPanel>
+                                    <!-- The problems pane's header bar, its title the spelling list's. -->
+                                    <Border DockPanel.Dock="Top"
+                                            Height="34"
+                                            Padding="2,0,6,0"
+                                            BorderBrush="{DynamicResource ForgeBorderBrush}"
+                                            BorderThickness="0,0,0,1">
+                                        <DockPanel>
+                                            <Button Name="SpellingCloseButton"
+                                                    DockPanel.Dock="Right"
+                                                    Classes="close-tab"
+                                                    Focusable="False"
+                                                    VerticalAlignment="Center"
+                                                    Command="{Binding ToggleSpellingPaneCommand}"
+                                                    ToolTip.Tip="{x:Static res:Strings.Close}"
+                                                    AutomationProperties.Name="{x:Static res:Strings.Close}">
+                                                <Path Classes="icon"
+                                                      Data="{StaticResource IconCloseGeometry}"
+                                                      Width="9" Height="9"
+                                                      Stroke="{Binding $parent[Button].Foreground}" />
+                                            </Button>
+                                            <Border Classes="sidebar-section active"
+                                                    HorizontalAlignment="Left"
+                                                    IsHitTestVisible="False">
+                                                <TextBlock Text="{x:Static res:Strings.ProblemsSpelling}"
+                                                           FontSize="11"
+                                                           Foreground="{DynamicResource ForgeTextBrush}"
+                                                           VerticalAlignment="Center" />
+                                            </Border>
+                                        </DockPanel>
+                                    </Border>
+                                    <Panel>
+                                        <ListBox Name="SpellingList"
+                                                 Classes="outline"
+                                                 ItemsSource="{Binding SpellingProblems}"
+                                                 SelectionMode="Single"
+                                                 Padding="0">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate x:DataType="models:DocumentDiagnostic">
+                                                    <Grid ColumnDefinitions="Auto,*,Auto"
+                                                          ToolTip.Tip="{Binding Tooltip}"
+                                                          AutomationProperties.Name="{Binding AccessibleName}">
+                                                        <Path Grid.Column="0"
+                                                              Classes="icon spelling"
+                                                              Data="{StaticResource IconSpellingGeometry}"
+                                                              Width="12" Height="12"
+                                                              Margin="0,0,7,0"
+                                                              VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="1"
+                                                                   Text="{Binding Message}"
+                                                                   FontSize="12"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="2"
+                                                                   Text="{Binding Location}"
+                                                                   Margin="8,0,0,0"
+                                                                   FontSize="11"
+                                                                   FontFeatures="tnum=1"
+                                                                   Foreground="{DynamicResource ForgeTextMutedBrush}"
+                                                                   VerticalAlignment="Center" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                        <TextBlock Name="SpellingEmptyText"
+                                                   Text="{Binding SpellingEmptyText}"
+                                                   IsVisible="{Binding !HasSpellingProblems, FallbackValue=True}"
                                                    Margin="12,6"
                                                    FontSize="12"
                                                    FontStyle="Italic"

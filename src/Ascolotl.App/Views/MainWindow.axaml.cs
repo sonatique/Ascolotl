@@ -13,6 +13,7 @@ using Ascolotl.Core.Editing;
 using Ascolotl.Core.Editing.Assist;
 using Ascolotl.Core.Models;
 using Ascolotl.Core.Services;
+using Ascolotl.Core.Spelling;
 using Ascolotl.Core.ViewModels;
 using Ascolotl.Core.Resources;
 
@@ -46,6 +47,11 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
         AddHandler(DragDrop.DropEvent, OnDrop);
+
+        // A word added to the dictionary or ignored loses its row here too.
+        Action wordsChanged = () => Dispatcher.UIThread.Post(() => _viewModel?.RequestRender());
+        Speller.Personal.Changed += wordsChanged;
+        Closed += (_, _) => Speller.Personal.Changed -= wordsChanged;
 
         // The toolbar formats the editor that last had the keyboard.
         Tools.FormatRequested += OnFormatRequested;
@@ -94,6 +100,7 @@ public partial class MainWindow : Window
         // A click on an outline row goes to its section; a problem row to its line.
         OutlineList.Tapped += OnOutlineItemTapped;
         ProblemsList.Tapped += OnProblemItemTapped;
+        SpellingList.Tapped += OnSpellingItemTapped;
 
         // A sidebar dragged wide stays inside a narrower window, and widens again with it.
         OuterGrid.SizeChanged += (_, e) => OuterGrid.ColumnDefinitions[2].MaxWidth =
@@ -109,15 +116,25 @@ public partial class MainWindow : Window
         OutlineList.KeyDown += (_, e) => OnSidebarKey(e, () => _viewModel?.NavigateToOutlineItemCommand.Execute(OutlineList.SelectedItem));
         ProblemsList.KeyDown += (_, e) => OnSidebarKey(e, () => _viewModel?.NavigateToProblemCommand.Execute(ProblemsList.SelectedItem));
         ProblemsList.ContextRequested += OnProblemsContextRequested;
+        SpellingList.KeyDown += (_, e) => OnSidebarKey(e, () => _viewModel?.NavigateToSpellingCommand.Execute(SpellingList.SelectedItem));
+        SpellingList.ContextRequested += OnProblemsContextRequested;
+
+        // F8 and Shift+F8 walk the list the user last worked in.
+        ProblemsList.GotFocus += (_, _) => SetSpellingInFront(false);
+        SpellingList.GotFocus += (_, _) => SetSpellingInFront(true);
         ProjectTree.KeyDown += (_, e) => OnSidebarKey(e, () => OnProjectTreeDoubleTapped(null, e));
 
         // A height saved on a taller window gives way to the outline's room here.
-        OutlinePane.SizeChanged += (_, _) => ClampProblemsHeight();
+        OutlinePane.SizeChanged += (_, _) => ClampPaneHeights();
 
-        // The problems list's top edge drags its height.
-        ProblemsResizeHandle.PointerPressed += OnProblemsResizePressed;
-        ProblemsResizeHandle.PointerMoved += OnProblemsResizeMoved;
-        ProblemsResizeHandle.PointerReleased += OnProblemsResizeReleased;
+        // Each list's top edge drags its height.
+        foreach (var handle in new[] { ProblemsResizeHandle, SpellingResizeHandle })
+        {
+            handle.PointerPressed += OnPaneResizePressed;
+            handle.PointerMoved += OnPaneResizeMoved;
+            handle.PointerReleased += OnPaneResizeReleased;
+            handle.PointerCaptureLost += (_, _) => _resizePane = null; // a drag the OS took away
+        }
 
         // The menu-bar set of the application menus (the hamburger holds the
         // other). Its menus join the bar here, before they've ever been shown.
@@ -286,6 +303,10 @@ public partial class MainWindow : Window
             Dispatcher.UIThread.Post(FocusSidebarOrDocument, DispatcherPriority.Background);
         }
 
+        // A list shown or hidden leaves the other one's cap due again.
+        if (e.PropertyName is nameof(MainWindowViewModel.ShowProblemsPane) or nameof(MainWindowViewModel.ShowSpellingPane))
+            Dispatcher.UIThread.Post(ClampPaneHeights, DispatcherPriority.Loaded);
+
         if (e.PropertyName is nameof(MainWindowViewModel.EditorMode) or nameof(MainWindowViewModel.InPlaceEditOpen)
             or nameof(MainWindowViewModel.SelectedDocument))
             Dispatcher.UIThread.Post(UpdateTableTools); // after the layout the change brings
@@ -306,6 +327,9 @@ public partial class MainWindow : Window
 
         if (e.PropertyName is nameof(MainWindowViewModel.CurrentProblem) or nameof(MainWindowViewModel.Problems))
             Dispatcher.UIThread.Post(() => SyncProblemSelection(), DispatcherPriority.Loaded);
+
+        if (e.PropertyName is nameof(MainWindowViewModel.CurrentSpelling) or nameof(MainWindowViewModel.SpellingProblems))
+            Dispatcher.UIThread.Post(() => SyncSpellingSelection(), DispatcherPriority.Loaded);
 
         if (e.PropertyName == nameof(MainWindowViewModel.ActiveOutlineItem))
             Dispatcher.UIThread.Post(ShowActiveOutlineItem, DispatcherPriority.Loaded);
@@ -506,7 +530,7 @@ public partial class MainWindow : Window
         col.Width = show ? _sidebarWidth : new GridLength(0);
     }
 
-    private bool _resizingProblems;
+    private Border? _resizePane;
     private double _resizeStartY;
     private double _resizeStartHeight;
 
@@ -522,41 +546,66 @@ public partial class MainWindow : Window
         }
     }
 
-    // The outline keeps its own room, however small the window.
-    private double MaxProblemsHeight =>
-        Math.Max(60, OutlinePane.Bounds.Height - SidebarHeader.Bounds.Height - 120);
+    /// <summary>The spelling list's height, about five rows until dragged, kept by App across runs.</summary>
+    public double SpellingPaneHeight
+    {
+        get => SpellingPane.Height;
+        set
+        {
+            if (value is < 60 or > 4000) return;
+            SpellingPane.MaxHeight = double.PositiveInfinity;
+            SpellingPane.Height = value;
+        }
+    }
+
+    // The outline keeps its own room, however small the window, and the other
+    // list keeps the height it was given.
+    private double MaxPaneHeight(Border pane)
+    {
+        var other = ReferenceEquals(pane, ProblemsPane)
+            ? (SpellingPane.IsVisible ? SpellingPane.Bounds.Height : 0)
+            : (ProblemsPane.IsVisible ? ProblemsPane.Bounds.Height : 0);
+        return Math.Max(60, OutlinePane.Bounds.Height - SidebarHeader.Bounds.Height - 120 - other);
+    }
 
     // A cap, not a new height: a window made taller again gives the dragged height back.
-    private void ClampProblemsHeight() => ProblemsPane.MaxHeight = MaxProblemsHeight;
-
-    private void OnProblemsResizePressed(object? sender, PointerPressedEventArgs e)
+    private void ClampPaneHeights()
     {
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
-        _resizingProblems = true;
+        ProblemsPane.MaxHeight = MaxPaneHeight(ProblemsPane);
+        SpellingPane.MaxHeight = MaxPaneHeight(SpellingPane);
+    }
+
+    private void OnPaneResizePressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || sender is not Border handle) return;
+        _resizePane = ReferenceEquals(handle, SpellingResizeHandle) ? SpellingPane : ProblemsPane;
         _resizeStartY = e.GetPosition(this).Y;
-        _resizeStartHeight = ProblemsPane.Bounds.Height;
-        e.Pointer.Capture(ProblemsResizeHandle);
+        _resizeStartHeight = _resizePane.Bounds.Height;
+        e.Pointer.Capture(handle);
         e.Handled = true;
     }
 
-    private void OnProblemsResizeMoved(object? sender, PointerEventArgs e)
+    private void OnPaneResizeMoved(object? sender, PointerEventArgs e)
     {
-        if (!_resizingProblems) return;
-        ProblemsPane.MaxHeight = double.PositiveInfinity;
-        ProblemsPane.Height = Math.Clamp(_resizeStartHeight - (e.GetPosition(this).Y - _resizeStartY), 60, MaxProblemsHeight);
+        if (_resizePane is not { } pane) return;
+        pane.MaxHeight = double.PositiveInfinity;
+        pane.Height = Math.Clamp(_resizeStartHeight - (e.GetPosition(this).Y - _resizeStartY), 60, MaxPaneHeight(pane));
         e.Handled = true;
     }
 
-    private void OnProblemsResizeReleased(object? sender, PointerReleasedEventArgs e)
+    private void OnPaneResizeReleased(object? sender, PointerReleasedEventArgs e)
     {
-        if (!_resizingProblems) return;
-        _resizingProblems = false;
+        if (_resizePane is null) return;
+        _resizePane = null;
         e.Pointer.Capture(null);
         e.Handled = true;
     }
 
     private ScrollViewer? ProblemsScrollViewer =>
         ProblemsList.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
+
+    private ScrollViewer? SpellingScrollViewer =>
+        SpellingList.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
 
     /// <summary>The current problem's row: selected, and scrolled into view when far off.</summary>
     private void SyncProblemSelection(bool reveal = true)
@@ -576,6 +625,22 @@ public partial class MainWindow : Window
             Dispatcher.UIThread.Post(() => ProblemsList.ContainerFromIndex(row)?.BringIntoView(), DispatcherPriority.Loaded);
     }
 
+    /// <summary>The current misspelling's row: selected, and scrolled into view when far off.</summary>
+    private void SyncSpellingSelection(bool reveal = true)
+    {
+        if (_viewModel is null) return;
+
+        var shown = _viewModel.SpellingProblems;
+        var index = _viewModel.CurrentSpelling is { } current ? MainWindowViewModel.IndexOfProblem(shown, current) : -1;
+        if (index >= 0)
+            SpellingList.SelectedIndex = index;
+        else if (SpellingList.SelectedItem is { } selected && !shown.Contains(selected))
+            SpellingList.SelectedItem = null;
+
+        if (reveal && SpellingList.SelectedIndex is >= 0 and var row)
+            Dispatcher.UIThread.Post(() => SpellingList.ContainerFromIndex(row)?.BringIntoView(), DispatcherPriority.Loaded);
+    }
+
     /// <summary>A problem row's right-click menu: its message or its place, for pasting elsewhere.</summary>
     private void OnProblemsContextRequested(object? sender, ContextRequestedEventArgs e)
     {
@@ -590,7 +655,7 @@ public partial class MainWindow : Window
             location.Click += async (_, _) => await CopyProblemTextAsync(where);
 
         _problemMenu.ItemsSource = new[] { message, location };
-        _problemMenu.Open(ProblemsList);
+        _problemMenu.Open(sender as Control ?? ProblemsList);
         e.Handled = true;
     }
 
@@ -745,15 +810,19 @@ public partial class MainWindow : Window
         {
             ZoomText.Text = ZoomLabel(doc);
         }
-        else if (e.PropertyName == nameof(DocumentViewModel.Diagnostics))
+        else if (e.PropertyName is nameof(DocumentViewModel.Diagnostics) or nameof(DocumentViewModel.SpellingDiagnostics))
         {
-            // The rows are rebuilt: keep the list's place, and the current problem's row.
+            // The rows are rebuilt: keep each list's place, and the current problem's row.
             var offset = ProblemsScrollViewer?.Offset ?? default;
+            var spellingOffset = SpellingScrollViewer?.Offset ?? default;
             Dispatcher.UIThread.Post(() =>
             {
-                SyncProblemSelection(reveal: false); // the list keeps its place while typing
+                SyncProblemSelection(reveal: false); // the lists keep their place while typing
+                SyncSpellingSelection(reveal: false);
                 if (ProblemsScrollViewer is { } scroll && offset != default)
                     scroll.Offset = offset;
+                if (SpellingScrollViewer is { } spellingScroll && spellingOffset != default)
+                    spellingScroll.Offset = spellingOffset;
             }, DispatcherPriority.Loaded);
         }
     }
@@ -1216,8 +1285,21 @@ public partial class MainWindow : Window
 
     private void OnProblemItemTapped(object? sender, TappedEventArgs e)
     {
-        if (_viewModel is not null && (e.Source as StyledElement)?.DataContext is DocumentDiagnostic problem)
-            _viewModel.NavigateToProblemCommand.Execute(problem);
+        if (_viewModel is null || (e.Source as StyledElement)?.DataContext is not DocumentDiagnostic problem) return;
+        _viewModel.SpellingInFront = false; // F8 carries on here
+        _viewModel.NavigateToProblemCommand.Execute(problem);
+    }
+
+    private void OnSpellingItemTapped(object? sender, TappedEventArgs e)
+    {
+        if (_viewModel is null || (e.Source as StyledElement)?.DataContext is not DocumentDiagnostic misspelling) return;
+        _viewModel.SpellingInFront = true; // F8 carries on here
+        _viewModel.NavigateToSpellingCommand.Execute(misspelling);
+    }
+
+    private void SetSpellingInFront(bool spelling)
+    {
+        if (_viewModel is not null) _viewModel.SpellingInFront = spelling;
     }
 
     private void OnNavigateToLine(int lineNumber)

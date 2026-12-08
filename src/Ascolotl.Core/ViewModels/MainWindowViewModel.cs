@@ -7,6 +7,7 @@ using Ascolotl.Core.Editing;
 using Ascolotl.Core.Models;
 using Ascolotl.Core.Resources;
 using Ascolotl.Core.Services;
+using Ascolotl.Core.Spelling;
 
 namespace Ascolotl.Core.ViewModels;
 
@@ -54,7 +55,17 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private bool _checkSpelling = true;
 
-    partial void OnCheckSpellingChanged(bool value) => Ascolotl.Core.Spelling.SpellCheck.Enabled = value;
+    partial void OnCheckSpellingChanged(bool value)
+    {
+        SpellCheck.Enabled = value;
+        if (!value)
+            foreach (var doc in Documents)
+                doc.SpellingDiagnostics = []; // off: no rows to track
+        OnPropertyChanged(nameof(ProblemsEmptyText));
+        OnPropertyChanged(nameof(SpellingEmptyText));
+        if (value && SelectedDocument is not null)
+            RequestRender(); // on: one check for the panel
+    }
 
     [ObservableProperty]
     private bool _showOutlinePane;
@@ -63,6 +74,11 @@ public partial class MainWindowViewModel : ObservableObject
     /// parse errors and warnings, each a click away from its line.</summary>
     [ObservableProperty]
     private bool _showProblemsPane = true;
+
+    /// <summary>The spelling list below the problems: the document in front's
+    /// misspellings, each a click away from its line.</summary>
+    [ObservableProperty]
+    private bool _showSpellingPane = true;
 
     [ObservableProperty]
     private bool _hamburgerMenu = true;
@@ -1622,6 +1638,19 @@ public partial class MainWindowViewModel : ObservableObject
         ShowProblemsPane = !ShowProblemsPane;
     }
 
+    /// <summary>Shows or hides the spelling list; from a hidden sidebar, brings it in.</summary>
+    [RelayCommand]
+    private void ToggleSpellingPane()
+    {
+        if (!ShowOutlinePane)
+        {
+            ShowOutlinePane = true;
+            ShowSpellingPane = true;
+            return;
+        }
+        ShowSpellingPane = !ShowSpellingPane;
+    }
+
     /// <summary>F6 from the menu or the palette: the view moves the keyboard between the source and the page.</summary>
     public event Action? SwitchPaneRequested;
 
@@ -1658,7 +1687,8 @@ public partial class MainWindowViewModel : ObservableObject
     public bool IsProblemsFilterErrors => ProblemsFilter == DiagnosticFilter.Errors;
     public bool IsProblemsFilterWarnings => ProblemsFilter == DiagnosticFilter.Warnings;
 
-    /// <summary>The problems list's rows: the document's diagnostics, as the filter chooses.</summary>
+    /// <summary>The problems list's rows: the document's parse errors and warnings,
+    /// as the filter chooses. Misspellings have their own list.</summary>
     public IReadOnlyList<DocumentDiagnostic> Problems => SelectedDocument is not { } doc
         ? []
         : ProblemsFilter switch
@@ -1669,6 +1699,16 @@ public partial class MainWindowViewModel : ObservableObject
         };
 
     public bool HasProblems => Problems.Count > 0;
+
+    /// <summary>The spelling list's rows: the document in front's misspellings, in
+    /// the order the check found them.</summary>
+    public IReadOnlyList<DocumentDiagnostic> SpellingProblems => SelectedDocument?.SpellingDiagnostics ?? [];
+
+    public bool HasSpellingProblems => SpellingProblems.Count > 0;
+
+    /// <summary>The empty spelling list says whether the check is off, so a clean
+    /// document never looks checked when it wasn't.</summary>
+    public string SpellingEmptyText => CheckSpelling ? Strings.NoSpellingErrors : Strings.SpellingOff;
 
     /// <summary>The empty list says what the filter left out, so "No problems" never
     /// contradicts a warning the status bar counts.</summary>
@@ -1682,6 +1722,20 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>The problem F8 or a row click went to last, for the list's highlight.</summary>
     [ObservableProperty]
     private DocumentDiagnostic? _currentProblem;
+
+    /// <summary>The misspelling F8 or a row click went to last, for its list's highlight.</summary>
+    [ObservableProperty]
+    private DocumentDiagnostic? _currentSpelling;
+
+    /// <summary>The list F8 and Shift+F8 walk: whichever of the two last had the keyboard
+    /// or a click, so the misspellings step without keys of their own.</summary>
+    [ObservableProperty]
+    private bool _spellingInFront;
+
+    partial void OnShowSpellingPaneChanged(bool value)
+    {
+        if (!value) SpellingInFront = false; // a hidden list has no rows to walk
+    }
 
     /// <summary>The outline row of the section the caret is in.</summary>
     [ObservableProperty]
@@ -1714,30 +1768,45 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (problem is null || SelectedDocument is not { } doc) return;
         if (!doc.Diagnostics.Contains(problem)) return;
-        GoToProblem(doc, problem);
+        GoToProblem(problem);
     }
 
-    /// <summary>F8 and Shift+F8: the next or previous problem the list shows, its line,
-    /// and its message in the status bar. The filter governs both, so the key never
-    /// lands on a row the panel hides.</summary>
+    /// <summary>A click on a spelling row: go to its line; F8 then carries on from it.</summary>
+    [RelayCommand]
+    private void NavigateToSpelling(DocumentDiagnostic? misspelling)
+    {
+        if (misspelling is null || SelectedDocument is not { } doc) return;
+        if (!doc.SpellingDiagnostics.Contains(misspelling)) return;
+        GoToSpelling(misspelling);
+    }
+
+    /// <summary>F8 and Shift+F8: the next or previous row of the list in front — the
+    /// problems or the misspellings — its line, and its message in the status bar.
+    /// The filter governs the problems, so the key never lands on a hidden row.</summary>
     private void StepProblem(int step)
     {
         if (SelectedDocument is not { } doc) return;
-        var shown = Problems;
+        var spelling = SpellingInFront && ShowSpellingPane;
+        var shown = spelling ? SpellingProblems : Problems;
+        var current = spelling ? CurrentSpelling : CurrentProblem;
         if (shown.Count == 0)
         {
-            StatusText = ProblemsEmptyText;
+            StatusText = spelling ? SpellingEmptyText : ProblemsEmptyText;
             return;
         }
-        // Switching documents clears CurrentProblem, so it always belongs to this one.
-        // No problem yet starts the walk at either end; one an edit moved, fixed or the
-        // filter hides carries on from the caret, which the edit took along.
-        var from = CurrentProblem is { } last ? IndexOfProblem(shown, last) : -1;
-        if (from < 0 && CurrentProblem is not null)
+        // Switching documents clears CurrentProblem and CurrentSpelling, so they always
+        // belong to this one. No row yet starts the walk at either end; one an edit moved,
+        // fixed or the filter hides carries on from the caret, which the edit took along.
+        var from = current is { } last ? IndexOfProblem(shown, last) : -1;
+        if (from < 0 && current is not null)
             from = FromCaret(shown, doc.CursorLine - 1, step);
         else if (from < 0 && step < 0)
             from = 0; // so Shift+F8 starts at the last one
-        GoToProblem(doc, shown[((from + step) % shown.Count + shown.Count) % shown.Count]);
+        var next = shown[((from + step) % shown.Count + shown.Count) % shown.Count];
+        if (spelling)
+            GoToSpelling(next);
+        else
+            GoToProblem(next);
     }
 
     /// <summary>The index F8 steps from so it lands on the first problem below the
@@ -1771,12 +1840,24 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>Shows <paramref name="problem"/>: its message in the status bar and, when it has a source line, that line in view.</summary>
-    private void GoToProblem(DocumentViewModel doc, DocumentDiagnostic problem)
+    private void GoToProblem(DocumentDiagnostic problem)
     {
         CurrentProblem = problem;
-        StatusText = DocumentViewModel.Describe(problem, " ");
-        if (!problem.IsUnanchored)
-            NavigateToLineRequested?.Invoke(problem.Line);
+        ShowDiagnostic(problem);
+    }
+
+    /// <summary>Shows <paramref name="misspelling"/>: its word in the status bar and its line in view.</summary>
+    private void GoToSpelling(DocumentDiagnostic misspelling)
+    {
+        CurrentSpelling = misspelling;
+        ShowDiagnostic(misspelling);
+    }
+
+    private void ShowDiagnostic(DocumentDiagnostic diagnostic)
+    {
+        StatusText = DocumentViewModel.Describe(diagnostic, " ");
+        if (!diagnostic.IsUnanchored)
+            NavigateToLineRequested?.Invoke(diagnostic.Line);
     }
 
     // --- Command palette ---
@@ -1833,9 +1914,14 @@ public partial class MainWindowViewModel : ObservableObject
             oldValue.PropertyChanged -= OnSelectedDocumentPropertyChanged;
 
         CurrentProblem = null;
+        CurrentSpelling = null;
         ActiveOutlineItem = null;
         OnPropertyChanged(nameof(Problems));
         OnPropertyChanged(nameof(HasProblems));
+        OnPropertyChanged(nameof(ProblemsEmptyText));
+        OnPropertyChanged(nameof(SpellingProblems));
+        OnPropertyChanged(nameof(HasSpellingProblems));
+        OnPropertyChanged(nameof(SpellingEmptyText));
 
         if (newValue is not null)
         {
@@ -1884,10 +1970,12 @@ public partial class MainWindowViewModel : ObservableObject
 
     private void OnSelectedDocumentPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(DocumentViewModel.Diagnostics))
+        if (e.PropertyName is nameof(DocumentViewModel.Diagnostics) or nameof(DocumentViewModel.SpellingDiagnostics))
         {
             OnPropertyChanged(nameof(Problems));
             OnPropertyChanged(nameof(HasProblems));
+            OnPropertyChanged(nameof(SpellingProblems));
+            OnPropertyChanged(nameof(HasSpellingProblems));
         }
 
         if (e.PropertyName == nameof(DocumentViewModel.CursorLine))
@@ -1929,6 +2017,10 @@ public partial class MainWindowViewModel : ObservableObject
                 return;
 
             var source = doc.SourceText;
+            var language = SpellingDiagnostics.Language(source, doc.IsMarkdown);
+            var spellingTask = SpellCheck.Enabled
+                ? Task.Run(() => SpellingDiagnostics.Find(source, doc.IsMarkdown, language, ct), ct)
+                : null;
 
             var basePath = doc.BaseDirectory;
 
@@ -1946,6 +2038,28 @@ public partial class MainWindowViewModel : ObservableObject
             var diagnostics = DiagnosticMapper.Map(result.Diagnostics);
             if (!diagnostics.SequenceEqual(doc.Diagnostics))
                 doc.Diagnostics = diagnostics;
+
+            // The spell check runs alongside the render. A dictionary that can't be
+            // read leaves no rows, never a failed render.
+            IReadOnlyList<DocumentDiagnostic> spelling = [];
+            if (spellingTask is not null)
+            {
+                try
+                {
+                    spelling = await spellingTask;
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+                catch (Exception)
+                {
+                }
+            }
+            if (!SpellCheck.Enabled)
+                spelling = []; // turned off while this render was on its way
+            if (!spelling.SequenceEqual(doc.SpellingDiagnostics))
+                doc.SpellingDiagnostics = spelling;
             // Outline from the same parsed AST (title + section tree), mapped
             // back to editor lines via the render's line origins.
             OutlineItems.Clear();
@@ -2059,6 +2173,7 @@ public partial class MainWindowViewModel : ObservableObject
             new(Strings.CommandTogglePagePreview, null, Strings.CommandCategoryView, () => TogglePagePreviewCommand.Execute(null)),
             new(Strings.CommandToggleOutlinePane, "Ctrl+Shift+L", Strings.CommandCategoryView, () => ToggleOutlinePaneCommand.Execute(null)),
             new(Strings.CommandToggleProblemsPane, null, Strings.CommandCategoryView, () => ToggleProblemsPaneCommand.Execute(null)),
+            new(Strings.CommandToggleSpellingPane, null, Strings.CommandCategoryView, () => ToggleSpellingPaneCommand.Execute(null)),
             new(Strings.CommandProblemsAll, null, Strings.CommandCategoryView, () => SetProblemsFilterCommand.Execute(DiagnosticFilter.All)),
             new(Strings.CommandProblemsErrors, null, Strings.CommandCategoryView, () => SetProblemsFilterCommand.Execute(DiagnosticFilter.Errors)),
             new(Strings.CommandProblemsWarnings, null, Strings.CommandCategoryView, () => SetProblemsFilterCommand.Execute(DiagnosticFilter.Warnings)),

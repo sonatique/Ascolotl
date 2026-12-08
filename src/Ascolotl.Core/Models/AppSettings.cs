@@ -18,6 +18,12 @@ public sealed class AppSettings
     /// <summary>The problems list's height; 0 keeps the default of about five rows.</summary>
     public double ProblemsPaneHeight { get; set; }
 
+    /// <summary>The spelling list below the problems, shown by default.</summary>
+    public bool ShowSpellingPane { get; set; } = true;
+
+    /// <summary>The spelling list's height; 0 keeps the default of about five rows.</summary>
+    public double SpellingPaneHeight { get; set; }
+
     /// <summary>Which problems the panel lists: all, errors only or warnings only.</summary>
     public DiagnosticFilter ProblemsFilter { get; set; }
 

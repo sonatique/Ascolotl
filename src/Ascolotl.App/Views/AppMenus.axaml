@@ -233,6 +233,10 @@
                   Command="{Binding ToggleProblemsPaneCommand}"
                   ToggleType="CheckBox"
                   IsChecked="{Binding ShowProblemsPane, Mode=OneWay}" />
+        <MenuItem Header="{x:Static res:Strings.ToggleSpelling}"
+                  Command="{Binding ToggleSpellingPaneCommand}"
+                  ToggleType="CheckBox"
+                  IsChecked="{Binding ShowSpellingPane, Mode=OneWay}" />
         <MenuItem Header="{x:Static res:Strings.HamburgerMenu}"
                   Command="{Binding ToggleHamburgerMenuCommand}"
                   ToggleType="CheckBox"

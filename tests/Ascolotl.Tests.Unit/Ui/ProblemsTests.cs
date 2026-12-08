@@ -233,6 +233,12 @@ public sealed class ProblemsTests
         errors.Execute();
         Assert.Equal(DiagnosticFilter.Errors, vm.ProblemsFilter);
 
+        vm.ShowSpellingPane = false;
+        vm.CommandPalette.FilterText = Strings.CommandToggleSpellingPane;
+        var spelling = vm.CommandPalette.FilteredCommands.Single(c => c.Name == Strings.CommandToggleSpellingPane);
+        spelling.Execute();
+        Assert.True(vm.ShowSpellingPane);
+
         vm.CommandPalette.FilterText = Strings.CommandShowOutline;
         Assert.Contains(vm.CommandPalette.FilteredCommands, c => c.Name == Strings.CommandShowOutline);
     }

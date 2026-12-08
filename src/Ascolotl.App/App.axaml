@@ -128,6 +128,7 @@
             <StreamGeometry x:Key="IconRefreshGeometry">M23 4 V10 H17 M20.49 15 A9 9 0 1 1 18.36 5.64 L23 10</StreamGeometry>
             <StreamGeometry x:Key="IconFilterGeometry">M3 5 H21 L13.5 13.5 V20 L10.5 17.5 V13.5 Z</StreamGeometry>
             <StreamGeometry x:Key="IconInfoGeometry">M3 12 A9 9 0 1 1 21 12 A9 9 0 1 1 3 12 Z M12 11 V17 M12 7.3 v0.2</StreamGeometry>
+            <StreamGeometry x:Key="IconSpellingGeometry">M3 12 L8 17 L17 5 M3 21 H21</StreamGeometry>
         </ResourceDictionary>
     </Application.Resources>
 
@@ -154,6 +155,9 @@
         </Style>
         <Style Selector="Path.icon.info">
             <Setter Property="Stroke" Value="{DynamicResource ForgeTextMutedBrush}" />
+        </Style>
+        <Style Selector="Path.icon.spelling">
+            <Setter Property="Stroke" Value="{DynamicResource ForgeAccentTextBrush}" />
         </Style>
 
         <!-- Consistent keyboard focus ring on buttons (accent). -->
