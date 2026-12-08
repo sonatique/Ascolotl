@@ -8,6 +8,7 @@ using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
+using Avalonia.Media;
 using Ascolotl.App.Views.Assist;
 using Ascolotl.Core.Editing;
 using Ascolotl.Core.Editing.Assist;
@@ -630,10 +631,38 @@ public partial class MainWindow : Window
             Dispatcher.UIThread.Post(() => list.ContainerFromIndex(row)?.BringIntoView(), DispatcherPriority.Loaded);
     }
 
-    /// <summary>A problem row's right-click menu: its message or its place, for pasting elsewhere.</summary>
+    /// <summary>A problem row's right-click menu: a misspelling's suggestions, add and ignore,
+    /// then its message or its place, for pasting elsewhere.</summary>
     private void OnProblemsContextRequested(object? sender, ContextRequestedEventArgs e)
     {
         if ((e.Source as Control)?.DataContext is not DocumentDiagnostic problem) return;
+
+        if (problem.IsSpelling && _viewModel is { } vm)
+            vm.SpellingInFront = true; // F8 follows the list the user is acting on
+
+        var items = new List<Control>();
+        if (problem.IsSpelling && _viewModel?.SelectedDocument is { } doc)
+        {
+            var word = problem.Message;
+            var language = SpellingDiagnostics.Language(doc.SourceText, doc.IsMarkdown);
+            var speller = Speller.For(language);
+            var suggestions = speller?.Suggest(word) ?? [];
+            if (suggestions.Count == 0)
+                items.Add(new MenuItem { Header = Strings.SpellingNoSuggestions, IsEnabled = false });
+            else
+                foreach (var suggestion in suggestions)
+                {
+                    var item = new MenuItem { Header = suggestion, FontWeight = FontWeight.SemiBold };
+                    item.Click += (_, _) => ApplySpellingSuggestion(doc, problem, suggestion);
+                    items.Add(item);
+                }
+            var add = new MenuItem { Header = Strings.MenuAddToDictionary };
+            add.Click += (_, _) => Speller.Personal.Add(word);
+            var ignore = new MenuItem { Header = Strings.MenuIgnoreWord };
+            ignore.Click += (_, _) => Speller.Personal.Ignore(word);
+            items.Add(new Separator());
+            items.AddRange([add, ignore, new Separator()]);
+        }
 
         var message = new MenuItem { Header = Strings.CopyProblemMessage };
         message.Click += async (_, _) => await CopyProblemTextAsync(problem.Message);
@@ -643,9 +672,53 @@ public partial class MainWindow : Window
         if (where.Length > 0)
             location.Click += async (_, _) => await CopyProblemTextAsync(where);
 
-        _problemMenu.ItemsSource = new[] { message, location };
+        items.AddRange([message, location]);
+
+        _problemMenu.ItemsSource = items;
         _problemMenu.Open(sender as Control ?? ProblemsList);
         e.Handled = true;
+    }
+
+    /// <summary>Replaces the misspelled word a suggestion stands for, at its source position.</summary>
+    private static void ApplySpellingSuggestion(DocumentViewModel doc, DocumentDiagnostic problem, string suggestion)
+    {
+        var text = doc.SourceText;
+        var offset = OffsetOfSourceLine(text, problem.Line, problem.StartColumn);
+        var length = problem.EndColumn - problem.StartColumn;
+        if (length <= 0) length = problem.Message.Length;
+        if (offset < 0 || offset + length > text.Length || text.Substring(offset, length) != problem.Message)
+        {
+            // The diagnostic's coordinates no longer line up (an edit landed in
+            // between): find the word on its line instead of guessing.
+            var lineStart = offset < 0 ? 0 : offset;
+            while (lineStart > 0 && text[lineStart - 1] != '\n') lineStart--;
+            var lineEnd = text.IndexOf('\n', lineStart);
+            if (lineEnd < 0) lineEnd = text.Length;
+            var found = text.IndexOf(problem.Message, lineStart, lineEnd - lineStart, StringComparison.Ordinal);
+            if (found < 0) return;
+            offset = found;
+            length = problem.Message.Length;
+        }
+        doc.SourceText = text.Substring(0, offset) + suggestion + text.Substring(offset + length);
+    }
+
+    /// <summary>Character offset of the (0-based) <paramref name="line"/>'s <paramref name="column"/> (1-based).</summary>
+    private static int OffsetOfSourceLine(string text, int line, int column)
+    {
+        var i = 0;
+        var currentLine = 0;
+        while (currentLine < line && i < text.Length)
+        {
+            if (text[i] == '\n') currentLine++;
+            i++;
+        }
+        var col = 1;
+        while (col < column && i < text.Length && text[i] != '\n')
+        {
+            i++;
+            col++;
+        }
+        return i;
     }
 
     private async Task CopyProblemTextAsync(string text)
