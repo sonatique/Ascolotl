@@ -1729,14 +1729,35 @@ public partial class MainWindowViewModel : ObservableObject
             StatusText = ProblemsEmptyText;
             return;
         }
-        // A problem hidden by the filter (or none yet) starts the walk; switching
-        // documents clears CurrentProblem, so it always belongs to this one.
+        // Switching documents clears CurrentProblem, so it always belongs to this one.
+        // No problem yet starts the walk at either end; one an edit moved, fixed or the
+        // filter hides carries on from the caret, which the edit took along.
         var from = CurrentProblem is { } last ? IndexOfProblem(shown, last) : -1;
-        if (from < 0 && step < 0) from = 0; // so Shift+F8 starts at the last one
+        if (from < 0 && CurrentProblem is not null)
+            from = FromCaret(shown, doc.CursorLine - 1, step);
+        else if (from < 0 && step < 0)
+            from = 0; // so Shift+F8 starts at the last one
         GoToProblem(doc, shown[((from + step) % shown.Count + shown.Count) % shown.Count]);
     }
 
-    private static int IndexOfProblem(IReadOnlyList<DocumentDiagnostic> problems, DocumentDiagnostic problem)
+    /// <summary>The index F8 steps from so it lands on the first problem below the
+    /// 0-based <paramref name="caret"/> line, or Shift+F8 on the last one above it.</summary>
+    private static int FromCaret(IReadOnlyList<DocumentDiagnostic> shown, int caret, int step)
+    {
+        if (step > 0)
+        {
+            for (var i = 0; i < shown.Count; i++)
+                if (shown[i].Line > caret) return i - 1;
+            return -1; // none below: round to the first
+        }
+        for (var i = shown.Count - 1; i >= 0; i--)
+            if (shown[i].Line >= 0 && shown[i].Line < caret) return i + 1;
+        return 0; // none above: round to the last
+    }
+
+    /// <summary>Where <paramref name="problem"/> is in <paramref name="problems"/>: the
+    /// same record first, else the first equal one; -1 when absent.</summary>
+    public static int IndexOfProblem(IReadOnlyList<DocumentDiagnostic> problems, DocumentDiagnostic problem)
     {
         // A render that changes one problem hands fresh records for all, so the
         // last problem is matched by value too; F8 then carries on where it was.

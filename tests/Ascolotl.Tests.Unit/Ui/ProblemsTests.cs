@@ -243,7 +243,7 @@ public sealed class ProblemsTests
         var (window, vm) = Open("Intro.\n\n[cols=\"1,1\"]\n|===\n|a |b\n|c\n|===\n", EditorMode.Split);
         vm.ShowOutlinePane = true;
         Pump(window);
-        var problem = Assert.Single(vm.Problems);
+        var problem = vm.Problems.First(p => p.Message.Contains("cell")); // the short row
         var rebuilt = 0;
         vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainWindowViewModel.Problems)) rebuilt++; };
 
@@ -252,8 +252,53 @@ public sealed class ProblemsTests
         Pump(window);
 
         Assert.Equal(0, rebuilt);
-        Click(window, window.GetVisualDescendants().OfType<ListBoxItem>().Single(i => i.DataContext is DocumentDiagnostic));
+        Click(window, window.GetVisualDescendants().OfType<ListBoxItem>()
+            .First(i => i.DataContext is DocumentDiagnostic d && d.Message == problem.Message));
         Assert.Contains(problem.Message, vm.StatusText);
+    }
+
+    [AvaloniaFact]
+    public void F8_AfterAnEditMovedTheProblems_CarriesOnFromTheCaret()
+    {
+        var (window, vm) = Open("One.\n\nTwo.\n\nThree.\n\nFour.\n\nFive.\n", EditorMode.Split);
+        var doc = vm.SelectedDocument!;
+        List<DocumentDiagnostic> At(int shift) =>
+        [
+            new(2 + shift, 0, 3, DiagnosticSeverity.Warning, "Second problem"),
+            new(4 + shift, 0, 5, DiagnosticSeverity.Error, "Third problem"),
+        ];
+        doc.Diagnostics = At(0);
+        vm.NextProblemCommand.Execute(null);
+        Pump(window);
+        Assert.Equal("Second problem", vm.CurrentProblem!.Message);
+
+        // A line added above: every problem moves down one, and the caret with them.
+        doc.Diagnostics = At(1);
+        doc.CursorLine = 4; // 1-based: where Second problem is now
+        vm.NextProblemCommand.Execute(null);
+        Assert.Equal("Third problem", vm.CurrentProblem!.Message);
+
+        doc.Diagnostics = At(2);
+        doc.CursorLine = 7; // where Third problem is now
+        vm.PreviousProblemCommand.Execute(null);
+        Assert.Equal("Second problem", vm.CurrentProblem!.Message);
+    }
+
+    [AvaloniaFact]
+    public void TheSecondOfTwoIdenticalProblems_StaysTheRowSelected()
+    {
+        var (window, vm) = OpenWithProblems();
+        var list = window.FindControl<ListBox>("ProblemsList")!;
+        // A file included twice reports the same warning twice: equal records.
+        DocumentDiagnostic Twice() => new(-1, 0, 0, DiagnosticSeverity.Warning, "Included twice", "part.adoc", 3);
+        var second = Twice();
+        vm.SelectedDocument!.Diagnostics = [Twice(), second];
+        Pump(window);
+
+        Click(window, list.ContainerFromIndex(1)!);
+
+        Assert.Same(second, vm.CurrentProblem);
+        Assert.Equal(1, list.SelectedIndex);
     }
 
     [AvaloniaFact]

@@ -567,14 +567,16 @@ public partial class MainWindow : Window
         if (_viewModel is null) return;
 
         // A row the user picked stays put while typing; only one that left the list is dropped.
-        var current = _viewModel.CurrentProblem;
-        if (current is not null && _viewModel.Problems.Contains(current))
-            ProblemsList.SelectedItem = current;
-        else if (ProblemsList.SelectedItem is { } selected && !_viewModel.Problems.Contains(selected))
+        // By position: two identical problems (a file included twice) are equal records.
+        var problems = _viewModel.Problems;
+        var index = _viewModel.CurrentProblem is { } current ? MainWindowViewModel.IndexOfProblem(problems, current) : -1;
+        if (index >= 0)
+            ProblemsList.SelectedIndex = index;
+        else if (ProblemsList.SelectedItem is { } selected && !problems.Contains(selected))
             ProblemsList.SelectedItem = null;
 
-        if (reveal && ProblemsList.SelectedItem is { } shown)
-            Dispatcher.UIThread.Post(() => ProblemsList.ContainerFromItem(shown)?.BringIntoView(), DispatcherPriority.Loaded);
+        if (reveal && ProblemsList.SelectedIndex is >= 0 and var row)
+            Dispatcher.UIThread.Post(() => ProblemsList.ContainerFromIndex(row)?.BringIntoView(), DispatcherPriority.Loaded);
     }
 
     /// <summary>A problem row's right-click menu: its message or its place, for pasting elsewhere.</summary>
