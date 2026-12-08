@@ -89,16 +89,17 @@ its source beside the page.
 - **Outline panel** on the right, as wide as you drag it, to jump between
   sections; it highlights the section the caret is in as you write. **Project
   folders** show a file tree that selects the open document, with a refresh
-  button when files change on disk, a box that narrows it by name, and the
-  folders you expand remembered for the next start.
+  button when files change on disk and a box that narrows it by name; the
+  folders you expand are kept for the next start.
 - **Problems panel:** under the outline, the document's syntax errors and
   warnings with their lines; click one to go there, or step through them with
   `F8` and `Shift+F8`, which keep to the filter. A funnel filters it to errors
-  or warnings alone, remembered for the next start; the empty list says No
-  errors, No warnings or No problems. Its top edge drags to resize it, the
-  height kept for the next start; right-click a row to copy its message or its
-  location. View → Toggle Problems shows or hides it, and the palette's Show All
-  Problems, Show Errors Only and Show Warnings Only set the filter.
+  or warnings alone, and the filter is remembered for the next start; the empty
+  list says No errors, No warnings or No problems. Its top edge drags to resize
+  it, and its height is kept for the next start; right-click a row to copy its
+  message or its location. View → Toggle Problems shows or hides it, and the
+  palette's Show All Problems, Show Errors Only and Show Warnings Only set the
+  filter.
 - **Export** to PDF (portrait or landscape for wide tables), HTML, EPUB,
   DocBook XML and a linked static website of a whole folder. **Export
   profiles** save one-click export settings. PDFs can be made **accessible**
@@ -116,8 +117,8 @@ its source beside the page.
 - **Import** Word (`.docx`), Markdown, HTML, PDF and plain text files as
   AsciiDoc.
 - **Command palette** (`Ctrl+Shift+P`) to reach every command by name,
-  including the problems filters and switching the sidebar between the files
-  and the outline.
+  including the problems filters and switching the sidebar between the Files
+  and Outline sections.
 - **Tabs and session restore:** reopen a closed tab, and come back to the tab
   you were on, each tab in its view and where it was scrolled. A tab with errors
   or warnings carries a red or amber dot, so a broken document in the background
@@ -212,7 +213,7 @@ On a Mac, `Cmd` stands for `Ctrl` in these keys, except in `Ctrl+Tab` and `Ctrl+
 | Bold / italic / inline code / link (in the source or an open block) | `Ctrl+B` / `Ctrl+I` / `Ctrl+Shift+C` / `Ctrl+K` |
 | Zoom in / out / reset | `Ctrl++` / `Ctrl+-` / `Ctrl+0` |
 | Move between the source, the page and the sidebar (backwards: `Shift+F6`) | `F6` |
-| Next / previous error or warning the filter shows, with its message in the status bar | `F8` / `Shift+F8` |
+| Next / previous problem the filter shows, with its message in the status bar | `F8` / `Shift+F8` |
 
 On the WYSIWYG page (and the page in Split), one block at a time has the keyboard:
 
