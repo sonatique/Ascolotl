@@ -10,17 +10,29 @@
     <ProjectReference Include="..\Ascolotl.Core\Ascolotl.Core.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="AdocNet.Layout" Version="1.0.54" />
-    <PackageReference Include="AdocNet.Parser" Version="1.0.54" />
-    <PackageReference Include="AdocNet.Converters.Pdf" Version="1.0.54" />
-    <PackageReference Include="AdocNet.Converters.Html" Version="1.0.54" />
-    <PackageReference Include="AdocNet.Converters.Docbook" Version="1.0.54" />
-    <PackageReference Include="AdocNet.Converters.Epub" Version="1.0.54" />
-    <PackageReference Include="AdocNet.Importers.Docx" Version="1.0.54" />
-    <PackageReference Include="AdocNet.Importers" Version="1.0.54" />
+  <ItemGroup Condition="'$(AdocNetLocal)' == 'true'">
+    <ProjectReference Include="$(AdocNetRoot)AdocNet.Layout\AdocNet.Layout.csproj" />
+    <ProjectReference Include="$(AdocNetRoot)AdocNet.Parser\AdocNet.Parser.csproj" />
+    <ProjectReference Include="$(AdocNetRoot)AdocNet.Converters.Pdf\AdocNet.Converters.Pdf.csproj" />
+    <ProjectReference Include="$(AdocNetRoot)AdocNet.Converters.Html\AdocNet.Converters.Html.csproj" />
+    <ProjectReference Include="$(AdocNetRoot)AdocNet.Converters.DocBook\AdocNet.Converters.DocBook.csproj" />
+    <ProjectReference Include="$(AdocNetRoot)AdocNet.Converters.Epub\AdocNet.Converters.Epub.csproj" />
+    <ProjectReference Include="$(AdocNetRoot)AdocNet.Importers.Docx\AdocNet.Importers.Docx.csproj" />
+    <ProjectReference Include="$(AdocNetRoot)AdocNet.Importers\AdocNet.Importers.csproj" />
+    <ProjectReference Include="$(AdocNetRoot)AdocNet.Stem\AdocNet.Stem.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(AdocNetLocal)' != 'true'">
+    <PackageReference Include="AdocNet.Layout" Version="1.0.55" />
+    <PackageReference Include="AdocNet.Parser" Version="1.0.55" />
+    <PackageReference Include="AdocNet.Converters.Pdf" Version="1.0.55" />
+    <PackageReference Include="AdocNet.Converters.Html" Version="1.0.55" />
+    <PackageReference Include="AdocNet.Converters.Docbook" Version="1.0.55" />
+    <PackageReference Include="AdocNet.Converters.Epub" Version="1.0.55" />
+    <PackageReference Include="AdocNet.Importers.Docx" Version="1.0.55" />
+    <PackageReference Include="AdocNet.Importers" Version="1.0.55" />
     <!-- Typesets STEM (LaTeX, AsciiMath) for the preview and every export, offline. -->
-    <PackageReference Include="AdocNet.Stem" Version="1.0.54" />
+    <PackageReference Include="AdocNet.Stem" Version="1.0.55" />
   </ItemGroup>
 
 </Project>

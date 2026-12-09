@@ -26,8 +26,8 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.12" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.12" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
-    <PackageReference Include="AdocNet.Avalonia" Version="1.0.54" />
-    <PackageReference Include="AdocNet.Layout" Version="1.0.54" />
+    <PackageReference Include="AdocNet.Avalonia" Version="1.0.55" Condition="'$(AdocNetLocal)' != 'true'" />
+    <PackageReference Include="AdocNet.Layout" Version="1.0.55" Condition="'$(AdocNetLocal)' != 'true'" />
     <!-- SVG title-page images (logos, backgrounds) in the styled preview. -->
     <PackageReference Include="Svg.Controls.Skia.Avalonia" Version="11.3.9.5" />
     <PackageReference Include="Avalonia.Diagnostics" Version="11.3.12" Condition="'$(Configuration)' == 'Debug'" />
@@ -60,6 +60,11 @@
     <ProjectReference Include="..\Ascolotl.Core\Ascolotl.Core.csproj" />
     <ProjectReference Include="..\Ascolotl.Infrastructure\Ascolotl.Infrastructure.csproj" />
     <ProjectReference Include="..\Ascolotl.Export\Ascolotl.Export.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(AdocNetLocal)' == 'true'">
+    <ProjectReference Include="$(AdocNetRoot)AdocNet.Avalonia\AdocNet.Avalonia.csproj" />
+    <ProjectReference Include="$(AdocNetRoot)AdocNet.Layout\AdocNet.Layout.csproj" />
   </ItemGroup>
 
 </Project>

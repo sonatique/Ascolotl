@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using AdocNet.Importers.Editing;
 using Ascolotl.Core.Resources;
 
 namespace Ascolotl.Core.Editing.Assist;
@@ -24,12 +25,11 @@ public static partial class MarkdownAssist
         var prefix = text[lineStart..caret];
         AssistQuery None() => new(AssistContextKind.None, string.Empty, caret, caret, string.Empty);
 
-        var fenceLine = Fence().Match(prefix);
-        if (InsideFence(text, lineStart))
+        if (MarkdownBlocks.IsInsideFence(text, lineStart))
             return None();
-        if (fenceLine.Success)
-            return fenceLine.Groups[2].Value.Length == prefix.Length - fenceLine.Groups[2].Index
-                ? Query(AssistContextKind.FenceLanguage, prefix, fenceLine.Groups[2].Index, lineStart, caret)
+        if (MarkdownBlocks.Fence(prefix) is { } fence)
+            return fence.LanguageStart + fence.Language.Length == prefix.Length
+                ? Query(AssistContextKind.FenceLanguage, prefix, fence.LanguageStart, lineStart, caret)
                 : None();
 
         // A link target: after "](" with no ")" or space since.
@@ -58,15 +58,6 @@ public static partial class MarkdownAssist
     private static AssistQuery Query(AssistContextKind kind, string prefix, int wordAt, int lineStart, int caret)
         => new(kind, prefix[wordAt..], lineStart + wordAt, caret, prefix[..wordAt]);
 
-    /// <summary>An odd number of fence lines above means the line is inside a code block.</summary>
-    private static bool InsideFence(string text, int lineStart)
-    {
-        var inside = false;
-        foreach (var line in text.AsSpan(0, lineStart).EnumerateLines())
-            if (Fence().IsMatch(line)) inside = !inside;
-        return inside;
-    }
-
     // ── What to offer ─────────────────────────────────────────────────────
 
     /// <param name="text">The whole document (headings and labels come from it).</param>
@@ -81,7 +72,7 @@ public static partial class MarkdownAssist
                 new AssistItem(l, l, l, string.Format(Strings.AssistSourceLanguage, l), AssistItemKind.Language))],
             AssistContextKind.Anchor => [.. Headings(text).Select(h =>
                 new AssistItem(h.Slug, h.Title, h.Slug + (closes == ')' ? "" : ")"), "#" + h.Slug, AssistItemKind.Inline))],
-            AssistContextKind.ReferenceLabel => [.. Labels(text).Select(l =>
+            AssistContextKind.ReferenceLabel => [.. MarkdownBlocks.LinkLabels(text).Select(l =>
                 new AssistItem(l, l, l + (closes == ']' ? "" : "]"), "[" + l + "]", AssistItemKind.Inline))],
             AssistContextKind.LinkTarget => Files(folder, query.Word, Image(query.Lead), closes == ')'),
             _ => [],
@@ -118,7 +109,7 @@ public static partial class MarkdownAssist
         var inFence = false;
         foreach (var line in text.Split('\n'))
         {
-            if (Fence().IsMatch(line)) inFence = !inFence;
+            if (MarkdownBlocks.IsFence(line)) inFence = !inFence;
             if (inFence || Heading().Match(line) is not { Success: true } m) continue;
             var title = m.Groups[1].Value.Trim();
             var slug = Slug(title);
@@ -136,11 +127,6 @@ public static partial class MarkdownAssist
             else if (c == ' ') sb.Append('-');
         return sb.ToString();
     }
-
-    private static IEnumerable<string> Labels(string text)
-        => LinkDefinition().Matches(text).Select(m => m.Groups[1].Value)
-            .Where(l => !l.Contains('$')) // "$1" would read as a snippet field
-            .Distinct(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The link being typed is an image: its "[" follows a "!".</summary>
     private static bool Image(string lead)
@@ -215,21 +201,10 @@ public static partial class MarkdownAssist
 
     /// <summary>The fence that closes the one opened on <paramref name="line"/>, or null
     /// when the line isn't an opening fence (or its block is already closed).</summary>
-    public static string? ClosingFenceFor(string line, string text)
-    {
-        if (Fence().Match(line) is not { Success: true } m) return null;
-        var fences = text.Split('\n').Count(l => Fence().IsMatch(l));
-        return fences % 2 == 1 ? m.Groups[1].Value : null;
-    }
-
-    [GeneratedRegex(@"^ {0,3}(`{3,}|~{3,})(\w*)")]
-    private static partial Regex Fence();
+    public static string? ClosingFenceFor(string line, string text) => MarkdownBlocks.ClosingFence(line, text);
 
     [GeneratedRegex(@"^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$")]
     private static partial Regex Heading();
-
-    [GeneratedRegex(@"^ {0,3}\[([^\]]+)\]:", RegexOptions.Multiline)]
-    private static partial Regex LinkDefinition();
 
     [GeneratedRegex(@"^(?<quote>(?:>\s?)*)(?<indent>[ \t]*)(?:(?<bullet>[-*+])|(?<number>\d{1,9}[.)]))?(?(bullet)\s|(?(number)\s|))(?<box>\[[ xX]\]\s?)?(?<content>.*)$")]
     private static partial Regex ListItem();

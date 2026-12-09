@@ -1,0 +1,11 @@
+<Project>
+
+  <!-- Set AdocNetLocal to true ($env:AdocNetLocal='true', or -p:AdocNetLocal=true) to build
+       against the projects of an Adoc.Net checkout beside this one, so a change made in the
+       library can be used here before its package is published. Off by default: every other
+       build, CI and releases included, restores the published packages. -->
+  <PropertyGroup>
+    <AdocNetRoot Condition="'$(AdocNetRoot)' == ''">$(MSBuildThisFileDirectory)..\Adoc.Net\src\</AdocNetRoot>
+  </PropertyGroup>
+
+</Project>

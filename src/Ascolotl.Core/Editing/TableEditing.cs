@@ -1,3 +1,5 @@
+using AdocNet.Importers.Editing;
+
 namespace Ascolotl.Core.Editing;
 
 /// <summary>A structural edit of the table at the caret.</summary>
@@ -27,8 +29,9 @@ public readonly record struct TableEdit(int Start, int Length, string Text, int 
 /// <summary>
 /// Row and column edits of the table around a caret in source text: AsciiDoc
 /// <c>|===</c> tables through <see cref="TableGrid"/> (spans included), and
-/// Markdown pipe tables, which have no merged cells. The caret ends up in the
-/// cell the edit made or kept.
+/// Markdown pipe tables, which have no merged cells and whose grammar AdocNet
+/// owns (<see cref="MarkdownTableEditing"/>). The caret ends up in the cell the
+/// edit made or kept.
 /// </summary>
 public static class TableEditing
 {
@@ -37,23 +40,15 @@ public static class TableEditing
         => !markdown || op is not (TableOp.MergeRight or TableOp.MergeDown or TableOp.SplitCell);
 
     /// <summary>How sorted cells follow each other: numbers by value and before text, text as the
-    /// reader's language sorts it, case aside.</summary>
-    public static readonly IComparer<string> SortOrder = Comparer<string>.Create((a, b) =>
-    {
-        static bool Number(string s, out double value) =>
-            double.TryParse(s.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.CurrentCulture, out value)
-            || double.TryParse(s.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out value);
-        var (isA, isB) = (Number(a, out var x), Number(b, out var y));
-        return isA && isB ? x.CompareTo(y) : isA ? -1 : isB ? 1
-            : string.Compare(a.Trim(), b.Trim(), System.Globalization.CultureInfo.CurrentCulture, System.Globalization.CompareOptions.IgnoreCase);
-    });
+    /// reader's language sorts it, case aside. AdocNet's, so Markdown and AsciiDoc tables sort alike.</summary>
+    public static readonly IComparer<string> SortOrder = MarkdownTableEditing.SortOrder;
 
     /// <summary>The caret is on a row of a table.</summary>
     public static bool IsInTable(string text, int caret, bool markdown)
     {
+        if (markdown) return MarkdownTableEditing.IsInTable(text, caret);
         var lines = new Lines(text);
-        var line = lines.IndexOf(caret);
-        return markdown ? MarkdownTable(lines, line) is not null : AsciiDocTable(lines, line) is not null;
+        return AsciiDocTable(lines, lines.IndexOf(caret)) is not null;
     }
 
     /// <summary>The edit, or null when the caret isn't on a table row, the table's
@@ -62,11 +57,33 @@ public static class TableEditing
     public static TableEdit? Apply(TableOp op, string text, int caret, bool markdown)
     {
         if (!Supports(op, markdown)) return null;
+        if (markdown)
+            return MarkdownTableEditing.Apply(MarkdownOp(op), text, caret) is { } edit
+                ? new TableEdit(edit.Start, edit.Length, edit.Text, edit.Caret)
+                : null;
         var lines = new Lines(text);
         var line = lines.IndexOf(caret);
         var column = caret - lines.Start(line);
-        return markdown ? ApplyMarkdown(op, lines, line, column) : ApplyAsciiDoc(op, lines, line, column);
+        return ApplyAsciiDoc(op, lines, line, column);
     }
+
+    /// <summary>The same edit in AdocNet's vocabulary; the merged-cell ops have no Markdown form.</summary>
+    private static MarkdownTableOp MarkdownOp(TableOp op) => op switch
+    {
+        TableOp.RowAbove => MarkdownTableOp.RowAbove,
+        TableOp.RowBelow => MarkdownTableOp.RowBelow,
+        TableOp.ColumnLeft => MarkdownTableOp.ColumnLeft,
+        TableOp.ColumnRight => MarkdownTableOp.ColumnRight,
+        TableOp.DeleteRow => MarkdownTableOp.DeleteRow,
+        TableOp.DeleteColumn => MarkdownTableOp.DeleteColumn,
+        TableOp.MoveRowUp => MarkdownTableOp.MoveRowUp,
+        TableOp.MoveRowDown => MarkdownTableOp.MoveRowDown,
+        TableOp.MoveColumnLeft => MarkdownTableOp.MoveColumnLeft,
+        TableOp.MoveColumnRight => MarkdownTableOp.MoveColumnRight,
+        TableOp.SortAscending => MarkdownTableOp.SortAscending,
+        TableOp.SortDescending => MarkdownTableOp.SortDescending,
+        _ => throw new ArgumentOutOfRangeException(nameof(op), op, "Markdown tables have no merged cells."),
+    };
 
     // ── AsciiDoc ──────────────────────────────────────────────────────────
 
@@ -159,126 +176,6 @@ public static class TableEditing
             count += star > 0 && int.TryParse(s[..star].Trim(), out var times) ? times : 1;
         }
         return count > 0 ? count : null;
-    }
-
-    // ── Markdown ──────────────────────────────────────────────────────────
-
-    /// <summary>The run of pipe lines around the caret, when its second line is a delimiter row.</summary>
-    private static (int First, int Last)? MarkdownTable(Lines lines, int line)
-    {
-        static bool Row(string l) => l.Trim().Length > 0 && l.Contains('|');
-        if (!Row(lines[line])) return null;
-        var (first, last) = (line, line);
-        while (first > 0 && Row(lines[first - 1])) first--;
-        while (last + 1 < lines.Count && Row(lines[last + 1])) last++;
-        if (last == first || !Delimiter(lines[first + 1]) || line == first + 1) return null;
-        return (first, last);
-    }
-
-    private static bool Delimiter(string line)
-        => Cells(line) is { Count: > 0 } cells && cells.All(c => c.Length > 0 && c.Trim(':').Length > 0 && c.Trim(':').All(ch => ch == '-'));
-
-    private static TableEdit? ApplyMarkdown(TableOp op, Lines lines, int line, int column)
-    {
-        if (MarkdownTable(lines, line) is not var (first, last)) return null;
-        var rows = Enumerable.Range(first, last - first + 1).Select(i => Cells(lines[i])).ToList();
-        var align = rows[1];
-        rows.RemoveAt(1);
-        // Ragged rows are padded, never cut: a cell past the header's width is kept.
-        var width = rows.Max(r => r.Count);
-        foreach (var r in rows.Append(align))
-            while (r.Count < width) r.Add(r == align ? "---" : string.Empty);
-
-        var row = line == first ? 0 : line - first - 1;   // 0 is the header
-        var leading = lines[line].TrimStart().StartsWith('|') ? 1 : 0;
-        var cell = Math.Clamp(Pipes(lines[line]).Count(p => p < column) - leading, 0, width - 1);
-
-        int toRow = row, toCell = cell;
-        switch (op)
-        {
-            case TableOp.RowAbove when row > 0:
-                rows.Insert(row, Blank(width));
-                break;
-            case TableOp.RowBelow:
-                rows.Insert(row + 1, Blank(width));
-                toRow = row + 1;
-                toCell = 0;
-                break;
-            case TableOp.DeleteRow when row > 0:
-                rows.RemoveAt(row);
-                toRow = Math.Min(row, rows.Count - 1);
-                break;
-            case TableOp.ColumnLeft or TableOp.ColumnRight:
-                var at = op == TableOp.ColumnRight ? cell + 1 : cell;
-                foreach (var r in rows) r.Insert(at, string.Empty);
-                align.Insert(at, "---");
-                toCell = at;
-                break;
-            case TableOp.DeleteColumn when width > 1:
-                foreach (var r in rows) r.RemoveAt(cell);
-                align.RemoveAt(cell);
-                toCell = Math.Max(0, cell - 1);
-                break;
-            // The header row (0) stays first: only body rows move or sort.
-            case TableOp.MoveRowUp or TableOp.MoveRowDown when row > 0 && row + (op == TableOp.MoveRowUp ? -1 : 1) is var other && other > 0 && other < rows.Count:
-                (rows[row], rows[other]) = (rows[other], rows[row]);
-                toRow = other;
-                break;
-            case TableOp.MoveColumnLeft or TableOp.MoveColumnRight when cell + (op == TableOp.MoveColumnLeft ? -1 : 1) is var to && to >= 0 && to < width:
-                foreach (var r in rows.Append(align)) (r[cell], r[to]) = (r[to], r[cell]);
-                toCell = to;
-                break;
-            case TableOp.SortAscending or TableOp.SortDescending when rows.Count > 2:
-                var sorted = rows.Skip(1).OrderBy(r => r[cell], TableEditing.SortOrder).ToList();
-                if (op == TableOp.SortDescending) sorted = rows.Skip(1).OrderByDescending(r => r[cell], TableEditing.SortOrder).ToList();
-                rows.RemoveRange(1, sorted.Count);
-                rows.AddRange(sorted);
-                break;
-            default:
-                return null;
-        }
-
-        // Written back aligned: every column as wide as its widest cell, indented as the header was
-        // (in a list item, say).
-        var count = rows[0].Count;
-        var widths = Enumerable.Range(0, count).Select(c => Math.Max(3, rows.Max(r => r[c].Length))).ToArray();
-        var indent = lines[first][..^lines[first].TrimStart().Length];
-        string Write(IEnumerable<string> cells) => indent + "| " + string.Join(" | ", cells) + " |";
-        var newLines = rows.Select(r => Write(r.Select((t, c) => t.PadRight(widths[c])))).ToList();
-        newLines.Insert(1, Write(align.Take(count).Select((a, c) => Dashes(a, widths[c]))));
-
-        var target = toRow == 0 ? 0 : toRow + 1;
-        var offset = indent.Length + 2 + widths.Take(toCell).Sum(w => w + 3);
-        return Replace(lines, first, last, newLines, target, offset);
-    }
-
-    private static List<string> Blank(int width) => [.. Enumerable.Repeat(string.Empty, width)];
-
-    /// <summary>A delimiter cell at <paramref name="width"/>, keeping its alignment colons.</summary>
-    private static string Dashes(string spec, int width)
-    {
-        var (left, right) = (spec.StartsWith(':'), spec.EndsWith(':') && spec.Length > 1);
-        var dashes = new string('-', Math.Max(1, width - (left ? 1 : 0) - (right ? 1 : 0)));
-        return (left ? ":" : "") + dashes + (right ? ":" : "");
-    }
-
-    /// <summary>A Markdown row's cells, without its outer pipes.</summary>
-    private static List<string> Cells(string line)
-    {
-        var t = line.Trim();
-        var pipes = Pipes(t);
-        var from = pipes.Count > 0 && pipes[0] == 0 ? 1 : 0;
-        var to = pipes.Count > 0 && pipes[^1] == t.Length - 1 && t.Length > 1 ? t.Length - 1 : t.Length;
-        var inner = t[from..Math.Max(from, to)];
-        var cells = new List<string>();
-        var start = 0;
-        foreach (var p in Pipes(inner))
-        {
-            cells.Add(inner[start..p].Trim());
-            start = p + 1;
-        }
-        cells.Add(inner[start..].Trim());
-        return cells;
     }
 
     // ── Shared ────────────────────────────────────────────────────────────
