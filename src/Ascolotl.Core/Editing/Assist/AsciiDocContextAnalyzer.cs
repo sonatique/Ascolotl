@@ -1,3 +1,5 @@
+using AdocNet.Parser;
+
 namespace Ascolotl.Core.Editing.Assist;
 
 /// <summary>
@@ -23,7 +25,7 @@ public static class AsciiDocContextAnalyzer
         // No completion inside verbatim blocks (listing/literal/passthrough),
         // where the content is reproduced as-is and a tab is a real, meaningful
         // tab — not a completion trigger.
-        if (IsInsideVerbatim(text, lineStart))
+        if (AsciiDocBlocks.IsInsideVerbatim(text, lineStart))
             return new AssistQuery(AssistContextKind.None, string.Empty, caretOffset, caretOffset, string.Empty);
 
         var prefix = text[lineStart..caretOffset];
@@ -57,41 +59,6 @@ public static class AsciiDocContextAnalyzer
 
         return new AssistQuery(AssistContextKind.Inline, word, replaceStart, caretOffset, lead);
     }
-
-    /// <summary>
-    /// True when <paramref name="caretLineStart"/> falls inside a verbatim
-    /// delimited block — listing (<c>----</c>), literal (<c>....</c>) or
-    /// passthrough (<c>++++</c>). Tables, examples, sidebars and quotes are NOT
-    /// verbatim and are intentionally excluded (completion stays on there).
-    /// </summary>
-    private static bool IsInsideVerbatim(string text, int caretLineStart)
-    {
-        // Runs on every caret move over the text above it: no per-line strings.
-        string? open = null;
-        var i = 0;
-        while (i < caretLineStart)
-        {
-            var end = text.IndexOf('\n', i);
-            if (end < 0) end = text.Length;
-            var line = text.AsSpan(i, end - i).Trim();
-
-            if (open is null)
-            {
-                if (IsVerbatimFence(line)) open = line.ToString();
-                else if (line.StartsWith("```")) open = "```"; // ```lang, closed by any ``` line
-            }
-            else if (open == "```" ? line.StartsWith("```") : line.SequenceEqual(open))
-            {
-                open = null;
-            }
-
-            i = end + 1;
-        }
-        return open is not null;
-    }
-
-    private static bool IsVerbatimFence(ReadOnlySpan<char> trimmed)
-        => trimmed.Length >= 4 && trimmed[0] is '-' or '.' or '+' && trimmed.IndexOfAnyExcept(trimmed[0]) < 0;
 
     /// <summary>
     /// True when the caret sits between a table's <c>|===</c> delimiters. Used
