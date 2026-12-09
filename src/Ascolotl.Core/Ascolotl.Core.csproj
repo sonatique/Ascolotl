@@ -12,11 +12,11 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(AdocNetLocal)' != 'true'">
-    <PackageReference Include="AdocNet.Parser" Version="1.0.55" />
-    <PackageReference Include="AdocNet.Ast" Version="1.0.55" />
-    <PackageReference Include="AdocNet.Core" Version="1.0.55" />
+    <PackageReference Include="AdocNet.Parser" Version="1.0.56" />
+    <PackageReference Include="AdocNet.Ast" Version="1.0.56" />
+    <PackageReference Include="AdocNet.Core" Version="1.0.56" />
     <!-- MarkdownParser: Markdown documents parse to the same AST as AsciiDoc. -->
-    <PackageReference Include="AdocNet.Importers" Version="1.0.55" />
+    <PackageReference Include="AdocNet.Importers" Version="1.0.56" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(AdocNetLocal)' == 'true'">
