@@ -36,12 +36,16 @@ Ascolotl is free and open source under the GNU General Public License v3.0: http
 
 ## What's new in this version
 
-Version 1.0.2. Leave the field empty if this is the app's first submission.
+Version 1.0.3. Leave the field empty if this is the app's first submission.
 
-- In the dark theme, a document shown with a style now sits on a dark page, with the style's colors adapted, instead of on a white sheet.
-- In the dark theme, images in the preview sit on a light ground, so diagrams and logos drawn in black on a transparent background stay visible.
-- The preview's title page no longer cuts off the bottoms of letters such as g and y.
-- Page Preview: the table of contents no longer covers the first section.
+- The preview follows the exported PDF more closely: with :sectnums:, sections and the table of contents are numbered, long lines in source blocks wrap, and page breaks show as a dashed line.
+- Help > User Manual opens a manual in the interface's language, and Help > AsciiDoc Syntax Examples and Markdown Syntax Examples show the common constructs beside the page they make.
+- The toolbar holds the everyday commands: New, Open, Save, Undo, Redo, styles, import and export, and the view switches.
+- The sidebar lists the document's errors and warnings below the outline, each a click away from its line; F8 and Shift+F8 step through them.
+- Misspellings have a pane of their own. Right-click one for suggestions, Add to dictionary or Ignore.
+- The table of contents and cross references are links, Page Preview included, and on a document's first Page Preview the text after a picture no longer covers it.
+- Word import writes a table of contents, an index or a bibliography as AsciiDoc instead of an "unhandled" comment.
+- On a first start, the outline shows beside the document.
 
 ## Product features
 

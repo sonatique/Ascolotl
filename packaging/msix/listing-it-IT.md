@@ -37,12 +37,16 @@ Ascolotl è software libero e open source, con licenza GNU General Public Licens
 
 ## What's new in this version
 
-Version 1.0.2. Leave the field empty if this is the app's first submission.
+Version 1.0.3. Leave the field empty if this is the app's first submission.
 
-- Nel tema scuro, un documento con uno stile ora appare su una pagina scura, con i colori adattati, invece che su un foglio bianco.
-- Nel tema scuro, le immagini dell'anteprima poggiano su uno sfondo chiaro, così diagrammi e loghi disegnati in nero su sfondo trasparente restano visibili.
-- Il frontespizio dell'anteprima non taglia più la parte inferiore di lettere come g e y.
-- Anteprima pagine: l'indice non copre più la prima sezione.
+- L'anteprima segue più da vicino il PDF esportato: con :sectnums:, sezioni e indice sono numerati, le righe lunghe nei blocchi di codice vanno a capo e le interruzioni di pagina appaiono come una linea tratteggiata.
+- Aiuto > Manuale utente apre un manuale nella lingua dell'interfaccia, e Aiuto > Esempi di sintassi AsciiDoc ed Esempi di sintassi Markdown mostrano i costrutti comuni accanto alla pagina che producono.
+- La barra degli strumenti raccoglie i comandi di tutti i giorni: Nuovo, Apri, Salva, Annulla, Ripeti, gli stili, importazione ed esportazione, e i selettori della vista.
+- La barra laterale elenca errori e avvisi del documento sotto la struttura, ciascuno a un clic dalla sua riga; F8 e Shift+F8 li percorrono.
+- Gli errori di ortografia hanno un pannello tutto loro. Un clic destro su uno propone suggerimenti, Aggiungi al dizionario o Ignora.
+- L'indice e i riferimenti incrociati sono link, Anteprima pagine compresa, e alla prima Anteprima pagine di un documento il testo dopo un'immagine non la copre più.
+- L'importazione da Word scrive un indice, un indice analitico o una bibliografia in AsciiDoc invece di un commento «unhandled».
+- Al primo avvio, la struttura appare accanto al documento.
 
 ## Product features
 

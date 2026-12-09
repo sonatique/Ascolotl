@@ -37,12 +37,16 @@ Ascolotl ist freie Open-Source-Software unter der GNU General Public License v3.
 
 ## What's new in this version
 
-Version 1.0.2. Leave the field empty if this is the app's first submission.
+Version 1.0.3. Leave the field empty if this is the app's first submission.
 
-- Im dunklen Design erscheint ein Dokument mit Stil jetzt auf einer dunklen Seite, mit angepassten Farben, statt auf einem weißen Blatt.
-- Im dunklen Design liegen Bilder in der Vorschau auf hellem Grund, sodass schwarz auf transparentem Hintergrund gezeichnete Diagramme und Logos sichtbar bleiben.
-- Die Titelseite der Vorschau schneidet die Unterlängen von Buchstaben wie g und y nicht mehr ab.
-- Seitenvorschau: Das Inhaltsverzeichnis verdeckt nicht mehr den ersten Abschnitt.
+- Die Vorschau folgt dem exportierten PDF genauer: Mit :sectnums: sind Abschnitte und Inhaltsverzeichnis nummeriert, lange Zeilen in Quelltextblöcken werden umbrochen, und Seitenumbrüche erscheinen als gestrichelte Linie.
+- Hilfe > Benutzerhandbuch öffnet ein Handbuch in der Sprache der Oberfläche, und Hilfe > AsciiDoc-Syntaxbeispiele und Markdown-Syntaxbeispiele zeigen die üblichen Konstrukte neben der Seite, die sie ergeben.
+- Die Symbolleiste enthält die alltäglichen Befehle: Neu, Öffnen, Speichern, Rückgängig, Wiederholen, Stile, Import und Export sowie die Ansichtsschalter.
+- Die Seitenleiste listet die Fehler und Warnungen des Dokuments unter der Gliederung auf, jede einen Klick von ihrer Zeile entfernt; F8 und Shift+F8 gehen sie durch.
+- Rechtschreibfehler haben einen eigenen Bereich. Ein Rechtsklick auf einen Fehler bietet Vorschläge, Zum Wörterbuch hinzufügen oder Ignorieren.
+- Inhaltsverzeichnis und Querverweise sind Links, auch in der Seitenvorschau, und in der ersten Seitenvorschau eines Dokuments verdeckt der Text nach einem Bild dieses nicht mehr.
+- Der Word-Import schreibt ein Inhaltsverzeichnis, einen Index oder ein Literaturverzeichnis als AsciiDoc statt als „unhandled“-Kommentar.
+- Beim ersten Start erscheint die Gliederung neben dem Dokument.
 
 ## Product features
 

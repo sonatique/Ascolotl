@@ -10,7 +10,7 @@
     <RootNamespace>Ascolotl.App</RootNamespace>
     <ApplicationIcon Condition="Exists('Resources\app.ico')">Resources\app.ico</ApplicationIcon>
     <AssemblyName>Ascolotl</AssemblyName>
-    <Version>1.0.2</Version>
+    <Version>1.0.3</Version>
     <Product>Ascolotl</Product>
     <Copyright>Copyright (C) 2026 Sylvain Fasel</Copyright>
     <Description>An AsciiDoc and Markdown editor with live preview and export</Description>

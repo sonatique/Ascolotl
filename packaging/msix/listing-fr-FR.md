@@ -37,12 +37,16 @@ Ascolotl est un logiciel libre et open source, sous licence GNU General Public L
 
 ## What's new in this version
 
-Version 1.0.2. Leave the field empty if this is the app's first submission.
+Version 1.0.3. Leave the field empty if this is the app's first submission.
 
-- Dans le thème sombre, un document avec un style s'affiche désormais sur une page sombre, avec des couleurs adaptées, et non plus sur une feuille blanche.
-- Dans le thème sombre, les images de l'aperçu reposent sur un fond clair : les schémas et logos dessinés en noir sur fond transparent restent visibles.
-- La page de titre de l'aperçu ne coupe plus le bas des lettres comme g et y.
-- Aperçu des pages : la table des matières ne recouvre plus la première section.
+- L'aperçu suit de plus près le PDF exporté : avec :sectnums:, les sections et la table des matières sont numérotées, les lignes trop longues des blocs de code passent à la ligne, et les sauts de page s'affichent en pointillé.
+- Aide > Manuel d'utilisation ouvre un manuel dans la langue de l'interface, et Aide > Exemples de syntaxe AsciiDoc et Exemples de syntaxe Markdown montrent les constructions courantes à côté de la page qu'elles produisent.
+- La barre d'outils réunit les commandes de tous les jours : Nouveau, Ouvrir, Enregistrer, Annuler, Rétablir, les styles, l'import et l'export, et les bascules d'affichage.
+- La barre latérale liste les erreurs et avertissements du document sous le plan, chacun à un clic de sa ligne ; F8 et Shift+F8 les parcourent.
+- Les fautes d'orthographe ont leur propre panneau. Un clic droit sur l'une d'elles propose des suggestions, Ajouter au dictionnaire ou Ignorer.
+- La table des matières et les renvois sont des liens, Aperçu des pages compris, et au premier Aperçu des pages d'un document, le texte qui suit une image ne la recouvre plus.
+- L'import Word écrit une table des matières, un index ou une bibliographie en AsciiDoc au lieu d'un commentaire « unhandled ».
+- Au premier démarrage, le plan s'affiche à côté du document.
 
 ## Product features
 

@@ -42,11 +42,11 @@
   <screenshots>
     <screenshot type="default">
       <caption>Split view: AsciiDoc source, live preview and the outline</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.2/docs/screenshots/split.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.3/docs/screenshots/split.png</image>
     </screenshot>
     <screenshot>
       <caption>WYSIWYG view: edit the rendered page</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.2/docs/screenshots/wysiwyg.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.3/docs/screenshots/wysiwyg.png</image>
     </screenshot>
   </screenshots>
 
@@ -77,6 +77,21 @@
   </branding>
 
   <releases>
+    <release version="1.0.3" date="2026-12-09">
+      <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.3</url>
+      <description>
+        <ul>
+          <li>The preview follows the exported PDF more closely: with :sectnums:, sections and the table of contents are numbered, long lines in source blocks wrap, and page breaks show as a dashed line</li>
+          <li>Help &gt; User Manual opens a manual in the interface's language, and Help &gt; AsciiDoc Syntax Examples and Markdown Syntax Examples show the common constructs beside the page they make</li>
+          <li>The toolbar holds the everyday commands: New, Open, Save, Undo, Redo, styles, import and export, and the view switches</li>
+          <li>The sidebar lists the document's errors and warnings below the outline, each a click away from its line; F8 and Shift+F8 step through them</li>
+          <li>Misspellings have a pane of their own. Right-click one for suggestions, Add to dictionary or Ignore</li>
+          <li>The table of contents and cross references are links, Page Preview included, and on a document's first Page Preview the text after a picture no longer covers it</li>
+          <li>Word import writes a table of contents, an index or a bibliography as AsciiDoc instead of an "unhandled" comment</li>
+          <li>On a first start, the outline shows beside the document</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.2" date="2026-12-07">
       <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.2</url>
       <description>
