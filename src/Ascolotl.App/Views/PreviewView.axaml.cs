@@ -877,17 +877,23 @@ public partial class PreviewView : UserControl
 
     /// <summary>For a freshly created (empty) document edited in WYSIWYG mode:
     /// insert a placeholder paragraph and open it for editing (text selected, so
-    /// the first keystroke replaces it). No-op if the document already has content.</summary>
-    public void StartFreshParagraphEdit()
+    /// the first keystroke replaces it). With <paramref name="typedText"/>, start the
+    /// paragraph with what was typed and leave the caret after it. No-op if the
+    /// document already has content.</summary>
+    public void StartFreshParagraphEdit(string? typedText = null)
     {
         if (_doc is null || !string.IsNullOrWhiteSpace(_doc.SourceText)) return;
 
-        // Queue the re-entry first, then make the change: the debounced re-render
+        // Queue the re-entry first, then make the change: the re-render
         // rebuilds the block map and ConsumeReentry opens the new paragraph.
-        _selectAllOnNextEdit = true;
-        _pendingReentry = (0, -1, -1, false);
-        _newParagraph = (_doc.SourceText, BlockSnippets.Paragraph, 0, _doc.IsDirty);
-        _doc.SourceText = BlockSnippets.Paragraph;
+        _selectAllOnNextEdit = typedText is null;
+        _pendingReentry = (0, -1, -1, typedText is not null);
+        var text = typedText ?? BlockSnippets.Paragraph;
+        _newParagraph = (_doc.SourceText, text, 0, _doc.IsDirty);
+        _doc.SourceText = text;
+        // Typing starts a document: render it now, so the editor takes the next key
+        // instead of the empty screen waiting out the typing debounce.
+        if (typedText is not null) _mainVm?.RequestRender(immediate: true);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)

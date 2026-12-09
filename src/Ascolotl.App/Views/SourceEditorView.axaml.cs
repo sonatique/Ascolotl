@@ -317,12 +317,13 @@ public partial class SourceEditorView : UserControl
     }
 
     /// <summary>
-    /// Gives keyboard focus to the editor with the caret at the start, so the
-    /// first keystroke lands in the document (used for a freshly created doc).
+    /// Gives keyboard focus to the editor at <paramref name="caretOffset"/> (the
+    /// start by default), so the first keystroke lands in the document (used for
+    /// a freshly created doc; text typed on the empty screen leaves the caret after it).
     /// </summary>
-    public void FocusEditor()
+    public void FocusEditor(int caretOffset = 0)
     {
-        Editor.CaretOffset = 0;
+        Editor.CaretOffset = Math.Clamp(caretOffset, 0, Editor.Document?.TextLength ?? 0);
         // Focus the TextArea (the actual input surface), not just the wrapper —
         // otherwise the first keystroke isn't routed into the document.
         Editor.TextArea.Focus();

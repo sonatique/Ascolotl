@@ -31,6 +31,8 @@ public partial class MainWindow : Window
     private AvaloniaEdit.TextEditor? _cachedTextEditor;
     private PreviewView? _cachedPreviewView;
     private bool _pendingNewDocFocus;
+    private int _pendingNewDocCaret;
+    private string? _typedSeed;
 
     static MainWindow()
     {
@@ -66,6 +68,8 @@ public partial class MainWindow : Window
         AddHandler(GotFocusEvent, OnAnyGotFocus, RoutingStrategies.Bubble, handledEventsToo: true);
         // Before the editor, which binds some of them itself (Ctrl+I indents).
         AddHandler(KeyDownEvent, OnFormatKey, RoutingStrategies.Tunnel);
+        // The welcome screen says "or just start typing": the first character starts a document.
+        AddHandler(TextInputEvent, OnEmptyStateTextInput, RoutingStrategies.Tunnel);
 
         // Zoom gestures: Ctrl+wheel (also what Windows sends for a touchpad
         // pinch) and the macOS touchpad magnify gesture. Tunnel, so the
@@ -1378,25 +1382,55 @@ public partial class MainWindow : Window
         }, DispatcherPriority.Background);
     }
 
+    /// <summary>Typing on the empty screen starts a new document, as it promises: the
+    /// character becomes its first text, and the editor takes the keys from there.</summary>
+    private void OnEmptyStateTextInput(object? sender, TextInputEventArgs e)
+    {
+        if (_viewModel is not { HasNoDocuments: true } vm || string.IsNullOrWhiteSpace(e.Text)
+            || e.Text.Any(char.IsControl) || vm.CommandPalette.IsOpen
+            || FocusManager?.GetFocusedElement() is { } focused && IsTextEntry(focused))
+            return;
+
+        _typedSeed = e.Text;
+        e.Handled = true;
+        // Reading is for a document already written; typing starts writing one.
+        if (vm.EditorMode == EditorMode.Read) vm.EditorMode = EditorMode.Wysiwyg;
+        vm.NewDocumentCommand.Execute(null);
+    }
+
+    /// <summary>A field that takes text itself: the command palette, the project filter, an editor.</summary>
+    private static bool IsTextEntry(IInputElement focused) =>
+        focused is TextBox or AvaloniaEdit.TextEditor
+        || (focused as Visual)?.FindAncestorOfType<TextBox>(includeSelf: true) is not null
+        || (focused as Visual)?.FindAncestorOfType<AvaloniaEdit.TextEditor>(includeSelf: true) is not null;
+
     // After a new document is created, give it focus so the first keystroke
     // lands in it: the editor pane for Source/Split, or a fresh editable
-    // paragraph block in the WYSIWYG preview.
+    // paragraph block in the WYSIWYG preview. Text typed on the empty screen
+    // seeds the document, and the caret goes after it.
     private void OnNewDocumentCreated()
     {
         if (_viewModel is null) return;
 
+        var typed = _typedSeed;
+        _typedSeed = null;
+
         if (_viewModel.EditorMode == EditorMode.Wysiwyg)
         {
             Dispatcher.UIThread.Post(
-                () => FindDescendant<PreviewView>(PreviewPane)?.StartFreshParagraphEdit(),
+                () => FindDescendant<PreviewView>(PreviewPane)?.StartFreshParagraphEdit(typed),
                 DispatcherPriority.Background);
             return;
         }
+
+        if (typed is { } seed && _viewModel.SelectedDocument is { } doc)
+            doc.SourceText = seed;
 
         // Source / Split: the new document's editor view is created
         // asynchronously, so a Background post fires too early (the editor isn't
         // wired up yet, especially for the first doc from the empty state).
         // Defer to HookEditorScroll, which runs once the editor pane is ready.
+        _pendingNewDocCaret = typed?.Length ?? 0;
         _pendingNewDocFocus = true;
     }
 
@@ -1447,7 +1481,9 @@ public partial class MainWindow : Window
         {
             _pendingNewDocFocus = false;
             var ev = editorView;
-            Dispatcher.UIThread.Post(ev.FocusEditor, DispatcherPriority.Input);
+            var caret = _pendingNewDocCaret;
+            _pendingNewDocCaret = 0;
+            Dispatcher.UIThread.Post(() => ev.FocusEditor(caret), DispatcherPriority.Input);
         }
 
         _editorScrollViewer = FindDescendant<ScrollViewer>(_cachedTextEditor);
