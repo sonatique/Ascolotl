@@ -1013,13 +1013,13 @@ public sealed class MainWindowViewModelTests : IDisposable
     public async Task Render_Success_UpdatesDocumentProperties()
     {
         var vm = CreateViewModel();
-        var rendered = AdocNet.Parser.AdocParser.Parse("= Rendered").Document;
-        _renderService.NextResult = RenderResult.Success(rendered);
+        var parsed = AdocNet.Parser.AdocParser.Parse("= Rendered");
+        _renderService.NextResult = RenderResult.Success(parsed);
         vm.NewDocumentCommand.Execute(null);
         vm.SetEditorModeCommand.Execute(EditorMode.Split);
         await vm.PendingRenderTask;
 
-        Assert.Same(rendered, vm.SelectedDocument!.RenderedDocument);
+        Assert.Same(parsed.Document, vm.SelectedDocument!.RenderedDocument);
         Assert.True(vm.SelectedDocument.LastRenderSucceeded);
         Assert.Null(vm.SelectedDocument.RenderError);
     }
@@ -1302,6 +1302,51 @@ public sealed class MainWindowViewModelTests : IDisposable
         await vm.ExportWithStyleCommand.ExecuteAsync(ExportFormat.Pdf);
 
         Assert.Equal(0, _exportService.ExportCalled);
+    }
+
+    [Fact]
+    public async Task Render_Success_PutsTheDocumentChecksInTheProblems()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocumentCommand.Execute(null);
+        vm.SelectedDocument!.SourceText = "= Doc\n\nSee <<missing>>.\n";
+        await vm.PendingRenderTask;
+
+        var finding = Assert.Single(vm.SelectedDocument.Diagnostics,
+            d => d.Category == DiagnosticCategory.Lint);
+        Assert.Contains("missing", finding.Message);
+    }
+
+    [Fact]
+    public async Task Render_DuplicateAnchor_ShowsOneProblem()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocumentCommand.Execute(null);
+        // The parser warns about the second [[a]]; the checks read its parse and stay
+        // quiet about it, so one mistake keeps one row in the Problems list.
+        vm.SelectedDocument!.SourceText = "[[a]]\nFirst.\n\n[[a]]\nSecond.\n";
+        await vm.PendingRenderTask;
+
+        var row = Assert.Single(vm.SelectedDocument.Diagnostics, d => d.Message.Contains("Duplicate"));
+        Assert.Contains("a", row.Message);
+    }
+
+    [Fact]
+    public async Task Render_Failure_LeavesNoDocumentChecks()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocumentCommand.Execute(null);
+        vm.SelectedDocument!.SourceText = "= Doc\n\nSee <<missing>>.\n";
+        await vm.PendingRenderTask;
+        Assert.Contains(vm.SelectedDocument.Diagnostics, d => d.Category == DiagnosticCategory.Lint);
+
+        // A render that fails has no parse: the checks have nothing to say, and the
+        // rows of the render before it go too.
+        _renderService.NextResult = RenderResult.Failure("boom");
+        vm.RequestRender(immediate: true);
+        await vm.PendingRenderTask;
+
+        Assert.Empty(vm.SelectedDocument.Diagnostics);
     }
 
     // --- PDF title ---

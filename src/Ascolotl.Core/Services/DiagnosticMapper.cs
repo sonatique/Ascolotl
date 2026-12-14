@@ -49,8 +49,9 @@ public static class DiagnosticMapper
             {
                 line = d.Range.Start.Line - 1; // 0-based editor line (source coords)
                 startCol = Math.Max(1, d.Range.Start.Column);
+                // The range ends on its last character; the editor's end column is one past it.
                 endCol = d.Range.End.Line == d.Range.Start.Line
-                    ? Math.Max(startCol, d.Range.End.Column)
+                    ? Math.Max(startCol, d.Range.End.Column + 1)
                     : startCol; // multi-line: the renderer extends to the line
             }
 

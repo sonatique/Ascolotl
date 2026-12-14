@@ -8,8 +8,6 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
-[assembly: AvaloniaTestApplication(typeof(Ascolotl.Tests.Unit.Ui.HeadlessApp))]
-
 namespace Ascolotl.Tests.Unit.Ui;
 
 public static class HeadlessApp

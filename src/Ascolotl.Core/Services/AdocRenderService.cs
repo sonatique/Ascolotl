@@ -10,6 +10,10 @@ namespace Ascolotl.Core.Services;
 /// </summary>
 public sealed class AdocRenderService : IRenderService
 {
+    /// <summary>The attributes the app sets from outside the document, for the parser and the document check alike.</summary>
+    public static IReadOnlyDictionary<string, string> Attributes(bool standalone) =>
+        standalone ? new Dictionary<string, string> { ["toc"] = "auto" } : new Dictionary<string, string>();
+
     public Task<RenderResult> RenderAsync(string source, string? basePath, bool markdown, bool standalone, CancellationToken cancellationToken,
         string? projectFolder = null)
     {
@@ -21,15 +25,7 @@ public sealed class AdocRenderService : IRenderService
             cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                // The "Show Title & TOC" toggle (passed as `standalone`) drives
-                // the auto-generated table of contents: only request it when the
-                // toggle is on. (When a document sets `:toc:` in its own header
-                // this default is overridden — see the TocNode strip below.)
-                var attributes = new Dictionary<string, string>();
-                if (standalone)
-                    attributes["toc"] = "auto";
-
-                var parsed = DocumentParser.Parse(source, markdown, basePath, attributes, projectFolder);
+                var parsed = DocumentParser.Parse(source, markdown, basePath, Attributes(standalone), projectFolder);
 
                 // When the toggle is off, drop the table of contents even if the
                 // document's own header set `:toc:` — AdocNet honours the
@@ -50,7 +46,7 @@ public sealed class AdocRenderService : IRenderService
                 // Diagrams already drawn become images; the caller has the others drawn.
                 var pending = Diagrams.Pass?.Apply(parsed.Document) ?? 0;
 
-                return RenderResult.Success(parsed.Document, parsed.LineOrigins, parsed.Diagnostics, pending);
+                return RenderResult.Success(parsed, pending);
             }
             catch (OperationCanceledException)
             {

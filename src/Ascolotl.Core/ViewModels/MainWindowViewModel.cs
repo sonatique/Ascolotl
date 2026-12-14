@@ -2111,16 +2111,39 @@ public partial class MainWindowViewModel : ObservableObject
 
             // The manual and the examples keep their table of contents: it is how the reader finds a chapter.
             var withToc = ShowTitleAndToc || doc.IsShipped;
+
             var result = await _renderService.RenderAsync(source, basePath, doc.IsMarkdown, withToc, ct, ProjectFolderPath);
 
             if (ct.IsCancellationRequested || doc != SelectedDocument)
                 return;
+
+            // The checks read the parse the preview draws from, so they cannot disagree with it. They look at files, so they run off the UI thread.
+            // A failed render has no parse: the checks have nothing to say, and the last render's rows go with it.
+            IReadOnlyList<DocumentDiagnostic> lint = [];
+            if (result.Parsed is { } parsed)
+            {
+                try
+                {
+                    lint = basePath is null
+                        ? DocumentLinter.Lint(parsed, doc.IsMarkdown, null, source, ct)
+                        : await Task.Run(() => DocumentLinter.Lint(parsed, doc.IsMarkdown, basePath, source, ct), ct);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+                catch (Exception)
+                {
+                    lint = []; // a check that fails must not fail the render
+                }
+            }
 
             // Parser diagnostics: AdocNet 1.0.17 (Adoc.Net#67) reports these in
             // original source coordinates, so they map straight to editor lines.
             // A render that finds the same problems keeps the list, so the problems
             // panel keeps its rows, its selection and its scroll while you type.
             var diagnostics = DiagnosticMapper.Map(result.Diagnostics);
+            diagnostics.AddRange(lint);
             if (!diagnostics.SequenceEqual(doc.Diagnostics))
                 doc.Diagnostics = diagnostics;
 

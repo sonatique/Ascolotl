@@ -12,11 +12,12 @@ public enum DiagnosticSeverity
     Error,
 }
 
-/// <summary>Where a problem comes from: the parser, or the spell check.</summary>
+/// <summary>Where a problem comes from: the parser, the spell check, or the document checks.</summary>
 public enum DiagnosticCategory
 {
     Syntax,
     Spelling,
+    Lint,
 }
 
 /// <summary>

@@ -22,6 +22,19 @@ public sealed class DiagnosticMapperTests
         Assert.False(mapped[0].IsUnanchored);
     }
 
+    // The parser's range ends on the last character of the line ("[[a]]" is
+    // 1:1-1:5); the editor's end column is one past it, so the whole line shows.
+    [Fact]
+    public void Map_EndColumn_IsOnePastTheLastCharacter()
+    {
+        var d = new Diagnostic(AdocNet.DiagnosticSeverity.Warning, "boom",
+            new SourceRange(new SourcePosition(4, 1), new SourcePosition(4, 5)));
+
+        var mapped = Assert.Single(DiagnosticMapper.Map([d]));
+
+        Assert.Equal((1, 6), (mapped.StartColumn, mapped.EndColumn));
+    }
+
     // A diagnostic inside an include carries that file's path; its line is
     // relative to that file, not the main editor, so it isn't squiggled — but
     // the file name + in-file line are kept for the status-bar summary.

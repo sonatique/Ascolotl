@@ -32,6 +32,6 @@ public sealed class MockRenderService : IRenderService
             return Task.FromResult(NextResult);
 
         var parsed = markdown ? DocumentParser.Parse(source, markdown: true, basePath) : AdocParser.Parse(source, new ParseOptions { BaseDirectory = basePath });
-        return Task.FromResult(RenderResult.Success(parsed.Document, parsed.LineOrigins, parsed.Diagnostics));
+        return Task.FromResult(RenderResult.Success(parsed));
     }
 }
