@@ -47,8 +47,30 @@ public static class TableEditing
     public static bool IsInTable(string text, int caret, bool markdown)
     {
         if (markdown) return MarkdownTableEditing.IsInTable(text, caret);
-        var lines = new Lines(text);
-        return AsciiDocTable(lines, lines.IndexOf(caret)) is not null;
+        return IsInsideAsciiDocTable(text, caret);
+    }
+
+    private static bool IsInsideAsciiDocTable(string text, int caret)
+    {
+        caret = Math.Clamp(caret, 0, text.Length);
+        var lineStart = caret == 0 ? 0 : text.LastIndexOf('\n', caret - 1) + 1;
+        var lineEnd = text.IndexOf('\n', caret);
+        if (lineEnd < 0) lineEnd = text.Length;
+
+        var line = text.AsSpan(lineStart, lineEnd - lineStart).Trim();
+        if (line.IsEmpty || Assist.AsciiDocContextAnalyzer.IsTableFence(line))
+            return false;
+
+        var fences = 0;
+        for (var pos = 0; pos < lineStart;)
+        {
+            var end = text.IndexOf('\n', pos);
+            if (end < 0 || end >= lineStart) end = lineStart;
+            if (Assist.AsciiDocContextAnalyzer.IsTableFence(text.AsSpan(pos, end - pos).Trim()))
+                fences++;
+            pos = end + 1;
+        }
+        return fences % 2 == 1;
     }
 
     /// <summary>The edit, or null when the caret isn't on a table row, the table's

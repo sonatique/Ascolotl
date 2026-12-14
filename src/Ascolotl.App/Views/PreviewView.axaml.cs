@@ -1139,6 +1139,8 @@ public partial class PreviewView : UserControl
             _lineShift = new();
             _frozenEditSlot = null;
             _panelSource = doc.RenderedSource;
+            _spelling.InvalidateTextCache();
+            _textSelection.InvalidateTextCache();
 
             // Bottom-spacer so the last block doesn't sit flush against the
             // viewport edge at maximum scroll. Grows the panel's DesiredSize
@@ -1326,6 +1328,11 @@ public partial class PreviewView : UserControl
         _blockMap = map;
         _lineShift = shifts;
         _frozenEditSlot = null;
+        if (fresh.Count > 0 || old.Count != blocks.Count || map.Count != old.Count)
+        {
+            _spelling.InvalidateTextCache();
+            _textSelection.InvalidateTextCache();
+        }
         // Re-measured from scratch on the next layout pass (MapAfterNextLayout).
         panel.MinHeight = 0;
         panel.InvalidateMeasure();
@@ -1557,6 +1564,8 @@ public partial class PreviewView : UserControl
         _blockMap = [];
         _lineShift = new();
         _lineMap = null;
+        _spelling.InvalidateTextCache();
+        _textSelection.InvalidateTextCache();
 
         EventHandler? handler = null;
         handler = (_, _) =>

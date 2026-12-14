@@ -1,4 +1,5 @@
 using Ascolotl.Core.Models;
+using Ascolotl.Core.Services;
 
 namespace Ascolotl.Core.Editing;
 
@@ -10,6 +11,18 @@ namespace Ascolotl.Core.Editing;
 public static class ProjectTreeBuilder
 {
     private static readonly string[] DocumentExtensions = [".adoc", ".asciidoc", .. MarkdownFile.Extensions];
+    private static readonly HashSet<string> DocumentExtensionSet = new(DocumentExtensions, StringComparer.OrdinalIgnoreCase);
+
+    public static bool IsDocument(string pathOrName) =>
+        DocumentExtensionSet.Contains(Path.GetExtension(pathOrName));
+
+    public static bool IsDocument(ReadOnlySpan<char> name)
+    {
+        foreach (var extension in DocumentExtensions)
+            if (name.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
+                return true;
+        return false;
+    }
 
     /// <summary>
     /// Keep only AsciiDoc and Markdown documents, and drop anything under a dot-directory
@@ -21,8 +34,7 @@ public static class ProjectTreeBuilder
         {
             var parts = rel.Split('/', '\\');
             if (parts.Any(p => p.StartsWith('.'))) continue;
-            var ext = Path.GetExtension(rel);
-            if (DocumentExtensions.Contains(ext, StringComparer.OrdinalIgnoreCase))
+            if (IsDocument(rel))
                 yield return rel;
         }
     }
@@ -35,6 +47,7 @@ public static class ProjectTreeBuilder
     public static IReadOnlyList<ProjectNode> Build(string rootPath, IEnumerable<string> relativeFilePaths)
     {
         var roots = new List<ProjectNode>();
+        var index = new Dictionary<string, ProjectNode>(Comparer);
 
         foreach (var rel in relativeFilePaths)
         {
@@ -47,14 +60,12 @@ public static class ProjectTreeBuilder
             {
                 current = Path.Combine(current, parts[i]);
                 var isDir = i < parts.Length - 1;
-
-                var existing = children.FirstOrDefault(n =>
-                    n.IsDirectory == isDir
-                    && string.Equals(n.Name, parts[i], Services.FilePaths.Comparison));
-                if (existing is null)
+                var key = current + "\0" + (isDir ? "D" : "F");
+                if (!index.TryGetValue(key, out var existing))
                 {
                     existing = new ProjectNode { Name = parts[i], FullPath = current, IsDirectory = isDir };
                     children.Add(existing);
+                    index[key] = existing;
                 }
                 children = existing.Children;
             }
@@ -63,6 +74,9 @@ public static class ProjectTreeBuilder
         SortRecursively(roots);
         return roots;
     }
+
+    private static readonly StringComparer Comparer =
+        FilePaths.Comparison == StringComparison.Ordinal ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
 
     private static void SortRecursively(List<ProjectNode> nodes)
     {

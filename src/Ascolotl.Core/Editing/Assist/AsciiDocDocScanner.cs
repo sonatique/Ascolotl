@@ -1,4 +1,5 @@
 using Ascolotl.Core.Resources;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -37,8 +38,7 @@ public static partial class AsciiDocDocScanner
         if (string.IsNullOrEmpty(source))
             return DocAssistContext.Empty;
 
-        var anchors = new List<AssistItem>();
-        var seenAnchors = new HashSet<string>(StringComparer.Ordinal);
+        var anchors = new List<AssistItem>();        var seenAnchors = new HashSet<string>(StringComparer.Ordinal);
 
         void AddAnchor(string id, string? label)
         {
@@ -75,6 +75,12 @@ public static partial class AsciiDocDocScanner
 
         return new DocAssistContext(anchors, attributes);
     }
+
+    // A weak-keyed cache per source string is one document version and disappears with it.
+    private static readonly ConditionalWeakTable<string, DocAssistContext> ScanCache = new();
+
+    public static DocAssistContext ScanCached(string? source)
+        => string.IsNullOrEmpty(source) ? DocAssistContext.Empty : ScanCache.GetValue(source, Scan);
 
     /// <summary>
     /// The auto-generated id for a section title, following Asciidoctor's

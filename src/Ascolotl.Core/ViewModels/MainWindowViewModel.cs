@@ -26,6 +26,8 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly ISessionStore? _sessionStore;
     private readonly IAppLog? _log;
     private readonly int _debounceMs;
+    private Task _autosaveWrite = Task.CompletedTask;
+    private readonly SemaphoreSlim _autosaveGate = new(1, 1);
 
     private const int MaxRecentFiles = 20;
     private const int AutosaveIntervalSeconds = 30;
@@ -331,8 +333,8 @@ public partial class MainWindowViewModel : ObservableObject
         _autosaveTimer = new System.Threading.Timer(
             _ =>
             {
-                if (ui is null) RunAutosave();
-                else ui.Post(_ => { if (_autosaveTimer is not null) RunAutosave(); }, null);
+                if (ui is null) RunAutosaveInBackground();
+                else ui.Post(_ => { if (_autosaveTimer is not null) RunAutosaveInBackground(); }, null);
             }, null,
             TimeSpan.FromSeconds(AutosaveIntervalSeconds),
             TimeSpan.FromSeconds(AutosaveIntervalSeconds));
@@ -344,24 +346,81 @@ public partial class MainWindowViewModel : ObservableObject
         _autosaveTimer = null;
     }
 
+    private void RunAutosaveInBackground()
+    {
+        if (_recoveryStore is null) return;
+        var snapshots = CaptureDirtySnapshots();
+        if (snapshots.Count == 0) return;
+
+        // Serialise background snapshots: a slow disk must not let an older
+        // capture land after a newer one.
+        _autosaveWrite = _autosaveWrite
+            .ContinueWith(_ => SaveSnapshotsAsync(snapshots), TaskScheduler.Default)
+            .Unwrap();
+    }
+
+    private async Task SaveSnapshotsAsync(IReadOnlyList<RecoverySnapshot> snapshots)
+    {
+        await _autosaveGate.WaitAsync();
+        try
+        {
+            _recoveryStore?.SaveSnapshots(snapshots);
+        }
+        catch (Exception ex)
+        {
+            _log?.Error("Autosave failed", ex);
+        }
+        finally
+        {
+            _autosaveGate.Release();
+        }
+    }
+
+    public Task PendingAutosave => _autosaveWrite;
+
+    private List<RecoverySnapshot> CaptureDirtySnapshots()
+    {
+        var snapshots = new List<RecoverySnapshot>();
+        foreach (var doc in Documents.ToList())
+        {
+            if (!doc.IsDirty) continue;
+            try
+            {
+                _ownSnapshots.Add(doc.DocumentId);
+                snapshots.Add(new RecoverySnapshot(
+                    doc.DocumentId, doc.RecoveryText, doc.FilePath, doc.DisplayName, doc.LastKnownWriteTime));
+            }
+            catch (Exception ex)
+            {
+                _log?.Error($"Could not capture a recovery snapshot for {doc.DisplayName}", ex);
+            }
+        }
+        return snapshots;
+    }
+
     public void RunAutosave()
     {
         if (_recoveryStore is null) return;
 
-        foreach (var doc in Documents.ToList())
-        {
-            if (!doc.IsDirty) continue;
+        // Shutdown: let a timer-started pass finish first, then take the same gate.
+        try { _autosaveWrite.GetAwaiter().GetResult(); }
+        catch { /* logged by the background pass */ }
 
-            try
-            {
-                _ownSnapshots.Add(doc.DocumentId);
-                _recoveryStore.SaveSnapshot(
-                    doc.DocumentId, doc.RecoveryText, doc.FilePath, doc.DisplayName, doc.LastKnownWriteTime);
-            }
-            catch (Exception ex)
-            {
-                _log?.Error($"Autosave failed for {doc.DisplayName}", ex);
-            }
+        var snapshots = CaptureDirtySnapshots();
+        if (snapshots.Count == 0) return;
+
+        _autosaveGate.Wait();
+        try
+        {
+            _recoveryStore.SaveSnapshots(snapshots);
+        }
+        catch (Exception ex)
+        {
+            _log?.Error("Autosave failed", ex);
+        }
+        finally
+        {
+            _autosaveGate.Release();
         }
     }
 
@@ -372,19 +431,15 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (_recoveryStore is null) return;
 
-        foreach (var doc in Documents.ToList())
+        var snapshots = CaptureDirtySnapshots();
+        if (snapshots.Count == 0) return;
+        try
         {
-            if (!doc.IsDirty) continue;
-
-            try
-            {
-                _recoveryStore.SaveSnapshot(
-                    doc.DocumentId, doc.RecoveryText, doc.FilePath, doc.DisplayName, doc.LastKnownWriteTime);
-            }
-            catch
-            {
-                // Best effort — cannot log if we're already crashing
-            }
+            _recoveryStore.SaveSnapshots(snapshots);
+        }
+        catch
+        {
+            // Best effort - cannot log if we're already crashing
         }
     }
 
@@ -970,6 +1025,19 @@ public partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    private static readonly HashSet<string> SkippedProjectFolders = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "bin", "obj", "node_modules", "target", "build", "dist", "out", "packages", "vendor",
+    };
+
+    private static bool IsSkippedProjectFolder(ReadOnlySpan<char> name)
+    {
+        foreach (var folder in SkippedProjectFolders)
+            if (name.Equals(folder.AsSpan(), StringComparison.OrdinalIgnoreCase))
+                return true;
+        return false;
+    }
+
     /// <summary>The project's documents as relative paths (capped at
     /// <see cref="MaxProjectFiles"/> + 1 so callers can detect the cap). Folders that can't be
     /// read are left out, and dot-folders (.git, .venv) are not walked.</summary>
@@ -981,8 +1049,8 @@ public partial class MainWindowViewModel : ObservableObject
         var everyReadableFolder = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = 0 };
         var relative = new FileSystemEnumerable<string>(root, (ref FileSystemEntry e) => Path.GetRelativePath(root, e.ToFullPath()), everyReadableFolder)
         {
-            ShouldIncludePredicate = (ref FileSystemEntry e) => !e.IsDirectory,
-            ShouldRecursePredicate = (ref FileSystemEntry e) => !e.FileName.StartsWith('.'),
+            ShouldIncludePredicate = (ref FileSystemEntry e) => !e.IsDirectory && ProjectTreeBuilder.IsDocument(e.FileName),
+            ShouldRecursePredicate = (ref FileSystemEntry e) => !e.FileName.StartsWith('.') && !IsSkippedProjectFolder(e.FileName),
         };
 
         return ProjectTreeBuilder.FilterDocumentPaths(relative)
@@ -1688,14 +1756,32 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>The problems list's rows: the document's parse errors and warnings,
     /// as the filter chooses. Misspellings have their own list.</summary>
-    public IReadOnlyList<DocumentDiagnostic> Problems => SelectedDocument is not { } doc
-        ? []
-        : ProblemsFilter switch
+    public IReadOnlyList<DocumentDiagnostic> Problems
+    {
+        get
         {
-            DiagnosticFilter.Errors => [.. doc.Diagnostics.Where(d => d.IsError)],
-            DiagnosticFilter.Warnings => [.. doc.Diagnostics.Where(d => d.IsWarning)],
-            _ => doc.Diagnostics,
-        };
+            if (SelectedDocument is not { } doc)
+                return [];
+
+            var diagnostics = doc.Diagnostics;
+            if (ReferenceEquals(_problemsSource, diagnostics) && _problemsCachedFilter == ProblemsFilter)
+                return _problemsCache ?? (IReadOnlyList<DocumentDiagnostic>)diagnostics;
+
+            _problemsSource = diagnostics;
+            _problemsCachedFilter = ProblemsFilter;
+            _problemsCache = ProblemsFilter switch
+            {
+                DiagnosticFilter.Errors => [.. diagnostics.Where(d => d.IsError)],
+                DiagnosticFilter.Warnings => [.. diagnostics.Where(d => d.IsWarning)],
+                _ => diagnostics,
+            };
+            return _problemsCache;
+        }
+    }
+
+    private IReadOnlyList<DocumentDiagnostic>? _problemsSource;
+    private IReadOnlyList<DocumentDiagnostic>? _problemsCache;
+    private DiagnosticFilter _problemsCachedFilter;
 
     public bool HasProblems => Problems.Count > 0;
 
@@ -2061,10 +2147,15 @@ public partial class MainWindowViewModel : ObservableObject
                 doc.SpellingDiagnostics = spelling;
             // Outline from the same parsed AST (title + section tree), mapped
             // back to editor lines via the render's line origins.
-            OutlineItems.Clear();
-            foreach (var item in OutlineBuilder.Build(result.Document, result.LineOrigins))
-                OutlineItems.Add(item);
+            var outline = OutlineBuilder.Build(result.Document, result.LineOrigins).ToList();
+            if (!outline.SequenceEqual(OutlineItems))
+            {
+                OutlineItems.Clear();
+                foreach (var item in outline)
+                    OutlineItems.Add(item);
+            }
             ActiveOutlineItem = ComputeActiveOutline();
+            doc.NotifyStatsChanged();
             if (EditorMode == EditorMode.Source)
                 return;
 

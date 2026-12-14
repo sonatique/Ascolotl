@@ -144,17 +144,23 @@ public static class ScrollSyncCalculator
         var keys = lineMap.Keys;
         var values = lineMap.Values;
 
-        // Find the bracketing entries
-        int lowerIdx = -1;
-        int upperIdx = -1;
-
-        for (int i = 0; i < keys.Count; i++)
+        int lowerIdx = -1, upperIdx = -1;
+        int lo = 0, hi = keys.Count - 1;
+        while (lo <= hi)
         {
-            if (keys[i] <= effectiveLine)
-                lowerIdx = i;
-            if (keys[i] >= effectiveLine && upperIdx < 0)
-                upperIdx = i;
+            var mid = lo + (hi - lo) / 2;
+            if (keys[mid] <= effectiveLine)
+            {
+                lowerIdx = mid;
+                lo = mid + 1;
+            }
+            else
+            {
+                hi = mid - 1;
+            }
         }
+        upperIdx = lowerIdx >= 0 && keys[lowerIdx] == effectiveLine ? lowerIdx : lowerIdx + 1;
+        if (upperIdx >= keys.Count) upperIdx = -1;
 
         double y;
 

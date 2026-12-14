@@ -15,10 +15,12 @@ public static class SpellingDiagnostics
     /// there is no dictionary for <paramref name="language"/>.</summary>
     public static List<DocumentDiagnostic> Find(string text, bool markdown, string language, CancellationToken ct = default)
     {
-        var words = SpellingWords.Find(text, markdown);
+        var words = SpellingWords.FindCached(text, markdown);
         if (words.Count == 0 || Speller.For(language) is not { } speller) return [];
 
         var found = new List<DocumentDiagnostic>();
+        var known = new Dictionary<string, bool>(StringComparer.Ordinal);
+        var knownLookup = known.GetAlternateLookup<ReadOnlySpan<char>>();
         var (line, lineStart, scanned) = (0, 0, 0);
         foreach (var (start, length) in words)
         {
@@ -35,11 +37,16 @@ public static class SpellingDiagnostics
                 scanned++;
             }
 
-            var word = text.Substring(start, length);
-            if (speller.IsKnown(word)) continue;
+            var span = text.AsSpan(start, length);
+            if (!knownLookup.TryGetValue(span, out var isKnown))
+            {
+                isKnown = speller.IsKnown(span.ToString());
+                knownLookup[span] = isKnown;
+            }
+            if (isKnown) continue;
             found.Add(new DocumentDiagnostic(
                 line, start - lineStart + 1, start + length - lineStart + 1,
-                DiagnosticSeverity.Warning, word, Category: DiagnosticCategory.Spelling));
+                DiagnosticSeverity.Warning, span.ToString(), Category: DiagnosticCategory.Spelling));
         }
         return found;
     }

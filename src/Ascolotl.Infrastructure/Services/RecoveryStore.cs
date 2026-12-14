@@ -33,35 +33,50 @@ public sealed class RecoveryStore : IRecoveryStore
     }
 
     public void SaveSnapshot(string documentId, string sourceText, string? filePath, string displayName, DateTime? fileWriteTime = null)
+        => SaveSnapshots([new RecoverySnapshot(documentId, sourceText, filePath, displayName, fileWriteTime)]);
+
+    public void SaveSnapshots(IReadOnlyList<RecoverySnapshot> snapshots)
     {
+        if (snapshots.Count == 0) return;
         lock (_lock)
         {
             Directory.CreateDirectory(_recoveryDirectory);
-
-            // Write source text atomically
-            var snapshotPath = GetSnapshotPath(documentId);
-            var tempPath = snapshotPath + ".tmp";
-            File.WriteAllText(tempPath, sourceText);
-            File.Move(tempPath, snapshotPath, overwrite: true);
-
-            // Update manifest
             var entries = LoadManifest();
-            var existing = entries.FindIndex(e => e.DocumentId == documentId);
-            var entry = new RecoveryEntry
-            {
-                DocumentId = documentId,
-                OriginalFilePath = filePath,
-                DisplayName = displayName,
-                Timestamp = DateTime.UtcNow,
-                FileWriteTime = fileWriteTime,
-            };
+            Exception? error = null;
 
-            if (existing >= 0)
-                entries[existing] = entry;
-            else
-                entries.Add(entry);
+            foreach (var snapshot in snapshots)
+            {
+                try
+                {
+                    // Write source text atomically
+                    var snapshotPath = GetSnapshotPath(snapshot.DocumentId);
+                    var tempPath = snapshotPath + ".tmp";
+                    File.WriteAllText(tempPath, snapshot.SourceText);
+                    File.Move(tempPath, snapshotPath, overwrite: true);
+
+                    var existing = entries.FindIndex(e => e.DocumentId == snapshot.DocumentId);
+                    var entry = new RecoveryEntry
+                    {
+                        DocumentId = snapshot.DocumentId,
+                        OriginalFilePath = snapshot.FilePath,
+                        DisplayName = snapshot.DisplayName,
+                        Timestamp = DateTime.UtcNow,
+                        FileWriteTime = snapshot.FileWriteTime,
+                    };
+
+                    if (existing >= 0)
+                        entries[existing] = entry;
+                    else
+                        entries.Add(entry);
+                }
+                catch (Exception ex)
+                {
+                    error ??= ex; // one document failing must not lose the others' snapshots
+                }
+            }
 
             SaveManifest(entries);
+            if (error is not null) throw error;
         }
     }
 

@@ -101,9 +101,26 @@ internal sealed class SpellingController : IBackgroundRenderer
         List<(int Start, int Length)>? misspelled;
         try
         {
-            misspelled = await Task.Run(() => Speller.For(language) is { } speller
-                ? SpellingWords.Find(text, markdown).Where(w => check == _check && !speller.IsKnown(text.Substring(w.Start, w.Length))).ToList()
-                : null);
+            misspelled = await Task.Run(() =>
+            {
+                if (Speller.For(language) is not { } speller) return null;
+                var known = new Dictionary<string, bool>(StringComparer.Ordinal);
+                var knownLookup = known.GetAlternateLookup<ReadOnlySpan<char>>();
+                var words = SpellingWords.FindCached(text, markdown);
+                return words
+                    .Where(w =>
+                    {
+                        if (check != _check) return false;
+                        var span = text.AsSpan(w.Start, w.Length);
+                        if (!knownLookup.TryGetValue(span, out var isKnown))
+                        {
+                            isKnown = speller.IsKnown(span.ToString());
+                            knownLookup[span] = isKnown;
+                        }
+                        return !isKnown;
+                    })
+                    .ToList();
+            });
         }
         catch (Exception)
         {

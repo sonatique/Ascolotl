@@ -22,18 +22,28 @@ internal sealed class DiagnosticRenderer : IBackgroundRenderer
 
     public KnownLayer Layer => KnownLayer.Selection;
 
+    private static readonly Pen ErrorPen = new(new SolidColorBrush(Color.Parse("#C0241F")), 1.4);
+    private static readonly Pen WarningLightPen = new(new SolidColorBrush(Color.Parse("#9A5200")), 1.4);
+    private static readonly Pen WarningDarkPen = new(new SolidColorBrush(Color.Parse("#C6943A")), 1.4);
+    private static readonly Pen InfoPen = new(new SolidColorBrush(Color.Parse("#3B7FD6")), 1.4);
+
     public void Draw(TextView textView, DrawingContext drawingContext)
     {
         if (Diagnostics.Count == 0) return;
         var doc = textView.Document;
         if (doc is null) return;
         textView.EnsureVisualLines();
+        if (textView.VisualLines.Count == 0) return;
+
+        var firstLine = textView.VisualLines[0].FirstDocumentLine.LineNumber;
+        var lastLine = textView.VisualLines[^1].LastDocumentLine.LineNumber;
+        var segment = new TextSegment();
 
         foreach (var d in Diagnostics)
         {
             if (d.Line < 0) continue;
             var lineNumber = d.Line + 1; // AvaloniaEdit lines are 1-based
-            if (lineNumber < 1 || lineNumber > doc.LineCount) continue;
+            if (lineNumber < firstLine || lineNumber > lastLine || lineNumber > doc.LineCount) continue;
 
             var line = doc.GetLineByNumber(lineNumber);
             var startCol = Math.Clamp(d.StartColumn - 1, 0, line.Length);
@@ -49,8 +59,9 @@ internal sealed class DiagnosticRenderer : IBackgroundRenderer
             }
             if (end <= start) continue; // genuinely empty line
 
-            var pen = new Pen(BrushFor(d.Severity, DarkTheme), 1.4);
-            var segment = new TextSegment { StartOffset = start, EndOffset = end };
+            segment.StartOffset = start;
+            segment.EndOffset = end;
+            var pen = PenFor(d.Severity);
             foreach (var rect in BackgroundGeometryBuilder.GetRectsForSegment(textView, segment))
                 DrawSquiggle(drawingContext, pen, rect);
         }
@@ -77,10 +88,10 @@ internal sealed class DiagnosticRenderer : IBackgroundRenderer
 
     // The warning amber is ForgeWarningBrush, the one the problems panel and the
     // status bar use: a lighter amber on the dark page, a deep one on the light page.
-    private static IBrush BrushFor(DiagnosticSeverity severity, bool dark) => severity switch
+    private Pen PenFor(DiagnosticSeverity severity) => severity switch
     {
-        DiagnosticSeverity.Error => new SolidColorBrush(Color.Parse("#C0241F")), // dark red
-        DiagnosticSeverity.Warning => new SolidColorBrush(Color.Parse(dark ? "#C6943A" : "#9A5200")),
-        _ => new SolidColorBrush(Color.Parse("#3B7FD6")),
+        DiagnosticSeverity.Error => ErrorPen,
+        DiagnosticSeverity.Warning => DarkTheme ? WarningDarkPen : WarningLightPen,
+        _ => InfoPen,
     };
 }

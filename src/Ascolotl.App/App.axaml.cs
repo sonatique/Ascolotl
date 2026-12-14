@@ -23,6 +23,7 @@ public class App : Application
     private AdocRenderService? _renderService;
     private FileAppLog? _log;
     private MainWindowViewModel? _viewModel;
+    private bool _closing;
     private readonly List<PosixSignalRegistration> _signals = []; // kept alive: a collected registration stops listening
 
     /// <summary>Set by Program when a running instance held the lock but never accepted the files.</summary>
@@ -241,11 +242,7 @@ public class App : Application
                 SaveSettings();
             };
 
-            // Reopen the project workspace from the previous run (after the
-            // PropertyChanged hook so a vanished folder clears the setting).
-            if (_settings.ProjectFolderPath is { Length: > 0 } projectFolder)
-                _viewModel.LoadProjectFolder(projectFolder);
-
+            // Reopen the previous project once the window has shown, so the tree walk does not delay the first frame.
             mainWindow.DataContext = _viewModel;
             _viewModel.OpeningDocuments = true;
 
@@ -262,6 +259,8 @@ public class App : Application
                 long sessionRestored;
                 try
                 {
+                    if (_settings.ProjectFolderPath is { Length: > 0 } projectFolder)
+                        _viewModel.LoadProjectFolder(projectFolder);
                     await _viewModel.CheckAndRecoverAsync();
                     await _viewModel.RestoreSessionAsync();
                     sessionRestored = SinceStart();
@@ -298,8 +297,9 @@ public class App : Application
                 {
                     try
                     {
-                        // Recovery cleanup first: a failure saving bounds or session must not leave stale entries.
                         _viewModel.StopAutosave();
+                        // Let a timer-started snapshot finish before deleting recovery entries.
+                        await _viewModel.PendingAutosave;
                         _viewModel.CleanupRecoveryOnShutdown();
                         SaveWindowBounds(mainWindow);
                         _viewModel.SaveSession();
@@ -314,14 +314,31 @@ public class App : Application
                 }
 
                 e.Cancel = true;
-                // A system shutdown may not wait for the answer below: snapshot unsaved work first.
-                _viewModel.RunAutosave();
-
-                var canClose = await _viewModel.HandleAppClosingAsync();
-                if (canClose)
+                if (_closing) return;
+                _closing = true;
+                _viewModel.StopAutosave(); // no new timer snapshot while the prompt is open
+                try
                 {
-                    forceClose = true;
-                    mainWindow.Close();
+                    // A system shutdown may not wait for the answer below: snapshot unsaved work first.
+                    _viewModel.RunAutosave();
+
+                    var canClose = await _viewModel.HandleAppClosingAsync();
+                    if (canClose)
+                    {
+                        forceClose = true;
+                        mainWindow.Close();
+                    }
+                    else
+                    {
+                        _viewModel.StartAutosave();
+                        _closing = false;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _viewModel.StartAutosave();
+                    _closing = false;
+                    _log?.Error("Closing was cancelled by an error", ex);
                 }
             };
 

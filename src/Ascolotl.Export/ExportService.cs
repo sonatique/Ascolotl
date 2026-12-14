@@ -54,72 +54,93 @@ public sealed class ExportService : IExportService
                     ? StyleCss.From(PdfThemeResolver.Load(themePath, attributes, docDir))
                     : null;
 
-                using var ms = new MemoryStream();
-                List<string> warnings = [];
-                switch (format)
+                var absolute = Path.GetFullPath(outputPath);
+                var directory = Path.GetDirectoryName(absolute);
+                if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+                string? temp = null;
+                try
                 {
-                    case ExportFormat.Pdf:
-                    case ExportFormat.PdfLandscape:
+                    temp = absolute + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                    List<string> warnings = [];
+                    using (var output = new FileStream(temp, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 64 * 1024))
                     {
-                        // The style (asciidoctor-pdf theme) replaces the built-in look.
-                        var page = themePath is not null
-                            ? PdfThemeResolver.Load(themePath, attributes, docDir)
-                            : ExportThemes.Pdf(theme);
-                        // Landscape (~40% more width, for wide tables) swaps the
-                        // page sides; the copy leaves the loaded options untouched.
-                        var landscape = format == ExportFormat.PdfLandscape && page.PageWidth < page.PageHeight;
-                        var options = new PdfRenderOptions(page)
+                        switch (format)
                         {
-                            PageWidth = landscape ? page.PageHeight : page.PageWidth,
-                            PageHeight = landscape ? page.PageWidth : page.PageHeight,
-                            MetadataTitle = pdf?.Title,
-                            Accessibility = pdf?.Accessible == true,
-                            // AdocNet's PDF renderer loads images from here and
-                            // does not apply :imagesdir: itself.
-                            BaseDirectory = ImageBase(basePath, attributes.GetValueOrDefault("imagesdir", "")),
-                            StemRenderer = Formulas.Renderer,
-                        };
-                        var renderer = new PdfRenderer();
-                        renderer.Render(parsed.Document, ms, options);
-                        warnings = [.. renderer.Warnings];
-                        break;
+                            case ExportFormat.Pdf:
+                            case ExportFormat.PdfLandscape:
+                            {
+                                // The style (asciidoctor-pdf theme) replaces the built-in look.
+                                var page = themePath is not null
+                                    ? PdfThemeResolver.Load(themePath, attributes, docDir)
+                                    : ExportThemes.Pdf(theme);
+                                // Landscape (~40% more width, for wide tables) swaps the
+                                // page sides; the copy leaves the loaded options untouched.
+                                var landscape = format == ExportFormat.PdfLandscape && page.PageWidth < page.PageHeight;
+                                var options = new PdfRenderOptions(page)
+                                {
+                                    PageWidth = landscape ? page.PageHeight : page.PageWidth,
+                                    PageHeight = landscape ? page.PageWidth : page.PageHeight,
+                                    MetadataTitle = pdf?.Title,
+                                    Accessibility = pdf?.Accessible == true,
+                                    // AdocNet's PDF renderer loads images from here and
+                                    // does not apply :imagesdir: itself.
+                                    BaseDirectory = ImageBase(basePath, attributes.GetValueOrDefault("imagesdir", "")),
+                                    StemRenderer = Formulas.Renderer,
+                                };
+                                var renderer = new PdfRenderer();
+                                renderer.Render(parsed.Document, output, options);
+                                warnings = [.. renderer.Warnings];
+                                break;
+                            }
+                            case ExportFormat.Html:
+                                new HtmlRenderer().Render(parsed.Document, output, new HtmlRenderOptions
+                                {
+                                    FullDocument = true,
+                                    Theme = ExportThemes.Html(theme),
+                                    BaseDirectory = basePath,
+                                    CustomCss = styleCss,
+                                    StemRenderer = Formulas.Renderer,
+                                });
+                                break;
+                            case ExportFormat.DocBook:
+                                CopyDiagramsBeside(parsed.Document, imagesBefore, absolute);
+                                new DocBookRenderer().Render(parsed.Document, output, RenderOptions.Default);
+                                break;
+                            case ExportFormat.Epub:
+                                new EpubRenderer().Render(parsed.Document, output, new EpubRenderOptions
+                                {
+                                    CustomCss = styleCss,
+                                    StemRenderer = Formulas.Renderer,
+                                    BaseDirectory = basePath, // the images found there go into the book
+                                });
+                                break;
+                            default:
+                                return ExportResult.Failure(string.Format(Strings.ExportUnsupportedFormat, format));
+                        }
                     }
-                    case ExportFormat.Html:
-                        new HtmlRenderer().Render(parsed.Document, ms, new HtmlRenderOptions
-                        {
-                            FullDocument = true,
-                            Theme = ExportThemes.Html(theme),
-                            BaseDirectory = basePath,
-                            CustomCss = styleCss,
-                            StemRenderer = Formulas.Renderer,
-                        });
-                        break;
-                    case ExportFormat.DocBook:
-                        CopyDiagramsBeside(parsed.Document, imagesBefore, outputPath);
-                        new DocBookRenderer().Render(parsed.Document, ms, RenderOptions.Default);
-                        break;
-                    case ExportFormat.Epub:
-                        new EpubRenderer().Render(parsed.Document, ms, new EpubRenderOptions
-                        {
-                            CustomCss = styleCss,
-                            StemRenderer = Formulas.Renderer,
-                            BaseDirectory = basePath, // the images found there go into the book
-                        });
-                        break;
-                    default:
-                        return ExportResult.Failure(string.Format(Strings.ExportUnsupportedFormat, format));
+
+                    File.Move(temp, absolute, overwrite: true);
+                    temp = null;
+                    return ExportResult.Success(warnings);
                 }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
-                File.WriteAllBytes(outputPath, ms.ToArray());
-
-                return File.Exists(outputPath)
-                    ? ExportResult.Success(warnings)
-                    : ExportResult.Failure(string.Format(Strings.ExportFileNotCreated, format.DisplayName()));
+                finally
+                {
+                    if (temp is not null)
+                    {
+                        try { File.Delete(temp); } catch { /* best effort */ }
+                    }
+                }
             }
             catch (OperationCanceledException)
             {
                 throw;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // The target is read-only, permission-denied or held open by another
+                // program. The existing message tells the user to close it and retry.
+                return ExportResult.Failure(
+                    string.Format(Strings.ExportFileInUse, Path.GetFileName(outputPath)));
             }
             catch (IOException ex) when (IsInUse(ex))
             {
@@ -238,7 +259,7 @@ public sealed class ExportService : IExportService
     }
 
     /// <summary>Windows sharing or lock violation: another program holds the file open.</summary>
-    private static bool IsInUse(IOException ex) => (ex.HResult & 0xFFFF) is 32 or 33;
+    private static bool IsInUse(IOException ex) => (ex.HResult & 0xFFFF) is 5 or 32 or 33;
 
     /// <summary>Folder images load from; never a network or device path (:imagesdir: \server would leak credentials).
     /// An unsaved document has no folder: the diagram cache then, as the renderer loads no image without one.</summary>

@@ -31,6 +31,7 @@ internal sealed class PageSelection : Control
     private Spot? _anchor, _end;
     private List<Rect> _rects = [];
     private object? _placed, _laidOut;
+    private Control? _textsRoot;
 
     public PageSelection()
     {
@@ -41,12 +42,22 @@ internal sealed class PageSelection : Control
     /// <summary>The page laid out anew, <paramref name="root"/> null when it isn't being read: nothing selected.</summary>
     public void Reset(Control? root, IEnumerable<Grid> tables, FontFamily? code)
     {
-        _texts = root?.GetVisualDescendants().OfType<TextBlock>().ToList() ?? [];
+        if (!ReferenceEquals(_textsRoot, root))
+        {
+            _textsRoot = root;
+            _texts = root?.GetVisualDescendants().OfType<TextBlock>().ToList() ?? [];
+        }
         _tables = [.. tables];
         _code = code;
         _anchor = _end = null;
         _placed = _laidOut = null;
         Place();
+    }
+
+    public void InvalidateTextCache()
+    {
+        _textsRoot = null;
+        _texts = [];
     }
 
     public bool HasSelection => _anchor is { } a && _end is { } b && a != b;

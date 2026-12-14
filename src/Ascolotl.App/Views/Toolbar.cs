@@ -369,7 +369,24 @@ public sealed class Toolbar : Border
     };
 
     /// <summary>The formatting keys, in the source and in an open block; the window handles them.</summary>
-    public static KeyGesture? KeyFor(FormatCommand command) => Written(command) is { } key ? CommandKey.OnPlatform(key) : null;
+    public static KeyGesture? KeyFor(FormatCommand command) => Gestures.Value.GetValueOrDefault(command);
+
+    public static FormatCommand? FormatFor(KeyEventArgs e)
+    {
+        foreach (var (command, gesture) in Gestures.Value)
+            if (gesture.Matches(e))
+                return command;
+        return null;
+    }
+
+    private static readonly Lazy<IReadOnlyDictionary<FormatCommand, KeyGesture>> Gestures = new(() =>
+    {
+        var gestures = new Dictionary<FormatCommand, KeyGesture>();
+        foreach (var command in Enum.GetValues<FormatCommand>())
+            if (Written(command) is { } written)
+                gestures[command] = CommandKey.OnPlatform(written);
+        return gestures;
+    });
 
     private static KeyGesture? Written(FormatCommand command) => command switch
     {

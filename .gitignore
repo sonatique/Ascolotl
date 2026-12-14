@@ -39,6 +39,7 @@ tools/AdocNetSpike/
 tools/AsciidoctorBaseline/
 
 # Local tooling / experiments (not part of the app)
+icon-cleanup-preview*.png
 node_modules/
 _tmp_npm/
 .playwright-mcp/

@@ -1,4 +1,3 @@
-using System.Text;
 using AdocNet;
 
 namespace Ascolotl.Core.Services;
@@ -26,6 +25,14 @@ public sealed class LocalIncludeReader(string? baseDirectory, string? projectFol
     public const long MaxTotalChars = 64L * 1024 * 1024;
     private int _reads;
     private long _totalChars;
+
+    // Decoded text of unchanged files, kept across parses (bounded, keyed by mtime and length).
+    private sealed record CachedInclude(DateTime Stamp, long Length, string Text);
+    private static readonly Dictionary<string, CachedInclude> IncludeCache = new(StringComparer.Ordinal);
+    private static readonly object IncludeCacheLock = new();
+    private const int MaxCachedIncludes = 128;
+    private const long MaxCachedChars = 32L * 1024 * 1024;
+    private static long _cachedChars;
 
     // RealPath asks the file system about every folder on the way, so one parse resolves
     // each folder and each path once: Exists and Read ask about the same path, a book's
@@ -59,18 +66,38 @@ public sealed class LocalIncludeReader(string? baseDirectory, string? projectFol
         if (++_reads > MaxReads || _totalChars > MaxTotalChars)
             throw new IOException($"the document includes more than {MaxReads} files or {MaxTotalChars / (1024 * 1024)} MB in all");
 
-        using var reader = new StreamReader(path);
-        var text = new StringBuilder();
-        var buffer = new char[81920];
-        int n;
-        while ((n = reader.Read(buffer, 0, buffer.Length)) > 0)
+        var info = new FileInfo(path);
+        var stamp = info.LastWriteTimeUtc;
+        var length = info.Length;
+        lock (IncludeCacheLock)
         {
-            if (text.Length + n > MaxChars)
-                throw new IOException($"larger than {MaxChars / (1024 * 1024)} MB");
-            text.Append(buffer, 0, n);
+            if (IncludeCache.TryGetValue(path, out var cached) && cached.Stamp == stamp && cached.Length == length)
+            {
+                _totalChars += cached.Text.Length;
+                return cached.Text;
+            }
         }
+
+        if (length > MaxChars)
+            throw new IOException($"larger than {MaxChars / (1024 * 1024)} MB");
+
+        var text = File.ReadAllText(path);
+        if (text.Length > MaxChars)
+            throw new IOException($"larger than {MaxChars / (1024 * 1024)} MB");
+
+        lock (IncludeCacheLock)
+        {
+            if (IncludeCache.Count >= MaxCachedIncludes || _cachedChars + text.Length > MaxCachedChars)
+            {
+                IncludeCache.Clear();
+                _cachedChars = 0;
+            }
+            IncludeCache[path] = new CachedInclude(stamp, length, text);
+            _cachedChars += text.Length;
+        }
+
         _totalChars += text.Length;
-        return text.ToString();
+        return text;
     }
 
     /// <summary>

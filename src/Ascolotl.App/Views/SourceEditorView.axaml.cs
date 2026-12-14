@@ -21,6 +21,7 @@ public partial class SourceEditorView : UserControl
     private DocumentViewModel? _currentDocument;
     private bool _updatingFromEditor;
     private bool _restoringTopLine;
+    private int _tooltipLine = -1;
     private readonly DiagnosticRenderer _diagnosticRenderer = new();
     private readonly CompletionController _assist;
     // Each tab's text with its own undo history, kept while the tab is open.
@@ -139,6 +140,7 @@ public partial class SourceEditorView : UserControl
     private void UpdateDiagnostics(DocumentViewModel doc)
     {
         _diagnosticRenderer.Diagnostics = doc.Diagnostics;
+        _tooltipLine = -1;
         Editor.TextArea.TextView.InvalidateVisual();
     }
 
@@ -147,12 +149,16 @@ public partial class SourceEditorView : UserControl
     {
         if (_currentDocument is null || !_currentDocument.HasDiagnostics)
         {
+            _tooltipLine = -1;
             if (ToolTip.GetIsOpen(Editor)) ToolTip.SetIsOpen(Editor, false);
             return;
         }
 
         var position = Editor.GetPositionFromPoint(e.GetPosition(Editor));
         var line = position?.Line ?? -1;
+        if (line == _tooltipLine) return;
+        _tooltipLine = line;
+
         var messages = _currentDocument.Diagnostics
             .Where(d => d.Line + 1 == line)
             .Select(d =>
@@ -248,11 +254,12 @@ public partial class SourceEditorView : UserControl
     private void Replace(string newText)
     {
         var old = Editor.Document.Text;
+        var oldSpan = old.AsSpan();
+        var newSpan = newText.AsSpan();
+        var prefix = oldSpan.CommonPrefixLength(newSpan);
         var max = Math.Min(old.Length, newText.Length);
-        var prefix = 0;
-        while (prefix < max && old[prefix] == newText[prefix]) prefix++;
         var suffix = 0;
-        while (suffix < max - prefix && old[^(suffix + 1)] == newText[^(suffix + 1)]) suffix++;
+        while (suffix < max - prefix && oldSpan[^(suffix + 1)] == newSpan[^(suffix + 1)]) suffix++;
 
         _updatingFromEditor = true;
         try

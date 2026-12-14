@@ -66,24 +66,7 @@ public static class AsciiDocContextAnalyzer
     /// status-bar hint.
     /// </summary>
     public static bool IsInsideTable(string? text, int caretOffset)
-    {
-        text ??= string.Empty;
-        caretOffset = Math.Clamp(caretOffset, 0, text.Length);
-
-        var caretLineStart = caretOffset;
-        while (caretLineStart > 0 && text[caretLineStart - 1] != '\n') caretLineStart--;
-
-        var inside = false;
-        var i = 0;
-        while (i < caretLineStart)
-        {
-            var end = text.IndexOf('\n', i);
-            if (end < 0) end = text.Length;
-            if (IsTableFence(text.AsSpan(i, end - i).Trim())) inside = !inside;
-            i = end + 1;
-        }
-        return inside;
-    }
+        => TableEditing.IsInTable(text ?? string.Empty, caretOffset, markdown: false);
 
     /// <summary>A table delimiter line: <c>|===</c> (or more '=').</summary>
     public static bool IsTableFence(ReadOnlySpan<char> trimmed)

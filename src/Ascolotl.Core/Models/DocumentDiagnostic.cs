@@ -78,6 +78,14 @@ public sealed record DocumentDiagnostic(
     private static readonly Regex IncompleteRowCells =
         new(@"expected (\d+) cell\(s\) but found (\d+)", RegexOptions.Compiled);
 
+    private sealed class HintCache
+    {
+        public string? Hint;
+        public bool Computed;
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<DocumentDiagnostic, HintCache> HintCacheByDiagnostic = new();
+
     /// <summary>
     /// A plain-English, actionable suggestion derived from the raw parser
     /// message, or <c>null</c> when we have no specific advice to add. Today it
@@ -88,16 +96,21 @@ public sealed record DocumentDiagnostic(
     {
         get
         {
+            var cache = HintCacheByDiagnostic.GetValue(this, _ => new HintCache());
+            if (cache.Computed) return cache.Hint;
+            cache.Computed = true;
+
             var m = IncompleteRowCells.Match(Message);
-            if (!m.Success) return null;
+            if (!m.Success) return cache.Hint;
 
             var expected = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
             var found = int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
             var deficit = expected - found;
-            if (deficit <= 0) return null;
+            if (deficit <= 0) return cache.Hint;
 
-            return string.Format(deficit == 1 ? Strings.HintRowMissingOneCell : Strings.HintRowMissingCells,
+            cache.Hint = string.Format(deficit == 1 ? Strings.HintRowMissingOneCell : Strings.HintRowMissingCells,
                 found, expected, deficit);
+            return cache.Hint;
         }
     }
 }

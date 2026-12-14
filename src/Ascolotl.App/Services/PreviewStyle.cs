@@ -17,6 +17,8 @@ public static class PreviewStyle
     public const double DipPerPoint = 96.0 / 72.0;
 
     private static (string Key, DateTime Stamp, PdfRenderOptions Options)? _cache;
+    private static DateTime _cacheCheckedAt;
+    private static string? _cacheCheckedKey;
 
     /// <summary>
     /// The style for a document (its :pdf-theme:, else the user's default),
@@ -29,12 +31,19 @@ public static class PreviewStyle
         try
         {
             var path = PdfThemeResolver.ResolveThemePath(attributes, docDir, defaultStylePath);
-            if (path is null || !File.Exists(path))
+            if (path is null)
                 return null;
 
             // The font root also depends on the document's folder and :pdf-fontsdir:.
             var key = $"{path}\n{docDir}\n{attributes.GetValueOrDefault("pdf-fontsdir")}";
+            if (_cache is { } cached && cached.Key == key && _cacheCheckedKey == key
+                && DateTime.UtcNow - _cacheCheckedAt < TimeSpan.FromSeconds(1))
+                return cached.Options;
+            if (!File.Exists(path))
+                return null;
             var stamp = Ascolotl.Core.Services.TextFile.WriteTime(path);
+            _cacheCheckedKey = key;
+            _cacheCheckedAt = DateTime.UtcNow;
             if (_cache is { } c && c.Key == key && c.Stamp == stamp)
                 return c.Options;
 

@@ -47,7 +47,8 @@ public sealed class FileAppLog : IAppLog, IDisposable
         {
             try
             {
-                var today = DateTime.Now.ToString("yyyy-MM-dd");
+                var now = DateTime.Now;
+                var today = now.ToString("yyyy-MM-dd");
                 if (_currentDate != today)
                 {
                     _writer?.Dispose();
@@ -57,7 +58,7 @@ public sealed class FileAppLog : IAppLog, IDisposable
                     _writer = new StreamWriter(stream) { AutoFlush = true };
                 }
 
-                _writer?.WriteLine($"[{DateTime.Now:HH:mm:ss.fff}] [{level}] {message}");
+                _writer?.WriteLine($"[{now:HH:mm:ss.fff}] [{level}] {message}");
             }
             catch
             {

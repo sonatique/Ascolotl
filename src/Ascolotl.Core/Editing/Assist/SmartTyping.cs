@@ -101,9 +101,26 @@ public static partial class SmartTyping
 
         // Counted only for fence lines: this runs on every Enter. A ``` fence pairs with any other.
         if (closer is not null && documentText is not null
-            && documentText.Split('\n').Count(l => closer == "```" ? l.Trim().StartsWith("```", StringComparison.Ordinal) : l.Trim() == t) % 2 == 0)
+            && CountFenceLines(documentText, t, closer == "```") % 2 == 0)
             return null;
         return closer;
+    }
+
+    private static int CountFenceLines(string text, string fence, bool anyCodeFence)
+    {
+        var count = 0;
+        var rest = text.AsSpan();
+        while (true)
+        {
+            var newline = rest.IndexOf('\n');
+            var line = (newline < 0 ? rest : rest[..newline]).Trim();
+            if (anyCodeFence
+                    ? line.StartsWith("```", StringComparison.Ordinal)
+                    : line.SequenceEqual(fence))
+                count++;
+            if (newline < 0) return count;
+            rest = rest[(newline + 1)..];
+        }
     }
 
     [GeneratedRegex(@"^```[\w+#.-]*$")] private static partial Regex CodeFence();

@@ -394,9 +394,9 @@ internal sealed class CompletionController
 
         var query = Analyze();
         if (query.Kind == AssistContextKind.None) return;
-        if (!force && !ShouldAutoTrigger(query)) return;
 
         var pool = PoolFor(query);
+        if (!force && !ShouldAutoTrigger(query, pool)) return;
         if (pool.Count == 0) return;
 
         // Positioning the popup reads the caret's VISUAL position. On a freshly
@@ -438,7 +438,7 @@ internal sealed class CompletionController
         }
     }
 
-    private bool ShouldAutoTrigger(AssistQuery query) => query.Kind switch
+    private bool ShouldAutoTrigger(AssistQuery query, IReadOnlyList<AssistItem> pool) => query.Kind switch
     {
         // In Markdown, block starters wait for Tab or Ctrl+Space: prose lines
         // start with words too. A table cell holds no blocks, and Tab goes to the next cell.
@@ -451,8 +451,7 @@ internal sealed class CompletionController
         // Inline prose is noisy — only fire when the typed token actually
         // prefixes a known inline macro/markup (e.g. "xr" → xref).
         AssistContextKind.Inline => query.Word.Length >= 2
-            && PoolFor(query)
-                .Any(i => i.Trigger.StartsWith(query.Word, StringComparison.OrdinalIgnoreCase)),
+            && pool.Any(i => i.Trigger.StartsWith(query.Word, StringComparison.OrdinalIgnoreCase)),
         _ => false,
     };
 
@@ -468,11 +467,11 @@ internal sealed class CompletionController
         switch (query.Kind)
         {
             case AssistContextKind.CrossReference:
-                return AsciiDocDocScanner.Scan(DocumentSource()).Anchors;
+                return AsciiDocDocScanner.ScanCached(DocumentSource()).Anchors;
 
             case AssistContextKind.AttributeReference:
             {
-                var defined = AsciiDocDocScanner.Scan(DocumentSource()).Attributes;
+                var defined = AsciiDocDocScanner.ScanCached(DocumentSource()).Attributes;
                 var builtins = AsciiDocAssistCatalog.PoolFor(query);
                 if (defined.Count == 0) return builtins;
                 // Document-defined attributes first, then built-ins not already

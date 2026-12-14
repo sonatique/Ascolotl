@@ -33,6 +33,7 @@ public partial class MainWindow : Window
     private bool _pendingNewDocFocus;
     private int _pendingNewDocCaret;
     private string? _typedSeed;
+    private List<(KeyGesture Gesture, MenuItem Item)>? _menuGestures;
 
     static MainWindow()
     {
@@ -1074,7 +1075,7 @@ public partial class MainWindow : Window
     /// <summary>Bold, italic, inline code and link, as the toolbar's tooltips say, in the source or an open block.</summary>
     private void OnFormatKey(object? sender, KeyEventArgs e)
     {
-        if (Enum.GetValues<FormatCommand>().Where(c => Toolbar.KeyFor(c)?.Matches(e) == true).Cast<FormatCommand?>().FirstOrDefault() is { } format
+        if (Toolbar.FormatFor(e) is { } format
             && format is not (FormatCommand.Heading1 or FormatCommand.Heading2 or FormatCommand.Heading3) // the headings' own handling
             && (e.Source as Visual)?.FindAncestorOfType<TextEditor>(includeSelf: true) is { } editor
             && CompletionController.For(editor) is { } assist)
@@ -1147,12 +1148,22 @@ public partial class MainWindow : Window
         // The rest of the menus' keys. A menu item's InputGesture only shows its key; both
         // menu sets show the same ones, so the hamburger's set is the one looked up.
         else if ((e.KeyModifiers != KeyModifiers.None || e.Key is >= Key.F1 and <= Key.F24) && !CommandKey.TypesWithAltGr(e)
-                 && HamburgerMenuItem.GetLogicalDescendants().OfType<MenuItem>().FirstOrDefault(i => i.InputGesture?.Matches(e) == true)
-                     is { Command: { } command } item)
+                 && MenuCommandFor(e) is { } item)
         {
-            if (command.CanExecute(item.CommandParameter)) command.Execute(item.CommandParameter);
+            if (item.Command is { } command && command.CanExecute(item.CommandParameter)) command.Execute(item.CommandParameter);
             e.Handled = true;
         }
+    }
+
+    private MenuItem? MenuCommandFor(KeyEventArgs e)
+    {
+        _menuGestures ??= [.. HamburgerMenuItem.GetLogicalDescendants().OfType<MenuItem>()
+            .Where(i => i.InputGesture is not null)
+            .Select(i => (i.InputGesture!, i))];
+        foreach (var (gesture, item) in _menuGestures)
+            if (gesture.Matches(e))
+                return item;
+        return null;
     }
 
     /// <summary>A document on the page takes the keyboard when nothing that reads keys has it
@@ -1643,21 +1654,31 @@ public partial class MainWindow : Window
         var lineHeight = textView.DefaultLineHeight;
         var totalLines = doc.LineCount;
 
-        // Build visual line starts array when word wrap is active
-        double[]? visualLineStarts = null;
-        if (wordWrap && totalLines > 0)
+        (int Line, double Fraction) first;
+        if (wordWrap && textView.VisualLinesValid && textView.VisualLines.Count > 0)
         {
-            visualLineStarts = new double[totalLines];
-            for (var i = 0; i < totalLines; i++)
+            var docLine = textView.GetDocumentLineByVisualTop(sv.Offset.Y);
+            if (docLine is null)
             {
-                var docLine = doc.GetLineByNumber(i + 1); // 1-based
-                var visualTop = textView.GetVisualTopByDocumentLine(docLine.LineNumber);
-                visualLineStarts[i] = visualTop;
+                first = (0, 0);
+            }
+            else
+            {
+                var lineNumber = docLine.LineNumber;
+                var top = textView.GetVisualTopByDocumentLine(lineNumber);
+                var next = lineNumber < totalLines ? textView.GetVisualTopByDocumentLine(lineNumber + 1) : top + lineHeight;
+                var extent = Math.Max(0, next - top);
+                var fraction = extent > 0 ? Math.Clamp((sv.Offset.Y - top) / extent, 0, 1) : 0;
+                first = (Math.Clamp(lineNumber - 1, 0, totalLines - 1), fraction);
             }
         }
+        else
+        {
+            first = ScrollSyncCalculator.GetFirstVisibleLine(
+                sv.Offset.Y, lineHeight, totalLines, wordWrapEnabled: false, visualLineStarts: null);
+        }
 
-        var (line, frac) = ScrollSyncCalculator.GetFirstVisibleLine(
-            sv.Offset.Y, lineHeight, totalLines, wordWrap, visualLineStarts);
+        var (line, frac) = first;
 
         _syncingScroll = true;
         // Also suppress reverse sync while we drive the preview — the

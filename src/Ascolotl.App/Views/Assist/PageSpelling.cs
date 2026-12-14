@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
@@ -21,6 +22,9 @@ internal sealed class PageSpelling : Control
     private List<Rect> _rects = [];
     private object? _placed;
     private int _check; // the latest check: an older one's result comes too late
+    private Control? _textsRoot;
+    private FontFamily? _textsCode;
+    private List<(TextBlock Text, string Shown)> _texts = [];
 
     public PageSpelling()
     {
@@ -35,12 +39,21 @@ internal sealed class PageSpelling : Control
         _page = (root, code, language);
         if (!SpellCheck.Enabled || root is null)
         {
+            if (root is null) InvalidateTextCache();
             Show([]);
             return;
         }
-        var texts = root.GetVisualDescendants().OfType<TextBlock>()
-            .Where(t => !Equals(t.FontFamily, code) && !IsCodeLabel(t, code))
-            .Select(t => (Text: t, Shown: ShownText(t, code))).ToList();
+
+        // Cached while the page's controls are unchanged; PreviewView invalidates it when it inserts changed blocks.
+        if (!ReferenceEquals(_textsRoot, root) || !Equals(_textsCode, code))
+        {
+            _textsRoot = root;
+            _textsCode = code;
+            _texts = root.GetVisualDescendants().OfType<TextBlock>()
+                .Where(t => !Equals(t.FontFamily, code) && !IsCodeLabel(t, code))
+                .Select(t => (t, ShownText(t, code))).ToList();
+        }
+        var texts = _texts;
         List<(TextBlock, int, int)>? found;
         try
         {
@@ -48,12 +61,21 @@ internal sealed class PageSpelling : Control
             {
                 if (Speller.For(language) is not { } speller) return null;
                 var known = new Dictionary<string, bool>(); // a word comes back many times
-                return texts.SelectMany(t => SpellingWords.InShownText(t.Shown)
-                        .Where(w => check == _check && !Known(t.Shown.Substring(w.Start, w.Length)))
+                var knownLookup = known.GetAlternateLookup<ReadOnlySpan<char>>();
+                return texts.SelectMany(t => SpellingWords.InShownTextCached(t.Shown)
+                        .Where(w =>
+                        {
+                            if (check != _check) return false;
+                            var span = t.Shown.AsSpan(w.Start, w.Length);
+                            if (!knownLookup.TryGetValue(span, out var isKnown))
+                            {
+                                isKnown = speller.IsKnown(span.ToString());
+                                knownLookup[span] = isKnown;
+                            }
+                            return !isKnown;
+                        })
                         .Select(w => (t.Text, w.Start, w.Length)))
                     .ToList();
-
-                bool Known(string word) => known.TryGetValue(word, out var k) ? k : known[word] = speller.IsKnown(word);
             });
         }
         catch (Exception)
@@ -63,9 +85,36 @@ internal sealed class PageSpelling : Control
         if (check == _check) Show(found ?? []);
     }
 
+    public void InvalidateTextCache()
+    {
+        _check++; // drop a background check still reading the old block list
+        _textsRoot = null;
+        _texts = []; // a new list: a background check may still be reading the old one
+    }
+
     /// <summary>The text as the text block lays it out (an embedded control is one character), with
     /// the runs in <paramref name="blank"/>'s font, if given, blanked.</summary>
     internal static string ShownText(TextBlock text, FontFamily? blank = null)
+    {
+        var cache = ShownTextCache.GetValue(text, _ => new ShownTextEntry());
+        if (cache.Shown is { } cached && Equals(cache.Blank, blank))
+            return cached;
+
+        var shown = BuildShownText(text, blank);
+        cache.Blank = blank;
+        cache.Shown = shown;
+        return shown;
+    }
+
+    private sealed class ShownTextEntry
+    {
+        public FontFamily? Blank;
+        public string? Shown;
+    }
+
+    private static readonly ConditionalWeakTable<TextBlock, ShownTextEntry> ShownTextCache = new();
+
+    private static string BuildShownText(TextBlock text, FontFamily? blank)
     {
         if (text.Inlines is not { Count: > 0 } inlines) return text.Text ?? "";
         var shown = new StringBuilder();
@@ -77,6 +126,8 @@ internal sealed class PageSpelling : Control
                     case Run run when blank is not null && Equals(run.FontFamily, blank): shown.Append(' ', run.Text?.Length ?? 0); break;
                     case Run run: shown.Append(run.Text); break;
                     case Span span: Add(span.Inlines); break;
+                    // Avalonia's TextLayout counts a LineBreak as the platform
+                    // newline on Windows; matching it keeps word offsets aligned.
                     case LineBreak: shown.Append(Environment.NewLine); break;
                     default: shown.Append(' '); break;
                 }

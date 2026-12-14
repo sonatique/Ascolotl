@@ -267,6 +267,10 @@ public partial class DocumentViewModel : ObservableObject
             IsDirty = value != _savedText;
 
         _stats = null;
+    }
+
+    public void NotifyStatsChanged()
+    {
         OnPropertyChanged(nameof(WordCountText));
         OnPropertyChanged(nameof(StatsTooltip));
     }
