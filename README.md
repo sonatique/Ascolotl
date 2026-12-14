@@ -11,7 +11,7 @@ Windows · macOS · Linux</p>
 
 Ascolotl keeps the screen for your document. Write AsciiDoc or Markdown on the
 left and see it rendered on the right, or edit the rendered page directly. Then
-export to PDF, HTML, EPUB or DocBook. Everything runs locally: no browser engine,
+export to PDF, HTML, EPUB, DocBook or Word. Everything runs locally: no browser engine,
 no Ruby and no Java.
 
 ![Split view: AsciiDoc source, live preview and the outline](docs/screenshots/split.png)
@@ -69,8 +69,11 @@ its source beside the page.
   (or `lang:` in Markdown front matter), else the interface's. English (US and
   UK), French, German, Italian and Spanish dictionaries come with the app; for
   another language, put its Hunspell `.aff` and `.dic` in the `dictionaries`
-  folder beside the settings (one there is used before the app's own). Added
-  words go to `words.txt` there.
+  folder beside the settings (one there is used before the app's own).
+  *Add to dictionary* and *Ignore* keep a word for that language only, in
+  `words.<lang>.txt` or `ignored.<lang>.txt` beside the settings, where `<lang>`
+  leaves out the region (`fr` for `fr-CH`); a `words.txt` or `ignored.txt` there
+  counts for every language.
 - **Pasting an image** (a screenshot, an image copied from another app) saves it
   as a PNG beside the saved document, in its `:imagesdir:` or `images/`, and
   inserts the image there.
@@ -82,14 +85,16 @@ its source beside the page.
   the preview to jump to the source, and scrolling stays in sync.
 - **Math and diagrams:** formulas (`stem:[]`, `latexmath:[]`, `asciimath:[]`,
   `[stem]` blocks; `$…$` and `$$` blocks in Markdown) are typeset offline, in
-  the preview and every export. Diagram blocks (`[mermaid]`, `[plantuml]`,
+  the preview and the PDF, HTML and EPUB exports; DocBook and Word files carry
+  the formula's source text. Diagram blocks (`[mermaid]`, `[plantuml]`,
   `[graphviz]`…) stay as code until you choose, under View → Diagrams, to draw
   them with the programs installed on your computer or with a Kroki web
   service, which then receives their source.
 - **Outline panel** on the right, as wide as you drag it, to jump between
   sections; it highlights the section the caret is in as you write. **Project
-  folders** show a file tree that selects the open document, with a refresh
-  button when files change on disk and a box that narrows it by name; the
+  folders** show a file tree that selects the open document, which refreshes
+  itself when files change on disk, with a refresh button too, and a box that
+  narrows it by name; the
   folders you expand are kept for the next start.
 - **Problems panel:** under the outline, the document's syntax errors and
   warnings with their lines; click one to go there, or step through them with
@@ -99,7 +104,9 @@ its source beside the page.
   it, and its height is kept for the next start; right-click a row to copy its
   message or its location. View → Toggle Problems shows or hides it, and the
   palette's Show All Problems, Show Errors Only and Show Warnings Only set the
-  filter.
+  filter. It also checks an AsciiDoc document itself: an anchor defined twice, a
+  cross-reference to an anchor or a file that is not there, and an image that
+  cannot be found.
 - **Spelling pane:** under the problems panel, the document's misspelled words
   with their lines, shown by default. View → Spelling Pane shows or hides it,
   its ✕ closes only it, its top edge drags to resize, and its height is kept for the
@@ -111,7 +118,7 @@ its source beside the page.
   click in one, or move into it with the keyboard — and the status bar shows the
   message or the word they land on.
 - **Export** to PDF (portrait or landscape for wide tables), HTML, EPUB,
-  DocBook XML and a linked static website of a whole folder. **Export
+  DocBook XML, Word (`.docx`) and a linked static website of a whole folder. **Export
   profiles** save one-click export settings. PDFs can be made **accessible**
   (tagged PDF/UA-1, for screen readers) with Export → Accessible PDF.
 - **Styles:** load an asciidoctor-pdf theme (`.yml`) once and it styles every
@@ -129,10 +136,22 @@ its source beside the page.
 - **Command palette** (`Ctrl+Shift+P`) to reach every command by name,
   including the problems filters, the spelling pane and switching the sidebar
   between the Files and Outline sections.
+- **Find in Files, Quick Open and Go to Line:** `Ctrl+Shift+F` searches every
+  `.adoc`, `.asciidoc`, `.md` and `.markdown` file in the open folder, with match case, whole word and
+  regular expression options; `Ctrl+P` opens a file by typing part of its path;
+  `Ctrl+G` goes to a line (`12:5` also to its fifth column, `+10` or `-5` from
+  the caret's line). Each opens a dialog, and a hit opens the file at its
+  line and column. The file tree, Find in Files, Quick Open, the website export
+  and `check` skip documents whose names start with a dot, and those in
+  dot-folders and in `bin`, `obj`, `node_modules`, `target`, `build`, `dist`,
+  `out` and `vendor` folders.
+- **Print:** `Ctrl+Alt+P` lays the document out as a PDF and opens it in your
+  PDF viewer, ready to print.
 - **Tabs and session restore:** reopen a closed tab, and come back to the tab
   you were on, each tab in its view and where it was scrolled. A tab with errors
   or warnings carries a red or amber dot, so a broken document in the background
-  shows. Unsaved work is recovered after a crash.
+  shows. Unsaved work is recovered after a crash. Preferences (`Ctrl+,`) can
+  also save changed files to disk automatically, every 30 seconds or the interval you choose.
 - **Light, dark or system theme**, with zoom for each tab and word wrap for the source.
 - **English, French, German, Italian or Spanish** interface, following the system language by
   default (View → Language).
@@ -215,6 +234,8 @@ On a Mac, `Cmd` stands for `Ctrl` in these keys, except in `Ctrl+Tab` and `Ctrl+
 | Next / previous tab | `Ctrl+Tab` / `Ctrl+Shift+Tab` |
 | Export to PDF | `Ctrl+E` |
 | Command palette | `Ctrl+Shift+P` |
+| Find in Files / Quick Open / Go to Line | `Ctrl+Shift+F` / `Ctrl+P` / `Ctrl+G` |
+| Print / Preferences | `Ctrl+Alt+P` / `Ctrl+,` |
 | Apply / cancel an in-place edit (a table cell: add a row) | `Ctrl+Enter` / `Esc` |
 | Completion | `Ctrl+Space` or `Tab` |
 | Read / WYSIWYG / Split / Source | `Ctrl+1` / `Ctrl+2` / `Ctrl+3` / `Ctrl+4` |
@@ -282,6 +303,39 @@ dotnet test Ascolotl.slnx
 dotnet run --project src/Ascolotl.App
 ```
 
+The command-line tool exports, checks, watches and serves a document or a
+folder without a window:
+
+```bash
+dotnet run --project src/Ascolotl.Cli -- export guide.adoc --format pdf
+dotnet run --project src/Ascolotl.Cli -- check docs --strict
+dotnet run --project src/Ascolotl.Cli -- watch guide.adoc --format html
+dotnet run --project src/Ascolotl.Cli -- serve guide.adoc --port 8080
+```
+
+`export` and `watch` take `--format` (`pdf`, `pdf-landscape`, `html`, `epub`,
+`docbook` or `docx`; PDF when left out), `--out` or `-o` (by default beside the
+document, with the format's extension) and `--theme <theme.yml>`. `serve`
+listens on 127.0.0.1 only, on port 8080 unless `--port` says otherwise, and
+renders the document again on each request. It gives the page the images and
+style sheets of the document's folder, never a hidden one, one outside the
+folder or one reached through a link, and answers 403 to a request that names a host other than 127.0.0.1 or localhost.
+
+`check` exits 1 on an error, and on a warning too with `--strict`; the document
+checks (a broken cross-reference, a missing image) report warnings, so they
+fail it only with `--strict`. A failed export exits 1; a missing file or a
+wrong argument, such as a port that is not a number, exits 2. Every command
+takes `--quiet`, `--project <folder>` (the folder includes may reach across)
+and `--help`; `export` and `check` take `--json`, and `--version` prints the
+version.
+Until the tool is on NuGet, build it from source, or install the package that
+`publish.ps1` packs:
+
+```bash
+dotnet tool install --global Ascolotl.Cli --add-source ./publish/tool
+ascolotl --version
+```
+
 To make release builds, run `publish.ps1` in PowerShell. It runs the tests first,
 then publishes one self-contained, trimmed executable per runtime to
 `publish/<runtime>/` and the release archives to `publish/dist/`:
@@ -298,7 +352,8 @@ then publishes one self-contained, trimmed executable per runtime to
 | `src/Ascolotl.App` | Avalonia desktop app: windows, views, dialogs and file pickers |
 | `src/Ascolotl.Core` | View models, editing logic (formatting, tables, completion), document model and the AsciiDoc and Markdown parsing |
 | `src/Ascolotl.Infrastructure` | Settings, session, crash-recovery storage and the log |
-| `src/Ascolotl.Export` | PDF, HTML, EPUB, DocBook and website export; Word, Markdown, HTML and PDF import |
+| `src/Ascolotl.Cli` | Command-line export, check, watch and preview server |
+| `src/Ascolotl.Export` | PDF, HTML, EPUB, DocBook, Word and website export; Word, Markdown, HTML and PDF import |
 | `tests/Ascolotl.Tests.Unit` | Unit tests |
 | `docs/manual` | The user manual, one file per interface language; the app carries it |
 | `example-documents/` | Sample AsciiDoc files for manual testing |

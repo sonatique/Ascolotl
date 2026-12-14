@@ -4,7 +4,7 @@
 :lang: en
 :pdf-theme: default
 
-Ascolotl is an editor for AsciiDoc and Markdown documents. You write on one side and see the page on the other, or you work on the page itself. When the document is ready, you export it to PDF, HTML, EPUB or DocBook. Everything happens on your computer.
+Ascolotl is an editor for AsciiDoc and Markdown documents. You write on one side and see the page on the other, or you work on the page itself. When the document is ready, you export it to PDF, HTML, EPUB, Word or DocBook. Everything happens on your computer.
 
 This manual shows how to work with it, from your first document to your own PDF style.
 
@@ -37,7 +37,7 @@ Under the outline, the problems panel lists the document's syntax errors and war
 
 Under the problems, the spelling pane lists the document's misspelled words with their lines, and is shown by default; *View → Spelling Pane* shows or hides it, its ✕ closes only it, and its top edge drags like the problems panel's. Click a row, or press `Enter` on it, to go to the word; right-click one for suggestions, *Add to dictionary* or *Ignore*, or to copy it or its file and line. When there are none, it says No spelling errors, or Spelling is off while *View → Check spelling* is off.
 
-*File → Open Folder* (`Ctrl+Shift+O`) shows a folder as a file tree in the same sidebar, so a book or a documentation set split over many files is one click away. The tree shows the documents (`.adoc`, `.asciidoc`, `.md`, `.markdown`) and the folders that hold them. Double-click a file, or press `Enter`, to open it. The tree doesn't watch the disk: after adding files, run Refresh Folder from the command palette. *File → Close Folder* puts the folder away; your tabs stay open. The folder opens again at the next start. In the Files section, the refresh button beside the ✕ reads the folder again. A box at the top of the Files section narrows the tree to the names you type; folders that hold a match stay visible and open to show it. The folders you expand are remembered for the next start.
+*File → Open Folder* (`Ctrl+Shift+O`) shows a folder as a file tree in the same sidebar, so a book or a documentation set split over many files is one click away. The tree shows the documents (`.adoc`, `.asciidoc`, `.md`, `.markdown`) and the folders that hold them. It leaves out files and folders whose names start with a dot, and the `bin`, `obj`, `node_modules`, `target`, `build`, `dist`, `out` and `vendor` folders, where builds and packages go. Double-click a file, or press `Enter`, to open it. The tree follows the disk: a file or folder added, renamed or removed shows up on its own, a moment later. *File → Close Folder* puts the folder away; your tabs stay open. The folder opens again at the next start. In the Files section, the refresh button beside the ✕ reads the folder again. A box at the top of the Files section narrows the tree to the names you type; folders that hold a match stay visible and open to show it. The folders you expand are remembered for the next start.
 
 `F6` moves the keyboard between the source, the page and the sidebar (`Shift+F6` goes backwards).
 
@@ -92,7 +92,7 @@ Ascolotl reads included files only from the folder open in the sidebar, or else 
 
 === Math
 
-Formulas are drawn on your computer, on the page and in every export: `+stem:[…]+`, `+latexmath:[…]+` and `+asciimath:[…]+` inline and `[stem]` blocks in AsciiDoc; `$…$` inline and `$$` blocks in Markdown.
+Formulas are drawn on your computer, on the page and in PDF, HTML and EPUB exports: `+stem:[…]+`, `+latexmath:[…]+` and `+asciimath:[…]+` inline and `[stem]` blocks in AsciiDoc; `$…$` inline and `$$` blocks in Markdown. A DocBook or Word file gets the formula's source text instead.
 
 === Diagrams
 
@@ -110,9 +110,15 @@ The page shows the code first and the drawing a moment later. Drawings are kept 
 
 The language is the document's `:lang:` attribute (in Markdown, `lang:` in the front matter), otherwise the interface's. Dictionaries for English (US and UK), French, German, Italian and Spanish come with the app. For another language, see <<dictionaries,Dictionaries>>.
 
+Added and ignored words are kept for that language beside the settings, in `words.<lang>.txt` and `ignored.<lang>.txt`; `<lang>` leaves out the region, so `fr-CH` and `fr` share them.
+
 === Finding your way
 
 The command palette (`Ctrl+Shift+P`) reaches every command by name: type a few letters, then `Enter`. `F1` opens the syntax reference for the file's format, every construct with an example; in Source and Split, `Enter` or a double-click inserts the chosen one at the caret. `Ctrl+F` finds text on the page. The palette also switches the sidebar between Show Files and Show Outline.
+
+*File → Find in Files* (`Ctrl+Shift+F`) searches every `.adoc`, `.asciidoc`, `.md` and `.markdown` file in the open folder, leaving out the same files and folders as the tree, with match case, whole word and regular expression options; *File → Quick Open* (`Ctrl+P`) opens one of those files by typing part of its path; *Edit → Go to Line* (`Ctrl+G`) goes to a line, `12:5` to its fifth column, and `{plus}10` or `-5` counts from the caret's line. A hit opens the file at its line and column. *File → Print* (`Ctrl+Alt+P`) lays the document out as a PDF and opens it in your PDF viewer. In *Edit → Preferences* (`Ctrl+,`), *Save changes automatically* saves changed files to disk every 30 seconds, or every 10, 60, 120 or 300 seconds as *Autosave interval (seconds)* says; a new document, and a file another program changed in the meantime, wait for you to save them. *Reset to defaults* only sets the boxes: *OK* applies them, *Cancel* keeps your settings.
+
+The problems list also checks AsciiDoc documents: an anchor defined twice, a cross-reference to an anchor or a file that is not there, and an image that cannot be found. Markdown files get the parser's errors only.
 
 The status bar counts the document's errors and warnings, and the panels under the outline list them. `F8` and `Shift+F8` go to the next or previous row of whichever list you last used — clicked in it, or moved into it with the keyboard — and show its message in the status bar.
 
@@ -206,11 +212,11 @@ A document can name its own style in its header:
 
 `report` means the file `report-theme.yml`; a value ending in `.yml` is the file name itself. Ascolotl looks for it in `:pdf-themesdir:` (relative to the document), or else in the document's folder. `default` or `base` asks for the built-in look.
 
-The document's own style wins over the one you loaded, even for an export with another style. If its file can't be found, the export stops with a message, and the page falls back to the built-in look. A theme on a network or device path is not used.
+The document's own style wins over the one you loaded, even for an export with another style. If its file can't be found, a PDF, HTML or EPUB export stops with a message, and the page falls back to the built-in look. A theme on a network or device path is not used.
 
-=== HTML, EPUB and DocBook
+=== Styles in HTML and EPUB
 
-HTML and EPUB take the style's fonts, colours and sizes. The page size, margins, title page, headers and footers are for PDF only. DocBook is never styled: it is meant for other tools.
+HTML and EPUB take the style's fonts, colours and sizes. The page size, margins, title page, headers and footers are for PDF only. DocBook and Word files are never styled; DocBook is meant for other tools.
 
 == Exporting
 
@@ -234,9 +240,11 @@ The title page and the headers keep the full title.
 
 With *Export → Accessible PDF (PDF/UA)* on, every PDF is a tagged PDF/UA-1 file that screen readers can follow. All its fonts are embedded, so the file is larger. Set the document's language with `:lang:` and give every image a description; after the export, the status bar counts the images that had none.
 
-=== HTML, EPUB and DocBook
+=== HTML, EPUB, Word and DocBook
 
 *Export → HTML* writes one web page. Its images stay separate files linked by their path, so keep them beside the page, or set `:data-uri:` in the document to put them inside it. *Export → EPUB* writes an e-book with its images inside. *Export → DocBook* writes DocBook XML for other publishing tools, with drawn diagrams in a folder beside it.
+
+*Export → Word Document* writes a `.docx` file for people who review in Word: one file, with its images inside.
 
 === Another style for one export
 
@@ -285,7 +293,7 @@ The toolbar, the menus and `F1` follow the format: in Markdown they write Markdo
 
 === Nothing gets lost
 
-Every 30 seconds, Ascolotl puts a copy of each tab with unsaved changes aside, new documents included. After a crash or a power cut, the next start offers to recover them. Recovered tabs are titled `[Recovered]` and still unsaved; if the file changed on disk in the meantime, Ascolotl warns you before saving over it.
+Every 30 seconds, or the interval you set in Preferences, Ascolotl puts a copy of each tab with unsaved changes aside, new documents included. After a crash or a power cut, the next start offers to recover them. Recovered tabs are titled `[Recovered]` and still unsaved; if the file changed on disk in the meantime, Ascolotl warns you before saving over it.
 
 === Interface language
 
@@ -294,19 +302,21 @@ Every 30 seconds, Ascolotl puts a copy of each tab with unsaved changes aside, n
 [[where-ascolotl-keeps-things]]
 === Where Ascolotl keeps things
 
-Settings and working files live in one folder:
+Settings live in one folder:
 
 * Windows: `%APPDATA%\Ascolotl`
 * macOS and Linux: `~/.config/Ascolotl`
 
-It holds `settings.json` (your settings, saved on every change), `session.json` (the open tabs), `recovery` (copies of unsaved work), `logs` (kept seven days), `dictionaries` and `words.txt`. To edit `settings.json` by hand, close Ascolotl first: it rewrites the file whenever a setting changes.
+It holds `settings.json` (your settings, saved on every change), `session.json` (the open tabs), `recovery` (copies of unsaved work), `logs` (kept seven days), `dictionaries` (the Hunspell dictionaries) and the word lists `words.<lang>.txt` and `ignored.<lang>.txt`. To edit `settings.json` by hand, close Ascolotl first: it rewrites the file whenever a setting changes.
+
+Print PDFs, and the images of an import until you save, go to a folder of their own: `Ascolotl` in the temporary folder on Windows and macOS, `~/.local/share/Ascolotl` on Linux. A print PDF is deleted by the first print made a day or more after it.
 
 [[dictionaries]]
 === Dictionaries
 
 To check another language, put its Hunspell dictionary, an `.aff` and a `.dic` file with the same name (for example `pt_BR.aff` and `pt_BR.dic`), in the `dictionaries` folder, then restart Ascolotl. A dictionary there is used before the one that comes with the app.
 
-Words you add go to `words.txt`, one per line, for every language. *Ignore* lasts until you close Ascolotl.
+Words you add go to `words.<lang>.txt`, one per line, and ignored words to `ignored.<lang>.txt`, for the language they were checked in; both are kept for the next start. A `words.txt` or `ignored.txt` you put there counts for every language. The Preferences window lists the ignored words of every language, where *Remove* takes one back out.
 
 === Privacy
 

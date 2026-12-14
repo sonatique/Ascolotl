@@ -5,7 +5,7 @@
 :pdf-theme: default
 :toc-title: Indice
 
-Ascolotl è un editor di documenti AsciiDoc e Markdown. Scrivi da una parte e vedi la pagina dall'altra, oppure lavori direttamente sulla pagina. Quando il documento è pronto, lo esporti in PDF, HTML, EPUB o DocBook. Tutto avviene sul tuo computer.
+Ascolotl è un editor di documenti AsciiDoc e Markdown. Scrivi da una parte e vedi la pagina dall'altra, oppure lavori direttamente sulla pagina. Quando il documento è pronto, lo esporti in PDF, HTML, EPUB, Word o DocBook. Tutto avviene sul tuo computer.
 
 Questo manuale mostra come lavorare con Ascolotl, dal primo documento fino al tuo stile PDF.
 
@@ -38,7 +38,7 @@ Sotto la struttura, il pannello dei problemi elenca gli errori e gli avvisi di s
 
 Sotto i problemi, il pannello ortografia elenca le parole scritte male del documento con le loro righe, ed è mostrato all'avvio; *Visualizza → Pannello ortografia* lo mostra o nasconde, la sua ✕ chiude solo lui, e il suo bordo superiore si trascina come quello del pannello dei problemi. Un clic su una riga, o `Enter` su di essa, porta alla parola; un clic destro su una riga offre suggerimenti, *Aggiungi al dizionario* o *Ignora*, o copia la parola o la sua posizione. Quando non ce ne sono dice Nessun errore di ortografia, oppure Il controllo ortografico è disattivato finché *Visualizza → Controlla l’ortografia* è spento.
 
-*File → Apri cartella* (`Ctrl+Shift+O`) mostra una cartella come albero di file nello stesso pannello laterale, così un libro o una documentazione divisa in molti file è a un clic di distanza. L'albero mostra i documenti (`.adoc`, `.asciidoc`, `.md`, `.markdown`) e le cartelle che li contengono. Fai doppio clic su un file, o premi `Enter`, per aprirlo. L'albero non sorveglia il disco: dopo aver aggiunto dei file, esegui Aggiorna cartella dalla tavolozza dei comandi. *File → Chiudi cartella* mette via la cartella; le schede restano aperte. La cartella si riapre al prossimo avvio. Nella sezione File, il pulsante di aggiornamento accanto alla ✕ rilegge la cartella. Un campo in cima alla sezione File filtra l'albero in base ai nomi digitati; le cartelle che contengono un risultato restano visibili e si aprono per mostrarlo. Le cartelle che espandi sono ricordate per il prossimo avvio.
+*File → Apri cartella* (`Ctrl+Shift+O`) mostra una cartella come albero di file nello stesso pannello laterale, così un libro o una documentazione divisa in molti file è a un clic di distanza. L'albero mostra i documenti (`.adoc`, `.asciidoc`, `.md`, `.markdown`) e le cartelle che li contengono. Lascia fuori i file e le cartelle il cui nome inizia con un punto, e le cartelle `bin`, `obj`, `node_modules`, `target`, `build`, `dist`, `out` e `vendor`, dove finiscono compilazioni e pacchetti. Fai doppio clic su un file, o premi `Enter`, per aprirlo. L'albero segue il disco: un file o una cartella aggiunti, rinominati o rimossi compaiono da soli, un istante dopo. *File → Chiudi cartella* mette via la cartella; le schede restano aperte. La cartella si riapre al prossimo avvio. Nella sezione File, il pulsante di aggiornamento accanto alla ✕ rilegge la cartella. Un campo in cima alla sezione File filtra l'albero in base ai nomi digitati; le cartelle che contengono un risultato restano visibili e si aprono per mostrarlo. Le cartelle che espandi sono ricordate per il prossimo avvio.
 
 `F6` sposta la tastiera tra sorgente, pagina e pannello laterale (`Shift+F6` all'indietro).
 
@@ -93,7 +93,7 @@ Ascolotl legge i file inclusi solo dalla cartella aperta nel pannello laterale, 
 
 === Formule
 
-Le formule vengono composte sul tuo computer, sulla pagina e in ogni esportazione: `+stem:[…]+`, `+latexmath:[…]+` e `+asciimath:[…]+` nel testo e i blocchi `[stem]` in AsciiDoc; `$…$` nel testo e i blocchi `$$` in Markdown.
+Le formule vengono composte sul tuo computer, sulla pagina e nelle esportazioni PDF, HTML ed EPUB: `+stem:[…]+`, `+latexmath:[…]+` e `+asciimath:[…]+` nel testo e i blocchi `[stem]` in AsciiDoc; `$…$` nel testo e i blocchi `$$` in Markdown. Un file DocBook o Word riceve invece il testo sorgente della formula.
 
 === Diagrammi
 
@@ -111,9 +111,15 @@ La pagina mostra prima il codice e, un attimo dopo, il disegno. I disegni restan
 
 La lingua è l'attributo `:lang:` del documento (in Markdown, `lang:` nel front matter), altrimenti quella dell'interfaccia. I dizionari per inglese (USA e Regno Unito), francese, tedesco, italiano e spagnolo sono inclusi nell'app. Per un'altra lingua, vedi <<dictionaries,Dizionari>>.
 
+Le parole aggiunte e ignorate sono conservate per quella lingua accanto alle impostazioni, in `words.<lang>.txt` e `ignored.<lang>.txt`; `<lang>` lascia fuori la regione, così `fr-CH` e `fr` li condividono.
+
 === Orientarsi
 
 La tavolozza dei comandi (`Ctrl+Shift+P`) raggiunge ogni comando per nome: digita qualche lettera, poi `Enter`. `F1` apre la guida alla sintassi del formato del file, ogni costrutto con un esempio; nelle viste Sorgente e Divisa, `Enter` o un doppio clic inserisce quello scelto al cursore. `Ctrl+F` cerca testo sulla pagina. La tavolozza porta anche il pannello laterale su Mostra file o Mostra struttura.
+
+*File → Cerca nei file* (`Ctrl+Shift+F`) cerca in ogni file `.adoc`, `.asciidoc`, `.md` e `.markdown` della cartella aperta, tranne quelli che l'albero lascia fuori, con le opzioni distingui maiuscole, parola intera ed espressione regolare; *File → Apertura rapida* (`Ctrl+P`) apre uno di questi file digitando parte del suo percorso; *Modifica → Vai alla riga* (`Ctrl+G`) va a una riga, `12:5` alla sua quinta colonna, e `{plus}10` o `-5` conta dalla riga del cursore. Un risultato apre il file alla sua riga e colonna. *File → Stampa* (`Ctrl+Alt+P`) impagina il documento in PDF e lo apre nel tuo lettore di PDF. In *Modifica → Preferenze* (`Ctrl+,`), *Salva le modifiche automaticamente* salva su disco i file modificati ogni 30 secondi, oppure ogni 10, 60, 120 o 300 secondi come indica *Intervallo di salvataggio automatico (secondi)*; un nuovo documento, e un file che un altro programma ha cambiato nel frattempo, aspettano che tu li salvi. *Ripristina i valori predefiniti* imposta solo le caselle: *OK* le applica, *Annulla* mantiene le tue impostazioni.
+
+La lista dei problemi controlla anche i documenti AsciiDoc: un'ancora definita due volte, un riferimento a un'ancora o a un file che non c'è, e un'immagine che non si trova. I file Markdown ricevono solo gli errori del parser.
 
 La barra di stato conta gli errori e gli avvisi del documento, e i pannelli sotto la struttura li elencano. `F8` e `Shift+F8` vanno alla riga successiva o precedente della lista in cui sei stato l'ultima volta — un clic dentro, o esserci arrivato con la tastiera —, e ne mostrano il messaggio nella barra di stato.
 
@@ -207,11 +213,11 @@ Un documento può indicare il proprio stile nella sua intestazione:
 
 `relazione` indica il file `relazione-theme.yml`; un valore che termina con `.yml` è il nome del file stesso. Ascolotl lo cerca in `:pdf-themesdir:` (relativo al documento), altrimenti nella cartella del documento. `default` o `base` chiede l'aspetto integrato.
 
-Lo stile proprio del documento prevale su quello che hai caricato, anche in un'esportazione con un altro stile. Se il suo file non si trova, l'esportazione si ferma con un messaggio, e la pagina torna all'aspetto integrato. Un tema su un percorso di rete o di dispositivo non viene usato.
+Lo stile proprio del documento prevale su quello che hai caricato, anche in un'esportazione con un altro stile. Se il suo file non si trova, un'esportazione PDF, HTML o EPUB si ferma con un messaggio, e la pagina torna all'aspetto integrato. Un tema su un percorso di rete o di dispositivo non viene usato.
 
-=== HTML, EPUB e DocBook
+=== Stili in HTML ed EPUB
 
-HTML ed EPUB prendono caratteri, colori e dimensioni dello stile. Formato della pagina, margini, pagina del titolo, intestazioni e piè di pagina valgono solo per il PDF. Il DocBook non viene mai formattato: è pensato per altri strumenti.
+HTML ed EPUB prendono caratteri, colori e dimensioni dello stile. Formato della pagina, margini, pagina del titolo, intestazioni e piè di pagina valgono solo per il PDF. I file DocBook e Word non vengono mai formattati; il DocBook è pensato per altri strumenti.
 
 == Esportare
 
@@ -235,9 +241,11 @@ La pagina del titolo e le intestazioni mantengono il titolo completo.
 
 Con *Esporta → PDF accessibile (PDF/UA)* attivo, ogni PDF è un file PDF/UA-1 con tag che gli screen reader possono seguire. Tutti i suoi caratteri sono incorporati, quindi il file è più grande. Imposta la lingua del documento con `:lang:` e dai una descrizione a ogni immagine; dopo l'esportazione, la barra di stato conta le immagini che ne erano prive.
 
-=== HTML, EPUB e DocBook
+=== HTML, EPUB, Word e DocBook
 
 *Esporta → HTML* scrive una pagina web. Le sue immagini restano file separati collegati tramite il loro percorso: tienile accanto alla pagina, oppure imposta `:data-uri:` nel documento per inserirle al suo interno. *Esporta → EPUB* scrive un e-book che contiene le sue immagini. *Esporta → DocBook* scrive XML DocBook per altri strumenti di pubblicazione, con i diagrammi disegnati in una cartella accanto.
+
+*Esporta → Documento Word* scrive un file `.docx` per chi rilegge in Word: un solo file, con le sue immagini dentro.
 
 === Un altro stile per un'esportazione
 
@@ -286,7 +294,7 @@ La barra degli strumenti, i menu e `F1` seguono il formato: in Markdown scrivono
 
 === Non si perde nulla
 
-Ogni 30 secondi Ascolotl mette da parte una copia di ogni scheda con modifiche non salvate, nuovi documenti compresi. Dopo un arresto anomalo o un'interruzione di corrente, l'avvio successivo propone di recuperarle. Le schede recuperate portano la dicitura `[Recuperato]` e restano non salvate; se nel frattempo il file è cambiato sul disco, Ascolotl ti avvisa prima di sovrascriverlo.
+Ogni 30 secondi, o all'intervallo impostato nelle preferenze, Ascolotl mette da parte una copia di ogni scheda con modifiche non salvate, nuovi documenti compresi. Dopo un arresto anomalo o un'interruzione di corrente, l'avvio successivo propone di recuperarle. Le schede recuperate portano la dicitura `[Recuperato]` e restano non salvate; se nel frattempo il file è cambiato sul disco, Ascolotl ti avvisa prima di sovrascriverlo.
 
 === Lingua dell'interfaccia
 
@@ -295,19 +303,21 @@ Ogni 30 secondi Ascolotl mette da parte una copia di ogni scheda con modifiche n
 [[where-ascolotl-keeps-things]]
 === Dove Ascolotl tiene i suoi file
 
-Impostazioni e file di lavoro stanno in un'unica cartella:
+Le impostazioni stanno in un'unica cartella:
 
 * Windows: `%APPDATA%\Ascolotl`
 * macOS e Linux: `~/.config/Ascolotl`
 
-Contiene `settings.json` (le tue impostazioni, salvate a ogni modifica), `session.json` (le schede aperte), `recovery` (le copie del lavoro non salvato), `logs` (conservati sette giorni), `dictionaries` e `words.txt`. Per modificare `settings.json` a mano, chiudi prima Ascolotl: riscrive il file a ogni modifica di un'impostazione.
+Contiene `settings.json` (le tue impostazioni, salvate a ogni modifica), `session.json` (le schede aperte), `recovery` (le copie del lavoro non salvato), `logs` (conservati sette giorni), `dictionaries` (i dizionari Hunspell) e gli elenchi di parole `words.<lang>.txt` e `ignored.<lang>.txt`. Per modificare `settings.json` a mano, chiudi prima Ascolotl: riscrive il file a ogni modifica di un'impostazione.
+
+I PDF di stampa, e le immagini di un'importazione finché non salvi, vanno in una cartella a parte: `Ascolotl` nella cartella temporanea su Windows e macOS, `~/.local/share/Ascolotl` su Linux. Un PDF di stampa viene eliminato alla prima stampa fatta almeno un giorno dopo.
 
 [[dictionaries]]
 === Dizionari
 
 Per controllare un'altra lingua, metti il suo dizionario Hunspell, un file `.aff` e un file `.dic` con lo stesso nome (per esempio `pt_BR.aff` e `pt_BR.dic`), nella cartella `dictionaries`, poi riavvia Ascolotl. Un dizionario messo lì ha la precedenza su quello incluso nell'app.
 
-Le parole che aggiungi vanno in `words.txt`, una per riga, per tutte le lingue. *Ignora* vale finché non chiudi Ascolotl.
+Le parole che aggiungi vanno in `words.<lang>.txt`, una per riga, e le parole ignorate in `ignored.<lang>.txt`, per la lingua in cui sono state controllate; restano entrambe per il prossimo avvio. Un `words.txt` o un `ignored.txt` che metti lì vale per tutte le lingue. La finestra Preferenze elenca le parole ignorate di tutte le lingue, dove *Rimuovi* ne toglie una.
 
 === Privacy
 

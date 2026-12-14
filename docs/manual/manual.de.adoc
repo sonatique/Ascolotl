@@ -5,7 +5,7 @@
 :pdf-theme: default
 :toc-title: Inhalt
 
-Ascolotl ist ein Editor für AsciiDoc- und Markdown-Dokumente. Sie schreiben auf der einen Seite und sehen die fertige Seite auf der anderen, oder Sie arbeiten direkt auf der Seite. Ist das Dokument fertig, exportieren Sie es als PDF, HTML, EPUB oder DocBook. Alles geschieht auf Ihrem Computer.
+Ascolotl ist ein Editor für AsciiDoc- und Markdown-Dokumente. Sie schreiben auf der einen Seite und sehen die fertige Seite auf der anderen, oder Sie arbeiten direkt auf der Seite. Ist das Dokument fertig, exportieren Sie es als PDF, HTML, EPUB, Word oder DocBook. Alles geschieht auf Ihrem Computer.
 
 Dieses Handbuch zeigt, wie Sie mit Ascolotl arbeiten, vom ersten Dokument bis zu Ihrem eigenen PDF-Stil.
 
@@ -38,7 +38,7 @@ Unter der Gliederung listet der Bereich Probleme die Syntaxfehler und Warnungen 
 
 Unter den Problemen listet der Bereich Rechtschreibung die falsch geschriebenen Wörter des Dokuments mit ihren Zeilen und ist von Anfang an eingeblendet; *Ansicht → Rechtschreibbereich* blendet ihn ein oder aus, sein ✕ schließt nur ihn, und seine Oberkante lässt sich wie die des Problembereichs ziehen. Ein Klick auf eine Zeile oder `Enter` führt zum Wort; ein Rechtsklick bietet Vorschläge, *Zum Wörterbuch hinzufügen* oder *Ignorieren*, oder kopiert es oder seine Fundstelle. Ist nichts zu zeigen, steht dort Keine Rechtschreibfehler, und Rechtschreibprüfung ist aus, solange *Ansicht → Rechtschreibung prüfen* aus ist.
 
-*Datei → Ordner öffnen* (`Ctrl+Shift+O`) zeigt einen Ordner als Dateibaum in derselben Seitenleiste, sodass ein Buch oder eine Dokumentation aus vielen Dateien nur einen Klick entfernt ist. Der Baum zeigt die Dokumente (`.adoc`, `.asciidoc`, `.md`, `.markdown`) und die Ordner, die sie enthalten. Doppelklicken Sie auf eine Datei oder drücken Sie `Enter`, um sie zu öffnen. Der Baum beobachtet die Festplatte nicht: Nachdem Sie Dateien hinzugefügt haben, führen Sie Ordner aktualisieren aus der Befehlspalette aus. *Datei → Ordner schließen* legt den Ordner weg; Ihre Tabs bleiben offen. Beim nächsten Start öffnet sich der Ordner wieder. Im Bereich Dateien liest die Schaltfläche zum Aktualisieren neben dem ✕ den Ordner erneut ein. Ein Feld oben im Bereich Dateien filtert den Baum nach den eingegebenen Namen; Ordner mit einem Treffer bleiben sichtbar und öffnen sich dafür. Aufgeklappte Ordner bleiben bis zum nächsten Start erhalten.
+*Datei → Ordner öffnen* (`Ctrl+Shift+O`) zeigt einen Ordner als Dateibaum in derselben Seitenleiste, sodass ein Buch oder eine Dokumentation aus vielen Dateien nur einen Klick entfernt ist. Der Baum zeigt die Dokumente (`.adoc`, `.asciidoc`, `.md`, `.markdown`) und die Ordner, die sie enthalten. Dateien und Ordner, deren Name mit einem Punkt beginnt, lässt er weg, ebenso die Ordner `bin`, `obj`, `node_modules`, `target`, `build`, `dist`, `out` und `vendor`, in denen Builds und Pakete landen. Doppelklicken Sie auf eine Datei oder drücken Sie `Enter`, um sie zu öffnen. Der Baum folgt der Festplatte: eine hinzugefügte, umbenannte oder entfernte Datei oder ein solcher Ordner erscheint einen Augenblick später von selbst. *Datei → Ordner schließen* legt den Ordner weg; Ihre Tabs bleiben offen. Beim nächsten Start öffnet sich der Ordner wieder. Im Bereich Dateien liest die Schaltfläche zum Aktualisieren neben dem ✕ den Ordner erneut ein. Ein Feld oben im Bereich Dateien filtert den Baum nach den eingegebenen Namen; Ordner mit einem Treffer bleiben sichtbar und öffnen sich dafür. Aufgeklappte Ordner bleiben bis zum nächsten Start erhalten.
 
 `F6` bewegt die Tastatur zwischen Quelltext, Seite und Seitenleiste (`Shift+F6` rückwärts).
 
@@ -93,7 +93,7 @@ Ascolotl liest eingebundene Dateien nur aus dem Ordner, der in der Seitenleiste 
 
 === Formeln
 
-Formeln werden auf Ihrem Computer gesetzt, auf der Seite und in jedem Export: `+stem:[…]+`, `+latexmath:[…]+` und `+asciimath:[…]+` im Text und `[stem]`-Blöcke in AsciiDoc; `$…$` im Text und `$$`-Blöcke in Markdown.
+Formeln werden auf Ihrem Computer gesetzt, auf der Seite und beim Export nach PDF, HTML und EPUB: `+stem:[…]+`, `+latexmath:[…]+` und `+asciimath:[…]+` im Text und `[stem]`-Blöcke in AsciiDoc; `$…$` im Text und `$$`-Blöcke in Markdown. Eine DocBook- oder Word-Datei enthält stattdessen den Quelltext der Formel.
 
 === Diagramme
 
@@ -111,9 +111,15 @@ Die Seite zeigt zuerst den Code und einen Moment später die Zeichnung. Zeichnun
 
 Die Sprache ist das Attribut `:lang:` des Dokuments (in Markdown `lang:` im Front Matter), sonst die der Oberfläche. Wörterbücher für Englisch (USA und Großbritannien), Französisch, Deutsch, Italienisch und Spanisch sind dabei. Für eine andere Sprache siehe <<dictionaries,Wörterbücher>>.
 
+Hinzugefügte und ignorierte Wörter werden für diese Sprache neben den Einstellungen gespeichert, in `words.<lang>.txt` und `ignored.<lang>.txt`; `<lang>` lässt die Region weg, sodass `fr-CH` und `fr` sie teilen.
+
 === Sich zurechtfinden
 
 Die Befehlspalette (`Ctrl+Shift+P`) erreicht jeden Befehl über seinen Namen: Tippen Sie ein paar Buchstaben, dann `Enter`. `F1` öffnet die Syntaxreferenz für das Format der Datei, jedes Element mit einem Beispiel; in den Ansichten Quelltext und Geteilt fügt `Enter` oder ein Doppelklick das gewählte an der Einfügemarke ein. `Ctrl+F` sucht Text auf der Seite. Die Palette schaltet die Seitenleiste auch zwischen Dateien anzeigen und Gliederung anzeigen um.
+
+*Datei → In Dateien suchen* (`Ctrl+Shift+F`) durchsucht jede `.adoc`-, `.asciidoc`-, `.md`- und `.markdown`-Datei im geöffneten Ordner, ohne die Dateien und Ordner, die der Baum weglässt, mit Groß-/Kleinschreibung, ganzem Wort und regulärem Ausdruck; *Datei → Schnell öffnen* (`Ctrl+P`) öffnet eine dieser Dateien, indem Sie einen Teil ihres Pfads tippen; *Bearbeiten → Zu Zeile gehen* (`Ctrl+G`) springt zu einer Zeile, `12:5` zu deren fünfter Spalte, und `{plus}10` oder `-5` zählt ab der Zeile der Einfügemarke. Ein Treffer öffnet die Datei an seiner Zeile und Spalte. *Datei → Drucken* (`Ctrl+Alt+P`) setzt das Dokument als PDF und öffnet es in Ihrem PDF-Betrachter. In *Bearbeiten → Einstellungen* (`Ctrl+,`) speichert *Änderungen automatisch speichern* geänderte Dateien alle 30 Sekunden auf der Festplatte, oder alle 10, 60, 120 oder 300 Sekunden, wie es *Intervall der automatischen Speicherung (Sekunden)* angibt; ein neues Dokument und eine Datei, die ein anderes Programm inzwischen geändert hat, warten darauf, dass Sie sie speichern. *Auf Standard zurücksetzen* setzt nur die Felder: *OK* übernimmt sie, *Abbrechen* behält Ihre Einstellungen.
+
+Die Problemliste prüft auch AsciiDoc-Dokumente: ein zweimal definierter Anker, ein Verweis auf einen fehlenden Anker oder eine fehlende Datei und ein nicht gefundenes Bild. Markdown-Dateien erhalten nur die Fehler des Parsers.
 
 Die Statusleiste zählt die Fehler und Warnungen des Dokuments, und die Bereiche unter der Gliederung listen sie. `F8` und `Shift+F8` springen zur nächsten oder vorigen Zeile der Liste, in der Sie zuletzt waren — ein Klick hinein oder der Weg mit der Tastatur —, und zeigen ihren Text in der Statusleiste.
 
@@ -207,11 +213,11 @@ Ein Dokument kann in seinem Kopf einen eigenen Stil nennen:
 
 `bericht` bedeutet die Datei `bericht-theme.yml`; ein Wert, der auf `.yml` endet, ist selbst der Dateiname. Ascolotl sucht sie in `:pdf-themesdir:` (relativ zum Dokument), sonst im Ordner des Dokuments. `default` oder `base` verlangt das integrierte Aussehen.
 
-Der eigene Stil des Dokuments hat Vorrang vor dem geladenen, sogar bei einem Export mit anderem Stil. Wird seine Datei nicht gefunden, bricht der Export mit einer Meldung ab, und die Seite fällt auf das integrierte Aussehen zurück. Ein Theme auf einem Netzwerk- oder Gerätepfad wird nicht verwendet.
+Der eigene Stil des Dokuments hat Vorrang vor dem geladenen, sogar bei einem Export mit anderem Stil. Wird seine Datei nicht gefunden, bricht ein Export nach PDF, HTML oder EPUB mit einer Meldung ab, und die Seite fällt auf das integrierte Aussehen zurück. Ein Theme auf einem Netzwerk- oder Gerätepfad wird nicht verwendet.
 
-=== HTML, EPUB und DocBook
+=== Stile in HTML und EPUB
 
-HTML und EPUB übernehmen Schriften, Farben und Größen des Stils. Seitenformat, Ränder, Titelseite, Kopf- und Fußzeilen gelten nur für PDF. DocBook wird nie gestaltet: Es ist für andere Werkzeuge gedacht.
+HTML und EPUB übernehmen Schriften, Farben und Größen des Stils. Seitenformat, Ränder, Titelseite, Kopf- und Fußzeilen gelten nur für PDF. DocBook- und Word-Dateien werden nie gestaltet; DocBook ist für andere Werkzeuge gedacht.
 
 == Exportieren
 
@@ -235,9 +241,11 @@ Titelseite und Kopfzeilen behalten den vollständigen Titel.
 
 Ist *Exportieren → Barrierefreies PDF (PDF/UA)* eingeschaltet, ist jedes PDF eine getaggte PDF/UA-1-Datei, der Screenreader folgen können. Alle Schriften sind eingebettet, die Datei ist daher größer. Setzen Sie die Sprache des Dokuments mit `:lang:` und geben Sie jedem Bild eine Beschreibung; nach dem Export zählt die Statusleiste die Bilder ohne Beschreibung.
 
-=== HTML, EPUB und DocBook
+=== HTML, EPUB, Word und DocBook
 
 *Exportieren → HTML* schreibt eine Webseite. Ihre Bilder bleiben eigene Dateien, verlinkt über ihren Pfad: Halten Sie sie neben der Seite, oder setzen Sie `:data-uri:` im Dokument, um sie in die Seite aufzunehmen. *Exportieren → EPUB* schreibt ein E-Book, das seine Bilder enthält. *Exportieren → DocBook* schreibt DocBook-XML für andere Publikationswerkzeuge, mit den gezeichneten Diagrammen in einem Ordner daneben.
+
+*Exportieren → Word-Dokument* schreibt eine `.docx`-Datei für alle, die in Word gegenlesen: eine Datei, ihre Bilder darin.
 
 === Ein anderer Stil für einen Export
 
@@ -286,7 +294,7 @@ Symbolleiste, Menüs und `F1` folgen dem Format: In Markdown schreiben sie Markd
 
 === Nichts geht verloren
 
-Alle 30 Sekunden legt Ascolotl eine Kopie jedes Tabs mit ungespeicherten Änderungen beiseite, neue Dokumente eingeschlossen. Nach einem Absturz oder Stromausfall bietet der nächste Start an, sie wiederherzustellen. Wiederhergestellte Tabs tragen den Vermerk `[Wiederhergestellt]` und sind noch ungespeichert; hat sich die Datei auf der Festplatte inzwischen geändert, warnt Ascolotl Sie, bevor es sie überschreibt.
+Alle 30 Sekunden, oder in dem in den Einstellungen gewählten Abstand, legt Ascolotl eine Kopie jedes Tabs mit ungespeicherten Änderungen beiseite, neue Dokumente eingeschlossen. Nach einem Absturz oder Stromausfall bietet der nächste Start an, sie wiederherzustellen. Wiederhergestellte Tabs tragen den Vermerk `[Wiederhergestellt]` und sind noch ungespeichert; hat sich die Datei auf der Festplatte inzwischen geändert, warnt Ascolotl Sie, bevor es sie überschreibt.
 
 === Sprache der Oberfläche
 
@@ -295,19 +303,21 @@ Alle 30 Sekunden legt Ascolotl eine Kopie jedes Tabs mit ungespeicherten Änderu
 [[where-ascolotl-keeps-things]]
 === Wo Ascolotl seine Dateien ablegt
 
-Einstellungen und Arbeitsdateien liegen in einem Ordner:
+Die Einstellungen liegen in einem Ordner:
 
 * Windows: `%APPDATA%\Ascolotl`
 * macOS und Linux: `~/.config/Ascolotl`
 
-Er enthält `settings.json` (Ihre Einstellungen, bei jeder Änderung gespeichert), `session.json` (die offenen Tabs), `recovery` (Kopien ungespeicherter Arbeit), `logs` (sieben Tage aufbewahrt), `dictionaries` und `words.txt`. Um `settings.json` von Hand zu bearbeiten, schließen Sie Ascolotl zuerst: Es schreibt die Datei bei jeder Änderung einer Einstellung neu.
+Er enthält `settings.json` (Ihre Einstellungen, bei jeder Änderung gespeichert), `session.json` (die offenen Tabs), `recovery` (Kopien ungespeicherter Arbeit), `logs` (sieben Tage aufbewahrt), `dictionaries` (die Hunspell-Wörterbücher) und die Wortlisten `words.<lang>.txt` und `ignored.<lang>.txt`. Um `settings.json` von Hand zu bearbeiten, schließen Sie Ascolotl zuerst: Es schreibt die Datei bei jeder Änderung einer Einstellung neu.
+
+Druck-PDFs und, bis Sie speichern, die Bilder eines Imports kommen in einen eigenen Ordner: `Ascolotl` im temporären Ordner unter Windows und macOS, `~/.local/share/Ascolotl` unter Linux. Ein Druck-PDF wird beim ersten Druck gelöscht, der mindestens einen Tag später kommt.
 
 [[dictionaries]]
 === Wörterbücher
 
 Um eine andere Sprache zu prüfen, legen Sie ihr Hunspell-Wörterbuch, eine `.aff`- und eine `.dic`-Datei mit gleichem Namen (zum Beispiel `pt_BR.aff` und `pt_BR.dic`), in den Ordner `dictionaries` und starten Ascolotl neu. Ein Wörterbuch dort hat Vorrang vor dem mitgelieferten.
 
-Wörter, die Sie hinzufügen, kommen in `words.txt`, eines pro Zeile, für alle Sprachen. *Ignorieren* gilt, bis Sie Ascolotl schließen.
+Wörter, die Sie hinzufügen, kommen in `words.<lang>.txt`, eines pro Zeile, und ignorierte Wörter in `ignored.<lang>.txt`, für die Sprache, in der sie geprüft wurden; beide bleiben für den nächsten Start erhalten. Eine `words.txt` oder `ignored.txt`, die Sie dort ablegen, gilt für alle Sprachen. Das Fenster Einstellungen listet die ignorierten Wörter aller Sprachen, wo *Entfernen* eines herausnimmt.
 
 === Datenschutz
 

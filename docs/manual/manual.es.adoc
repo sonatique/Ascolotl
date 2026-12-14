@@ -5,7 +5,7 @@
 :pdf-theme: default
 :toc-title: Índice
 
-Ascolotl es un editor de documentos AsciiDoc y Markdown. Usted escribe en un lado y ve la página en el otro, o trabaja directamente sobre la página. Cuando el documento está listo, lo exporta a PDF, HTML, EPUB o DocBook. Todo ocurre en su ordenador.
+Ascolotl es un editor de documentos AsciiDoc y Markdown. Usted escribe en un lado y ve la página en el otro, o trabaja directamente sobre la página. Cuando el documento está listo, lo exporta a PDF, HTML, EPUB, Word o DocBook. Todo ocurre en su ordenador.
 
 Este manual muestra cómo trabajar con Ascolotl, desde su primer documento hasta su propio estilo PDF.
 
@@ -38,7 +38,7 @@ Bajo el esquema, el panel de problemas lista los errores y advertencias de sinta
 
 Bajo los problemas, el panel de ortografía lista las palabras mal escritas del documento con sus líneas, y aparece de forma predeterminada; *Ver → Panel de ortografía* lo muestra u oculta, su ✕ solo cierra el panel, y su borde superior se arrastra como el del panel de problemas. Un clic en una fila, o `Enter` sobre ella, lleva a la palabra; un clic derecho en una fila ofrece sugerencias, *Añadir al diccionario* o *Ignorar*, o copia la palabra o su ubicación. Si no hay ninguna, muestra Sin errores de ortografía, o La revisión ortográfica está desactivada mientras *Ver → Revisar la ortografía* esté desactivado.
 
-*Archivo → Abrir carpeta* (`Ctrl+Shift+O`) muestra una carpeta como árbol de archivos en el mismo panel lateral, de modo que un libro o una documentación repartida en muchos archivos queda a un clic. El árbol muestra los documentos (`.adoc`, `.asciidoc`, `.md`, `.markdown`) y las carpetas que los contienen. Haga doble clic en un archivo, o pulse `Enter`, para abrirlo. El árbol no vigila el disco: después de añadir archivos, ejecute Actualizar carpeta desde la paleta de comandos. *Archivo → Cerrar carpeta* guarda la carpeta; sus pestañas siguen abiertas. La carpeta vuelve a abrirse en el siguiente inicio. En la sección Archivos, el botón de actualizar junto a la ✕ vuelve a leer la carpeta. Un cuadro en la parte superior de la sección Archivos filtra el árbol por los nombres escritos; las carpetas que contienen una coincidencia se quedan visibles y se abren para mostrarla. Las carpetas que expande se recuerdan para el siguiente inicio.
+*Archivo → Abrir carpeta* (`Ctrl+Shift+O`) muestra una carpeta como árbol de archivos en el mismo panel lateral, de modo que un libro o una documentación repartida en muchos archivos queda a un clic. El árbol muestra los documentos (`.adoc`, `.asciidoc`, `.md`, `.markdown`) y las carpetas que los contienen. Deja fuera los archivos y carpetas cuyo nombre empieza por un punto, y las carpetas `bin`, `obj`, `node_modules`, `target`, `build`, `dist`, `out` y `vendor`, donde van las compilaciones y los paquetes. Haga doble clic en un archivo, o pulse `Enter`, para abrirlo. El árbol sigue el disco: un archivo o una carpeta añadidos, renombrados o eliminados aparecen por sí solos, un instante después. *Archivo → Cerrar carpeta* guarda la carpeta; sus pestañas siguen abiertas. La carpeta vuelve a abrirse en el siguiente inicio. En la sección Archivos, el botón de actualizar junto a la ✕ vuelve a leer la carpeta. Un cuadro en la parte superior de la sección Archivos filtra el árbol por los nombres escritos; las carpetas que contienen una coincidencia se quedan visibles y se abren para mostrarla. Las carpetas que expande se recuerdan para el siguiente inicio.
 
 `F6` mueve el teclado entre el código, la página y el panel lateral (`Shift+F6` hacia atrás).
 
@@ -93,7 +93,7 @@ Ascolotl solo lee archivos incluidos de la carpeta abierta en el panel lateral, 
 
 === Fórmulas
 
-Las fórmulas se componen en su ordenador, en la página y en cada exportación: `+stem:[…]+`, `+latexmath:[…]+` y `+asciimath:[…]+` en el texto y los bloques `[stem]` en AsciiDoc; `$…$` en el texto y los bloques `$$` en Markdown.
+Las fórmulas se componen en su ordenador, en la página y en las exportaciones a PDF, HTML y EPUB: `+stem:[…]+`, `+latexmath:[…]+` y `+asciimath:[…]+` en el texto y los bloques `[stem]` en AsciiDoc; `$…$` en el texto y los bloques `$$` en Markdown. Un archivo DocBook o Word recibe en su lugar el texto fuente de la fórmula.
 
 === Diagramas
 
@@ -111,9 +111,15 @@ La página muestra primero el código y, un momento después, el dibujo. Los dib
 
 El idioma es el atributo `:lang:` del documento (en Markdown, `lang:` en el front matter); si no, el de la interfaz. La aplicación incluye diccionarios de inglés (EE. UU. y Reino Unido), francés, alemán, italiano y español. Para otro idioma, vea <<dictionaries,Diccionarios>>.
 
+Las palabras añadidas e ignoradas se guardan para ese idioma junto a los ajustes, en `words.<lang>.txt` e `ignored.<lang>.txt`; `<lang>` deja fuera la región, así que `fr-CH` y `fr` los comparten.
+
 === Orientarse
 
 La paleta de comandos (`Ctrl+Shift+P`) llega a cada comando por su nombre: escriba unas letras y pulse `Enter`. `F1` abre la referencia de sintaxis del formato del archivo, cada construcción con un ejemplo; en las vistas Código y Dividido, `Enter` o un doble clic inserta la elegida en el cursor. `Ctrl+F` busca texto en la página. La paleta también alterna el panel lateral entre Mostrar archivos y Mostrar esquema.
+
+*Archivo → Buscar en los archivos* (`Ctrl+Shift+F`) busca en cada archivo `.adoc`, `.asciidoc`, `.md` y `.markdown` de la carpeta abierta, salvo los que el árbol deja fuera, con las opciones distinguir mayúsculas, palabra completa y expresión regular; *Archivo → Apertura rápida* (`Ctrl+P`) abre uno de esos archivos escribiendo parte de su ruta; *Edición → Ir a la línea* (`Ctrl+G`) va a una línea, `12:5` a su quinta columna, y `{plus}10` o `-5` cuenta desde la línea del cursor. Un resultado abre el archivo en su línea y columna. *Archivo → Imprimir* (`Ctrl+Alt+P`) compone el documento como PDF y lo abre en su lector de PDF. En *Edición → Preferencias* (`Ctrl+,`), *Guardar los cambios automáticamente* guarda en disco los archivos modificados cada 30 segundos, o cada 10, 60, 120 o 300 segundos según *Intervalo de guardado automático (segundos)*; un documento nuevo, y un archivo que otro programa cambió mientras tanto, esperan a que usted los guarde. *Establecer los valores predeterminados* solo marca las casillas: *Aceptar* las aplica, *Cancelar* conserva sus ajustes.
+
+La lista de problemas también revisa los documentos AsciiDoc: un ancla definida dos veces, una referencia a un ancla o a un archivo que no existe, y una imagen que no se encuentra. Los archivos Markdown reciben solo los errores del analizador.
 
 La barra de estado cuenta los errores y advertencias del documento, y los paneles bajo el esquema los listan. `F8` y `Shift+F8` van a la fila siguiente o anterior de la lista en la que estuvo por última vez —con un clic en ella, o al llegar con el teclado—, y muestran su mensaje en la barra de estado.
 
@@ -207,11 +213,11 @@ Un documento puede nombrar su propio estilo en su encabezado:
 
 `informe` significa el archivo `informe-theme.yml`; un valor que termina en `.yml` es el propio nombre del archivo. Ascolotl lo busca en `:pdf-themesdir:` (relativo al documento) o, si no, en la carpeta del documento. `default` o `base` pide el aspecto integrado.
 
-El estilo propio del documento prevalece sobre el que usted cargó, incluso en una exportación con otro estilo. Si no se encuentra su archivo, la exportación se detiene con un mensaje y la página vuelve al aspecto integrado. Un tema situado en una ruta de red o de dispositivo no se usa.
+El estilo propio del documento prevalece sobre el que usted cargó, incluso en una exportación con otro estilo. Si no se encuentra su archivo, una exportación a PDF, HTML o EPUB se detiene con un mensaje y la página vuelve al aspecto integrado. Un tema situado en una ruta de red o de dispositivo no se usa.
 
-=== HTML, EPUB y DocBook
+=== Estilos en HTML y EPUB
 
-El HTML y el EPUB toman las fuentes, los colores y los tamaños del estilo. El tamaño de página, los márgenes, la portada, los encabezados y los pies son solo para PDF. El DocBook nunca recibe estilo: está pensado para otras herramientas.
+El HTML y el EPUB toman las fuentes, los colores y los tamaños del estilo. El tamaño de página, los márgenes, la portada, los encabezados y los pies son solo para PDF. Los archivos DocBook y Word nunca reciben estilo; el DocBook está pensado para otras herramientas.
 
 == Exportar
 
@@ -235,9 +241,11 @@ La portada y los encabezados conservan el título completo.
 
 Con *Exportar → PDF accesible (PDF/UA)* activado, cada PDF es un archivo PDF/UA-1 etiquetado que los lectores de pantalla pueden seguir. Todas sus fuentes van incrustadas, por lo que el archivo es más grande. Indique el idioma del documento con `:lang:` y dé una descripción a cada imagen; tras la exportación, la barra de estado cuenta las imágenes que no la tenían.
 
-=== HTML, EPUB y DocBook
+=== HTML, EPUB, Word y DocBook
 
 *Exportar → HTML* escribe una página web. Sus imágenes siguen siendo archivos aparte enlazados por su ruta: manténgalas junto a la página, o defina `:data-uri:` en el documento para meterlas dentro. *Exportar → EPUB* escribe un libro electrónico que contiene sus imágenes. *Exportar → DocBook* escribe XML DocBook para otras herramientas de publicación, con los diagramas dibujados en una carpeta al lado.
+
+*Exportar → Documento de Word* escribe un archivo `.docx` para quien revisa en Word: un solo archivo, con sus imágenes dentro.
 
 === Otro estilo para una exportación
 
@@ -286,7 +294,7 @@ La barra de herramientas, los menús y `F1` siguen el formato: en Markdown escri
 
 === No se pierde nada
 
-Cada 30 segundos, Ascolotl aparta una copia de cada pestaña con cambios sin guardar, documentos nuevos incluidos. Tras un fallo o un corte de luz, el siguiente inicio ofrece recuperarlas. Las pestañas recuperadas llevan la marca `[Recuperado]` y siguen sin guardar; si el archivo cambió en el disco mientras tanto, Ascolotl le avisa antes de sobrescribirlo.
+Cada 30 segundos, o el intervalo ajustado en las preferencias, Ascolotl aparta una copia de cada pestaña con cambios sin guardar, documentos nuevos incluidos. Tras un fallo o un corte de luz, el siguiente inicio ofrece recuperarlas. Las pestañas recuperadas llevan la marca `[Recuperado]` y siguen sin guardar; si el archivo cambió en el disco mientras tanto, Ascolotl le avisa antes de sobrescribirlo.
 
 === Idioma de la interfaz
 
@@ -295,19 +303,21 @@ Cada 30 segundos, Ascolotl aparta una copia de cada pestaña con cambios sin gua
 [[where-ascolotl-keeps-things]]
 === Dónde guarda Ascolotl sus archivos
 
-Los ajustes y archivos de trabajo están en una sola carpeta:
+Los ajustes están en una sola carpeta:
 
 * Windows: `%APPDATA%\Ascolotl`
 * macOS y Linux: `~/.config/Ascolotl`
 
-Contiene `settings.json` (sus ajustes, guardados con cada cambio), `session.json` (las pestañas abiertas), `recovery` (copias del trabajo sin guardar), `logs` (se conservan siete días), `dictionaries` y `words.txt`. Para editar `settings.json` a mano, cierre antes Ascolotl: reescribe el archivo cada vez que cambia un ajuste.
+Contiene `settings.json` (sus ajustes, guardados con cada cambio), `session.json` (las pestañas abiertas), `recovery` (copias del trabajo sin guardar), `logs` (se conservan siete días), `dictionaries` (los diccionarios Hunspell) y las listas de palabras `words.<lang>.txt` e `ignored.<lang>.txt`. Para editar `settings.json` a mano, cierre antes Ascolotl: reescribe el archivo cada vez que cambia un ajuste.
+
+Los PDF de impresión, y las imágenes de una importación hasta que usted guarda, van a una carpeta aparte: `Ascolotl` en la carpeta temporal en Windows y macOS, `~/.local/share/Ascolotl` en Linux. Un PDF de impresión se borra en la primera impresión hecha un día o más después.
 
 [[dictionaries]]
 === Diccionarios
 
 Para revisar otro idioma, ponga su diccionario Hunspell, un archivo `.aff` y otro `.dic` con el mismo nombre (por ejemplo `pt_BR.aff` y `pt_BR.dic`), en la carpeta `dictionaries` y reinicie Ascolotl. Un diccionario puesto allí tiene prioridad sobre el que trae la aplicación.
 
-Las palabras que añade van a `words.txt`, una por línea, para todos los idiomas. *Ignorar* dura hasta que cierra Ascolotl.
+Las palabras que añade van a `words.<lang>.txt`, una por línea, y las ignoradas a `ignored.<lang>.txt`, para el idioma en que se revisaron; ambas se conservan para el siguiente inicio. Un `words.txt` o un `ignored.txt` que usted ponga allí vale para todos los idiomas. La ventana Preferencias lista las palabras ignoradas de todos los idiomas, donde *Quitar* quita una.
 
 === Privacidad
 
