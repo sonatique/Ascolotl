@@ -36,16 +36,18 @@ Ascolotl is free and open source under the GNU General Public License v3.0: http
 
 ## What's new in this version
 
-Version 1.0.3. Leave the field empty if this is the app's first submission.
+Version 1.0.4. Leave the field empty if this is the app's first submission.
 
-- The preview follows the exported PDF more closely: with :sectnums:, sections and the table of contents are numbered, long lines in source blocks wrap, and page breaks show as a dashed line.
-- Help > User Manual opens a manual in the interface's language, and Help > AsciiDoc Syntax Examples and Markdown Syntax Examples show the common constructs beside the page they make.
-- The toolbar holds the everyday commands: New, Open, Save, Undo, Redo, styles, import and export, and the view switches.
-- The sidebar lists the document's errors and warnings below the outline, each a click away from its line; F8 and Shift+F8 step through them.
-- Misspellings have a pane of their own. Right-click one for suggestions, Add to dictionary or Ignore.
-- The table of contents and cross references are links, Page Preview included, and on a document's first Page Preview the text after a picture no longer covers it.
-- Word import writes a table of contents, an index or a bibliography as AsciiDoc instead of an "unhandled" comment.
-- On a first start, the outline shows beside the document.
+- Print: Ctrl+Alt+P makes a PDF of the document and opens it in your PDF viewer.
+- Preferences (Ctrl+,) holds the everyday settings, including autosave: changed files are saved to disk on a timer, in the background.
+- Find in Files (Ctrl+Shift+F), Quick Open (Ctrl+P) and Go to Line (Ctrl+G).
+- The Files tree follows the disk and leaves out hidden and build folders.
+- The problems list also checks an AsciiDoc document itself: an anchor defined twice, a cross-reference to something missing and an image that is not found.
+- Added and ignored words are kept for each spelling language.
+- Export to Word (.docx), also from export profiles.
+- A command-line tool, ascolotl, exports, checks, watches and serves documents without a window.
+- Page Preview: double-click the page, press Enter or type to go back to editing; it is no longer remembered between runs.
+- Typing in large documents takes less work.
 
 ## Product features
 

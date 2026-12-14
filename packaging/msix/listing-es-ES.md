@@ -37,16 +37,18 @@ Ascolotl es software libre y de código abierto, con licencia GNU General Public
 
 ## What's new in this version
 
-Version 1.0.3. Leave the field empty if this is the app's first submission.
+Version 1.0.4. Leave the field empty if this is the app's first submission.
 
-- La vista previa se ajusta más al PDF exportado: con :sectnums:, las secciones y la tabla de contenido van numeradas, las líneas largas de los bloques de código pasan a la línea siguiente y los saltos de página se muestran como una línea discontinua.
-- Ayuda > Manual de usuario abre un manual en el idioma de la interfaz, y Ayuda > Ejemplos de sintaxis AsciiDoc y Ejemplos de sintaxis Markdown muestran las construcciones habituales junto a la página que generan.
-- La barra de herramientas reúne los comandos de todos los días: Nuevo, Abrir, Guardar, Deshacer, Rehacer, los estilos, la importación y la exportación, y los interruptores de vista.
-- La barra lateral enumera los errores y advertencias del documento bajo el esquema, cada uno a un clic de su línea; F8 y Shift+F8 los recorren.
-- Las faltas de ortografía tienen su propio panel. Con un clic derecho sobre una aparecen sugerencias, Añadir al diccionario o Ignorar.
-- La tabla de contenido y las referencias cruzadas son enlaces, también en la Vista previa de páginas, y en la primera Vista previa de páginas de un documento el texto que sigue a una imagen ya no la tapa.
-- La importación de Word escribe una tabla de contenido, un índice o una bibliografía en AsciiDoc en lugar de un comentario «unhandled».
-- En el primer inicio, el esquema aparece junto al documento.
+- Imprimir: Ctrl+Alt+P crea un PDF del documento y lo abre en su visor de PDF.
+- Las Preferencias (Ctrl+,) reúnen los ajustes habituales, incluido el guardado automático: los archivos modificados se guardan en el disco a intervalos, en segundo plano.
+- Buscar en archivos (Ctrl+Shift+F), Apertura rápida (Ctrl+P) e Ir a la línea (Ctrl+G).
+- El árbol de archivos sigue al disco y omite las carpetas ocultas y de compilación.
+- La lista de problemas también revisa el propio documento AsciiDoc: un ancla definida dos veces, una referencia cruzada a algo que falta y una imagen que no se encuentra.
+- Las palabras añadidas e ignoradas se guardan para cada idioma de la revisión ortográfica.
+- Exportación a Word (.docx), también desde los perfiles de exportación.
+- Una herramienta de línea de comandos, ascolotl, exporta, revisa, vigila y sirve documentos sin ventana.
+- Vista previa de páginas: haga doble clic en la página, pulse Intro o escriba para volver a editar; ya no se recuerda de una sesión a otra.
+- Escribir en documentos grandes requiere menos trabajo.
 
 ## Product features
 

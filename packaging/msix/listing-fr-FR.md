@@ -37,16 +37,18 @@ Ascolotl est un logiciel libre et open source, sous licence GNU General Public L
 
 ## What's new in this version
 
-Version 1.0.3. Leave the field empty if this is the app's first submission.
+Version 1.0.4. Leave the field empty if this is the app's first submission.
 
-- L'aperçu suit de plus près le PDF exporté : avec :sectnums:, les sections et la table des matières sont numérotées, les lignes trop longues des blocs de code passent à la ligne, et les sauts de page s'affichent en pointillé.
-- Aide > Manuel d'utilisation ouvre un manuel dans la langue de l'interface, et Aide > Exemples de syntaxe AsciiDoc et Exemples de syntaxe Markdown montrent les constructions courantes à côté de la page qu'elles produisent.
-- La barre d'outils réunit les commandes de tous les jours : Nouveau, Ouvrir, Enregistrer, Annuler, Rétablir, les styles, l'import et l'export, et les bascules d'affichage.
-- La barre latérale liste les erreurs et avertissements du document sous le plan, chacun à un clic de sa ligne ; F8 et Shift+F8 les parcourent.
-- Les fautes d'orthographe ont leur propre panneau. Un clic droit sur l'une d'elles propose des suggestions, Ajouter au dictionnaire ou Ignorer.
-- La table des matières et les renvois sont des liens, Aperçu des pages compris, et au premier Aperçu des pages d'un document, le texte qui suit une image ne la recouvre plus.
-- L'import Word écrit une table des matières, un index ou une bibliographie en AsciiDoc au lieu d'un commentaire « unhandled ».
-- Au premier démarrage, le plan s'affiche à côté du document.
+- Imprimer : Ctrl+Alt+P crée un PDF du document et l'ouvre dans votre lecteur PDF.
+- Les Préférences (Ctrl+,) réunissent les réglages courants, dont l'enregistrement automatique : les fichiers modifiés sont enregistrés sur le disque à intervalle régulier, en arrière-plan.
+- Rechercher dans les fichiers (Ctrl+Shift+F), Ouverture rapide (Ctrl+P) et Atteindre la ligne (Ctrl+G).
+- L'arborescence des fichiers suit le disque et ignore les dossiers cachés et de génération.
+- La liste des problèmes vérifie aussi le document AsciiDoc lui-même : une ancre définie deux fois, un renvoi vers un élément absent et une image introuvable.
+- Les mots ajoutés et ignorés sont conservés pour chaque langue de correction.
+- Export vers Word (.docx), aussi depuis les profils d'export.
+- Un outil en ligne de commande, ascolotl, exporte, vérifie, surveille et sert des documents sans fenêtre.
+- Aperçu des pages : double-cliquez sur la page, appuyez sur Entrée ou tapez pour revenir à l'édition ; il n'est plus mémorisé d'une session à l'autre.
+- La frappe demande moins de travail dans les gros documents.
 
 ## Product features
 

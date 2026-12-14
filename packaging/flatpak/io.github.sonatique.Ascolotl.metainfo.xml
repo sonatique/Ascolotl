@@ -42,11 +42,11 @@
   <screenshots>
     <screenshot type="default">
       <caption>Split view: AsciiDoc source, live preview and the outline</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.3/docs/screenshots/split.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.4/docs/screenshots/split.png</image>
     </screenshot>
     <screenshot>
       <caption>WYSIWYG view: edit the rendered page</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.3/docs/screenshots/wysiwyg.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.4/docs/screenshots/wysiwyg.png</image>
     </screenshot>
   </screenshots>
 
@@ -77,6 +77,23 @@
   </branding>
 
   <releases>
+    <release version="1.0.4" date="2026-12-14">
+      <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.4</url>
+      <description>
+        <ul>
+          <li>Print: Ctrl+Alt+P makes a PDF of the document and opens it in your PDF viewer.</li>
+          <li>Preferences (Ctrl+,) holds the everyday settings, including autosave: changed files are saved to disk on a timer, in the background.</li>
+          <li>Find in Files (Ctrl+Shift+F), Quick Open (Ctrl+P) and Go to Line (Ctrl+G).</li>
+          <li>The Files tree follows the disk and leaves out hidden and build folders.</li>
+          <li>The problems list also checks an AsciiDoc document itself: an anchor defined twice, a cross-reference to something missing and an image that is not found.</li>
+          <li>Added and ignored words are kept for each spelling language.</li>
+          <li>Export to Word (.docx), also from export profiles.</li>
+          <li>A command-line tool, ascolotl, exports, checks, watches and serves documents without a window.</li>
+          <li>Page Preview: double-click the page, press Enter or type to go back to editing; it is no longer remembered between runs.</li>
+          <li>Typing in large documents takes less work.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.3" date="2026-12-09">
       <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.3</url>
       <description>

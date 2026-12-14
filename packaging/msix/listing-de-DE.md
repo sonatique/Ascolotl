@@ -37,16 +37,18 @@ Ascolotl ist freie Open-Source-Software unter der GNU General Public License v3.
 
 ## What's new in this version
 
-Version 1.0.3. Leave the field empty if this is the app's first submission.
+Version 1.0.4. Leave the field empty if this is the app's first submission.
 
-- Die Vorschau folgt dem exportierten PDF genauer: Mit :sectnums: sind Abschnitte und Inhaltsverzeichnis nummeriert, lange Zeilen in Quelltextblöcken werden umbrochen, und Seitenumbrüche erscheinen als gestrichelte Linie.
-- Hilfe > Benutzerhandbuch öffnet ein Handbuch in der Sprache der Oberfläche, und Hilfe > AsciiDoc-Syntaxbeispiele und Markdown-Syntaxbeispiele zeigen die üblichen Konstrukte neben der Seite, die sie ergeben.
-- Die Symbolleiste enthält die alltäglichen Befehle: Neu, Öffnen, Speichern, Rückgängig, Wiederholen, Stile, Import und Export sowie die Ansichtsschalter.
-- Die Seitenleiste listet die Fehler und Warnungen des Dokuments unter der Gliederung auf, jede einen Klick von ihrer Zeile entfernt; F8 und Shift+F8 gehen sie durch.
-- Rechtschreibfehler haben einen eigenen Bereich. Ein Rechtsklick auf einen Fehler bietet Vorschläge, Zum Wörterbuch hinzufügen oder Ignorieren.
-- Inhaltsverzeichnis und Querverweise sind Links, auch in der Seitenvorschau, und in der ersten Seitenvorschau eines Dokuments verdeckt der Text nach einem Bild dieses nicht mehr.
-- Der Word-Import schreibt ein Inhaltsverzeichnis, einen Index oder ein Literaturverzeichnis als AsciiDoc statt als „unhandled“-Kommentar.
-- Beim ersten Start erscheint die Gliederung neben dem Dokument.
+- Drucken: Ctrl+Alt+P erzeugt ein PDF des Dokuments und öffnet es in Ihrem PDF-Betrachter.
+- Die Einstellungen (Ctrl+,) enthalten die alltäglichen Optionen, auch das automatische Speichern: geänderte Dateien werden in Abständen im Hintergrund auf der Festplatte gespeichert.
+- In Dateien suchen (Ctrl+Shift+F), Schnell öffnen (Ctrl+P) und Zu Zeile gehen (Ctrl+G).
+- Der Dateibaum folgt der Festplatte und lässt versteckte und Build-Ordner weg.
+- Die Problemliste prüft auch das AsciiDoc-Dokument selbst: einen doppelt definierten Anker, einen Verweis auf etwas Fehlendes und ein nicht gefundenes Bild.
+- Hinzugefügte und ignorierte Wörter werden für jede Sprache der Rechtschreibprüfung gespeichert.
+- Export nach Word (.docx), auch aus Exportprofilen.
+- Ein Kommandozeilenwerkzeug, ascolotl, exportiert, prüft, überwacht und stellt Dokumente ohne Fenster bereit.
+- Seitenvorschau: Doppelklicken Sie auf die Seite, drücken Sie Enter oder tippen Sie, um zum Bearbeiten zurückzukehren; sie wird nicht mehr von Start zu Start gemerkt.
+- Das Tippen in großen Dokumenten braucht weniger Arbeit.
 
 ## Product features
 
