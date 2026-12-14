@@ -93,6 +93,17 @@ public sealed class JsonSettingsServiceTests : IDisposable
     }
 
     [Fact]
+    public void Load_IgnoresASettingAnOlderVersionSaved()
+    {
+        Directory.CreateDirectory(_tempDir);
+        File.WriteAllText(Path.Combine(_tempDir, "settings.json"), "{ \"pagePreview\": true, \"windowWidth\": 900 }");
+
+        var settings = CreateService().Load();
+
+        Assert.Equal(900, settings.WindowWidth);
+    }
+
+    [Fact]
     public void Load_WhenFileIsCorrupt_ReturnsDefaults()
     {
         var service = CreateService();

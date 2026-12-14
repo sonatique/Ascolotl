@@ -953,9 +953,10 @@ public partial class PreviewView : UserControl
         // The pages aren't edited: an open block applies and closes now, so the pages show at once.
         if (e.PropertyName == nameof(MainWindowViewModel.PagePreview) && _mainVm?.PagePreview == true)
         {
-            if (_activeEdit is not null) CommitBlockEdit();
-            // The pages are laid out from the render: when the text moved on, render now and show them once, not twice.
-            if (_doc is { RenderedSource: var drawn } stale && drawn != stale.SourceText)
+            var closed = _activeEdit is not null;
+            if (closed) CommitBlockEdit();
+            // The pages are laid out from the render: when the closed block moved the text on, render now and show them once, not twice.
+            if (closed && _doc is { RenderedSource: var drawn } stale && drawn != stale.SourceText)
             {
                 _mainVm.RequestRender(immediate: true);
                 return;
@@ -967,6 +968,8 @@ public partial class PreviewView : UserControl
             && _doc is not null)
         {
             UpdatePreview(_doc);
+            if (e.PropertyName == nameof(MainWindowViewModel.PagePreview) && _mainVm?.PagePreview == false && _openOffsetOnLeaving is not null)
+                Dispatcher.UIThread.Post(OpenBlockLeftOn, DispatcherPriority.Background);
         }
     }
 
@@ -1161,7 +1164,6 @@ public partial class PreviewView : UserControl
                 blockMap.Add((vis, block));
             }
             _blockMap = blockMap;
-            if (_openOffsetOnLeaving is not null) Dispatcher.UIThread.Post(OpenBlockLeftOn, DispatcherPriority.Background);
             _lineShift = new();
             _frozenEditSlot = null;
             _panelSource = doc.RenderedSource;
@@ -1924,13 +1926,6 @@ public partial class PreviewView : UserControl
         return false;
     }
 
-    /// <summary>
-    /// Swap a rendered block's visual for an in-place source editor covering
-    /// the whole block. <paramref name="caretAbsOffset"/>, when given, is the
-    /// absolute editor offset of the clicked character — the inline editor's
-    /// caret is placed there. Returns false when the block can't be edited (no
-    /// source range, or it originates in an included file).
-    /// </summary>
     /// <summary>Scrolls to the place a double-click in Page Preview was on and opens its block.</summary>
     private void OpenBlockLeftOn()
     {
@@ -1950,6 +1945,13 @@ public partial class PreviewView : UserControl
         EnterBlockEdit(_blockMap[found].Vis, _blockMap[found].Block, offset);
     }
 
+    /// <summary>
+    /// Swap a rendered block's visual for an in-place source editor covering
+    /// the whole block. <paramref name="caretAbsOffset"/>, when given, is the
+    /// absolute editor offset of the clicked character — the inline editor's
+    /// caret is placed there. Returns false when the block can't be edited (no
+    /// source range, or it originates in an included file).
+    /// </summary>
     private bool EnterBlockEdit(Control blockVis, BlockLayout block, int? caretAbsOffset = null)
     {
         if (_doc is null) return false;
