@@ -47,6 +47,15 @@ public class ExportProfileTests
     }
 
     [Fact]
+    public void Resolve_WordProfile_WritesADocx()
+    {
+        var p = new ExportProfile { Format = ExportFormat.Docx, OutputFolder = @"C:\out" };
+        Assert.Equal(
+            Path.Combine(@"C:\out", "guide.docx"),
+            p.ResolveOutputPath(Path.Combine("docs", "guide.adoc"), "guide.adoc"));
+    }
+
+    [Fact]
     public void Resolve_BlankBaseName_FallsBack()
     {
         var p = new ExportProfile { Format = ExportFormat.Pdf, OutputFolder = @"C:\out" };

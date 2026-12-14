@@ -13,8 +13,10 @@ namespace Ascolotl.App.Views;
 /// </summary>
 public partial class ExportProfilesDialog : Window
 {
+    // Every format the File menu exports: Docx is there too, or a profile could not
+    // make the Word file the menu offers.
     private static readonly ExportFormat[] Formats =
-        [ExportFormat.Pdf, ExportFormat.PdfLandscape, ExportFormat.Html, ExportFormat.DocBook, ExportFormat.Epub];
+        [ExportFormat.Pdf, ExportFormat.PdfLandscape, ExportFormat.Html, ExportFormat.DocBook, ExportFormat.Epub, ExportFormat.Docx];
 
     private static readonly ExportTheme[] Themes =
         [ExportTheme.Asciidoctor, ExportTheme.Clean, ExportTheme.Github];

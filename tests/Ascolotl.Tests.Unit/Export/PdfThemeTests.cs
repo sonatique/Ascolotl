@@ -95,6 +95,14 @@ public sealed class PdfThemeTests : IDisposable
     }
 
     [Fact]
+    public async Task Export_MissingDocumentTheme_DoesNotStopAWordExport()
+    {
+        var result = await Export("= Doc\n:pdf-theme: nowhere.yml\n\nText.\n", ExportFormat.Docx, null);
+
+        Assert.True(result.IsSuccess, result.ErrorMessage);
+    }
+
+    [Fact]
     public async Task Export_LandscapeWithTheme_RotatesThemePage()
     {
         var theme = WriteTheme("extends: default\nheading-h2:\n  font-color: #365f91\n");

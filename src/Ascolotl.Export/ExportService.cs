@@ -45,7 +45,7 @@ public sealed class ExportService : IExportService
                 // drives PDF natively and HTML/EPUB through generated CSS.
                 var docDir = basePath ?? Directory.GetCurrentDirectory();
                 var attributes = parsed.Document.Attributes;
-                var themePath = format == ExportFormat.DocBook
+                var themePath = format is ExportFormat.DocBook or ExportFormat.Docx
                     ? null
                     : PdfThemeResolver.ResolveThemePath(attributes, docDir, stylePath);
                 if (themePath is not null && !File.Exists(themePath))
@@ -113,6 +113,9 @@ public sealed class ExportService : IExportService
                                     StemRenderer = Formulas.Renderer,
                                     BaseDirectory = basePath, // the images found there go into the book
                                 });
+                                break;
+                            case ExportFormat.Docx:
+                                new DocxWriter().Write(parsed.Document, output, ImageBase(basePath, attributes.GetValueOrDefault("imagesdir", "")));
                                 break;
                             default:
                                 return ExportResult.Failure(string.Format(Strings.ExportUnsupportedFormat, format));

@@ -13,6 +13,8 @@ public enum ExportFormat
     Html,
     DocBook,
     Epub,
+
+    Docx,
 }
 
 public static class ExportFormatExtensions
@@ -25,6 +27,7 @@ public static class ExportFormatExtensions
         ExportFormat.Html => "html",
         ExportFormat.DocBook => "xml",
         ExportFormat.Epub => "epub",
+        ExportFormat.Docx => "docx",
         _ => "txt",
     };
 
@@ -36,6 +39,7 @@ public static class ExportFormatExtensions
         ExportFormat.Html => Strings.FilterHtml,
         ExportFormat.DocBook => Strings.FilterDocBook,
         ExportFormat.Epub => Strings.FilterEpub,
+        ExportFormat.Docx => Strings.FilterWord,
         _ => Strings.FilterFile,
     };
 
@@ -47,6 +51,7 @@ public static class ExportFormatExtensions
         ExportFormat.Html => "HTML",
         ExportFormat.DocBook => "DocBook",
         ExportFormat.Epub => "EPUB",
+        ExportFormat.Docx => Strings.WordDocumentExport,
         _ => format.ToString(),
     };
 }
