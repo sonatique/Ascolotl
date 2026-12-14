@@ -341,6 +341,24 @@ public sealed class PreviewEditingTests
     }
 
     [AvaloniaFact]
+    public async Task TurningOnPagePreview_WhileABlockIsOpen_AppliesItAndShowsThePagesAtOnce()
+    {
+        var (window, vm) = Open("Hello world", EditorMode.Wysiwyg);
+        var editor = OpenInlineEditor(window);
+        editor.Document.Insert(editor.Document.TextLength, " again");
+
+        vm.PagePreview = true;
+        for (var i = 0; i < 40 && Preview(window).GetVisualDescendants().OfType<TextEditor>().Any(); i++)
+        {
+            await Task.Delay(50);
+            Pump(window);
+        }
+
+        Assert.Empty(Preview(window).GetVisualDescendants().OfType<TextEditor>());
+        Assert.Equal("Hello world again", vm.SelectedDocument!.SourceText.TrimEnd());
+    }
+
+    [AvaloniaFact]
     public void FitWidth_FitsThePageInsideTheColumn()
     {
         var (window, vm) = Open(string.Join(" ", Enumerable.Repeat("A sentence long enough to fill the page.", 12)), EditorMode.Split);

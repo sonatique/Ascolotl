@@ -950,6 +950,8 @@ public partial class PreviewView : UserControl
             // A view where the page isn't edited, Read or Source: an open block applies and closes, as on a click away.
             if (_activeEdit is not null && _mainVm?.EditorMode is EditorMode.Read or EditorMode.Source) CommitBlockEdit();
         }
+        // The pages aren't edited: an open block applies and closes now, so the pages show at once.
+        if (e.PropertyName == nameof(MainWindowViewModel.PagePreview) && _mainVm?.PagePreview == true && _activeEdit is not null) CommitBlockEdit();
         if (e.PropertyName is nameof(MainWindowViewModel.PagePreview)
                 or nameof(MainWindowViewModel.StylePath)
                 or nameof(MainWindowViewModel.PreviewFitWidth)
