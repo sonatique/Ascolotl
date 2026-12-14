@@ -630,4 +630,48 @@ Ce fichier existe mais n'a pas pu être lu. Il est peut-être verrouillé par un
   <data name="KeysAddRow" xml:space="preserve"><value>Appliquer la cellule et ajouter une ligne dessous</value></data>
   <data name="KeysReadEdit" xml:space="preserve"><value>Modifier le bloc affiché</value></data>
   <data name="KeysSelectAll" xml:space="preserve"><value>Tout sélectionner</value></data>
+  <data name="LintDuplicateAnchor" xml:space="preserve"><value>Ancre en double : {0}</value></data>
+  <data name="LintUnknownXref" xml:space="preserve"><value>Référence croisée introuvable : {0}</value></data>
+  <data name="LintMissingImage" xml:space="preserve"><value>Image introuvable : {0}</value></data>
+  <data name="LintMissingXrefFile" xml:space="preserve"><value>Fichier de référence croisée introuvable : {0}</value></data>
+  <data name="FilterWord" xml:space="preserve"><value>Document Word</value></data>
+  <data name="WordDocumentExport" xml:space="preserve"><value>Document Word</value></data>
+  <data name="Preferences" xml:space="preserve"><value>Préférences…</value></data>
+  <data name="CommandPreferences" xml:space="preserve"><value>Préférences</value></data>
+  <data name="FindInFiles" xml:space="preserve"><value>Rechercher dans les fichiers…</value></data>
+  <data name="CommandFindInFiles" xml:space="preserve"><value>Rechercher dans les fichiers</value></data>
+  <data name="QuickOpen" xml:space="preserve"><value>Ouverture rapide…</value></data>
+  <data name="CommandQuickOpen" xml:space="preserve"><value>Ouverture rapide</value></data>
+  <data name="GoToLine" xml:space="preserve"><value>Aller à la ligne…</value></data>
+  <data name="CommandGoToLine" xml:space="preserve"><value>Aller à la ligne</value></data>
+  <data name="Print" xml:space="preserve"><value>Imprimer…</value></data>
+  <data name="CommandPrint" xml:space="preserve"><value>Imprimer</value></data>
+  <data name="CommandExportAsWord" xml:space="preserve"><value>Exporter en Word</value></data>
+  <data name="PreferencesAppearance" xml:space="preserve"><value>Apparence</value></data>
+  <data name="PreferencesLanguage" xml:space="preserve"><value>Langue</value></data>
+  <data name="PreferencesEditor" xml:space="preserve"><value>Éditeur</value></data>
+  <data name="PreferencesSpelling" xml:space="preserve"><value>Orthographe</value></data>
+  <data name="PreferencesExport" xml:space="preserve"><value>Exportation</value></data>
+  <data name="PreferencesDiagrams" xml:space="preserve"><value>Diagrammes</value></data>
+  <data name="OpenDictionaryFolder" xml:space="preserve"><value>Ouvrir le dossier des dictionnaires</value></data>
+  <data name="AutoSave" xml:space="preserve"><value>Enregistrer les modifications automatiquement</value></data>
+  <data name="AutoSaveTip" xml:space="preserve"><value>Enregistrer sur le disque les fichiers modifiés toutes les 30 secondes.</value></data>
+  <data name="FindInFilesTitle" xml:space="preserve"><value>Rechercher dans les fichiers</value></data>
+  <data name="FindQuery" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="FindMatchCase" xml:space="preserve"><value>Respecter la casse</value></data>
+  <data name="FindWholeWord" xml:space="preserve"><value>Mot entier</value></data>
+  <data name="FindRegex" xml:space="preserve"><value>Expression régulière</value></data>
+  <data name="FindSearch" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="FindNoResults" xml:space="preserve"><value>Aucun résultat</value></data>
+  <data name="FindResultCount" xml:space="preserve"><value>{0} résultats</value></data>
+  <data name="FindSearching" xml:space="preserve"><value>Recherche…</value></data>
+  <data name="QuickOpenTitle" xml:space="preserve"><value>Ouverture rapide</value></data>
+  <data name="QuickOpenPlaceholder" xml:space="preserve"><value>Tapez un nom de fichier</value></data>
+  <data name="GoToLineTitle" xml:space="preserve"><value>Aller à la ligne</value></data>
+  <data name="GoToLinePrompt" xml:space="preserve"><value>Numéro de ligne</value></data>
+  <data name="PrintPreparing" xml:space="preserve"><value>Préparation du PDF pour l'impression…</value></data>
+  <data name="PrintFailedTitle" xml:space="preserve"><value>Échec de l'impression</value></data>
+  <data name="PrintFailed" xml:space="preserve"><value>Impossible d'ouvrir le PDF pour l'impression : {0}</value></data>
+  <data name="StatusAutoSaved" xml:space="preserve"><value>{0} enregistré automatiquement</value></data>
+  <data name="NoProjectForSearch" xml:space="preserve"><value>Ouvrez un dossier pour rechercher dans ses fichiers.</value></data>
 </root>
