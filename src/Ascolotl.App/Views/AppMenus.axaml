@@ -20,6 +20,14 @@
         <MenuItem Header="{x:Static res:Strings.OpenFolder}"
                   Command="{Binding OpenFolderCommand}"
                   InputGesture="Ctrl+Shift+O" />
+        <MenuItem Header="{x:Static res:Strings.QuickOpen}"
+                  Command="{Binding QuickOpenCommand}"
+                  InputGesture="Ctrl+P"
+                  IsEnabled="{Binding HasProject}" />
+        <MenuItem Header="{x:Static res:Strings.FindInFiles}"
+                  Command="{Binding FindInFilesCommand}"
+                  InputGesture="Ctrl+Shift+F"
+                  IsEnabled="{Binding HasProject}" />
         <MenuItem Header="{x:Static res:Strings.CloseFolder}"
                   Command="{Binding CloseFolderCommand}"
                   IsVisible="{Binding HasProject}" />
@@ -42,6 +50,9 @@
                   Command="{Binding CloseTabCommand}"
                   InputGesture="Ctrl+W" />
         <Separator />
+        <MenuItem Header="{x:Static res:Strings.Print}"
+                  Command="{Binding PrintCommand}"
+                  InputGesture="Ctrl+Alt+P" />
         <MenuItem Header="{x:Static res:Strings.Exit}"
                   Click="OnExitClick" />
     </MenuItem>
@@ -52,6 +63,13 @@
         <MenuItem Header="{x:Static res:Strings.Redo}"
                   Command="{Binding RedoCommand}"
                   InputGesture="Ctrl+Y" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.GoToLine}"
+                  Command="{Binding GoToLineCommand}"
+                  InputGesture="Ctrl+G" />
+        <MenuItem Header="{x:Static res:Strings.Preferences}"
+                  Command="{Binding ShowPreferencesCommand}"
+                  InputGesture="Ctrl+OemComma" />
     </MenuItem>
     <!-- Document style: an asciidoctor-pdf YAML theme used by
          the preview and by PDF/HTML/EPUB export. -->
@@ -102,6 +120,9 @@
         <MenuItem Header="{x:Static res:Strings.EPUB}"
                   Command="{Binding ExportCommand}"
                   CommandParameter="{x:Static models:ExportFormat.Epub}" />
+        <MenuItem Header="{x:Static res:Strings.WordDocumentExport}"
+                  Command="{Binding ExportCommand}"
+                  CommandParameter="{x:Static models:ExportFormat.Docx}" />
         <MenuItem Header="{x:Static res:Strings.Website}"
                   Command="{Binding ExportWebsiteCommand}"
                   IsVisible="{Binding HasProject}"

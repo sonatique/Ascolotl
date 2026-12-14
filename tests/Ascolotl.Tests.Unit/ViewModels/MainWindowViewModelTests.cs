@@ -474,6 +474,40 @@ public sealed class MainWindowViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task OpenAtLine_DoesNotNavigate_WhenTheFileCannotBeOpened()
+    {
+        var vm = CreateViewModel();
+        _fileService.ReadFileResult = "Here.\n";
+        await vm.OpenFileByPathAsync("/tmp/here.adoc");
+        var navigations = 0;
+        vm.NavigateToLineColumnRequested += (_, _) => navigations++;
+        _fileService.ReadFileResult = null;
+
+        var opened = await vm.OpenFileByPathAsync("/tmp/gone.adoc");
+        await vm.OpenAtLineAsync("/tmp/gone.adoc", 3, 2);
+
+        Assert.False(opened);
+        Assert.Equal(0, navigations);
+        Assert.Equal("/tmp/here.adoc", vm.SelectedDocument!.FilePath);
+
+        _fileService.ReadFileResult = "Back.\n";
+        await vm.OpenAtLineAsync("/tmp/back.adoc", 4, 1);
+        Assert.Equal(1, navigations);
+    }
+
+    [Fact]
+    public void AutoSaveInterval_StaysBetweenFiveSecondsAndAnHour()
+    {
+        var vm = CreateViewModel();
+
+        vm.AutoSaveIntervalSeconds = 1;
+        Assert.Equal(5, vm.AutoSaveIntervalSeconds);
+
+        vm.AutoSaveIntervalSeconds = 100_000;
+        Assert.Equal(3600, vm.AutoSaveIntervalSeconds);
+    }
+
+    [Fact]
     public async Task UserManual_OpensInRead_FromTheCopyTheAppCarries()
     {
         var vm = CreateViewModel();
@@ -2210,5 +2244,490 @@ public sealed class MainWindowViewModelTests : IDisposable
         vm.RunAutosave();
 
         Assert.Equal(doc.LastKnownWriteTime, _recoveryStore.LastSavedFileWriteTime);
+    }
+
+    [Fact]
+    public async Task Autosave_WritesTheFileOffTheCallingThread()
+    {
+        var vm = CreateViewModel();
+        _fileService.OpenFileResult = ("/tmp/auto.adoc", "Old.");
+        await vm.OpenDocumentCommand.ExecuteAsync(null);
+        vm.SelectedDocument!.SourceText = "New.";
+        vm.AutoSave = true;
+        var caller = Environment.CurrentManagedThreadId;
+        var wrote = caller;
+        _fileService.DuringSave = () => wrote = Environment.CurrentManagedThreadId;
+
+        await vm.RunAutosaveAsync();
+
+        Assert.Equal("New.", _fileService.LastSavedContent);
+        Assert.NotEqual(caller, wrote);
+    }
+
+    [Fact]
+    public async Task Autosave_MarksTheFileSaved_AndSaysSo()
+    {
+        var vm = CreateViewModel();
+        _fileService.OpenFileResult = ("/tmp/auto.adoc", "Old.");
+        await vm.OpenDocumentCommand.ExecuteAsync(null);
+        var doc = vm.SelectedDocument!;
+        doc.SourceText = "New.";
+        await Task.Delay(100);
+        vm.AutoSave = true;
+
+        await vm.RunAutosaveAsync();
+
+        Assert.False(doc.IsDirty);
+        Assert.Null(_recoveryStore.LoadSnapshot(doc.DocumentId));
+        Assert.Equal(string.Format(Ascolotl.Core.Resources.Strings.StatusAutoSaved, doc.DisplayName), vm.StatusText);
+    }
+
+    [Fact]
+    public async Task Autosave_TypedDuringTheWrite_LeavesTheDocumentDirty()
+    {
+        var vm = CreateViewModel();
+        _fileService.OpenFileResult = ("/tmp/auto.adoc", "Old.");
+        await vm.OpenDocumentCommand.ExecuteAsync(null);
+        var doc = vm.SelectedDocument!;
+        doc.SourceText = "New.";
+        vm.AutoSave = true;
+        _fileService.DuringSave = () => doc.SourceText = "Typed during the write.";
+
+        await vm.RunAutosaveAsync();
+
+        Assert.Equal("New.", _fileService.LastSavedContent);
+        Assert.True(doc.IsDirty);
+        Assert.NotNull(_recoveryStore.LoadSnapshot(doc.DocumentId));
+    }
+
+    [Fact]
+    public async Task Autosave_Off_LeavesTheFileAlone()
+    {
+        var vm = CreateViewModel();
+        _fileService.OpenFileResult = ("/tmp/auto.adoc", "Old.");
+        await vm.OpenDocumentCommand.ExecuteAsync(null);
+        vm.SelectedDocument!.SourceText = "New.";
+
+        await vm.RunAutosaveAsync();
+
+        Assert.Equal(0, _fileService.SaveFileCalled);
+    }
+
+    [Fact]
+    public async Task Save_TakesItsTurnBehindAnAutosave_AndTheFileGetsTheNewestText()
+    {
+        var vm = CreateViewModel();
+        _fileService.OpenFileResult = ("/tmp/turn.adoc", "Old.");
+        await vm.OpenDocumentCommand.ExecuteAsync(null);
+        var doc = vm.SelectedDocument!;
+        doc.SourceText = "Saved by autosave.";
+        vm.AutoSave = true;
+        var slowDisk = new TaskCompletionSource();
+        _fileService.SaveWaitsFor = slowDisk.Task;
+
+        var autosave = vm.RunAutosaveAsync();
+        await _fileService.SaveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(1, _fileService.SaveFileCalled);
+
+        doc.SourceText = "Saved by hand.";
+        await Task.Delay(100); // its render settles first, so it cannot take the status back below
+        var save = vm.SaveDocumentCommand.ExecuteAsync(null);
+        await Task.Delay(100);
+        Assert.Equal(1, _fileService.SaveFileCalled);
+        Assert.Equal(Ascolotl.Core.Resources.Strings.StatusSaving, vm.StatusLine);
+
+        slowDisk.SetResult();
+        await autosave;
+        await save;
+
+        Assert.Equal(2, _fileService.SaveFileCalled);
+        Assert.Equal("Saved by hand.", _fileService.LastSavedContent);
+        Assert.Equal(string.Format(Ascolotl.Core.Resources.Strings.StatusSaved, doc.DisplayName), vm.StatusLine);
+        Assert.False(doc.IsDirty);
+    }
+
+    [Fact]
+    public async Task Save_ThatFailsWhileWaiting_LeavesNoSavingStateBehind()
+    {
+        var vm = CreateViewModel();
+        var path = CreateTempFile("Old.");
+        _fileService.OpenFileResult = (path, "Old.");
+        await vm.OpenDocumentCommand.ExecuteAsync(null);
+        var doc = vm.SelectedDocument!;
+        doc.SourceText = "Saved by autosave.";
+        vm.AutoSave = true;
+        var slowDisk = new TaskCompletionSource();
+        _fileService.SaveWaitsFor = slowDisk.Task;
+        _fileService.SaveException = new IOException("disk full");
+
+        var autosave = vm.RunAutosaveAsync();
+        await _fileService.SaveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+        doc.SourceText = "Saved by hand.";
+        await Task.Delay(100);
+        var save = vm.SaveDocumentCommand.ExecuteAsync(null);
+        await Task.Delay(100);
+        Assert.Equal(Ascolotl.Core.Resources.Strings.StatusSaving, vm.StatusLine);
+
+        slowDisk.SetResult();
+        await autosave;
+        await save;
+
+        Assert.NotEqual(Ascolotl.Core.Resources.Strings.StatusSaving, vm.StatusLine);
+        Assert.Equal(Ascolotl.Core.Resources.Strings.SaveFailedTitle, Assert.Single(_dialogService.Errors).Title);
+        Assert.True(doc.IsDirty);
+    }
+
+    [Fact]
+    public async Task Save_DoesNotMistakeAFinishedAutosaveForAnotherProgram()
+    {
+        var vm = CreateViewModel();
+        var path = CreateTempFile("Old.");
+        _fileService.OpenFileResult = (path, "Old.");
+        await vm.OpenDocumentCommand.ExecuteAsync(null);
+        var doc = vm.SelectedDocument!;
+        doc.SourceText = "Saved by autosave.";
+        vm.AutoSave = true;
+        var slowDisk = new TaskCompletionSource();
+        _fileService.SaveWaitsFor = slowDisk.Task;
+
+        var autosave = vm.RunAutosaveAsync();
+        await _fileService.SaveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(1, _fileService.SaveFileCalled);
+        File.SetLastWriteTimeUtc(path, doc.LastKnownWriteTime!.Value.AddMinutes(1)); // its write has landed, its turn is not given up yet
+
+        doc.SourceText = "Saved by hand.";
+        var save = vm.SaveDocumentCommand.ExecuteAsync(null);
+        await Task.Delay(100);
+        Assert.Equal(0, _dialogService.ShowFileConflictCalled);
+
+        slowDisk.SetResult();
+        await autosave;
+        await save;
+
+        Assert.Equal(0, _dialogService.ShowFileConflictCalled);
+        Assert.Equal(2, _fileService.SaveFileCalled);
+        Assert.Equal("Saved by hand.", _fileService.LastSavedContent);
+        Assert.False(doc.IsDirty);
+    }
+
+    [Fact]
+    public async Task SaveAll_SaysSavingWhileItWaitsForAnAutosave()
+    {
+        var vm = CreateViewModel();
+        var path = CreateTempFile("Old.");
+        _fileService.OpenFileResult = (path, "Old.");
+        await vm.OpenDocumentCommand.ExecuteAsync(null);
+        var doc = vm.SelectedDocument!;
+        doc.SourceText = "Saved by autosave.";
+        await Task.Delay(100);
+        vm.AutoSave = true;
+        var slowDisk = new TaskCompletionSource();
+        _fileService.SaveWaitsFor = slowDisk.Task;
+
+        var autosave = vm.RunAutosaveAsync();
+        await _fileService.SaveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+        var saveAll = vm.SaveAllCommand.ExecuteAsync(null);
+        await Task.Delay(100);
+        Assert.Equal(Ascolotl.Core.Resources.Strings.StatusSaving, vm.StatusLine);
+
+        slowDisk.SetResult();
+        await autosave;
+        await saveAll;
+
+        Assert.Equal(Ascolotl.Core.Resources.Strings.StatusAllSaved, vm.StatusLine);
+    }
+
+    [Fact]
+    public async Task Closing_SaysSavingWhileItWaitsForAnAutosave()
+    {
+        var vm = CreateViewModel();
+        var path = CreateTempFile("Old.");
+        _fileService.OpenFileResult = (path, "Old.");
+        await vm.OpenDocumentCommand.ExecuteAsync(null);
+        var doc = vm.SelectedDocument!;
+        doc.SourceText = "Saved by autosave.";
+        await Task.Delay(100);
+        vm.AutoSave = true;
+        var slowDisk = new TaskCompletionSource();
+        _fileService.SaveWaitsFor = slowDisk.Task;
+
+        var autosave = vm.RunAutosaveAsync();
+        await _fileService.SaveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        _dialogService.NextResult = SaveConfirmationResult.Save;
+
+        var closing = vm.HandleAppClosingAsync();
+        await Task.Delay(100);
+        Assert.Equal(Ascolotl.Core.Resources.Strings.StatusSaving, vm.StatusLine);
+
+        slowDisk.SetResult();
+        await autosave;
+
+        Assert.True(await closing);
+        Assert.NotEqual(Ascolotl.Core.Resources.Strings.StatusSaving, vm.StatusLine);
+    }
+
+    [Fact]
+    public async Task OtherNewsWhileSaving_DoesNotHideTheSavingState()
+    {
+        var vm = CreateViewModel();
+        var path = CreateTempFile("Old.");
+        _fileService.OpenFileResult = (path, "Old.");
+        await vm.OpenDocumentCommand.ExecuteAsync(null);
+        var doc = vm.SelectedDocument!;
+        doc.SourceText = "Saved by autosave.";
+        await Task.Delay(100);
+        vm.AutoSave = true;
+        var slowDisk = new TaskCompletionSource();
+        _fileService.SaveWaitsFor = slowDisk.Task;
+
+        var autosave = vm.RunAutosaveAsync();
+        await _fileService.SaveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+        var save = vm.SaveDocumentCommand.ExecuteAsync(null);
+        await Task.Delay(100);
+        vm.StatusText = Ascolotl.Core.Resources.Strings.StatusRenderComplete;
+        Assert.Equal(Ascolotl.Core.Resources.Strings.StatusRenderComplete, vm.StatusText);
+        Assert.Equal(Ascolotl.Core.Resources.Strings.StatusSaving, vm.StatusLine);
+
+        slowDisk.SetResult();
+        await autosave;
+        await save;
+
+        Assert.Equal(string.Format(Ascolotl.Core.Resources.Strings.StatusSaved, doc.DisplayName), vm.StatusLine);
+        Assert.Equal(string.Format(Ascolotl.Core.Resources.Strings.StatusSaved, doc.DisplayName), vm.StatusText);
+    }
+
+    [Fact]
+    public async Task SaveCancelledAtTheConflictDialog_LeavesNoSavingTextBehind()
+    {
+        var vm = CreateViewModel();
+        var path = CreateTempFile("Old.");
+        _fileService.OpenFileResult = (path, "Old.");
+        await vm.OpenDocumentCommand.ExecuteAsync(null);
+        var doc = vm.SelectedDocument!;
+        doc.SourceText = "Saved by autosave.";
+        await Task.Delay(100);
+        vm.AutoSave = true;
+        var slowDisk = new TaskCompletionSource();
+        _fileService.SaveWaitsFor = slowDisk.Task;
+        _fileService.SaveException = new IOException("disk full");
+
+        var autosave = vm.RunAutosaveAsync();
+        await _fileService.SaveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(1));
+        _dialogService.NextFileConflictResult = FileConflictResult.Cancel;
+        vm.StatusText = Ascolotl.Core.Resources.Strings.StatusRenderComplete;
+
+        var save = vm.SaveDocumentCommand.ExecuteAsync(null);
+        await Task.Delay(100);
+        Assert.Equal(Ascolotl.Core.Resources.Strings.StatusSaving, vm.StatusLine);
+        vm.StatusText = Ascolotl.Core.Resources.Strings.SpellingOff;
+
+        slowDisk.SetResult();
+        await autosave;
+        await save;
+
+        Assert.Equal(Ascolotl.Core.Resources.Strings.SpellingOff, vm.StatusLine);
+        Assert.Equal(1, _dialogService.ShowFileConflictCalled);
+        Assert.Equal(1, _fileService.SaveFileCalled);
+        Assert.True(doc.IsDirty);
+        Assert.NotEqual(Ascolotl.Core.Resources.Strings.StatusSaving, vm.StatusLine);
+        Assert.NotEqual(Ascolotl.Core.Resources.Strings.StatusSaving, vm.StatusText);
+    }
+
+    [Fact]
+    public async Task NewsWhileTheErrorDialogIsOpen_DoesNotReplaceTheSaveResult()
+    {
+        var vm = CreateViewModel();
+        var path = CreateTempFile("Old.");
+        _fileService.OpenFileResult = (path, "Old.");
+        await vm.OpenDocumentCommand.ExecuteAsync(null);
+        var doc = vm.SelectedDocument!;
+        doc.SourceText = "Saved by hand.";
+        await Task.Delay(100);
+        _fileService.SaveException = new IOException("disk full");
+        var dialog = new TaskCompletionSource();
+        _dialogService.ErrorWaitsFor = dialog.Task;
+
+        var save = vm.SaveDocumentCommand.ExecuteAsync(null);
+        await _dialogService.ErrorShown.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Single(_dialogService.Errors);
+        Assert.Equal(Ascolotl.Core.Resources.Strings.StatusSaving, vm.StatusLine);
+        vm.StatusText = Ascolotl.Core.Resources.Strings.StatusRenderComplete;
+        Assert.Equal(Ascolotl.Core.Resources.Strings.StatusRenderComplete, vm.StatusText);
+
+        dialog.SetResult();
+        await save;
+
+        Assert.Contains("disk full", vm.StatusLine);
+        Assert.Contains("disk full", vm.StatusText);
+        Assert.True(doc.IsDirty);
+    }
+
+    [Fact]
+    public void ProjectTree_LeavesOutBuildOutputFolders()
+    {
+        var root = Directory.CreateTempSubdirectory("tree-").FullName;
+        var vm = CreateViewModel();
+        try
+        {
+            File.WriteAllText(Path.Combine(root, "guide.adoc"), "= Guide\n");
+            foreach (var folder in new[] { "bin", "obj", "node_modules" })
+            {
+                Directory.CreateDirectory(Path.Combine(root, folder));
+                File.WriteAllText(Path.Combine(root, folder, "copy.adoc"), "= Copy\n");
+            }
+
+            vm.LoadProjectFolder(root);
+
+            Assert.Equal(["guide.adoc"], vm.ProjectRoots.Select(n => n.Name));
+        }
+        finally
+        {
+            vm.Dispose();
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Change_WhileTheFilesTreeIsHidden_IsAppliedWhenItShows()
+    {
+        var root = Directory.CreateTempSubdirectory("tree-").FullName;
+        var vm = CreateViewModel();
+        try
+        {
+            File.WriteAllText(Path.Combine(root, "guide.adoc"), "= Guide\n");
+            vm.LoadProjectFolder(root);
+            vm.SidebarFilesActive = false;
+
+            File.WriteAllText(Path.Combine(root, "chapter.adoc"), "= Chapter\n");
+            vm.RefreshTreeAfterChange();
+
+            Assert.DoesNotContain("chapter.adoc", vm.ProjectRoots.Select(n => n.Name));
+            vm.SidebarFilesActive = true;
+            Assert.Contains("chapter.adoc", vm.ProjectRoots.Select(n => n.Name));
+        }
+        finally
+        {
+            vm.Dispose();
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Dispose_StopsWatchingAndCanRunTwice()
+    {
+        var root = Directory.CreateTempSubdirectory("tree-").FullName;
+        try
+        {
+            var vm = CreateViewModel();
+            vm.LoadProjectFolder(root);
+
+            vm.Dispose();
+            vm.Dispose();
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>A UI thread stand-in: Post runs the callback where the timer called it.</summary>
+    private sealed class InlineContext : SynchronizationContext
+    {
+        public override void Post(SendOrPostCallback d, object? state) => d(state);
+    }
+
+    [Fact]
+    public async Task AChangeOnDisk_RefreshesTheFilesTree()
+    {
+        var root = Directory.CreateTempSubdirectory("tree-").FullName;
+        SynchronizationContext.SetSynchronizationContext(new InlineContext()); // a window's UI thread
+        var vm = CreateViewModel();
+        try
+        {
+            vm.LoadProjectFolder(root);
+            File.WriteAllText(Path.Combine(root, "added.adoc"), "= Added\n");
+
+            vm.ScheduleTreeRefresh();
+
+            // The debounce is half a second, then a build: the test waits for the file to show.
+            var deadline = DateTime.UtcNow.AddSeconds(5);
+            while (DateTime.UtcNow < deadline && !vm.ProjectRoots.Any(node => node.Name == "added.adoc"))
+                await Task.Delay(25);
+            await vm.PendingTreeRefresh.WaitAsync(TimeSpan.FromSeconds(5));
+
+            Assert.Contains("added.adoc", vm.ProjectRoots.Select(node => node.Name));
+        }
+        finally
+        {
+            vm.Dispose();
+            SynchronizationContext.SetSynchronizationContext(null);
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task WithoutAUIThread_AChangeOnDisk_BuildsNothing()
+    {
+        var root = Directory.CreateTempSubdirectory("tree-").FullName;
+        var previous = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(null); // a test: no window to post to
+        var vm = CreateViewModel();
+        try
+        {
+            vm.LoadProjectFolder(root);
+            File.WriteAllText(Path.Combine(root, "late.adoc"), "= Late\n");
+
+            vm.ScheduleTreeRefresh();
+            await Task.Delay(900); // past the debounce: with no UI thread the post is dropped
+
+            Assert.DoesNotContain("late.adoc", vm.ProjectRoots.Select(node => node.Name));
+        }
+        finally
+        {
+            vm.Dispose();
+            SynchronizationContext.SetSynchronizationContext(previous);
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Autosave_LeavesAFileAnotherProgramChangedAlone()
+    {
+        var vm = CreateViewModel();
+        var path = CreateTempFile("Old.");
+        _fileService.OpenFileResult = (path, "Old.");
+        await vm.OpenDocumentCommand.ExecuteAsync(null);
+        var doc = vm.SelectedDocument!;
+        doc.SourceText = "Mine.";
+        vm.AutoSave = true;
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(1));
+
+        await vm.RunAutosaveAsync();
+
+        Assert.Equal(0, _fileService.SaveFileCalled);
+        Assert.True(doc.IsDirty);
+    }
+
+    [Fact]
+    public async Task Autosave_WritesARecoveredDocumentBackToItsFile()
+    {
+        var path = CreateTempFile("Old.");
+        _recoveryStore.SetEntries([
+            new() { DocumentId = "doc1", OriginalFilePath = path, DisplayName = "auto.adoc", Timestamp = DateTime.UtcNow }
+        ]);
+        _recoveryStore.SetSnapshot("doc1", "Recovered.");
+        _dialogService.NextRecoveryResult = true;
+        var vm = CreateViewModel();
+        await vm.CheckAndRecoverAsync();
+        vm.AutoSave = true;
+
+        await vm.RunAutosaveAsync();
+
+        Assert.Equal("Recovered.", _fileService.LastSavedContent);
+        Assert.False(vm.SelectedDocument!.IsDirty);
     }
 }

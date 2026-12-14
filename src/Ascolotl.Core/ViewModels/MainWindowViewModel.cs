@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.IO.Enumeration;
+using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ascolotl.Core.Editing;
@@ -11,7 +11,7 @@ using Ascolotl.Core.Spelling;
 
 namespace Ascolotl.Core.ViewModels;
 
-public partial class MainWindowViewModel : ObservableObject
+public partial class MainWindowViewModel : ObservableObject, IDisposable
 {
     private readonly IFileService _fileService;
     private readonly IDialogService _dialogService;
@@ -28,9 +28,18 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly int _debounceMs;
     private Task _autosaveWrite = Task.CompletedTask;
     private readonly SemaphoreSlim _autosaveGate = new(1, 1);
+    private readonly SynchronizationContext? _uiContext = SynchronizationContext.Current;
+    private FileSystemWatcher? _projectWatcher;
+    private System.Threading.Timer? _watchDebounce;
+    private readonly object _refreshLock = new();
+    private bool _treeStale;
+    private bool _refreshingTree;
+    private bool _disposed;
 
     private const int MaxRecentFiles = 20;
-    private const int AutosaveIntervalSeconds = 30;
+    private const int DefaultAutoSaveIntervalSeconds = 30;
+    private const int MinAutoSaveIntervalSeconds = 5;
+    private const int MaxAutoSaveIntervalSeconds = 3600;
 
     private CancellationTokenSource? _renderCts;
     private readonly Stack<string> _closedTabPaths = new();
@@ -42,8 +51,35 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private AppTheme _currentTheme;
 
-    [ObservableProperty]
     private string _statusText = Strings.Ready;
+    private int _saves; // saves running: Save All and Ctrl+S can overlap
+    private string? _saveResult; // a running save's own result, shown again when it ends
+
+    /// <summary>The status bar's news. A save in progress does not hold it back: the bar shows
+    /// "Saving" on its own line meanwhile, and the save's own result comes after it.</summary>
+    public string StatusText
+    {
+        get => _statusText;
+        set => SetStatus(value);
+    }
+
+    public string StatusLine => _saves > 0 ? Strings.StatusSaving : _statusText;
+
+    /// <summary>Shows a save's own result. A save still running shows it again when it ends,
+    /// so news that arrived during the wait cannot replace it.</summary>
+    private void SaySaveResult(string message)
+    {
+        if (_saves > 0) _saveResult = message;
+        SetStatus(message);
+    }
+
+    private void SetStatus(string value)
+    {
+        if (_statusText == value) return;
+        _statusText = value;
+        OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(StatusLine));
+    }
 
     [ObservableProperty]
     private EditorMode _editorMode = EditorMode.Wysiwyg;
@@ -56,6 +92,30 @@ public partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _checkSpelling = true;
+
+    /// <summary>Save dirty files to disk on each autosave tick, not only a recovery copy.</summary>
+    [ObservableProperty]
+    private bool _autoSave;
+
+    /// <summary>How often autosave runs, in seconds: at least 5, at most an hour.</summary>
+    [ObservableProperty]
+    private int _autoSaveIntervalSeconds = DefaultAutoSaveIntervalSeconds;
+
+    partial void OnAutoSaveIntervalSecondsChanged(int value)
+    {
+        var kept = Math.Clamp(value, MinAutoSaveIntervalSeconds, MaxAutoSaveIntervalSeconds);
+        if (kept != value)
+        {
+            AutoSaveIntervalSeconds = kept; // set again, and this runs once more with the kept value
+            return;
+        }
+        // Running: the next tick is at the new distance. Not running: the next start reads it.
+        if (_autosaveTimer is not null)
+        {
+            StopAutosave();
+            StartAutosave();
+        }
+    }
 
     partial void OnCheckSpellingChanged(bool value)
     {
@@ -171,10 +231,79 @@ public partial class MainWindowViewModel : ObservableObject
 
     public ObservableCollection<ProjectNode> ProjectRoots { get; } = [];
 
+    partial void OnSidebarFilesActiveChanged(bool value)
+    {
+        if (!value || !_treeStale || ProjectFolderPath is null) return;
+        _treeStale = false;
+        RefreshProjectTree();
+    }
+
     partial void OnProjectFolderPathChanged(string? value)
     {
         OnPropertyChanged(nameof(HasProject));
         if (value is null) SidebarFilesActive = false;
+        WatchProject(value);
+    }
+
+    private void WatchProject(string? folder)
+    {
+        _projectWatcher?.Dispose();
+        _projectWatcher = null;
+        if (folder is null || !Directory.Exists(folder)) return;
+        try
+        {
+            var watcher = new FileSystemWatcher(folder)
+            {
+                IncludeSubdirectories = true,
+                NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite,
+            };
+            watcher.Created += (_, _) => ScheduleTreeRefresh();
+            watcher.Changed += (_, _) => ScheduleTreeRefresh(); // an editor writes the file in place
+            watcher.Deleted += (_, _) => ScheduleTreeRefresh();
+            watcher.Renamed += (_, _) => ScheduleTreeRefresh();
+            // A buffer overflow hides changes: one full refresh puts the tree right again.
+            watcher.Error += (_, _) => ScheduleTreeRefresh();
+            watcher.EnableRaisingEvents = true;
+            _projectWatcher = watcher;
+        }
+        catch (Exception ex)
+        {
+            _log?.Warn($"Could not watch {folder}: {ex.Message}");
+        }
+    }
+
+    /// <summary>Asks for a refresh a moment after the last change. Watcher events arrive on pool threads: the one timer is changed under a lock, so no event loses it or disposes the one another event just made.</summary>
+    internal void ScheduleTreeRefresh()
+    {
+        lock (_refreshLock)
+        {
+            if (_disposed) return;
+            _watchDebounce ??= new System.Threading.Timer(
+                _ => PostTreeRefresh(), null, Timeout.Infinite, Timeout.Infinite);
+            _watchDebounce.Change(500, Timeout.Infinite);
+        }
+    }
+
+    /// <summary>Moves the refresh to the UI thread: the tree is a bound collection.
+    /// With no UI thread (a test) there is no tree to update.</summary>
+    private void PostTreeRefresh()
+    {
+        if (_uiContext is not { } ui) return;
+        ui.Post(_ => RefreshTreeAfterChange(), null);
+    }
+
+    /// <summary>The build the last change started: a test waits on it, the window does not.</summary>
+    internal Task PendingTreeRefresh { get; private set; } = Task.CompletedTask;
+
+    internal void RefreshTreeAfterChange()
+    {
+        if (_disposed) return;
+        if (!SidebarFilesActive || ProjectFolderPath is null)
+        {
+            _treeStale = true;
+            return;
+        }
+        PendingTreeRefresh = RefreshProjectTreeAsync();
     }
 
     // Computed properties for menu checkmarks
@@ -243,6 +372,105 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ShowKeyboardShortcuts() => KeyboardShortcutsRequested?.Invoke();
 
+    [RelayCommand]
+    private void ShowPreferences() => PreferencesRequested?.Invoke();
+
+    [RelayCommand]
+    private void FindInFiles() => FindInFilesRequested?.Invoke();
+
+    [RelayCommand]
+    private void QuickOpen() => QuickOpenRequested?.Invoke();
+
+    [RelayCommand]
+    private void GoToLine() => GoToLineRequested?.Invoke();
+
+    public ObservableCollection<string> IgnoredWords { get; } = [];
+
+    [RelayCommand]
+    private void LoadIgnoredWords()
+    {
+        IgnoredWords.Clear();
+        foreach (var word in Speller.Personal.Ignored)
+            IgnoredWords.Add(word);
+    }
+
+    [RelayCommand]
+    private void RemoveIgnoredWord(string? word)
+    {
+        if (string.IsNullOrWhiteSpace(word)) return;
+        if (!Speller.Personal.Unignore(word)) return;
+        IgnoredWords.Remove(word);
+        if (SelectedDocument is not null)
+            RequestRender(immediate: true);
+    }
+
+    [RelayCommand]
+    private void OpenDictionaryFolder()
+    {
+        // The user's own folder, made if need be: the app's built-in one is not theirs to change.
+        if (Speller.Folders.FirstOrDefault() is not { } folder) return;
+        try
+        {
+            Directory.CreateDirectory(folder);
+            Process.Start(new ProcessStartInfo(folder) { UseShellExecute = true });
+        }
+        catch (Exception ex) { _log?.Warn($"Could not open {folder}: {ex.Message}"); }
+    }
+
+    [RelayCommand]
+    private async Task PrintAsync()
+    {
+        if (SelectedDocument is not { } doc || _exportService is null) return;
+
+        var name = doc.FilePath is not null
+            ? Path.GetFileNameWithoutExtension(doc.FilePath)
+            : doc.DisplayName.TrimEnd('*');
+        StatusText = Strings.PrintPreparing;
+
+        // The print folder is made and swept on the thread pool: a full or slow disk
+        // must not hold the window, and a refusal is reported, not thrown.
+        string path;
+        try
+        {
+            path = await Task.Run(() =>
+            {
+                var file = Path.Combine(PrintFiles.Folder, $"{name}-{DateTime.Now:yyyyMMdd-HHmmss}.pdf");
+                Directory.CreateDirectory(PrintFiles.Folder);
+                PrintFiles.RemoveOlderThan(PrintFiles.Folder, PrintFiles.Lifetime);
+                return file;
+            });
+        }
+        catch (Exception ex)
+        {
+            _log?.Error("Could not make the print folder", ex);
+            await ReportFailureAsync(Strings.PrintFailedTitle, string.Format(Strings.PrintFailed, ex.Message));
+            return;
+        }
+
+        var result = await _exportService.ExportAsync(
+            doc.SourceText, doc.IsMarkdown, doc.BaseDirectory, path, ExportFormat.Pdf, ExportTheme.Asciidoctor, StylePath,
+            new PdfExportOptions(PdfTitles.From(doc.RenderedDocument?.Title, PdfTitleRule), AccessiblePdf),
+            CancellationToken.None, ProjectFolderPath);
+
+        if (!result.IsSuccess)
+        {
+            _log?.Error($"Print export failed: {result.ErrorMessage}");
+            await ReportExportFailureAsync(result.ErrorMessage ?? string.Format(Strings.ExportFailed, "PDF"));
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+            StatusText = string.Format(Strings.StatusExportedTo, Path.GetFileName(path));
+        }
+        catch (Exception ex)
+        {
+            _log?.Error("Could not open the PDF to print", ex);
+            await ReportFailureAsync(Strings.PrintFailedTitle, string.Format(Strings.PrintFailed, ex.Message));
+        }
+    }
+
     /// <summary>Opens the user manual in Read, or brings its tab to the front.</summary>
     [RelayCommand]
     private Task ShowUserManualAsync() => OpenShippedAsync(UserManual.FilePath, UserManual.Write, EditorMode.Read);
@@ -275,6 +503,11 @@ public partial class MainWindowViewModel : ObservableObject
 
     public event Action? RecentFilesChanged;
     public event Action<int>? NavigateToLineRequested;
+    public event Action<int, int>? NavigateToLineColumnRequested;
+    public event Action? PreferencesRequested;
+    public event Action? FindInFilesRequested;
+    public event Action? QuickOpenRequested;
+    public event Action? GoToLineRequested;
 
     /// <summary>Raised after a new (empty) document is created and selected, so
     /// the view can give it focus for immediate typing.</summary>
@@ -336,8 +569,8 @@ public partial class MainWindowViewModel : ObservableObject
                 if (ui is null) RunAutosaveInBackground();
                 else ui.Post(_ => { if (_autosaveTimer is not null) RunAutosaveInBackground(); }, null);
             }, null,
-            TimeSpan.FromSeconds(AutosaveIntervalSeconds),
-            TimeSpan.FromSeconds(AutosaveIntervalSeconds));
+            TimeSpan.FromSeconds(AutoSaveIntervalSeconds),
+            TimeSpan.FromSeconds(AutoSaveIntervalSeconds));
     }
 
     public void StopAutosave()
@@ -346,17 +579,98 @@ public partial class MainWindowViewModel : ObservableObject
         _autosaveTimer = null;
     }
 
-    private void RunAutosaveInBackground()
+    public void Dispose()
+    {
+        _disposed = true;
+        StopAutosave();
+        _projectWatcher?.Dispose();
+        _projectWatcher = null;
+        lock (_refreshLock)
+        {
+            _watchDebounce?.Dispose();
+            _watchDebounce = null;
+        }
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// Snapshots every dirty document, then writes the ones autosave keeps on disk.
+    /// The snapshots are on disk when this returns (a closing app cannot wait); the
+    /// file writes run on the thread pool, so a slow disk never freezes the window.
+    /// </summary>
+    /// <param name="writeToDisk">false when the app is closing: the crash snapshots
+    /// still go out, but a write must not outlive the window.</param>
+    public void RunAutosave(bool writeToDisk = true) => RunAutosave(writeToDisk, Timeout.InfiniteTimeSpan);
+
+    /// <param name="wait">How long an earlier pass may hold the snapshots back: a crash
+    /// cannot wait for a stuck drive, and then saves nothing rather than hang.</param>
+    private void RunAutosave(bool writeToDisk, TimeSpan wait)
     {
         if (_recoveryStore is null) return;
-        var snapshots = CaptureDirtySnapshots();
-        if (snapshots.Count == 0) return;
 
-        // Serialise background snapshots: a slow disk must not let an older
-        // capture land after a newer one.
-        _autosaveWrite = _autosaveWrite
-            .ContinueWith(_ => SaveSnapshotsAsync(snapshots), TaskScheduler.Default)
-            .Unwrap();
+        // Let a pass already running finish, then take the same gate: an older capture
+        // must not land after a newer one.
+        try { _autosaveWrite.Wait(wait); }
+        catch { /* logged by the pass */ }
+
+        var snapshots = CaptureDirtySnapshots();
+        if (snapshots.Count > 0 && _autosaveGate.Wait(wait))
+        {
+            try
+            {
+                _recoveryStore.SaveSnapshots(snapshots);
+            }
+            catch (Exception ex)
+            {
+                _log?.Error("Autosave failed", ex);
+            }
+            finally
+            {
+                _autosaveGate.Release();
+            }
+        }
+
+        if (writeToDisk) _ = WriteAutosavedFilesAsync();
+    }
+
+    internal void RunAutosaveInBackground()
+    {
+        if (_recoveryStore is null) return;
+
+        var snapshots = CaptureDirtySnapshots();
+        if (snapshots.Count > 0)
+        {
+            // Serialise background snapshots: a slow disk must not let an older capture land last.
+            _autosaveWrite = _autosaveWrite
+                .ContinueWith(_ => SaveSnapshotsAsync(snapshots), TaskScheduler.Default)
+                .Unwrap();
+        }
+
+        _ = WriteAutosavedFilesAsync();
+    }
+
+    public async Task RunAutosaveAsync(bool writeToDisk = true)
+    {
+        if (_recoveryStore is null) return;
+
+        var snapshots = CaptureDirtySnapshots();
+        if (snapshots.Count > 0) await SaveSnapshotsAsync(snapshots);
+        if (writeToDisk) await WriteAutosavedFilesAsync();
+    }
+
+    private async Task WriteAutosavedFilesAsync()
+    {
+        if (!AutoSave) return;
+
+        var toWrite = new List<(DocumentViewModel Doc, string Path)>();
+        foreach (var doc in Documents.ToList())
+        {
+            if (!doc.IsDirty || doc.IsShipped || doc.FilePath is not { } path) continue;
+            toWrite.Add((doc, path));
+        }
+
+        foreach (var (doc, path) in toWrite)
+            await WriteForAutosaveAsync(doc, path);
     }
 
     private async Task SaveSnapshotsAsync(IReadOnlyList<RecoverySnapshot> snapshots)
@@ -398,29 +712,46 @@ public partial class MainWindowViewModel : ObservableObject
         return snapshots;
     }
 
-    public void RunAutosave()
+    /// <summary>Writes one document off the UI thread, taking its turn behind any save of
+    /// the same file: the file never ends up with the older text.</summary>
+    private async Task WriteForAutosaveAsync(DocumentViewModel doc, string path)
     {
-        if (_recoveryStore is null) return;
-
-        // Shutdown: let a timer-started pass finish first, then take the same gate.
-        try { _autosaveWrite.GetAwaiter().GetResult(); }
-        catch { /* logged by the background pass */ }
-
-        var snapshots = CaptureDirtySnapshots();
-        if (snapshots.Count == 0) return;
-
-        _autosaveGate.Wait();
+        await doc.WriteTurn.WaitAsync();
         try
         {
-            _recoveryStore.SaveSnapshots(snapshots);
-        }
-        catch (Exception ex)
-        {
-            _log?.Error("Autosave failed", ex);
+            await WriteFileAsync(doc, path);
         }
         finally
         {
-            _autosaveGate.Release();
+            doc.WriteTurn.Release();
+        }
+    }
+
+    /// <summary>Writes the file with the text the document holds now, so a save that went
+    /// first is kept. Typing during the write leaves it unsaved, as does a failure.</summary>
+    private async Task WriteFileAsync(DocumentViewModel doc, string path)
+    {
+        // Closed without saving, saved or saved elsewhere while the pass waited: nothing to write.
+        if (!doc.IsDirty || !Documents.Contains(doc) || !FilePaths.Same(doc.FilePath, path)) return;
+        var text = doc.SourceText;
+        try
+        {
+            // Do not overwrite a file another program changed since the edit began.
+            if (doc.LastKnownWriteTime is { } known && File.Exists(path) && TextFile.WriteTime(path) != known)
+            {
+                _log?.Warn($"Autosave skipped {doc.DisplayName}: the file changed on disk");
+                return;
+            }
+
+            var written = WithDocumentLineEnds(doc, text);
+            var encoding = TextFile.EncodingFor(written, doc.FileEncoding);
+            await Task.Run(() => _fileService.SaveFileAsync(path, written, encoding));
+            MarkWritten(doc, text, encoding);
+            StatusText = string.Format(Strings.StatusAutoSaved, doc.DisplayName);
+        }
+        catch (Exception ex)
+        {
+            _log?.Error($"Autosave to disk failed for {doc.DisplayName}", ex);
         }
     }
 
@@ -429,18 +760,8 @@ public partial class MainWindowViewModel : ObservableObject
     /// </summary>
     public void EmergencyRecoverySave()
     {
-        if (_recoveryStore is null) return;
-
-        var snapshots = CaptureDirtySnapshots();
-        if (snapshots.Count == 0) return;
-        try
-        {
-            _recoveryStore.SaveSnapshots(snapshots);
-        }
-        catch
-        {
-            // Best effort - cannot log if we're already crashing
-        }
+        try { RunAutosave(writeToDisk: false, TimeSpan.FromSeconds(1)); }
+        catch { /* Best effort - cannot log if we're already crashing */ }
     }
 
     // --- Recovery ---
@@ -707,10 +1028,11 @@ public partial class MainWindowViewModel : ObservableObject
     /// the recent files list on failure — unlike OpenRecentFileAsync.
     /// </summary>
     /// <param name="view">The view a newly opened document starts in; a document already open keeps its own.</param>
-    public async Task OpenFileByPathAsync(string path, EditorMode? view = null)
+    /// <returns>True when the file's tab is in front; false when the file could not be opened.</returns>
+    public async Task<bool> OpenFileByPathAsync(string path, EditorMode? view = null)
     {
         if (string.IsNullOrEmpty(path))
-            return;
+            return false;
 
         var existing = Documents.FirstOrDefault(
             d => FilePaths.Same(d.FilePath, path));
@@ -718,17 +1040,25 @@ public partial class MainWindowViewModel : ObservableObject
         {
             SelectedDocument = existing;
             StatusText = string.Format(Strings.StatusSwitchedTo, existing.DisplayName);
-            return;
+            return true;
         }
 
         var content = await _fileService.ReadFileAsync(path);
         if (content is null)
         {
             StatusText = string.Format(Strings.StatusCouldNotOpen, Path.GetFileName(path));
-            return;
+            return false;
         }
 
         OpenDocumentFromPath(path, content, view);
+        return true;
+    }
+
+    public async Task OpenAtLineAsync(string path, int line, int column = 1)
+    {
+        if (!await OpenFileByPathAsync(path))
+            return; // not opened: the tab in front is another file, and the line is not its line
+        NavigateToLineColumnRequested?.Invoke(Math.Max(0, line), Math.Max(1, column));
     }
 
     private void OpenDocumentFromPath(string path, FileText content, EditorMode? view = null)
@@ -796,7 +1126,7 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         }
 
-        var workDir = Path.Combine(Path.GetTempPath(), "Ascolotl", "imports", Guid.NewGuid().ToString("N"));
+        var workDir = Path.Combine(PrintFiles.TempFolder, "imports", Guid.NewGuid().ToString("N"));
         var adocPath = Path.Combine(workDir, name + ".adoc");
         string source;
         ImportOutcome outcome;
@@ -997,66 +1327,92 @@ public partial class MainWindowViewModel : ObservableObject
     // hang the app; the status bar says when the cap was hit.
     private const int MaxProjectFiles = 5000;
 
-    private void RefreshProjectTree()
-    {
-        ProjectRoots.Clear();
-        if (ProjectFolderPath is null) return;
+    private void RefreshProjectTree() => ApplyProjectTree(BuildProjectTree(ProjectFolderPath));
 
+    private async Task RefreshProjectTreeAsync()
+    {
+        if (_refreshingTree)
+        {
+            _treeStale = true; // the build in flight is followed by one that sees the newest state
+            return;
+        }
+        _refreshingTree = true;
+        var folder = ProjectFolderPath; // read here, on the UI thread: the build reads no property
         try
         {
-            var docs = EnumerateProjectDocuments();
+            var tree = await Task.Run(() => BuildProjectTree(folder));
+            // A save swaps a temp file in: the same files keep the same rows, so the open file's
+            // highlight, the keyboard focus and the status bar stay as they are.
+            if (string.Equals(folder, ProjectFolderPath, StringComparison.Ordinal) && !tree.SameFiles(_shownTree))
+                ApplyProjectTree(tree);
+        }
+        finally
+        {
+            _refreshingTree = false;
+        }
+        if (_treeStale && SidebarFilesActive)
+        {
+            _treeStale = false;
+            _ = RefreshProjectTreeAsync();
+        }
+    }
+
+    /// <summary>The open folder's documents as a tree. Reads the disk: run it off the UI thread.</summary>
+    private ProjectTree BuildProjectTree(string? folder)
+    {
+        if (folder is not { } root) return new ProjectTree(null, [], [], false, null);
+        try
+        {
+            var docs = EnumerateProjectDocuments(root);
             var capped = docs.Count > MaxProjectFiles;
             if (capped) docs.RemoveAt(docs.Count - 1);
-
-            foreach (var node in ProjectTreeBuilder.Build(ProjectFolderPath, docs))
-            {
-                PrepareProjectNode(node);
-                ProjectRoots.Add(node);
-            }
-            ApplyProjectFilter();
-
-            if (capped)
-                StatusText = string.Format(Strings.StatusFolderLarge, MaxProjectFiles);
+            return new ProjectTree(root, docs, ProjectTreeBuilder.Build(root, docs), capped, null);
         }
         catch (Exception ex)
         {
-            StatusText = string.Format(Strings.StatusCouldNotReadFolder, ex.Message);
             _log?.Error("Project tree refresh failed", ex);
+            return new ProjectTree(root, [], [], false, string.Format(Strings.StatusCouldNotReadFolder, ex.Message));
         }
     }
 
-    private static readonly HashSet<string> SkippedProjectFolders = new(StringComparer.OrdinalIgnoreCase)
+    /// <summary>Puts a built tree up: the nodes belong to the UI thread from here on.</summary>
+    private void ApplyProjectTree(ProjectTree tree)
     {
-        "bin", "obj", "node_modules", "target", "build", "dist", "out", "packages", "vendor",
-    };
+        _shownTree = tree;
+        ProjectRoots.Clear();
+        foreach (var node in tree.Roots)
+        {
+            PrepareProjectNode(node);
+            ProjectRoots.Add(node);
+        }
+        ApplyProjectFilter();
 
-    private static bool IsSkippedProjectFolder(ReadOnlySpan<char> name)
-    {
-        foreach (var folder in SkippedProjectFolders)
-            if (name.Equals(folder.AsSpan(), StringComparison.OrdinalIgnoreCase))
-                return true;
-        return false;
+        if (tree.Error is { } error)
+            StatusText = error;
+        else if (tree.Capped)
+            StatusText = string.Format(Strings.StatusFolderLarge, MaxProjectFiles);
     }
+
+    private sealed record ProjectTree(
+        string? Folder, IReadOnlyList<string> Documents, IReadOnlyList<ProjectNode> Roots, bool Capped, string? Error)
+    {
+        public bool SameFiles(ProjectTree? shown) =>
+            shown is { Error: null } && Error is null && Folder == shown.Folder && Documents.SequenceEqual(shown.Documents);
+    }
+
+    private ProjectTree? _shownTree;
 
     /// <summary>The project's documents as relative paths (capped at
-    /// <see cref="MaxProjectFiles"/> + 1 so callers can detect the cap). Folders that can't be
-    /// read are left out, and dot-folders (.git, .venv) are not walked.</summary>
-    private List<string> EnumerateProjectDocuments()
-    {
-        if (ProjectFolderPath is null) return [];
-
-        var root = ProjectFolderPath;
-        var everyReadableFolder = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = 0 };
-        var relative = new FileSystemEnumerable<string>(root, (ref FileSystemEntry e) => Path.GetRelativePath(root, e.ToFullPath()), everyReadableFolder)
-        {
-            ShouldIncludePredicate = (ref FileSystemEntry e) => !e.IsDirectory && ProjectTreeBuilder.IsDocument(e.FileName),
-            ShouldRecursePredicate = (ref FileSystemEntry e) => !e.FileName.StartsWith('.') && !IsSkippedProjectFolder(e.FileName),
-        };
-
-        return ProjectTreeBuilder.FilterDocumentPaths(relative)
+    /// <see cref="MaxProjectFiles"/> + 1 so callers can detect the cap), as
+    /// <see cref="FolderSearch.Documents"/> walks them.</summary>
+    private static List<string> EnumerateProjectDocuments(string root) =>
+        FolderSearch.Documents(root)
+            .Select(path => Path.GetRelativePath(root, path))
+            // The same first ones on every walk, whatever order the disk lists them in.
+            // ponytail: every document is listed before the cap; past ~100k documents opening the folder takes a moment. Upgrade: walk each folder sorted and stop at the cap.
+            .Order(StringComparer.Ordinal)
             .Take(MaxProjectFiles + 1)
             .ToList();
-    }
 
     /// <summary>Export the whole project as a static HTML site.</summary>
     [RelayCommand]
@@ -1068,7 +1424,7 @@ public partial class MainWindowViewModel : ObservableObject
         List<string> docs;
         try
         {
-            docs = EnumerateProjectDocuments();
+            docs = EnumerateProjectDocuments(ProjectFolderPath);
         }
         catch (Exception ex)
         {
@@ -1108,12 +1464,37 @@ public partial class MainWindowViewModel : ObservableObject
         if (SelectedDocument is not { } doc || doc.IsShipped)
             return; // the app's own documents are never saved: changes to them are play, Save As keeps a copy
 
-        // Check for external file modification
-        if (doc.FilePath is not null && await CheckFileConflictAsync(doc))
-            return; // Conflict handled or save cancelled
+        await SaveWithStatusAsync(async () =>
+        {
+            // Check for external file modification
+            if (doc.FilePath is not null && await CheckFileConflictAsync(doc))
+                return; // Conflict handled or save cancelled
 
-        if (await WriteDocumentAsync(doc, saveAs: false))
-            StatusText = string.Format(Strings.StatusSaved, doc.DisplayName);
+            if (await WriteDocumentAsync(doc, saveAs: false))
+                SaySaveResult(string.Format(Strings.StatusSaved, doc.DisplayName));
+        });
+    }
+
+    /// <summary>Runs a save that may wait for an autosave. The status bar says "Saving…" for as
+    /// long as it runs, over any other news, and shows what the save left behind after it.</summary>
+    private async Task SaveWithStatusAsync(Func<Task> save)
+    {
+        _saves++;
+        OnPropertyChanged(nameof(StatusLine));
+        try
+        {
+            await save();
+        }
+        finally
+        {
+            _saves--;
+            if (_saves == 0 && _saveResult is { } result)
+            {
+                _saveResult = null;
+                SetStatus(result); // the save has the last word
+            }
+            OnPropertyChanged(nameof(StatusLine));
+        }
     }
 
     [RelayCommand]
@@ -1123,48 +1504,50 @@ public partial class MainWindowViewModel : ObservableObject
     private async Task SaveAsAsync(DocumentViewModel doc)
     {
         if (await WriteDocumentAsync(doc, saveAs: true))
-            StatusText = string.Format(Strings.StatusSaved, doc.DisplayName);
+            SaySaveResult(string.Format(Strings.StatusSaved, doc.DisplayName));
     }
 
     [RelayCommand]
     private async Task SaveAllAsync()
     {
         var conflict = false; // its answer's status (reloaded, still unsaved) stays
-        foreach (var doc in Documents.Where(d => d.IsDirty).ToList())
+        var stopped = false;  // a failure or a cancelled Save As ended the run
+        await SaveWithStatusAsync(async () =>
         {
-            if (doc.FilePath is not null)
+            foreach (var doc in Documents.Where(d => d.IsDirty).ToList())
             {
-                if (await CheckFileConflictAsync(doc))
+                if (doc.FilePath is not null)
                 {
-                    conflict = true;
-                    continue; // Conflict handled (reload/saveas/cancel) — skip to next
+                    if (await CheckFileConflictAsync(doc))
+                    {
+                        conflict = true;
+                        continue; // Conflict handled (reload/saveas/cancel) — skip to next
+                    }
+
+                    if (!await WriteDocumentAsync(doc, saveAs: false))
+                    {
+                        stopped = true; // Failure reported — stop Save All
+                        return;
+                    }
                 }
-
-                if (!await WriteDocumentAsync(doc, saveAs: false))
-                    return; // Failure reported — stop Save All
-            }
-            else
-            {
-                var prev = SelectedDocument;
-                SelectedDocument = doc;
-
-                if (!await WriteDocumentAsync(doc, saveAs: true))
+                else
                 {
-                    SelectedDocument = prev;
-                    return; // User cancelled or failure reported — stop Save All
+                    var prev = SelectedDocument;
+                    SelectedDocument = doc;
+
+                    if (!await WriteDocumentAsync(doc, saveAs: true))
+                    {
+                        SelectedDocument = prev;
+                        stopped = true; // User cancelled or failure reported — stop Save All
+                        return;
+                    }
                 }
             }
-        }
+        });
 
-        if (!conflict) StatusText = Strings.StatusAllSaved;
+        if (!stopped && !conflict) SaySaveResult(Strings.StatusAllSaved);
     }
 
-    /// <summary>
-    /// The one place documents reach the disk: writes <paramref name="doc"/>
-    /// (to a picked path when <paramref name="saveAs"/> or untitled), keeping
-    /// its encoding. A failure is reported and leaves the document dirty.
-    /// </summary>
-    /// <returns>true when written; false when cancelled or failed.</returns>
     /// <summary>
     /// Set by the preview: puts an open in-place edit's text into its document,
     /// so saving and closing see it.
@@ -1182,26 +1565,50 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private bool _pageHasKeyboard;
 
+    /// <summary>
+    /// The one place documents reach the disk: writes <paramref name="doc"/>
+    /// (to a picked path when <paramref name="saveAs"/> or untitled), keeping
+    /// its encoding. A failure is reported and leaves the document dirty.
+    /// </summary>
+    /// <returns>true when written; false when cancelled or failed.</returns>
     private async Task<bool> WriteDocumentAsync(DocumentViewModel doc, bool saveAs)
     {
         FlushPendingEdits?.Invoke();
         // Typing continues during the await: only what was written counts as saved.
         var text = doc.SourceText;
-        var written = doc.FileNewLine is { } newLine ? TextFile.WithLineEnds(text, newLine) : text;
+        var written = WithDocumentLineEnds(doc, text);
         var encoding = TextFile.EncodingFor(written, doc.FileEncoding);
+        var ownFile = !saveAs && doc.FilePath is not null;
         string? path;
         try
         {
-            if (saveAs || doc.FilePath is null)
+            if (ownFile)
             {
-                path = await _fileService.SaveFileAsAsync(doc.DisplayName, written, encoding);
-                if (path is null)
-                    return false;
+                // An autosave may be writing the same file: take turns with it, then write
+                // what the user sees now, as typing may have gone on while waiting.
+                await doc.WriteTurn.WaitAsync();
+                text = doc.SourceText;
+                written = WithDocumentLineEnds(doc, text);
+                encoding = TextFile.EncodingFor(written, doc.FileEncoding);
             }
-            else
+
+            try
             {
-                path = doc.FilePath;
-                await _fileService.SaveFileAsync(path, written, encoding);
+                if (ownFile)
+                {
+                    path = doc.FilePath!;
+                    await _fileService.SaveFileAsync(path, written, encoding);
+                }
+                else
+                {
+                    path = await _fileService.SaveFileAsAsync(doc.DisplayName, written, encoding);
+                    if (path is null)
+                        return false;
+                }
+            }
+            finally
+            {
+                if (ownFile) doc.WriteTurn.Release();
             }
         }
         catch (Exception ex)
@@ -1233,14 +1640,22 @@ public partial class MainWindowViewModel : ObservableObject
             doc.DisplayName = Path.GetFileName(path);
             AddRecentFile(path);
         }
+        MarkWritten(doc, text, encoding);
+        return true;
+    }
+
+    private void MarkWritten(DocumentViewModel doc, string text, System.Text.Encoding encoding)
+    {
         doc.FileEncoding = encoding;
         doc.IsRecovered = false;
         UpdateLastKnownWriteTime(doc);
-        doc.MarkSaved(text); // typed during the save: still unsaved
+        doc.MarkSaved(text); // typed during the write: still unsaved
         if (!doc.IsDirty)
             RemoveRecoverySnapshot(doc);
-        return true;
     }
+
+    private static string WithDocumentLineEnds(DocumentViewModel doc, string text)
+        => doc.FileNewLine is { } newLine ? TextFile.WithLineEnds(text, newLine) : text;
 
     // --- File conflict detection ---
 
@@ -1250,15 +1665,26 @@ public partial class MainWindowViewModel : ObservableObject
         if (doc.FilePath is null || doc.LastKnownWriteTime is null)
             return false;
 
+        // An autosave that just wrote the file still holds its turn and has not yet recorded
+        // the file's new time: wait for it, so its own write is not taken for a change by
+        // another program. The turn is let go before the dialog, which may take a while.
+        await doc.WriteTurn.WaitAsync();
         try
         {
-            // Any other time is a change: sync tools, unzip and restores keep older times.
-            if (!File.Exists(doc.FilePath) || TextFile.WriteTime(doc.FilePath) == doc.LastKnownWriteTime.Value)
-                return false;
+            try
+            {
+                // Any other time is a change: sync tools, unzip and restores keep older times.
+                if (!File.Exists(doc.FilePath) || TextFile.WriteTime(doc.FilePath) == doc.LastKnownWriteTime.Value)
+                    return false;
+            }
+            catch
+            {
+                return false; // File gone or inaccessible — let save proceed
+            }
         }
-        catch
+        finally
         {
-            return false; // File gone or inaccessible — let save proceed
+            doc.WriteTurn.Release();
         }
 
         _log?.Warn($"External modification detected: {doc.DisplayName}");
@@ -1281,7 +1707,7 @@ public partial class MainWindowViewModel : ObservableObject
                     doc.FileNewLine = TextFile.NewLineOf(content.Text);
                     UpdateLastKnownWriteTime(doc);
                     RemoveRecoverySnapshot(doc);
-                    StatusText = string.Format(Strings.StatusReloaded, doc.DisplayName);
+                    SaySaveResult(string.Format(Strings.StatusReloaded, doc.DisplayName));
                 }
                 return true;
 
@@ -1304,8 +1730,18 @@ public partial class MainWindowViewModel : ObservableObject
 
     private void RemoveRecoverySnapshot(DocumentViewModel doc)
     {
-        try { _recoveryStore?.RemoveSnapshot(doc.DocumentId); }
-        catch { /* non-critical */ }
+        var id = doc.DocumentId;
+        // A timer snapshot still queued would land after the removal: remove behind it.
+        if (!_autosaveWrite.IsCompleted)
+            _autosaveWrite = _autosaveWrite.ContinueWith(_ => Remove(), TaskScheduler.Default);
+        else
+            Remove();
+
+        void Remove()
+        {
+            try { _recoveryStore?.RemoveSnapshot(id); }
+            catch { /* non-critical */ }
+        }
     }
 
     // --- Export ---
@@ -1388,7 +1824,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     private async Task ReportFailureAsync(string title, string message)
     {
-        StatusText = message;
+        SaySaveResult(message);
         await _dialogService.ShowErrorAsync(title, message);
     }
 
@@ -1557,8 +1993,11 @@ public partial class MainWindowViewModel : ObservableObject
             {
                 case SaveConfirmationResult.Save:
                     // A conflict answered with Reload/Save As is handled; otherwise write.
-                    if (doc.FilePath is null || !await CheckFileConflictAsync(doc))
-                        await WriteDocumentAsync(doc, saveAs: false);
+                    await SaveWithStatusAsync(async () =>
+                    {
+                        if (doc.FilePath is null || !await CheckFileConflictAsync(doc))
+                            await WriteDocumentAsync(doc, saveAs: false);
+                    });
                     // Still dirty (cancelled, failed, edited meanwhile): abort close so no work is lost.
                     if (doc.IsDirty)
                         return false;
@@ -2264,6 +2703,12 @@ public partial class MainWindowViewModel : ObservableObject
             new(Strings.CommandExportAsHTML, null, Strings.CommandCategoryFile, () => ExportCommand.Execute(ExportFormat.Html)),
             new(Strings.CommandExportAsDocBook, null, Strings.CommandCategoryFile, () => ExportCommand.Execute(ExportFormat.DocBook)),
             new(Strings.CommandExportAsEPUB, null, Strings.CommandCategoryFile, () => ExportCommand.Execute(ExportFormat.Epub)),
+            new(Strings.CommandExportAsWord, null, Strings.CommandCategoryFile, () => ExportCommand.Execute(ExportFormat.Docx)),
+            new(Strings.CommandPrint, "Ctrl+Alt+P", Strings.CommandCategoryFile, () => PrintCommand.Execute(null)),
+            new(Strings.CommandQuickOpen, "Ctrl+P", Strings.CommandCategoryFile, () => QuickOpenCommand.Execute(null), () => HasProject),
+            new(Strings.CommandFindInFiles, "Ctrl+Shift+F", Strings.CommandCategoryEdit, () => FindInFilesCommand.Execute(null), () => HasProject),
+            new(Strings.CommandGoToLine, "Ctrl+G", Strings.CommandCategoryEdit, () => GoToLineCommand.Execute(null), () => SelectedDocument is not null),
+            new(Strings.CommandPreferences, "Ctrl+,", Strings.CommandCategoryFile, () => ShowPreferencesCommand.Execute(null)),
             new(Strings.CommandExportWebsite, null, Strings.CommandCategoryFile, () => ExportWebsiteCommand.Execute(null), () => HasProject),
             new(Strings.CommandLoadStyle, null, Strings.CommandCategoryStyle, () => LoadStyleCommand.Execute(null)),
             new(Strings.CommandUseBuiltInStyle, null, Strings.CommandCategoryStyle, () => ResetStyleCommand.Execute(null)),

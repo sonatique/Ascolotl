@@ -90,6 +90,10 @@ public partial class DocumentViewModel : ObservableObject
     /// <summary>The manual or a syntax example: free to play with, its changes dropped on closing, never saved.</summary>
     public bool IsShipped => UserManual.IsShipped(FilePath);
 
+    /// <summary>Held while this document's file is written, so a save and an autosave take
+    /// turns: the file never ends up with the older text.</summary>
+    internal SemaphoreSlim WriteTurn { get; } = new(1, 1);
+
     /// <summary>
     /// Private folder holding an unsaved import's images. Relative image paths
     /// resolve here until the first save copies them beside the file.

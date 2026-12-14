@@ -1,0 +1,72 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Ascolotl.Core.Resources"
+        x:Class="Ascolotl.App.Views.PreferencesDialog"
+        Title="{x:Static res:Strings.Preferences}"
+        SizeToContent="Height"
+        Width="560"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        FontSize="12.5"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="PreferSystemChrome"
+        ExtendClientAreaTitleBarHeightHint="34"
+        Background="{DynamicResource ForgeBgBrush}">
+
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Height="34"
+                Background="{DynamicResource ForgeTitleBarBrush}">
+            <TextBlock Text="{Binding $parent[Window].Title}"
+                       VerticalAlignment="Center" Margin="14,0,0,0"
+                       FontSize="12" FontWeight="Medium"
+                       Foreground="{DynamicResource ForgeTextBrush}" />
+        </Border>
+
+        <StackPanel Spacing="12" Margin="24"
+                    TextElement.Foreground="{DynamicResource ForgeTextBrush}">
+            <TextBlock Text="{x:Static res:Strings.PreferencesSpelling}" FontWeight="SemiBold" />
+            <CheckBox x:Name="CheckSpellingBox" Content="{x:Static res:Strings.CheckSpelling}" />
+            <CheckBox x:Name="AutoSaveBox" Content="{x:Static res:Strings.AutoSave}"
+                      ToolTip.Tip="{x:Static res:Strings.AutoSaveTip}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{x:Static res:Strings.PreferencesAutoSaveInterval}" VerticalAlignment="Center" />
+                <ComboBox x:Name="AutoSaveIntervalBox" MinWidth="90" />
+            </StackPanel>
+            <TextBlock Text="{x:Static res:Strings.PreferencesIgnoredWords}" FontWeight="SemiBold" />
+            <ListBox x:Name="IgnoredWordsList" MaxHeight="130" />
+            <Button Content="{x:Static res:Strings.PreferencesRemoveWord}"
+                    Classes="dialog" HorizontalAlignment="Left" Click="OnRemoveIgnoredWord" />
+            <Button Content="{x:Static res:Strings.OpenDictionaryFolder}"
+                    Classes="dialog" HorizontalAlignment="Left" Click="OnOpenDictionaries" />
+
+            <Separator />
+
+            <TextBlock Text="{x:Static res:Strings.PreferencesEditor}" FontWeight="SemiBold" />
+            <CheckBox x:Name="TitleTocBox" Content="{x:Static res:Strings.ShowTitleTOC}" />
+            <CheckBox x:Name="SyncBox" Content="{x:Static res:Strings.SyncScrolling}" />
+            <CheckBox x:Name="PagePreviewBox" Content="{x:Static res:Strings.PagePreview}" />
+            <CheckBox x:Name="WordWrapBox" Content="{x:Static res:Strings.EditorWordWrap}" />
+            <CheckBox x:Name="HamburgerBox" Content="{x:Static res:Strings.HamburgerMenu}" />
+
+            <Separator />
+
+            <TextBlock Text="{x:Static res:Strings.PreferencesExport}" FontWeight="SemiBold" />
+            <CheckBox x:Name="AccessiblePdfBox" Content="{x:Static res:Strings.AccessiblePdfMenu}"
+                      ToolTip.Tip="{x:Static res:Strings.AccessiblePdfTip}" />
+
+            <Button Content="{x:Static res:Strings.PreferencesResetDefaults}"
+                    Classes="dialog" HorizontalAlignment="Left" Click="OnResetDefaults" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                        Spacing="8" Margin="0,8,0,0">
+                <Button Content="{x:Static res:Strings.OK}"
+                        Classes="dialog primary" Click="OnOkClick"
+                        IsDefault="True" MinWidth="90" />
+                <Button Content="{x:Static res:Strings.Cancel}"
+                        Classes="dialog" Click="OnCancelClick"
+                        IsCancel="True" MinWidth="90" />
+            </StackPanel>
+        </StackPanel>
+    </DockPanel>
+
+</Window>

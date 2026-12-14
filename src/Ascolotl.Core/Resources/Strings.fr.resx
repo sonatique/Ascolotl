@@ -492,6 +492,7 @@ Ce fichier existe mais n'a pas pu être lu. Il est peut-être verrouillé par un
   <data name="StatusRowDeleted" xml:space="preserve"><value>Ligne supprimée</value></data>
   <data name="StatusRowInserted" xml:space="preserve"><value>Ligne insérée</value></data>
   <data name="StatusSaved" xml:space="preserve"><value>{0} enregistré</value></data>
+  <data name="StatusSaving" xml:space="preserve"><value>Enregistrement…</value></data>
   <data name="StatusSessionRestored" xml:space="preserve"><value>Session restaurée ({0} document(s))</value></data>
   <data name="StatusStyle" xml:space="preserve"><value>Style : {0}</value></data>
   <data name="StatusStyleBuiltIn" xml:space="preserve"><value>Style : intégré</value></data>
@@ -647,15 +648,16 @@ Ce fichier existe mais n'a pas pu être lu. Il est peut-être verrouillé par un
   <data name="Print" xml:space="preserve"><value>Imprimer…</value></data>
   <data name="CommandPrint" xml:space="preserve"><value>Imprimer</value></data>
   <data name="CommandExportAsWord" xml:space="preserve"><value>Exporter en Word</value></data>
-  <data name="PreferencesAppearance" xml:space="preserve"><value>Apparence</value></data>
-  <data name="PreferencesLanguage" xml:space="preserve"><value>Langue</value></data>
   <data name="PreferencesEditor" xml:space="preserve"><value>Éditeur</value></data>
   <data name="PreferencesSpelling" xml:space="preserve"><value>Orthographe</value></data>
+  <data name="PreferencesAutoSaveInterval" xml:space="preserve"><value>Intervalle d'enregistrement automatique (secondes)</value></data>
+  <data name="PreferencesIgnoredWords" xml:space="preserve"><value>Mots ignorés</value></data>
+  <data name="PreferencesRemoveWord" xml:space="preserve"><value>Retirer</value></data>
+  <data name="PreferencesResetDefaults" xml:space="preserve"><value>Rétablir les valeurs par défaut</value></data>
   <data name="PreferencesExport" xml:space="preserve"><value>Exportation</value></data>
-  <data name="PreferencesDiagrams" xml:space="preserve"><value>Diagrammes</value></data>
   <data name="OpenDictionaryFolder" xml:space="preserve"><value>Ouvrir le dossier des dictionnaires</value></data>
   <data name="AutoSave" xml:space="preserve"><value>Enregistrer les modifications automatiquement</value></data>
-  <data name="AutoSaveTip" xml:space="preserve"><value>Enregistrer sur le disque les fichiers modifiés toutes les 30 secondes.</value></data>
+  <data name="AutoSaveTip" xml:space="preserve"><value>Enregistre sur disque les fichiers modifiés à chaque enregistrement automatique.</value></data>
   <data name="FindInFilesTitle" xml:space="preserve"><value>Rechercher dans les fichiers</value></data>
   <data name="FindQuery" xml:space="preserve"><value>Rechercher</value></data>
   <data name="FindMatchCase" xml:space="preserve"><value>Respecter la casse</value></data>

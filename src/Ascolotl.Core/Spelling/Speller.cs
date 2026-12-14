@@ -104,6 +104,7 @@ public sealed class PersonalWords
 {
     private readonly ConcurrentDictionary<string, bool> _words = new();
     private readonly ConcurrentDictionary<string, ConcurrentDictionary<string, bool>> _languages = new(StringComparer.OrdinalIgnoreCase);
+    private readonly object _writes = new();
     private string? _file;
     private string? _folder;
 
@@ -175,6 +176,67 @@ public sealed class PersonalWords
             Ignore(word);
     }
 
+    /// <summary>The words ignored, for every language: what the Preferences window lists.
+    /// Read from the files, so a list edited by hand shows too.</summary>
+    public IReadOnlyList<string> Ignored
+    {
+        get
+        {
+            if (_folder is not { } folder) return [];
+            var words = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var file in IgnoredFiles(folder))
+            {
+                try
+                {
+                    foreach (var line in File.ReadAllLines(file))
+                        if (line.Trim() is { Length: > 0 } word) words.Add(word);
+                }
+                catch (IOException) { /* a locked list: the others still show */ }
+            }
+            return [.. words.Order(StringComparer.CurrentCultureIgnoreCase)];
+        }
+    }
+
+    /// <summary>Stops ignoring a word: it is checked again, and every word list drops it.</summary>
+    /// <returns>True when a word list held the word.</returns>
+    public bool Unignore(string word)
+    {
+        if (_folder is not { } folder || word.Trim() is not { Length: > 0 } entry) return false;
+        var found = false;
+        lock (_writes)
+        {
+            foreach (var file in IgnoredFiles(folder))
+            {
+                string[] lines;
+                try { lines = File.ReadAllLines(file); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
+                var kept = lines
+                    .Where(line => !string.Equals(line.Trim(), entry, StringComparison.OrdinalIgnoreCase))
+                    .ToArray();
+                if (kept.Length == lines.Length) continue;
+                try
+                {
+                    File.WriteAllLines(file, kept);
+                    found = true;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* locked or read-only: the word stays ignored, in the file and here */ }
+            }
+        }
+        if (!found) return false;
+
+        _words.TryRemove(entry, out _);
+        foreach (var words in _languages.Values)
+            words.TryRemove(entry, out _);
+        Changed?.Invoke();
+        return true;
+    }
+
+    private static string[] IgnoredFiles(string folder)
+    {
+        try { return Directory.GetFiles(folder, "ignored*.txt"); }
+        catch (IOException) { return []; }
+    }
+
     private string? FileFor(string name) => _folder is { } folder ? Path.Combine(folder, name) : null;
 
     private void Add(string word, string? file, ConcurrentDictionary<string, bool> words)
@@ -182,8 +244,18 @@ public sealed class PersonalWords
         if (!words.TryAdd(word, true)) return;
         if (file is not null)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-            File.AppendAllText(file, word + Environment.NewLine);
+            lock (_writes)
+            {
+                try
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                    File.AppendAllText(file, word + Environment.NewLine);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // Locked or read-only: the word is known until the app closes, and the click ends no work.
+                }
+            }
         }
         Changed?.Invoke();
     }

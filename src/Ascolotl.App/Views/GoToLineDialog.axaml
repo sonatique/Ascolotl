@@ -1,0 +1,42 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Ascolotl.Core.Resources"
+        x:Class="Ascolotl.App.Views.GoToLineDialog"
+        Title="{x:Static res:Strings.GoToLineTitle}"
+        SizeToContent="Height"
+        Width="360"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        FontSize="12.5"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="PreferSystemChrome"
+        ExtendClientAreaTitleBarHeightHint="34"
+        Background="{DynamicResource ForgeBgBrush}">
+
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Height="34"
+                Background="{DynamicResource ForgeTitleBarBrush}">
+            <TextBlock Text="{Binding $parent[Window].Title}"
+                       VerticalAlignment="Center" Margin="14,0,0,0"
+                       FontSize="12" FontWeight="Medium"
+                       Foreground="{DynamicResource ForgeTextBrush}" />
+        </Border>
+
+        <StackPanel Spacing="12" Margin="24"
+                    TextElement.Foreground="{DynamicResource ForgeTextBrush}">
+            <TextBlock Text="{x:Static res:Strings.GoToLinePrompt}" />
+            <TextBox x:Name="LineBox" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                        Spacing="8" Margin="0,8,0,0">
+                <Button Content="{x:Static res:Strings.OK}"
+                        Classes="dialog primary" Click="OnOkClick"
+                        IsDefault="True" MinWidth="80" />
+                <Button Content="{x:Static res:Strings.Cancel}"
+                        Classes="dialog" Click="OnCancelClick"
+                        IsCancel="True" MinWidth="80" />
+            </StackPanel>
+        </StackPanel>
+    </DockPanel>
+
+</Window>

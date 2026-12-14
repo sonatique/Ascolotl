@@ -4,29 +4,11 @@ using Ascolotl.Core.Editing;
 using Ascolotl.Core.Models;
 
 /// <summary>
-/// Tests for <see cref="ProjectTreeBuilder"/> — filtering and nesting the
-/// project sidebar's file tree from relative paths.
+/// Tests for <see cref="ProjectTreeBuilder"/> — nesting the project sidebar's
+/// file tree from relative paths.
 /// </summary>
 public class ProjectTreeBuilderTests
 {
-    // --- FilterDocumentPaths ---
-
-    [Fact]
-    public void Filter_KeepsAsciiDocAndMarkdown_CaseInsensitive()
-    {
-        var kept = ProjectTreeBuilder.FilterDocumentPaths(
-            ["a.adoc", "b.ASCIIDOC", "c.txt", "d.md", "e.adoc.bak", "f.Markdown"]).ToList();
-        Assert.Equal(["a.adoc", "b.ASCIIDOC", "d.md", "f.Markdown"], kept);
-    }
-
-    [Fact]
-    public void Filter_DropsDotDirectories()
-    {
-        var kept = ProjectTreeBuilder.FilterDocumentPaths(
-            [".git/x.adoc", "docs/.cache/y.adoc", "docs/ok.adoc"]).ToList();
-        Assert.Equal(["docs/ok.adoc"], kept);
-    }
-
     // --- Build ---
 
     [Fact]

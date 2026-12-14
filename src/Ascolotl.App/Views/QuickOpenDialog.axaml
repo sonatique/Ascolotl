@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Ascolotl.Core.Resources"
+        xmlns:views="using:Ascolotl.App.Views"
+        x:Class="Ascolotl.App.Views.QuickOpenDialog"
+        Title="{x:Static res:Strings.QuickOpenTitle}"
+        Width="620" Height="480"
+        MinWidth="420" MinHeight="260"
+        WindowStartupLocation="CenterOwner"
+        KeyDown="OnWindowKeyDown"
+        TextInput="OnTextInput"
+        FontSize="12.5"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="PreferSystemChrome"
+        ExtendClientAreaTitleBarHeightHint="34"
+        Background="{DynamicResource ForgeBgBrush}">
+
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Height="34"
+                Background="{DynamicResource ForgeTitleBarBrush}">
+            <TextBlock Text="{Binding $parent[Window].Title}"
+                       VerticalAlignment="Center" Margin="14,0,0,0"
+                       FontSize="12" FontWeight="Medium"
+                       Foreground="{DynamicResource ForgeTextBrush}" />
+        </Border>
+
+        <TextBox x:Name="FilterBox" DockPanel.Dock="Top" Margin="16,12,16,8"
+                 Watermark="{x:Static res:Strings.QuickOpenPlaceholder}" />
+
+        <ListBox x:Name="FilesList" Margin="16,0,16,16" DoubleTapped="OnOpen" KeyDown="OnListKeyDown">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="views:QuickFile">
+                    <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+
+</Window>

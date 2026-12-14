@@ -10,6 +10,11 @@ public sealed class AppSettings
     public bool SyncScrolling { get; set; } = true;
     /// <summary>Misspellings marked in the editors.</summary>
     public bool CheckSpelling { get; set; } = true;
+
+    /// <summary>Save dirty files to disk on each autosave tick, not only a recovery copy.</summary>
+    public bool AutoSave { get; set; }
+
+    public int AutoSaveIntervalSeconds { get; set; } = 30;
     public bool ShowOutlinePane { get; set; } = true;
 
     /// <summary>The problems list below the outline, shown by default.</summary>

@@ -28,6 +28,10 @@ public sealed class MockFileService : IFileService
     /// <summary>Runs while a save is in progress (e.g. the user typing during the write).</summary>
     public Action? DuringSave { get; set; }
 
+    public Task? SaveWaitsFor { get; set; }
+
+    public TaskCompletionSource SaveStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
     public Task<(string Path, FileText? Content)?> OpenFileAsync()
     {
         return Task.FromResult<(string, FileText?)?>(
@@ -48,12 +52,14 @@ public sealed class MockFileService : IFileService
         return Task.FromResult(SaveFileAsResult);
     }
 
-    public Task SaveFileAsync(string path, string content, Encoding encoding)
+    public async Task SaveFileAsync(string path, string content, Encoding encoding)
     {
         SaveFileCalled++;
         LastSavedPath = path;
+        SaveStarted.TrySetResult();
+        if (SaveWaitsFor is { } slow)
+            await slow;
         Write(content, encoding);
-        return Task.CompletedTask;
     }
 
     private void Write(string content, Encoding encoding)

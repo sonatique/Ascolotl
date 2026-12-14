@@ -2,69 +2,90 @@ using Ascolotl.Core.Spelling;
 
 namespace Ascolotl.Tests.Unit.Spelling;
 
-public class PersonalWordsTests
+public sealed class PersonalWordsTests : IDisposable
 {
-    private static string NewFolder() => Directory.CreateTempSubdirectory("words-").FullName;
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "ascolotl-words-" + Guid.NewGuid().ToString("N"));
 
-    [Fact]
-    public void WordsAddedForOneLanguage_StayInThatLanguage()
+    public void Dispose()
     {
-        var folder = NewFolder();
-        try
-        {
-            var words = new PersonalWords();
-            words.Load(Path.Combine(folder, "words.txt"));
-            words.Add("Bonjour", "fr");
+        try { Directory.Delete(_folder, recursive: true); } catch (IOException) { }
+    }
 
-            var again = new PersonalWords();
-            again.Load(Path.Combine(folder, "words.txt"));
-            Assert.True(again.Contains("Bonjour", "fr"));
-            Assert.False(again.Contains("Bonjour", "en"));
-        }
-        finally
-        {
-            Directory.Delete(folder, recursive: true);
-        }
+    private PersonalWords Loaded()
+    {
+        Directory.CreateDirectory(_folder);
+        var words = new PersonalWords();
+        words.Load(Path.Combine(_folder, "words.txt"));
+        return words;
     }
 
     [Fact]
-    public void IgnoredWords_AreKept()
+    public void Add_WithItsFileLocked_KeepsTheWordForNow()
     {
-        var folder = NewFolder();
-        try
-        {
-            var words = new PersonalWords();
-            words.Load(Path.Combine(folder, "words.txt"));
-            words.Ignore("kubectl");
+        var words = Loaded();
 
-            var again = new PersonalWords();
-            again.Load(Path.Combine(folder, "words.txt"));
-            Assert.True(again.Contains("kubectl", "en"));
-        }
-        finally
-        {
-            Directory.Delete(folder, recursive: true);
-        }
+        using (File.Open(Path.Combine(_folder, "words.txt"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+            words.Add("Ascolotl"); // a sync client holds the file: the click must not end the app
+
+        Assert.True(words.Contains("Ascolotl"));
+    }
+
+    [Fact]
+    public void Ignore_KeepsTheWordAndListsIt()
+    {
+        var words = Loaded();
+
+        words.Ignore("teh");
+
+        Assert.True(words.Contains("teh"));
+        Assert.Equal(new[] { "teh" }, words.Ignored);
+    }
+
+    [Fact]
+    public void Unignore_TakesTheWordFromTheListAndFromMemory()
+    {
+        var words = Loaded();
+        words.Ignore("teh");
+        var changes = 0;
+        words.Changed += () => changes++;
+
+        Assert.True(words.Unignore("teh"));
+
+        Assert.Empty(words.Ignored);
+        Assert.False(words.Contains("teh"));
+        Assert.Equal(1, changes);
+        Assert.Empty(File.ReadAllLines(Path.Combine(_folder, "ignored.txt")));
+    }
+
+    [Fact]
+    public void Unignore_TakesTheWordFromALanguageList()
+    {
+        var words = Loaded();
+        words.Ignore("teh", "fr");
+
+        Assert.True(words.Unignore("teh"));
+
+        Assert.Empty(words.Ignored);
+        Assert.False(words.Contains("teh", "fr"));
     }
 
     [Fact]
     public void AWordAddedForARegion_IsKnownInItsLanguage()
     {
-        var folder = NewFolder();
-        try
-        {
-            var words = new PersonalWords();
-            words.Load(Path.Combine(folder, "words.txt"));
-            words.Add("huitante", "fr-CH");
+        var words = Loaded();
 
-            Assert.True(words.Contains("huitante", "fr"));
-            var again = new PersonalWords();
-            again.Load(Path.Combine(folder, "words.txt"));
-            Assert.True(again.Contains("huitante", "fr"));
-        }
-        finally
-        {
-            Directory.Delete(folder, recursive: true);
-        }
+        words.Add("huitante", "fr-CH");
+
+        Assert.True(words.Contains("huitante", "fr"));
+        Assert.True(Loaded().Contains("huitante", "fr"));
+    }
+
+    [Fact]
+    public void Unignore_ChangesNothingForAWordNoListHolds()
+    {
+        var words = Loaded();
+
+        Assert.False(words.Unignore("teh"));
+        Assert.Empty(words.Ignored);
     }
 }

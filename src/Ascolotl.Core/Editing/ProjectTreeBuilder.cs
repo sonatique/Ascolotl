@@ -5,40 +5,11 @@ namespace Ascolotl.Core.Editing;
 
 /// <summary>
 /// Pure construction of the project sidebar's file tree from a flat list of
-/// relative paths — the caller enumerates the filesystem, these helpers decide
-/// what to show and how to nest/sort it, so the logic is unit-testable.
+/// relative paths — the caller enumerates the filesystem, this decides how to
+/// nest and sort it, so the logic is unit-testable.
 /// </summary>
 public static class ProjectTreeBuilder
 {
-    private static readonly string[] DocumentExtensions = [".adoc", ".asciidoc", .. MarkdownFile.Extensions];
-    private static readonly HashSet<string> DocumentExtensionSet = new(DocumentExtensions, StringComparer.OrdinalIgnoreCase);
-
-    public static bool IsDocument(string pathOrName) =>
-        DocumentExtensionSet.Contains(Path.GetExtension(pathOrName));
-
-    public static bool IsDocument(ReadOnlySpan<char> name)
-    {
-        foreach (var extension in DocumentExtensions)
-            if (name.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
-                return true;
-        return false;
-    }
-
-    /// <summary>
-    /// Keep only AsciiDoc and Markdown documents, and drop anything under a dot-directory
-    /// (.git, .vs, …) — those are never part of the writing project.
-    /// </summary>
-    public static IEnumerable<string> FilterDocumentPaths(IEnumerable<string> relativePaths)
-    {
-        foreach (var rel in relativePaths)
-        {
-            var parts = rel.Split('/', '\\');
-            if (parts.Any(p => p.StartsWith('.'))) continue;
-            if (IsDocument(rel))
-                yield return rel;
-        }
-    }
-
     /// <summary>
     /// Nest relative paths into a tree rooted at <paramref name="rootPath"/>:
     /// folders first, then files, both alphabetical (case-insensitive). Folders

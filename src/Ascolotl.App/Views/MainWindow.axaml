@@ -36,7 +36,7 @@
                     BorderThickness="0,1,0,0">
                 <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,0">
                     <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding StatusText}"
+                        <TextBlock Text="{Binding StatusLine}"
                                    FontSize="11"
                                    Foreground="{DynamicResource ForgeTextMutedBrush}"
                                    VerticalAlignment="Center" />

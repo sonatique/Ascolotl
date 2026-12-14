@@ -123,6 +123,8 @@ public class App : Application
                 ShowTitleAndToc = _settings.ShowTitleAndToc,
                 SyncScrolling = _settings.SyncScrolling,
                 CheckSpelling = _settings.CheckSpelling,
+                AutoSave = _settings.AutoSave,
+                AutoSaveIntervalSeconds = _settings.AutoSaveIntervalSeconds,
                 ShowOutlinePane = _settings.ShowOutlinePane,
                 ShowProblemsPane = _settings.ShowProblemsPane,
                 ShowSpellingPane = _settings.ShowSpellingPane,
@@ -169,6 +171,16 @@ public class App : Application
                 else if (e.PropertyName == nameof(MainWindowViewModel.CheckSpelling))
                 {
                     _settings.CheckSpelling = _viewModel.CheckSpelling;
+                    SaveSettings();
+                }
+                else if (e.PropertyName == nameof(MainWindowViewModel.AutoSave))
+                {
+                    _settings.AutoSave = _viewModel.AutoSave;
+                    SaveSettings();
+                }
+                else if (e.PropertyName == nameof(MainWindowViewModel.AutoSaveIntervalSeconds))
+                {
+                    _settings.AutoSaveIntervalSeconds = _viewModel.AutoSaveIntervalSeconds;
                     SaveSettings();
                 }
                 else if (e.PropertyName == nameof(MainWindowViewModel.ShowOutlinePane))
@@ -300,6 +312,8 @@ public class App : Application
                         _viewModel.StopAutosave();
                         // Let a timer-started snapshot finish before deleting recovery entries.
                         await _viewModel.PendingAutosave;
+                        // Recovery cleanup first: a failure saving bounds or session must not leave stale entries.
+                        _viewModel.Dispose();
                         _viewModel.CleanupRecoveryOnShutdown();
                         SaveWindowBounds(mainWindow);
                         _viewModel.SaveSession();
@@ -320,7 +334,7 @@ public class App : Application
                 try
                 {
                     // A system shutdown may not wait for the answer below: snapshot unsaved work first.
-                    _viewModel.RunAutosave();
+                    _viewModel.RunAutosave(writeToDisk: false);
 
                     var canClose = await _viewModel.HandleAppClosingAsync();
                     if (canClose)
@@ -348,7 +362,7 @@ public class App : Application
                 foreach (var signal in new[] { PosixSignal.SIGTERM, PosixSignal.SIGHUP })
                     _signals.Add(PosixSignalRegistration.Create(signal, _ =>
                     {
-                        try { Dispatcher.UIThread.Invoke(_viewModel.RunAutosave, DispatcherPriority.Send, CancellationToken.None, TimeSpan.FromSeconds(2)); }
+                        try { Dispatcher.UIThread.Invoke(() => _viewModel.RunAutosave(writeToDisk: false), DispatcherPriority.Send, CancellationToken.None, TimeSpan.FromSeconds(2)); }
                         catch (Exception) { /* the process is ending either way */ }
                     }));
 

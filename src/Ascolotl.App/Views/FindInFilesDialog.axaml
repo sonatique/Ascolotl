@@ -1,0 +1,56 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Ascolotl.Core.Resources"
+        xmlns:views="using:Ascolotl.App.Views"
+        x:Class="Ascolotl.App.Views.FindInFilesDialog"
+        Title="{x:Static res:Strings.FindInFilesTitle}"
+        Width="760" Height="520"
+        MinWidth="520" MinHeight="320"
+        WindowStartupLocation="CenterOwner"
+        KeyDown="OnWindowKeyDown"
+        FontSize="12.5"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="PreferSystemChrome"
+        ExtendClientAreaTitleBarHeightHint="34"
+        Background="{DynamicResource ForgeBgBrush}">
+
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Height="34"
+                Background="{DynamicResource ForgeTitleBarBrush}">
+            <TextBlock Text="{Binding $parent[Window].Title}"
+                       VerticalAlignment="Center" Margin="14,0,0,0"
+                       FontSize="12" FontWeight="Medium"
+                       Foreground="{DynamicResource ForgeTextBrush}" />
+        </Border>
+
+        <StackPanel DockPanel.Dock="Top" Margin="16,12,16,8" Spacing="8"
+                    TextElement.Foreground="{DynamicResource ForgeTextBrush}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" x:Name="SearchButton"
+                        Content="{x:Static res:Strings.FindSearch}"
+                        Classes="dialog primary" MinWidth="90" Margin="8,0,0,0"
+                        Click="OnSearchClick" />
+                <TextBox x:Name="QueryBox"
+                         Watermark="{x:Static res:Strings.FindQuery}"
+                         KeyDown="OnQueryKeyDown" />
+            </DockPanel>
+            <StackPanel Orientation="Horizontal" Spacing="18">
+                <CheckBox x:Name="MatchCaseBox" Content="{x:Static res:Strings.FindMatchCase}" />
+                <CheckBox x:Name="WholeWordBox" Content="{x:Static res:Strings.FindWholeWord}" />
+                <CheckBox x:Name="RegexBox" Content="{x:Static res:Strings.FindRegex}" />
+            </StackPanel>
+            <TextBlock x:Name="StatusText"
+                       Foreground="{DynamicResource ForgeTextMutedBrush}" />
+        </StackPanel>
+
+        <ListBox x:Name="ResultsList" Margin="16,0,16,16"
+                 DoubleTapped="OnResultOpen" KeyDown="OnResultsKeyDown">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="views:FindHitRow">
+                    <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+
+</Window>

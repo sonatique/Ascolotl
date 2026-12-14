@@ -347,18 +347,19 @@ public partial class SourceEditorView : UserControl
     }
 
     /// <summary>
-    /// Scrolls to the specified line number (0-based) and positions the caret.
+    /// Scrolls to the specified line number (0-based) and column (1-based) and positions the caret.
     /// </summary>
-    public void ScrollToLine(int lineNumber)
+    public void ScrollToLine(int lineNumber, int column = 1)
     {
         // AvaloniaEdit uses 1-based line numbers
         var line = lineNumber + 1;
         if (line < 1) line = 1;
         if (line > Editor.Document.LineCount) line = Editor.Document.LineCount;
 
-        var offset = Editor.Document.GetLineByNumber(line).Offset;
+        var lineInfo = Editor.Document.GetLineByNumber(line);
+        var offset = lineInfo.Offset + Math.Clamp(column - 1, 0, lineInfo.Length);
         Editor.CaretOffset = offset;
-        Editor.ScrollTo(line, 0);
+        Editor.ScrollTo(line, Math.Max(0, column - 1));
         Editor.TextArea.Focus(); // the input surface: the wrapper doesn't take the keyboard
     }
 }

@@ -40,10 +40,15 @@ public sealed class MockDialogService : IDialogService
 
     public List<(string Title, string Message)> Errors { get; } = [];
 
-    public Task ShowErrorAsync(string title, string message)
+    public Task ErrorWaitsFor { get; set; } = Task.CompletedTask;
+
+    public TaskCompletionSource ErrorShown { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public async Task ShowErrorAsync(string title, string message)
     {
         Errors.Add((title, message));
-        return Task.CompletedTask;
+        ErrorShown.TrySetResult();
+        await ErrorWaitsFor;
     }
 
     public int ShowAboutCalled { get; private set; }

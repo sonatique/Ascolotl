@@ -492,6 +492,7 @@ Questo file esiste ma non è stato possibile leggerlo. Forse è bloccato da un a
   <data name="StatusRowDeleted" xml:space="preserve"><value>Riga eliminata</value></data>
   <data name="StatusRowInserted" xml:space="preserve"><value>Riga inserita</value></data>
   <data name="StatusSaved" xml:space="preserve"><value>{0} salvato</value></data>
+  <data name="StatusSaving" xml:space="preserve"><value>Salvataggio…</value></data>
   <data name="StatusSessionRestored" xml:space="preserve"><value>Sessione ripristinata ({0} documento/i)</value></data>
   <data name="StatusStyle" xml:space="preserve"><value>Stile: {0}</value></data>
   <data name="StatusStyleBuiltIn" xml:space="preserve"><value>Stile: integrato</value></data>
@@ -647,15 +648,16 @@ Questo file esiste ma non è stato possibile leggerlo. Forse è bloccato da un a
   <data name="Print" xml:space="preserve"><value>Stampa…</value></data>
   <data name="CommandPrint" xml:space="preserve"><value>Stampa</value></data>
   <data name="CommandExportAsWord" xml:space="preserve"><value>Esporta in Word</value></data>
-  <data name="PreferencesAppearance" xml:space="preserve"><value>Aspetto</value></data>
-  <data name="PreferencesLanguage" xml:space="preserve"><value>Lingua</value></data>
   <data name="PreferencesEditor" xml:space="preserve"><value>Editor</value></data>
   <data name="PreferencesSpelling" xml:space="preserve"><value>Ortografia</value></data>
+  <data name="PreferencesAutoSaveInterval" xml:space="preserve"><value>Intervallo di salvataggio automatico (secondi)</value></data>
+  <data name="PreferencesIgnoredWords" xml:space="preserve"><value>Parole ignorate</value></data>
+  <data name="PreferencesRemoveWord" xml:space="preserve"><value>Rimuovi</value></data>
+  <data name="PreferencesResetDefaults" xml:space="preserve"><value>Ripristina i valori predefiniti</value></data>
   <data name="PreferencesExport" xml:space="preserve"><value>Esportazione</value></data>
-  <data name="PreferencesDiagrams" xml:space="preserve"><value>Diagrammi</value></data>
   <data name="OpenDictionaryFolder" xml:space="preserve"><value>Apri la cartella dei dizionari</value></data>
   <data name="AutoSave" xml:space="preserve"><value>Salva le modifiche automaticamente</value></data>
-  <data name="AutoSaveTip" xml:space="preserve"><value>Salva su disco i file modificati ogni 30 secondi.</value></data>
+  <data name="AutoSaveTip" xml:space="preserve"><value>Salva su disco i file modificati a ogni salvataggio automatico.</value></data>
   <data name="FindInFilesTitle" xml:space="preserve"><value>Cerca nei file</value></data>
   <data name="FindQuery" xml:space="preserve"><value>Cerca</value></data>
   <data name="FindMatchCase" xml:space="preserve"><value>Distinguere maiuscole e minuscole</value></data>

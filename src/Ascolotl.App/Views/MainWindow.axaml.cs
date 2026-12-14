@@ -181,6 +181,11 @@ public partial class MainWindow : Window
             _viewModel.RecentFiles.CollectionChanged -= OnRecentFilesChanged;
             _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
             _viewModel.NavigateToLineRequested -= OnNavigateToLine;
+            _viewModel.NavigateToLineColumnRequested -= OnNavigateToLineColumn;
+            _viewModel.PreferencesRequested -= OnPreferencesRequested;
+            _viewModel.FindInFilesRequested -= OnFindInFilesRequested;
+            _viewModel.QuickOpenRequested -= OnQuickOpenRequested;
+            _viewModel.GoToLineRequested -= OnGoToLineRequested;
             _viewModel.NewDocumentCreated -= OnNewDocumentCreated;
             _viewModel.SwitchPaneRequested -= OnSwitchPaneRequested;
             _viewModel.CommandPalette.PropertyChanged -= OnOverlayChanged;
@@ -198,6 +203,11 @@ public partial class MainWindow : Window
             _viewModel.RecentFiles.CollectionChanged += OnRecentFilesChanged;
             _viewModel.PropertyChanged += OnViewModelPropertyChanged;
             _viewModel.NavigateToLineRequested += OnNavigateToLine;
+            _viewModel.NavigateToLineColumnRequested += OnNavigateToLineColumn;
+            _viewModel.PreferencesRequested += OnPreferencesRequested;
+            _viewModel.FindInFilesRequested += OnFindInFilesRequested;
+            _viewModel.QuickOpenRequested += OnQuickOpenRequested;
+            _viewModel.GoToLineRequested += OnGoToLineRequested;
             _viewModel.NewDocumentCreated += OnNewDocumentCreated;
             _viewModel.SwitchPaneRequested += OnSwitchPaneRequested;
             _viewModel.CommandPalette.PropertyChanged += OnOverlayChanged;
@@ -662,9 +672,9 @@ public partial class MainWindow : Window
                     items.Add(item);
                 }
             var add = new MenuItem { Header = Strings.MenuAddToDictionary };
-            add.Click += (_, _) => Speller.Personal.Add(word);
+            add.Click += (_, _) => Speller.Personal.Add(word, language);
             var ignore = new MenuItem { Header = Strings.MenuIgnoreWord };
-            ignore.Click += (_, _) => Speller.Personal.Ignore(word);
+            ignore.Click += (_, _) => Speller.Personal.Ignore(word, language);
             items.Add(new Separator());
             items.AddRange([add, ignore, new Separator()]);
         }
@@ -1377,19 +1387,24 @@ public partial class MainWindow : Window
         if (_viewModel is not null) _viewModel.SpellingInFront = spelling;
     }
 
-    private void OnNavigateToLine(int lineNumber)
+    private void OnNavigateToLine(int lineNumber) => ScrollTo(lineNumber, 1);
+
+    private void OnNavigateToLineColumn(int line, int column) => ScrollTo(line, column);
+
+    private void ScrollTo(int lineNumber, int column)
     {
         Dispatcher.UIThread.Post(() =>
         {
+            if (_viewModel is null) return;
             // WYSIWYG hides the source pane, so move the page instead.
-            if (_viewModel?.EditorMode is EditorMode.Wysiwyg or EditorMode.Read && FindDescendant<PreviewView>(PreviewPane) is { } page)
+            if (_viewModel.EditorMode is EditorMode.Wysiwyg or EditorMode.Read && FindDescendant<PreviewView>(PreviewPane) is { } page)
             {
                 page.ScrollToSourceLine(lineNumber, (_viewModel.SelectedDocument?.SourceText ?? "").AsSpan().Count('\n') + 1);
                 // The keyboard follows, as it does to the source: onto the section's first block.
                 Dispatcher.UIThread.Post(page.FocusPage, DispatcherPriority.Background);
             }
             else
-                FindDescendant<SourceEditorView>(EditorPane)?.ScrollToLine(lineNumber);
+                FindDescendant<SourceEditorView>(EditorPane)?.ScrollToLine(lineNumber, column);
         }, DispatcherPriority.Background);
     }
 
@@ -1414,6 +1429,90 @@ public partial class MainWindow : Window
         focused is TextBox or AvaloniaEdit.TextEditor
         || (focused as Visual)?.FindAncestorOfType<TextBox>(includeSelf: true) is not null
         || (focused as Visual)?.FindAncestorOfType<AvaloniaEdit.TextEditor>(includeSelf: true) is not null;
+    private PreferencesDialog? _preferences;
+
+    private void OnPreferencesRequested()
+    {
+        if (_viewModel is null) return;
+        if (_preferences is { } open)
+        {
+            open.Activate();
+            return;
+        }
+        var dialog = new PreferencesDialog(_viewModel);
+        _preferences = dialog;
+        dialog.Closed += (_, _) => _preferences = null;
+        _ = dialog.ShowDialog(this);
+    }
+
+    private void OnFindInFilesRequested()
+    {
+        if (_viewModel is null) return;
+        if (_viewModel.ProjectFolderPath is not { } folder)
+        {
+            _viewModel.StatusText = Strings.NoProjectForSearch;
+            return;
+        }
+        var dialog = new FindInFilesDialog(folder);
+        dialog.Closed += async (_, _) =>
+        {
+            if (dialog.Result is { } hit)
+                await _viewModel.OpenAtLineAsync(hit.Path, hit.Line, hit.Column);
+        };
+        _ = dialog.ShowDialog(this);
+    }
+
+    private bool _listingQuickOpen;
+
+    private async void OnQuickOpenRequested()
+    {
+        if (_viewModel is null) return;
+        if (_viewModel.ProjectFolderPath is not { } folder)
+        {
+            _viewModel.StatusText = Strings.NoProjectForSearch;
+            return;
+        }
+        if (_listingQuickOpen) return;
+        _listingQuickOpen = true;
+        List<QuickFile> files;
+        try
+        {
+            files = await Task.Run(() => QuickOpenDialog.FilesIn(folder));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _viewModel.StatusText = string.Format(Strings.StatusCouldNotReadFolder, ex.Message);
+            return;
+        }
+        finally
+        {
+            _listingQuickOpen = false;
+        }
+        var dialog = new QuickOpenDialog(files);
+        dialog.Closed += async (_, _) =>
+        {
+            if (dialog.Result is { } path)
+                await _viewModel.OpenFileByPathAsync(path);
+        };
+        _ = dialog.ShowDialog(this);
+    }
+
+    private void OnGoToLineRequested()
+    {
+        if (_viewModel?.SelectedDocument is null) return;
+        var source = FindDescendant<SourceEditorView>(EditorPane);
+        // WYSIWYG and Read show no source pane: the document itself gives the line count.
+        var lineCount = source?.Editor.Document.LineCount ?? CountLines(_viewModel.SelectedDocument?.SourceText);
+        var dialog = new GoToLineDialog(source?.Editor.TextArea.Caret.Line ?? 1, lineCount);
+        dialog.Closed += (_, _) =>
+        {
+            if (dialog.Result is { } place) ScrollTo(place.Line - 1, place.Column);
+        };
+        _ = dialog.ShowDialog(this);
+    }
+
+    private static int CountLines(string? text) =>
+        string.IsNullOrEmpty(text) ? 1 : text.AsSpan().Count('\n') + 1;
 
     // After a new document is created, give it focus so the first keystroke
     // lands in it: the editor pane for Source/Split, or a fresh editable

@@ -291,4 +291,28 @@ public sealed class KeyboardShortcutTests
         Press(window, new KeyGesture(Key.L, KeyModifiers.Control | KeyModifiers.Shift));
         Assert.NotEqual(shown, vm.ShowOutlinePane);
     }
+
+    [AvaloniaFact]
+    public void GoToLine_AsksForALine_AndTheCaretGoesThere()
+    {
+        var (window, _) = Open("One.\n\nTwo.\n\nThree.\n\nFour.\n", EditorMode.Split);
+        var source = window.GetVisualDescendants().OfType<TextEditor>().First();
+        source.TextArea.Focus();
+        source.TextArea.Caret.Offset = 0;
+
+        Press(window, new KeyGesture(Key.G, KeyModifiers.Control));
+        var dialog = Assert.Single(window.OwnedWindows.OfType<GoToLineDialog>());
+        var box = dialog.FindControl<TextBox>("LineBox")!;
+        Assert.Equal("1", box.Text);
+
+        box.Text = "7";
+        box.Focus();
+        Pump(window);
+        dialog.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.None, null);
+        Pump(window);
+
+        Assert.DoesNotContain(window.OwnedWindows, w => w is GoToLineDialog);
+        Assert.Equal(7, source.TextArea.Caret.Line);
+        Assert.True(source.TextArea.IsKeyboardFocusWithin);
+    }
 }
