@@ -133,7 +133,7 @@ La pagina mostra il documento come apparirà: immagini, liste di controllo, cita
 
 === Anteprima pagine
 
-*Visualizza → Anteprima pagine* mostra il documento come le pagine del PDF esportato, disegnate con lo stile in uso: formato e margini della pagina, pagina del titolo, indice con i numeri di pagina, intestazioni e piè di pagina. *Visualizza → Adatta alla larghezza* adatta la pagina alla finestra. Nell'anteprima pagine i blocchi non si modificano; disattivala per scrivere.
+*Visualizza → Anteprima pagine* mostra il documento come le pagine del PDF esportato, disegnate con lo stile in uso: formato e margini della pagina, pagina del titolo, indice con i numeri di pagina, intestazioni e piè di pagina. *Visualizza → Adatta alla larghezza* adatta la pagina alla finestra. Nell'anteprima pagine i blocchi non si modificano; disattivala per scrivere, fai doppio clic sulla pagina (si apre il blocco cliccato), premi `Invio` o inizia a digitare. Ascolotl si avvia sempre senza l'anteprima pagine.
 
 === Zoom e temi
 

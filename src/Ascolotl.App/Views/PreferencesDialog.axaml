@@ -44,7 +44,6 @@
             <TextBlock Text="{x:Static res:Strings.PreferencesEditor}" FontWeight="SemiBold" />
             <CheckBox x:Name="TitleTocBox" Content="{x:Static res:Strings.ShowTitleTOC}" />
             <CheckBox x:Name="SyncBox" Content="{x:Static res:Strings.SyncScrolling}" />
-            <CheckBox x:Name="PagePreviewBox" Content="{x:Static res:Strings.PagePreview}" />
             <CheckBox x:Name="WordWrapBox" Content="{x:Static res:Strings.EditorWordWrap}" />
             <CheckBox x:Name="HamburgerBox" Content="{x:Static res:Strings.HamburgerMenu}" />
 

@@ -289,6 +289,57 @@ public sealed class PreviewEditingTests
         Assert.InRange(left + tb.Bounds.Width, 0, column.Bounds.Width + 0.5);
     }
 
+    private static (MainWindow Window, MainWindowViewModel Vm) OpenInPagePreview(string text, EditorMode mode = EditorMode.Wysiwyg)
+    {
+        var (window, vm) = Open(text, mode);
+        vm.PagePreview = true;
+        Pump(window);
+        return (window, vm);
+    }
+
+    private static void Click(Window window, Point p)
+    {
+        window.MouseDown(p, MouseButton.Left);
+        window.MouseUp(p, MouseButton.Left);
+        Pump(window);
+    }
+
+    [AvaloniaFact]
+    public void ClickInPagePreview_SaysItIsReadOnly_AndDoubleClickOpensTheBlockClicked()
+    {
+        var (window, vm) = OpenInPagePreview("First paragraph.\n\nSecond paragraph.");
+        var p = FirstTextPoint(window);
+
+        Click(window, p);
+        Assert.True(vm.PagePreview);
+        Assert.Equal(Ascolotl.Core.Resources.Strings.StatusPagePreviewReadOnly, vm.StatusText);
+
+        Click(window, p);
+        Pump(window);
+        Assert.False(vm.PagePreview);
+        var editor = Preview(window).GetVisualDescendants().OfType<TextEditor>().Single();
+        Assert.Equal("First paragraph.", editor.Document.Text.Trim());
+    }
+
+    [AvaloniaFact]
+    public void EnterAndTypingInPagePreview_LeaveItForTheEditingView()
+    {
+        var (window, vm) = OpenInPagePreview("Hello world", EditorMode.Split);
+        Preview(window).GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Name == "PreviewScroll").Focus();
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Pump(window);
+        Assert.False(vm.PagePreview);
+        Assert.Equal(EditorMode.Split, vm.EditorMode);
+
+        vm.PagePreview = true;
+        Pump(window);
+        Preview(window).GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Name == "PreviewScroll").Focus();
+        window.KeyTextInput("x");
+        Pump(window);
+        Assert.False(vm.PagePreview);
+        Assert.Equal(EditorMode.Split, vm.EditorMode);
+    }
+
     [AvaloniaFact]
     public void FitWidth_FitsThePageInsideTheColumn()
     {

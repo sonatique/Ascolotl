@@ -35,7 +35,6 @@ public partial class PreferencesDialog : Window
         AutoSaveBox.IsChecked = viewModel.AutoSave;
         TitleTocBox.IsChecked = viewModel.ShowTitleAndToc;
         SyncBox.IsChecked = viewModel.SyncScrolling;
-        PagePreviewBox.IsChecked = viewModel.PagePreview;
         WordWrapBox.IsChecked = viewModel.EditorWordWrap;
         HamburgerBox.IsChecked = viewModel.HamburgerMenu;
         AccessiblePdfBox.IsChecked = viewModel.AccessiblePdf;
@@ -61,7 +60,6 @@ public partial class PreferencesDialog : Window
         AutoSaveIntervalBox.SelectedItem = defaults.AutoSaveIntervalSeconds;
         TitleTocBox.IsChecked = defaults.ShowTitleAndToc;
         SyncBox.IsChecked = defaults.SyncScrolling;
-        PagePreviewBox.IsChecked = defaults.PagePreview;
         WordWrapBox.IsChecked = false; // not a setting: every start begins without it
         HamburgerBox.IsChecked = defaults.HamburgerMenu;
         AccessiblePdfBox.IsChecked = defaults.AccessiblePdf;
@@ -80,7 +78,6 @@ public partial class PreferencesDialog : Window
                 viewModel.AutoSaveIntervalSeconds = seconds;
             viewModel.ShowTitleAndToc = TitleTocBox.IsChecked == true;
             viewModel.SyncScrolling = SyncBox.IsChecked == true;
-            viewModel.PagePreview = PagePreviewBox.IsChecked == true;
             viewModel.EditorWordWrap = WordWrapBox.IsChecked == true;
             viewModel.HamburgerMenu = HamburgerBox.IsChecked == true;
             viewModel.AccessiblePdf = AccessiblePdfBox.IsChecked == true;

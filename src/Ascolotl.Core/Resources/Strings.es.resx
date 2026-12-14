@@ -500,6 +500,7 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="StatusSwitchModeToInsert" xml:space="preserve"><value>Cambie al modo código o dividido para insertar sintaxis</value></data>
   <data name="StatusTableEditFailed" xml:space="preserve"><value>Error al editar la tabla: {0}</value></data>
   <data name="StatusTableNotEditable" xml:space="preserve"><value>Esta tabla no se puede editar aquí</value></data>
+  <data name="StatusPagePreviewReadOnly" xml:space="preserve"><value>La vista previa de páginas es de solo lectura: haga doble clic en la página para editar</value></data>
   <data name="StatusWebsiteExported" xml:space="preserve"><value>Sitio web exportado — {0} página(s) → {1}</value></data>
   <data name="Style" xml:space="preserve"><value>_Estilo</value></data>
   <data name="StyleBuiltIn" xml:space="preserve"><value>Integrado</value></data>

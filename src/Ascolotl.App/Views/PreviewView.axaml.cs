@@ -83,6 +83,7 @@ public partial class PreviewView : UserControl
     // Built by rendering block-by-block via AvaloniaRenderer.Render(BlockLayout),
     // which guarantees one visual per layout block — no positional drift.
     private List<(Control Vis, BlockLayout Block)> _blockMap = new();
+    private int? _openOffsetOnLeaving; // a double-click in Page Preview: where in the source to open a block once the page edits again
     // What the shown block panel was built around; while a new render keeps it,
     // only the blocks that changed are rebuilt. Null when nothing reusable is shown.
     private PreviewFrame? _frame;
@@ -245,6 +246,13 @@ public partial class PreviewView : UserControl
             OnPreviewPointerPressed,
             RoutingStrategies.Bubble,
             handledEventsToo: true);
+        // Typing on the pages of Page Preview goes back to the view that edits; the first letter is not kept.
+        PreviewScroll.AddHandler(InputElement.TextInputEvent, (_, e) =>
+        {
+            if (_mainVm?.PagePreview != true || Reading || e.Source is TextBox || string.IsNullOrWhiteSpace(e.Text)) return;
+            _mainVm.PagePreview = false;
+            e.Handled = true;
+        });
         // Read view: the text selection follows the mouse while its button is down, scrolling at the edges.
         PreviewScroll.AddHandler(InputElement.PointerMovedEvent, (_, e) =>
         {
@@ -839,6 +847,12 @@ public partial class PreviewView : UserControl
             e.Handled = true;
             return;
         }
+        if (e.Key is Key.Enter or Key.F2 && _mainVm?.PagePreview == true && !Reading)
+        {
+            _mainVm.PagePreview = false;
+            e.Handled = true;
+            return;
+        }
         if (e.Key is not (Key.Enter or Key.F2) || _mainVm?.PagePreview == true) return;
         var hit = CurrentInView();
         if (hit < 0) return;
@@ -1136,6 +1150,7 @@ public partial class PreviewView : UserControl
                 blockMap.Add((vis, block));
             }
             _blockMap = blockMap;
+            if (_openOffsetOnLeaving is not null) Dispatcher.UIThread.Post(OpenBlockLeftOn, DispatcherPriority.Background);
             _lineShift = new();
             _frozenEditSlot = null;
             _panelSource = doc.RenderedSource;
@@ -1636,7 +1651,20 @@ public partial class PreviewView : UserControl
 
         // Page preview is a reading mode: no block editing, no insert menus —
         // the block map isn't built there, so the gestures would misfire.
-        if (_mainVm?.PagePreview == true) return;
+        // A double-click leaves it, to the view that edits, and opens the block it was on.
+        if (_mainVm?.PagePreview == true)
+        {
+            if (right) return;
+            if (e.ClickCount == 2)
+            {
+                _openOffsetOnLeaving = SourceOffsetOfClickedText(clickPoint, e);
+                _mainVm.PagePreview = false;
+                e.Handled = true;
+            }
+            else if (!Reading)
+                _mainVm.StatusText = Strings.StatusPagePreviewReadOnly;
+            return;
+        }
 
         // Read view, as in a word processor: a press starts selecting text, Shift extends it, a double-click
         // takes the word; a right-click offers copy and edit.
@@ -1688,6 +1716,50 @@ public partial class PreviewView : UserControl
     }
 
     /// <summary>
+    /// Where the text under the pointer is in the source: Page Preview keeps no source positions, so the words
+    /// around the click are looked for in the text. The first match wins; null when there is none.
+    /// </summary>
+    private int? SourceOffsetOfClickedText(Point pointInScroll, PointerPressedEventArgs e)
+    {
+        var tb = PreviewScroll.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.IsEffectivelyVisible && t.Inlines is { Count: > 0 }
+            && PreviewScroll.TranslatePoint(pointInScroll, t) is { } at && new Rect(t.Bounds.Size).Contains(at));
+        if (_doc is null || tb?.Inlines is not { } inlines) return null;
+        var shown = new System.Text.StringBuilder();
+        foreach (var run in inlines.OfType<Run>()) shown.Append(run.Text);
+        var text = shown.ToString();
+        if (text.Length == 0) return null;
+        int at;
+        try { at = Math.Clamp(tb.TextLayout.HitTestPoint(e.GetPosition(tb)).TextPosition, 0, text.Length - 1); }
+        catch { return null; }
+        var from = Math.Max(0, at - 12);
+        var snippet = text.Substring(from, Math.Min(text.Length - from, 28));
+        var found = snippet.Trim().Length < 3 ? -1 : _doc.SourceText.IndexOf(snippet, StringComparison.Ordinal);
+        return found < 0 ? null : found + (at - from);
+    }
+
+    /// <summary>The editor line and column of the text under the pointer, from the rendered inline's source range.</summary>
+    private bool TryEditorPositionAt(Visual? src, PointerPressedEventArgs e, out int line, out int column)
+    {
+        line = column = 0;
+        var tb = FindAncestorTextBlock(src);
+        if (tb is null || tb.Inlines is not { Count: > 0 }) return false;
+        var sr = SourceRange.None;
+        try
+        {
+            var hit = tb.TextLayout.HitTestPoint(e.GetPosition(tb));
+            int pos = 0;
+            if (!TryFindInlineRange(tb.Inlines, ref pos, hit.TextPosition, SourceRange.None, out sr))
+                sr = SourceRange.None;
+            sr = CurrentRange(tb, sr);
+        }
+        catch { sr = SourceRange.None; }
+        if (sr.IsNone) return false;
+        line = IncludeExpansionMap.AstLineToEditor(_astToEditor, sr.Start.Line - 1, fallback: -1);
+        column = Math.Max(0, sr.Start.Column - 1);
+        return line >= 0;
+    }
+
+    /// <summary>
     /// Click-to-source, in three tiers of decreasing precision:
     /// <list type="number">
     ///   <item>Inline hit-test — the <see cref="TextBlock"/> under the pointer
@@ -1708,31 +1780,10 @@ public partial class PreviewView : UserControl
         var pPreview = e.GetPosition(PreviewScroll);
 
         // Tier 1: exact inline hit-test → absolute line + column.
-        var tb = FindAncestorTextBlock(src);
-        if (tb is not null && tb.Inlines is { Count: > 0 })
+        if (TryEditorPositionAt(src, e, out var hitLine, out var hitColumn))
         {
-            var sr = SourceRange.None;
-            try
-            {
-                var ptInTb = e.GetPosition(tb);
-                var hit = tb.TextLayout.HitTestPoint(ptInTb);
-                int pos = 0;
-                if (!TryFindInlineRange(tb.Inlines, ref pos, hit.TextPosition, SourceRange.None, out sr))
-                    sr = SourceRange.None;
-                sr = CurrentRange(tb, sr);
-            }
-            catch { sr = SourceRange.None; }
-
-            if (!sr.IsNone)
-            {
-                var editorLine = IncludeExpansionMap.AstLineToEditor(_astToEditor, sr.Start.Line - 1, fallback: -1);
-                if (editorLine >= 0)
-                {
-                    var col = Math.Max(0, sr.Start.Column - 1);
-                    SourceLineClicked?.Invoke(editorLine, col, pPreview.Y);
-                    return;
-                }
-            }
+            SourceLineClicked?.Invoke(hitLine, hitColumn, pPreview.Y);
+            return;
         }
 
         // Tier 2: exact block hit — find the top-level block whose visual
@@ -1869,6 +1920,25 @@ public partial class PreviewView : UserControl
     /// caret is placed there. Returns false when the block can't be edited (no
     /// source range, or it originates in an included file).
     /// </summary>
+    /// <summary>Scrolls to the place a double-click in Page Preview was on and opens its block.</summary>
+    private void OpenBlockLeftOn()
+    {
+        if (_openOffsetOnLeaving is not { } offset || _doc is null) return;
+        _openOffsetOnLeaving = null;
+        if (_mainVm?.PagePreview == true || Reading) return;
+        var text = _doc.SourceText;
+        var line = text.AsSpan(0, Math.Min(offset, text.Length)).Count('\n');
+        ScrollToSourceLine(line, SourceLineCount(_doc));
+        var found = -1;
+        for (var i = 0; i < _blockMap.Count; i++)
+        {
+            var start = IncludeExpansionMap.AstLineToEditor(_astToEditor, _blockMap[i].Block.Source.Start.Line - 1, fallback: -1);
+            if (start >= 0 && start <= line) found = i;
+        }
+        if (found < 0 || _blockMap[found].Block is TableLayout) return;
+        EnterBlockEdit(_blockMap[found].Vis, _blockMap[found].Block, offset);
+    }
+
     private bool EnterBlockEdit(Control blockVis, BlockLayout block, int? caretAbsOffset = null)
     {
         if (_doc is null) return false;

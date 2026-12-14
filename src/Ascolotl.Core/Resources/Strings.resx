@@ -500,6 +500,7 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="StatusSwitchModeToInsert" xml:space="preserve"><value>Switch to Source or Split mode to insert syntax</value></data>
   <data name="StatusTableEditFailed" xml:space="preserve"><value>Table edit failed: {0}</value></data>
   <data name="StatusTableNotEditable" xml:space="preserve"><value>This table can't be edited here</value></data>
+  <data name="StatusPagePreviewReadOnly" xml:space="preserve"><value>Page Preview is read-only: double-click the page to edit</value></data>
   <data name="StatusWebsiteExported" xml:space="preserve"><value>Website exported — {0} page(s) → {1}</value></data>
   <data name="Style" xml:space="preserve"><value>_Style</value></data>
   <data name="StyleBuiltIn" xml:space="preserve"><value>Built-in</value></data>

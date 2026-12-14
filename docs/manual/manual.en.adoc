@@ -132,7 +132,7 @@ The page shows the document as it will look: images, checklists, quotes, highlig
 
 === Page Preview
 
-*View → Page Preview* shows the document as the pages of the exported PDF, drawn with the style in use: its page size and margins, the title page, the table of contents with page numbers, the headers and footers. *View → Fit Width* sizes the page to the window. Blocks can't be edited in Page Preview; switch it off to write.
+*View → Page Preview* shows the document as the pages of the exported PDF, drawn with the style in use: its page size and margins, the title page, the table of contents with page numbers, the headers and footers. *View → Fit Width* sizes the page to the window. Blocks can't be edited in Page Preview; switch it off to write, or double-click the page (it opens the block you clicked), press `Enter` or start typing. Ascolotl always starts without Page Preview.
 
 === Zoom and themes
 

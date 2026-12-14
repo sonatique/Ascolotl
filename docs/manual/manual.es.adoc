@@ -133,7 +133,7 @@ La página muestra el documento tal como quedará: imágenes, listas de verifica
 
 === Vista previa de páginas
 
-*Ver → Vista previa de páginas* muestra el documento como las páginas del PDF exportado, dibujadas con el estilo en uso: su tamaño de página y márgenes, la portada, el índice con números de página, los encabezados y pies de página. *Ver → Ajustar al ancho* ajusta la página a la ventana. En la vista previa de páginas los bloques no se editan; desactívela para escribir.
+*Ver → Vista previa de páginas* muestra el documento como las páginas del PDF exportado, dibujadas con el estilo en uso: su tamaño de página y márgenes, la portada, el índice con números de página, los encabezados y pies de página. *Ver → Ajustar al ancho* ajusta la página a la ventana. En la vista previa de páginas los bloques no se editan; desactívela para escribir, haga doble clic en la página (se abre el bloque pulsado), pulse `Intro` o empiece a escribir. Ascolotl siempre arranca sin la vista previa de páginas.
 
 === Zoom y temas
 

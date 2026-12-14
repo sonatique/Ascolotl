@@ -500,6 +500,7 @@ Ce fichier existe mais n'a pas pu être lu. Il est peut-être verrouillé par un
   <data name="StatusSwitchModeToInsert" xml:space="preserve"><value>Passez en mode source ou partagé pour insérer de la syntaxe</value></data>
   <data name="StatusTableEditFailed" xml:space="preserve"><value>La modification du tableau a échoué : {0}</value></data>
   <data name="StatusTableNotEditable" xml:space="preserve"><value>Ce tableau ne peut pas être modifié ici</value></data>
+  <data name="StatusPagePreviewReadOnly" xml:space="preserve"><value>L'aperçu des pages est en lecture seule : double-cliquez sur la page pour modifier</value></data>
   <data name="StatusWebsiteExported" xml:space="preserve"><value>Site web exporté — {0} page(s) → {1}</value></data>
   <data name="Style" xml:space="preserve"><value>_Style</value></data>
   <data name="StyleBuiltIn" xml:space="preserve"><value>Intégré</value></data>

@@ -129,7 +129,6 @@ public class App : Application
                 ShowProblemsPane = _settings.ShowProblemsPane,
                 ShowSpellingPane = _settings.ShowSpellingPane,
                 HamburgerMenu = _settings.HamburgerMenu,
-                PagePreview = _settings.PagePreview,
                 // A theme file deleted since last run falls back to the built-in look.
                 StylePath = File.Exists(_settings.StylePath) ? _settings.StylePath : null,
                 PdfTitleRule = _settings.PdfTitleRule,
@@ -211,11 +210,6 @@ public class App : Application
                 else if (e.PropertyName == nameof(MainWindowViewModel.ProjectFolderPath))
                 {
                     _settings.ProjectFolderPath = _viewModel.ProjectFolderPath;
-                    SaveSettings();
-                }
-                else if (e.PropertyName == nameof(MainWindowViewModel.PagePreview))
-                {
-                    _settings.PagePreview = _viewModel.PagePreview;
                     SaveSettings();
                 }
                 else if (e.PropertyName == nameof(MainWindowViewModel.DiagramMode))

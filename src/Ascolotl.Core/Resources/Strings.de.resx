@@ -500,6 +500,7 @@ Diese Datei existiert, konnte aber nicht gelesen werden. Vielleicht ist sie durc
   <data name="StatusSwitchModeToInsert" xml:space="preserve"><value>Wechseln Sie in den Quelltext- oder geteilten Modus, um Syntax einzufügen</value></data>
   <data name="StatusTableEditFailed" xml:space="preserve"><value>Tabellenbearbeitung fehlgeschlagen: {0}</value></data>
   <data name="StatusTableNotEditable" xml:space="preserve"><value>Diese Tabelle kann hier nicht bearbeitet werden</value></data>
+  <data name="StatusPagePreviewReadOnly" xml:space="preserve"><value>Die Seitenvorschau ist schreibgeschützt: Doppelklicken Sie auf die Seite zum Bearbeiten</value></data>
   <data name="StatusWebsiteExported" xml:space="preserve"><value>Website exportiert — {0} Seite(n) → {1}</value></data>
   <data name="Style" xml:space="preserve"><value>_Stil</value></data>
   <data name="StyleBuiltIn" xml:space="preserve"><value>Integriert</value></data>

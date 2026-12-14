@@ -28,7 +28,6 @@ public sealed class PreferencesDialogTests
         vm.AutoSaveIntervalSeconds = 120;
         vm.ShowTitleAndToc = true;
         vm.SyncScrolling = false;
-        vm.PagePreview = true;
         vm.EditorWordWrap = true;
         vm.HamburgerMenu = false;
         vm.AccessiblePdf = true;
@@ -74,7 +73,6 @@ public sealed class PreferencesDialogTests
             Assert.Equal(30, vm.AutoSaveIntervalSeconds);
             Assert.False(vm.ShowTitleAndToc);
             Assert.True(vm.SyncScrolling);
-            Assert.False(vm.PagePreview);
             Assert.False(vm.EditorWordWrap);
             Assert.True(vm.HamburgerMenu);
             Assert.False(vm.AccessiblePdf);

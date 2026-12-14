@@ -38,8 +38,6 @@ public sealed class AppSettings
     public double SidebarWidth { get; set; } = 220;
     public bool HamburgerMenu { get; set; } = true;
 
-    /// <summary>Print-like page preview (A4 pages) instead of continuous flow.</summary>
-    public bool PagePreview { get; set; }
     /// <summary>asciidoctor-pdf YAML theme for PDF export; null = built-in look.</summary>
     public string? StylePath { get; set; }
     /// <summary>How PDF exports derive their Title metadata from the document title.</summary>

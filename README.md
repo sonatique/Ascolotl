@@ -125,7 +125,7 @@ its source beside the page.
   PDF, HTML and EPUB export and the live preview, title page included. A
   document's own `:pdf-theme:` still wins.
 - **Page Preview** shows the document as the exported PDF's pages: title page,
-  table of contents, headers and footers.
+  table of contents, headers and footers. It is read-only: double-click the page to edit.
 - **Completion and smart typing:** in AsciiDoc, macros, attributes and block
   snippets. In Markdown, link targets (files, headings, reference labels), code
   fence languages and block starters. Lists, quotes and code fences continue or
