@@ -951,7 +951,16 @@ public partial class PreviewView : UserControl
             if (_activeEdit is not null && _mainVm?.EditorMode is EditorMode.Read or EditorMode.Source) CommitBlockEdit();
         }
         // The pages aren't edited: an open block applies and closes now, so the pages show at once.
-        if (e.PropertyName == nameof(MainWindowViewModel.PagePreview) && _mainVm?.PagePreview == true && _activeEdit is not null) CommitBlockEdit();
+        if (e.PropertyName == nameof(MainWindowViewModel.PagePreview) && _mainVm?.PagePreview == true)
+        {
+            if (_activeEdit is not null) CommitBlockEdit();
+            // The pages are laid out from the render: when the text moved on, render now and show them once, not twice.
+            if (_doc is { RenderedSource: var drawn } stale && drawn != stale.SourceText)
+            {
+                _mainVm.RequestRender(immediate: true);
+                return;
+            }
+        }
         if (e.PropertyName is nameof(MainWindowViewModel.PagePreview)
                 or nameof(MainWindowViewModel.StylePath)
                 or nameof(MainWindowViewModel.PreviewFitWidth)

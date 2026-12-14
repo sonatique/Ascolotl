@@ -343,16 +343,22 @@ public sealed class PreviewEditingTests
     [AvaloniaFact]
     public async Task TurningOnPagePreview_WhileABlockIsOpen_AppliesItAndShowsThePagesAtOnce()
     {
-        var (window, vm) = Open("Hello world", EditorMode.Wysiwyg);
+        var (window, vm) = Open("Hello world", EditorMode.Wysiwyg, debounceMs: 400);
         var editor = OpenInlineEditor(window);
         editor.Document.Insert(editor.Document.TextLength, " again");
 
         vm.PagePreview = true;
-        for (var i = 0; i < 40 && Preview(window).GetVisualDescendants().OfType<TextEditor>().Any(); i++)
+        var oldTextOnThePages = false;
+        for (var i = 0; i < 20; i++)
         {
-            await Task.Delay(50);
             Pump(window);
+            var pages = Preview(window).GetVisualDescendants().OfType<LayoutTransformControl>().Any();
+            var texts = Preview(window).GetVisualDescendants().OfType<TextBlock>()
+                .Select(t => string.Concat(t.Inlines?.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text) ?? []));
+            if (pages && texts.Any(t => t == "Hello world")) oldTextOnThePages = true;
+            await Task.Delay(50);
         }
+        Assert.False(oldTextOnThePages);
 
         Assert.Empty(Preview(window).GetVisualDescendants().OfType<TextEditor>());
         Assert.Equal("Hello world again", vm.SelectedDocument!.SourceText.TrimEnd());
