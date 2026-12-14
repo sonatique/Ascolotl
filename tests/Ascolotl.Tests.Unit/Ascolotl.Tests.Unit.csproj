@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Ascolotl.App\Ascolotl.App.csproj" />
+    <ProjectReference Include="..\..\src\Ascolotl.Cli\Ascolotl.Cli.csproj" />
     <ProjectReference Include="..\..\src\Ascolotl.Core\Ascolotl.Core.csproj" />
     <ProjectReference Include="..\..\src\Ascolotl.Export\Ascolotl.Export.csproj" />
     <ProjectReference Include="..\..\src\Ascolotl.Infrastructure\Ascolotl.Infrastructure.csproj" />

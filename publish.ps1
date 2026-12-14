@@ -44,6 +44,15 @@ if ($LASTEXITCODE -ne 0) {
 }
 Write-Host "Tests passed." -ForegroundColor Green
 
+# The command-line tool ships as a .NET tool package, not as one executable per runtime.
+Write-Host "`nPacking the command-line tool..." -ForegroundColor Cyan
+dotnet pack src/Ascolotl.Cli/Ascolotl.Cli.csproj -c $Configuration -o "$OutputBase/tool" -p:Version=$Version
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Packing the command-line tool failed." -ForegroundColor Red
+    exit 1
+}
+Write-Host "Packed $OutputBase/tool" -ForegroundColor Green
+
 foreach ($rid in $Runtimes) {
     Write-Host "`nPublishing for $rid..." -ForegroundColor Cyan
     $outDir = "$OutputBase/$rid"

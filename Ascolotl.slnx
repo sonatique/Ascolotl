@@ -4,6 +4,7 @@
     <Project Path="src/Ascolotl.Core/Ascolotl.Core.csproj" />
     <Project Path="src/Ascolotl.Infrastructure/Ascolotl.Infrastructure.csproj" />
     <Project Path="src/Ascolotl.Export/Ascolotl.Export.csproj" />
+    <Project Path="src/Ascolotl.Cli/Ascolotl.Cli.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Ascolotl.Tests.Unit/Ascolotl.Tests.Unit.csproj" />
