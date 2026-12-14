@@ -27,43 +27,22 @@ public static class ScrollSyncCalculator
     }
 
     /// <summary>
-    /// Determine which document line is at the top of the editor viewport,
+    /// Determine which document line is at the top of an unwrapped editor viewport,
     /// plus a sub-line fraction for smooth scrolling.
     /// </summary>
     /// <param name="scrollOffsetY">Current vertical scroll offset in pixels.</param>
-    /// <param name="lineHeight">Height of a single unwrapped line in pixels.</param>
+    /// <param name="lineHeight">Height of a single line in pixels.</param>
     /// <param name="totalLines">Total document lines.</param>
-    /// <param name="wordWrapEnabled">Whether word wrap is active.</param>
-    /// <param name="visualLineStarts">
-    /// When word wrap is enabled, the Y-offset where each document line starts.
-    /// Array length must equal <paramref name="totalLines"/>.
-    /// May be null as a fallback (uses lineHeight-based calculation).
-    /// </param>
     /// <returns>Tuple of (documentLine, subFraction).</returns>
     public static (int Line, double Fraction) GetFirstVisibleLine(
         double scrollOffsetY,
         double lineHeight,
-        int totalLines,
-        bool wordWrapEnabled,
-        double[]? visualLineStarts)
+        int totalLines)
     {
         if (totalLines <= 0 || lineHeight <= 0)
             return (0, 0.0);
 
-        scrollOffsetY = Math.Max(0, scrollOffsetY);
-
-        // Use visual line starts when available (word wrap aware)
-        if (wordWrapEnabled && visualLineStarts is { Length: > 0 })
-            return GetLineFromVisualStarts(scrollOffsetY, lineHeight, totalLines, visualLineStarts);
-
-        // Simple calculation: uniform line heights
-        return GetLineFromUniformHeight(scrollOffsetY, lineHeight, totalLines);
-    }
-
-    private static (int Line, double Fraction) GetLineFromUniformHeight(
-        double scrollOffsetY, double lineHeight, int totalLines)
-    {
-        var exactLine = scrollOffsetY / lineHeight;
+        var exactLine = Math.Max(0, scrollOffsetY) / lineHeight;
         var line = (int)exactLine;
         var fraction = exactLine - line;
 
@@ -72,34 +51,14 @@ public static class ScrollSyncCalculator
         return (line, fraction);
     }
 
-    private static (int Line, double Fraction) GetLineFromVisualStarts(
-        double scrollOffsetY, double lineHeight, int totalLines, double[] visualLineStarts)
+    /// <summary>The same for a word-wrapped editor, from the line under the scroll offset and where it and the next line start; a long wrapped line counts as one line.</summary>
+    /// <param name="nextTop">Where the next line starts: one line height below <paramref name="top"/> for the last line.</param>
+    public static (int Line, double Fraction) GetFirstVisibleWrappedLine(
+        double scrollOffsetY, int lineNumber, double top, double nextTop, int totalLines)
     {
-        // Binary search for the document line whose visual start is ≤ scrollOffsetY
-        var line = Array.BinarySearch(visualLineStarts, scrollOffsetY);
-
-        if (line < 0)
-        {
-            // BinarySearch returns ~index of next larger element
-            line = ~line - 1;
-        }
-
-        line = Math.Clamp(line, 0, totalLines - 1);
-
-        // Calculate sub-fraction within this line's visual extent
-        var lineStart = visualLineStarts[line];
-        double lineExtent;
-
-        if (line + 1 < visualLineStarts.Length)
-            lineExtent = visualLineStarts[line + 1] - lineStart;
-        else
-            lineExtent = lineHeight; // Last line: use default height
-
-        var fraction = lineExtent > 0
-            ? Math.Clamp((scrollOffsetY - lineStart) / lineExtent, 0.0, 1.0)
-            : 0.0;
-
-        return (line, fraction);
+        var extent = Math.Max(0, nextTop - top);
+        var fraction = extent > 0 ? Math.Clamp((scrollOffsetY - top) / extent, 0, 1) : 0;
+        return (Math.Clamp(lineNumber - 1, 0, Math.Max(0, totalLines - 1)), fraction);
     }
 
     /// <summary>

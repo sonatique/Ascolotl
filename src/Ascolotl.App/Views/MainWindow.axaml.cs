@@ -1667,15 +1667,12 @@ public partial class MainWindow : Window
                 var lineNumber = docLine.LineNumber;
                 var top = textView.GetVisualTopByDocumentLine(lineNumber);
                 var next = lineNumber < totalLines ? textView.GetVisualTopByDocumentLine(lineNumber + 1) : top + lineHeight;
-                var extent = Math.Max(0, next - top);
-                var fraction = extent > 0 ? Math.Clamp((sv.Offset.Y - top) / extent, 0, 1) : 0;
-                first = (Math.Clamp(lineNumber - 1, 0, totalLines - 1), fraction);
+                first = ScrollSyncCalculator.GetFirstVisibleWrappedLine(sv.Offset.Y, lineNumber, top, next, totalLines);
             }
         }
         else
         {
-            first = ScrollSyncCalculator.GetFirstVisibleLine(
-                sv.Offset.Y, lineHeight, totalLines, wordWrapEnabled: false, visualLineStarts: null);
+            first = ScrollSyncCalculator.GetFirstVisibleLine(sv.Offset.Y, lineHeight, totalLines);
         }
 
         var (line, frac) = first;

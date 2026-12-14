@@ -120,8 +120,7 @@ public class ScrollSyncCalculatorTests
         // 20px line height, scrolled 300px → line 15, no sub-fraction
         var (line, fraction) = ScrollSyncCalculator.GetFirstVisibleLine(
             scrollOffsetY: 300.0, lineHeight: 20.0,
-            totalLines: 100, wordWrapEnabled: false,
-            visualLineStarts: null);
+            totalLines: 100);
 
         Assert.Equal(15, line);
         Assert.Equal(0.0, fraction, precision: 4);
@@ -133,8 +132,7 @@ public class ScrollSyncCalculatorTests
         // 20px line height, scrolled 310px → line 15 + 0.5 sub-fraction
         var (line, fraction) = ScrollSyncCalculator.GetFirstVisibleLine(
             scrollOffsetY: 310.0, lineHeight: 20.0,
-            totalLines: 100, wordWrapEnabled: false,
-            visualLineStarts: null);
+            totalLines: 100);
 
         Assert.Equal(15, line);
         Assert.Equal(0.5, fraction, precision: 4);
@@ -145,77 +143,9 @@ public class ScrollSyncCalculatorTests
     {
         var (line, fraction) = ScrollSyncCalculator.GetFirstVisibleLine(
             scrollOffsetY: 0.0, lineHeight: 20.0,
-            totalLines: 100, wordWrapEnabled: false,
-            visualLineStarts: null);
+            totalLines: 100);
 
         Assert.Equal(0, line);
-        Assert.Equal(0.0, fraction, precision: 4);
-    }
-
-    [Fact]
-    public void GetFirstVisibleLine_WordWrap_UsesVisualLineStarts()
-    {
-        // Document with 5 lines. With wrap, their visual Y starts are:
-        // Line 0: Y=0   (1 visual line, height 20)
-        // Line 1: Y=20  (3 visual lines due to wrapping, height 60)
-        // Line 2: Y=80  (1 visual line, height 20)
-        // Line 3: Y=100 (2 visual lines, height 40)
-        // Line 4: Y=140 (1 visual line, height 20)
-        var visualLineStarts = new double[] { 0, 20, 80, 100, 140 };
-
-        // Scrolled to Y=50 → inside line 1 (which starts at Y=20, ends at Y=80)
-        var (line, fraction) = ScrollSyncCalculator.GetFirstVisibleLine(
-            scrollOffsetY: 50.0, lineHeight: 20.0,
-            totalLines: 5, wordWrapEnabled: true,
-            visualLineStarts: visualLineStarts);
-
-        Assert.Equal(1, line);
-        // fraction = (50-20) / (80-20) = 30/60 = 0.5
-        Assert.Equal(0.5, fraction, precision: 4);
-    }
-
-    [Fact]
-    public void GetFirstVisibleLine_WordWrap_AtLineStart()
-    {
-        var visualLineStarts = new double[] { 0, 20, 80, 100, 140 };
-
-        // Scrolled to exactly Y=80 → line 2, fraction 0
-        var (line, fraction) = ScrollSyncCalculator.GetFirstVisibleLine(
-            scrollOffsetY: 80.0, lineHeight: 20.0,
-            totalLines: 5, wordWrapEnabled: true,
-            visualLineStarts: visualLineStarts);
-
-        Assert.Equal(2, line);
-        Assert.Equal(0.0, fraction, precision: 4);
-    }
-
-    [Fact]
-    public void GetFirstVisibleLine_WordWrap_LastLine()
-    {
-        var visualLineStarts = new double[] { 0, 20, 80, 100, 140 };
-
-        // Scrolled to Y=145 → inside line 4 (starts at Y=140)
-        var (line, fraction) = ScrollSyncCalculator.GetFirstVisibleLine(
-            scrollOffsetY: 145.0, lineHeight: 20.0,
-            totalLines: 5, wordWrapEnabled: true,
-            visualLineStarts: visualLineStarts);
-
-        Assert.Equal(4, line);
-        // Last line: fraction based on lineHeight since no next line
-        // (145-140) / 20 = 0.25
-        Assert.Equal(0.25, fraction, precision: 4);
-    }
-
-    [Fact]
-    public void GetFirstVisibleLine_WordWrap_NullArray_FallsBackToNoWrap()
-    {
-        // If visualLineStarts is null even with wrap enabled, fall back to lineHeight calc
-        var (line, fraction) = ScrollSyncCalculator.GetFirstVisibleLine(
-            scrollOffsetY: 300.0, lineHeight: 20.0,
-            totalLines: 100, wordWrapEnabled: true,
-            visualLineStarts: null);
-
-        Assert.Equal(15, line);
         Assert.Equal(0.0, fraction, precision: 4);
     }
 
@@ -226,8 +156,7 @@ public class ScrollSyncCalculatorTests
     {
         var (line, frac) = ScrollSyncCalculator.GetFirstVisibleLine(
             scrollOffsetY: 1000.0, lineHeight: 20.0,
-            totalLines: 200, wordWrapEnabled: false,
-            visualLineStarts: null);
+            totalLines: 200);
 
         var ratio = ScrollSyncCalculator.ComputePreviewRatio(line, 200, frac);
 
@@ -248,10 +177,9 @@ public class ScrollSyncCalculatorTests
 
         // Pixel ratio at Y=120: 120 / (260-viewport) ≈ skewed
         // Line-based: inside line 1 → line 1 of 4 = 0.25 base
-        var (line, frac) = ScrollSyncCalculator.GetFirstVisibleLine(
-            scrollOffsetY: 120.0, lineHeight: 20.0,
-            totalLines: 4, wordWrapEnabled: true,
-            visualLineStarts: visualLineStarts);
+        var (line, frac) = ScrollSyncCalculator.GetFirstVisibleWrappedLine(
+            scrollOffsetY: 120.0, lineNumber: 2,
+            top: visualLineStarts[1], nextTop: visualLineStarts[2], totalLines: 4);
 
         var ratio = ScrollSyncCalculator.ComputePreviewRatio(line, 4, frac);
 
@@ -451,10 +379,9 @@ public class ScrollSyncCalculatorTests
         }
 
         // Editor scrolled to Y where line 31 is at top
-        var (line, frac) = ScrollSyncCalculator.GetFirstVisibleLine(
-            scrollOffsetY: visualLineStarts[31], lineHeight: 20.0,
-            totalLines: 40, wordWrapEnabled: true,
-            visualLineStarts: visualLineStarts);
+        var (line, frac) = ScrollSyncCalculator.GetFirstVisibleWrappedLine(
+            scrollOffsetY: visualLineStarts[31], lineNumber: 32,
+            top: visualLineStarts[31], nextTop: visualLineStarts[32], totalLines: 40);
 
         Assert.Equal(31, line);
 
@@ -479,8 +406,7 @@ public class ScrollSyncCalculatorTests
         // Even without word wrap, line map provides better sync than ratio
         var (line, frac) = ScrollSyncCalculator.GetFirstVisibleLine(
             scrollOffsetY: 200.0, lineHeight: 20.0,
-            totalLines: 40, wordWrapEnabled: false,
-            visualLineStarts: null);
+            totalLines: 40);
 
         Assert.Equal(10, line);
 
@@ -501,8 +427,7 @@ public class ScrollSyncCalculatorTests
         // still work by falling back to a ratio-based approach
         var (line, frac) = ScrollSyncCalculator.GetFirstVisibleLine(
             scrollOffsetY: 300.0, lineHeight: 20.0,
-            totalLines: 100, wordWrapEnabled: false,
-            visualLineStarts: null);
+            totalLines: 100);
 
         // Null line map → fall back to ratio
         var offset = ScrollSyncCalculator.ComputePreviewOffset(
