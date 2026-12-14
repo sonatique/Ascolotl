@@ -1,6 +1,7 @@
 namespace Ascolotl.Tests.Unit.Editing;
 
 using Ascolotl.Core.Editing.Assist;
+using Ascolotl.Core.Resources;
 
 /// <summary>
 /// Tests for the authoring-assist Core layer — context analysis, the completion
@@ -292,6 +293,16 @@ public class AuthoringAssistTests
         var text = "|===\n| a | b\n|===\n\nAfter.";
         var caret = text.IndexOf("After", StringComparison.Ordinal);
         Assert.False(AsciiDocContextAnalyzer.IsInsideTable(text, caret));
+    }
+
+    [Fact]
+    public void SyntaxHint_OnABlankLineBetweenRows_IsTheTableHint()
+    {
+        var text = "|===\n| a | b\n\n| c | d\n|===\n";
+        var caret = text.IndexOf("\n\n", StringComparison.Ordinal) + 1;
+        Assert.True(AsciiDocContextAnalyzer.IsInsideTable(text, caret));
+        Assert.Equal(Strings.HintTable, SyntaxHint.Describe(text, caret));
+        Assert.Equal(Strings.HintTableDelimiter, SyntaxHint.Describe(text, text.LastIndexOf("|===", StringComparison.Ordinal) + 2));
     }
 
     [Fact]

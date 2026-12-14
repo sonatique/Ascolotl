@@ -72,6 +72,7 @@ public sealed class TableEditingTests
     [InlineData("Before.\n\n‸|===\n| a\n|===")]
     [InlineData("|===\n| a\n|===\n\nAfter‸.")]
     [InlineData("|===\n| a\n\n‸\n| b\n|===")]
+    [InlineData("Intro.\n\n|===\n| a‸ | b")]
     [InlineData("Text with a | pipe‸.")]
     public void AsciiDoc_OutsideATableRow_DoesNothing(string marked)
     {

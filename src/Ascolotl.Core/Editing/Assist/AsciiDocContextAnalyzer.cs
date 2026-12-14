@@ -61,12 +61,31 @@ public static class AsciiDocContextAnalyzer
     }
 
     /// <summary>
-    /// True when the caret sits between a table's <c>|===</c> delimiters. Used
-    /// to drive table smart-typing (Tab → new cell, Enter → new row) and the
-    /// status-bar hint.
+    /// True when the caret sits between a table's <c>|===</c> delimiters, on a blank
+    /// line between rows too, and before the closing one is typed. Used to drive table
+    /// smart-typing (Tab → new cell, Enter → new row) and the status-bar hint.
     /// </summary>
     public static bool IsInsideTable(string? text, int caretOffset)
-        => TableEditing.IsInTable(text ?? string.Empty, caretOffset, markdown: false);
+    {
+        text ??= string.Empty;
+        caretOffset = Math.Clamp(caretOffset, 0, text.Length);
+        var caretLineStart = caretOffset == 0 ? 0 : text.LastIndexOf('\n', caretOffset - 1) + 1;
+        var caretLineEnd = text.IndexOf('\n', caretOffset);
+        if (caretLineEnd < 0) caretLineEnd = text.Length;
+        if (IsTableFence(text.AsSpan(caretLineStart, caretLineEnd - caretLineStart).Trim()))
+            return false; // a fence line has its own hint
+
+        var inside = false;
+        var i = 0;
+        while (i < caretLineStart)
+        {
+            var end = text.IndexOf('\n', i);
+            if (end < 0) end = text.Length;
+            if (IsTableFence(text.AsSpan(i, end - i).Trim())) inside = !inside;
+            i = end + 1;
+        }
+        return inside;
+    }
 
     /// <summary>A table delimiter line: <c>|===</c> (or more '=').</summary>
     public static bool IsTableFence(ReadOnlySpan<char> trimmed)

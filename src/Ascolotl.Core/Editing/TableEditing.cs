@@ -50,6 +50,7 @@ public static class TableEditing
         return IsInsideAsciiDocTable(text, caret);
     }
 
+    /// <summary>True on a row of a table that has its closing fence below: the kind <see cref="Apply"/> can edit.</summary>
     private static bool IsInsideAsciiDocTable(string text, int caret)
     {
         caret = Math.Clamp(caret, 0, text.Length);
@@ -58,19 +59,18 @@ public static class TableEditing
         if (lineEnd < 0) lineEnd = text.Length;
 
         var line = text.AsSpan(lineStart, lineEnd - lineStart).Trim();
-        if (line.IsEmpty || Assist.AsciiDocContextAnalyzer.IsTableFence(line))
+        if (line.IsEmpty || !Assist.AsciiDocContextAnalyzer.IsInsideTable(text, caret))
             return false;
 
-        var fences = 0;
-        for (var pos = 0; pos < lineStart;)
+        for (var pos = lineEnd + 1; pos < text.Length;)
         {
             var end = text.IndexOf('\n', pos);
-            if (end < 0 || end >= lineStart) end = lineStart;
+            if (end < 0) end = text.Length;
             if (Assist.AsciiDocContextAnalyzer.IsTableFence(text.AsSpan(pos, end - pos).Trim()))
-                fences++;
+                return true;
             pos = end + 1;
         }
-        return fences % 2 == 1;
+        return false;
     }
 
     /// <summary>The edit, or null when the caret isn't on a table row, the table's
