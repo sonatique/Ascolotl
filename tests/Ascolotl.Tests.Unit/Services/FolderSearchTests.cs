@@ -13,6 +13,22 @@ public class FolderSearchTests
     }
 
     [Fact]
+    public void Documents_AreListedByPath_WhateverOrderTheDiskKeepsThem()
+    {
+        var folder = Folder(("z.adoc", "x"), ("a.md", "x"), ("m.adoc", "x"));
+        try
+        {
+            var names = FolderSearch.Documents(folder).Select(Path.GetFileName).ToList();
+
+            Assert.Equal(["a.md", "m.adoc", "z.adoc"], names);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
     public void FindsEveryLine_WithItsPosition()
     {
         var folder = Folder(("a.adoc", "one\nneedle here\n"), ("b.md", "no\nneedle\n"));

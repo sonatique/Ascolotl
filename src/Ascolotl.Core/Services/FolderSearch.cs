@@ -80,7 +80,7 @@ public static class FolderSearch
 
     private static bool IsWord(char c) => char.IsLetterOrDigit(c) || c == '_';
 
-    /// <summary>The folder's AsciiDoc and Markdown files, dot-files left out. Dot-folders and
+    /// <summary>The folder's AsciiDoc and Markdown files by path, dot-files left out. Dot-folders and
     /// build or package folders (.git, node_modules, bin) are not walked at all.</summary>
     public static IEnumerable<string> Documents(string root)
     {
@@ -95,7 +95,7 @@ public static class FolderSearch
         {
             ShouldIncludePredicate = (ref FileSystemEntry e) => !e.IsDirectory && e.FileName[0] != '.' && IsDocument(e.FileName),
             ShouldRecursePredicate = (ref FileSystemEntry e) => !IgnoredFolder(e.FileName),
-        };
+        }.Order(StringComparer.Ordinal);
     }
 
     private static readonly string[] DocumentExtensions = [".adoc", ".asciidoc", .. MarkdownFile.Extensions];
