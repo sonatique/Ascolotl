@@ -176,9 +176,9 @@ internal sealed class SpellingController : IBackgroundRenderer
         }
         if (items.Count == 0) items.Add(new MenuItem { Header = Strings.SpellingNoSuggestions, IsEnabled = false });
         var add = new MenuItem { Header = Strings.MenuAddToDictionary };
-        add.Click += (_, _) => Speller.Personal.Add(word);
+        add.Click += (_, _) => Speller.Personal.Add(word, Language());
         var ignore = new MenuItem { Header = Strings.MenuIgnoreWord };
-        ignore.Click += (_, _) => Speller.Personal.Ignore(word);
+        ignore.Click += (_, _) => Speller.Personal.Ignore(word, Language());
         items.AddRange([new Separator(), add, ignore, new Separator()]);
         return items;
     }

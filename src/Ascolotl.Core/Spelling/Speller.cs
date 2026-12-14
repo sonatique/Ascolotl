@@ -5,15 +5,18 @@ using WeCantSpell.Hunspell;
 
 namespace Ascolotl.Core.Spelling;
 
-/// <summary>A Hunspell dictionary, with the user's own words and the words ignored this session.
+/// <summary>A Hunspell dictionary, with the user's own words and the words ignored.
 /// Checked from a background thread while the user adds words from the UI one.</summary>
 public sealed partial class Speller
 {
     private readonly WordList _words;
 
-    public Speller(WordList words) => _words = words;
+    public Speller(WordList words, string language = "") => (_words, Language) = (words, language);
 
-    /// <summary>The user's words, every language's, kept in one file; and those ignored until the app closes.</summary>
+    public string Language { get; }
+
+    /// <summary>The user's words, all languages', in <c>words.txt</c>, and the ones ignored,
+    /// in <c>ignored.txt</c>; per-language lists sit beside them.</summary>
     public static readonly PersonalWords Personal = new();
 
     public bool IsKnown(string word) =>
@@ -21,7 +24,7 @@ public sealed partial class Speller
         // A sentence's first word is capitalised: Bonjour is right when bonjour is.
         || char.IsUpper(word[0]) && Known(char.ToLowerInvariant(word[0]) + word[1..]);
 
-    private bool Known(string word) => Personal.Contains(word) || _words.Check(word);
+    private bool Known(string word) => Personal.Contains(word, Language) || _words.Check(word);
 
     public IReadOnlyList<string> Suggest(string word, int max = 5) => [.. _words.Suggest(word).Take(max)];
 
@@ -41,11 +44,11 @@ public sealed partial class Speller
         Loaded.GetOrAdd(language, l => new Lazy<Speller?>(() =>
         {
             if (Find(l) is { } aff)
-                return new Speller(WordList.CreateFromFiles(Path.ChangeExtension(aff, ".dic"), aff));
+                return new Speller(WordList.CreateFromFiles(Path.ChangeExtension(aff, ".dic"), aff), l);
             if (Pick(Bundled, l) is not { } name) return null;
             using var dic = Bundle.GetManifestResourceStream($"Dictionaries.{name}.dic")!;
             using var affix = Bundle.GetManifestResourceStream($"Dictionaries.{name}.aff")!;
-            return new Speller(WordList.CreateFromStreams(dic, affix));
+            return new Speller(WordList.CreateFromStreams(dic, affix), l);
         })).Value;
 
     private static readonly System.Reflection.Assembly Bundle = typeof(Speller).Assembly;
@@ -94,11 +97,15 @@ public sealed partial class Speller
     private static partial Regex FrontMatterLang();
 }
 
-/// <summary>Words the user added (kept in a file, one a line) or ignored for this session.</summary>
+/// <summary>Words the user added (kept in a file, one a line) or ignored (kept too).
+/// A word may belong to every language or to one: <c>words.txt</c> and
+/// <c>words.&lt;lang&gt;.txt</c>, <c>ignored.txt</c> and <c>ignored.&lt;lang&gt;.txt</c>.</summary>
 public sealed class PersonalWords
 {
     private readonly ConcurrentDictionary<string, bool> _words = new();
+    private readonly ConcurrentDictionary<string, ConcurrentDictionary<string, bool>> _languages = new(StringComparer.OrdinalIgnoreCase);
     private string? _file;
+    private string? _folder;
 
     /// <summary>Changed: misspellings are to be found again.</summary>
     public event Action? Changed;
@@ -106,28 +113,78 @@ public sealed class PersonalWords
     public void Load(string file)
     {
         _file = file;
-        if (File.Exists(file))
-            foreach (var word in File.ReadAllLines(file).Select(l => l.Trim()).Where(l => l.Length > 0))
-                _words[word] = true;
+        _folder = Path.GetDirectoryName(file);
+        _languages.Clear();
+        LoadInto(_words, file);
+        if (_folder is { } folder)
+            LoadInto(_words, Path.Combine(folder, "ignored.txt"));
     }
+
+    private static void LoadInto(ConcurrentDictionary<string, bool> words, string file)
+    {
+        if (!File.Exists(file)) return;
+        foreach (var word in File.ReadAllLines(file).Select(l => l.Trim()).Where(l => l.Length > 0))
+            words[word] = true;
+    }
+
+    private ConcurrentDictionary<string, bool> ForLanguage(string? language)
+    {
+        var tag = Normalize(language);
+        if (tag.Length == 0) return _words;
+        return _languages.GetOrAdd(tag, t =>
+        {
+            var words = new ConcurrentDictionary<string, bool>();
+            if (_folder is { } folder)
+            {
+                LoadInto(words, Path.Combine(folder, $"words.{t}.txt"));
+                LoadInto(words, Path.Combine(folder, $"ignored.{t}.txt"));
+            }
+            return words;
+        });
+    }
+
+    /// <summary>The language without its region (fr for fr-CH): a word is French in every French document.</summary>
+    private static string Normalize(string? language) => (language ?? "").Trim().Split('-', '_')[0].ToLowerInvariant();
 
     public bool Contains(string word) => _words.ContainsKey(word);
 
-    /// <summary>Known from now on, and in the file for the sessions to come.</summary>
-    public void Add(string word)
+    public bool Contains(string word, string? language) =>
+        _words.ContainsKey(word) || ForLanguage(language).ContainsKey(word);
+
+    /// <summary>Known from now on, in every language, and in the file for the sessions to come.</summary>
+    public void Add(string word) => Add(word, _file, _words);
+
+    /// <summary>Known from now on in <paramref name="language"/> (or every language when it is empty).</summary>
+    public void Add(string word, string? language)
     {
-        if (!_words.TryAdd(word, true)) return;
-        if (_file is not null)
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
-            File.AppendAllText(_file, word + Environment.NewLine);
-        }
-        Changed?.Invoke();
+        if (Normalize(language) is { Length: > 0 } tag)
+            Add(word, FileFor($"words.{tag}.txt"), ForLanguage(language));
+        else
+            Add(word, _file, _words);
     }
 
-    /// <summary>Known until the app closes.</summary>
-    public void Ignore(string word)
+    /// <summary>Known from now on, in every language, and kept for the sessions to come.</summary>
+    public void Ignore(string word) => Add(word, FileFor("ignored.txt"), _words);
+
+    /// <summary>Ignored for <paramref name="language"/> (or every language when it is empty), and kept.</summary>
+    public void Ignore(string word, string? language)
     {
-        if (_words.TryAdd(word, false)) Changed?.Invoke();
+        if (Normalize(language) is { Length: > 0 } tag)
+            Add(word, FileFor($"ignored.{tag}.txt"), ForLanguage(language));
+        else
+            Ignore(word);
+    }
+
+    private string? FileFor(string name) => _folder is { } folder ? Path.Combine(folder, name) : null;
+
+    private void Add(string word, string? file, ConcurrentDictionary<string, bool> words)
+    {
+        if (!words.TryAdd(word, true)) return;
+        if (file is not null)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            File.AppendAllText(file, word + Environment.NewLine);
+        }
+        Changed?.Invoke();
     }
 }
