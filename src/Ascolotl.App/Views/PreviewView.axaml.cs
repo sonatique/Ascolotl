@@ -2286,12 +2286,25 @@ public partial class PreviewView : UserControl
     /// <summary>Apply and Cancel at the open block's corner. They never take the keyboard, so pressing one does not commit first (see <see cref="OnBlockEditLostFocus"/>).</summary>
     private StackPanel EditChip()
     {
-        Button Tool(string glyph, string tip, string name, Action act, bool apply)
+        // Drawn, not typed: the same weight in every font, and the colour holds under the pointer.
+        Button Tool(string mark, string colour, string tip, string name, Action act)
         {
-            var button = new Button { Content = glyph, Focusable = false, Width = 22, Height = 22, Padding = new Thickness(0), FontSize = 12 };
+            var button = new Button
+            {
+                Focusable = false, Width = 22, Height = 22, Padding = new Thickness(0),
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Content = new Avalonia.Controls.Shapes.Path
+                {
+                    Data = Geometry.Parse(mark),
+                    Stroke = Brush.Parse(colour),
+                    StrokeThickness = 2,
+                    StrokeLineCap = PenLineCap.Round,
+                    StrokeJoin = PenLineJoin.Round,
+                },
+            };
             button.Background = Brushes.Transparent;
             button.BorderThickness = new Thickness(0);
-            if (apply && this.TryFindResource("ForgeAccentTextBrush", ActualThemeVariant, out var accent) && accent is IBrush brush) button.Foreground = brush;
             ToolTip.SetTip(button, tip);
             AutomationProperties.SetName(button, name);
             button.Click += (_, _) => act();
@@ -2305,8 +2318,8 @@ public partial class PreviewView : UserControl
             Margin = new Thickness(0, 3, 4, 0),
             Children =
             {
-                Tool("✓", CommandKey.Text(Strings.InlineApplyTip)!, Strings.InlineApply, () => { CommitBlockEdit(); FocusBlock(_current); }, apply: true),
-                Tool("✕", Strings.InlineCancelTip, Strings.InlineCancel, () => { CancelBlockEdit(); FocusBlock(_current); }, apply: false),
+                Tool("M1,5.5 L4,8.5 L10,1.5", IsDarkTheme ? "#6CC070" : "#2E7D32", CommandKey.Text(Strings.InlineApplyTip)!, Strings.InlineApply, () => { CommitBlockEdit(); FocusBlock(_current); }),
+                Tool("M1,1 L9,9 M9,1 L1,9", IsDarkTheme ? "#DE6A66" : "#C0241F", Strings.InlineCancelTip, Strings.InlineCancel, () => { CancelBlockEdit(); FocusBlock(_current); }),
             },
         };
     }
