@@ -55,7 +55,7 @@ In den Ansichten Geteilt und Quelltext tippen Sie AsciiDoc oder Markdown. Die Fa
 
 === Auf der Seite bearbeiten
 
-In WYSIWYG, und auf der Seite in der Ansicht Geteilt, hat immer ein Block die Tastatur. `↑` und `↓` wechseln zwischen den Blöcken; `Enter` oder ein Klick öffnet einen, sodass Sie seinen Quelltext an Ort und Stelle bearbeiten. `Ctrl+Enter` übernimmt die Änderung, `Esc` verwirft sie. Ist ein Block offen, übernimmt eine Pfeiltaste, die darin nicht weiterkommt, die Änderung und öffnet den nächsten Block.
+In WYSIWYG, und auf der Seite in der Ansicht Geteilt, hat immer ein Block die Tastatur. `↑` und `↓` wechseln zwischen den Blöcken; `Enter` oder ein Klick öffnet einen, sodass Sie seinen Quelltext an Ort und Stelle bearbeiten. `Ctrl+Enter` übernimmt die Änderung, `Esc` verwirft sie; dasselbe tun das Häkchen und das Kreuz in der Ecke des Blocks. Ist ein Block offen, übernimmt eine Pfeiltaste, die darin nicht weiterkommt, die Änderung und öffnet den nächsten Block.
 
 In einem offenen Absatz teilt `Enter` ihn an der Einfügemarke in zwei, und `Backspace` an seinem Anfang verbindet ihn mit dem vorigen. Unter dem letzten Block beginnt `↓` einen neuen Absatz.
 
@@ -286,7 +286,7 @@ Bilder aus einem importierten Dokument warten beiseite, bis Sie speichern. Das e
 
 Eine Datei ist Markdown, wenn ihr Name auf `.md` oder `.markdown` endet. Ein neues Dokument ist AsciiDoc; speichern Sie es als `.md`, wird es zu Markdown.
 
-Markdown-Dateien öffnen, zeigen und exportieren sich wie AsciiDoc-Dateien, Stile eingeschlossen. Ascolotl folgt CommonMark mit den Erweiterungen von GitHub: Tabellen, Aufgabenlisten, Durchstreichen, automatische Links und Fußnoten. Das Front Matter kann Titel, Autor, Datum, Version und Rechtschreibsprache (`lang:`) festlegen.
+Markdown-Dateien öffnen, zeigen und exportieren sich wie AsciiDoc-Dateien, Stile eingeschlossen. Ascolotl folgt CommonMark mit den Erweiterungen von GitHub: Tabellen, Aufgabenlisten, Durchstreichen, automatische Links und Fußnoten. Das Front Matter kann Titel, Autor, Datum, Version und Rechtschreibsprache (`lang:`) festlegen. Die Seite zeigt es über dem Titel, wo ein Klick es bearbeitet; die Seitenvorschau und Exporte lassen es weg.
 
 Symbolleiste, Menüs und `F1` folgen dem Format: In Markdown schreiben sie Markdown. Einiges gibt es nur in AsciiDoc, Markdown-Dateien bieten es daher nicht an: Hinweise, verbundene Tabellenzellen und Einbindungen.
 

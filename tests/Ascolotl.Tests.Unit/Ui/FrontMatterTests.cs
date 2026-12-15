@@ -1,6 +1,7 @@
 using Ascolotl.App.Views;
 using Ascolotl.App.Views.Assist;
 using Ascolotl.Core.Models;
+using Ascolotl.Core.Resources;
 using Ascolotl.Core.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
@@ -8,6 +9,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
@@ -96,6 +98,150 @@ public sealed class FrontMatterTests
         window.KeyPressQwerty(PhysicalKey.ArrowDown, CommandModifier | RawInputModifiers.Shift);
         PumpRender(window);
         Assert.StartsWith("---\nname: demo\n---", vm.SelectedDocument!.SourceText);
+    }
+
+    private const string Titled = "---\nname: demo\n---\n\n# Title\n\nFirst.\n\nSecond.\n";
+
+    private static (MainWindow Window, MainWindowViewModel Vm) OpenTitled()
+    {
+        var (window, vm) = OpenMarkdown(Titled);
+        vm.ShowTitleAndToc = true;
+        PumpRender(window);
+        return (window, vm);
+    }
+
+    /// <summary>The menu a right-click on the text block opens.</summary>
+    private static List<MenuItem> Menu(Window window, TextBlock on)
+    {
+        ContextMenu? opened = null;
+        using (ContextMenu.OpenedEvent.AddClassHandler<ContextMenu>((menu, _) => opened = menu))
+        {
+            var p = on.TranslatePoint(new Point(4, on.Bounds.Height / 2), window)!.Value;
+            window.MouseDown(p, MouseButton.Right);
+            window.MouseUp(p, MouseButton.Right);
+            PumpRender(window);
+        }
+        return [.. opened!.Items.OfType<MenuItem>()];
+    }
+
+    private static MenuItem Item(IEnumerable<MenuItem> menu, string header) => menu.Single(i => i.Header as string == header);
+
+    private static void Choose(Window window, MenuItem item)
+    {
+        item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        PumpRender(window);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("key")]
+    [InlineData("insert below")]
+    [InlineData("menu on the title")]
+    public void ABlockPutAfterIt_GoesBelowTheTitle(string how)
+    {
+        var (window, vm) = OpenTitled();
+        if (how == "key")
+        {
+            Preview(window).FocusPage();
+            PumpRender(window);
+            window.KeyPressQwerty(PhysicalKey.N, CommandModifier | RawInputModifiers.Shift);
+            PumpRender(window);
+        }
+        else if (how == "insert below")
+            Choose(window, Item(Item(Menu(window, Block(window)!), Strings.MenuInsertBelow).Items.OfType<MenuItem>(), Strings.InsertParagraph));
+        else
+            Choose(window, Item(Menu(window, Texts(window).Find(t => PageSpelling.ShownText(t) == "Title")!), Strings.InsertParagraph));
+
+        Assert.StartsWith("---\nname: demo\n---\n\n# Title\n\nNew paragraph.\n\nFirst.", vm.SelectedDocument!.SourceText);
+        Assert.Equal("Title", vm.SelectedDocument.RenderedDocument!.Title);
+    }
+
+    [AvaloniaFact]
+    public void ABlockPutAfterIt_GoesRightBelow_WhenItSetsTheTitle()
+    {
+        var (window, vm) = OpenMarkdown("---\ntitle: Set\n---\n\n# Heading\n\nFirst.\n");
+        Preview(window).FocusPage();
+        PumpRender(window);
+        window.KeyPressQwerty(PhysicalKey.N, CommandModifier | RawInputModifiers.Shift);
+        PumpRender(window);
+        Assert.StartsWith("---\ntitle: Set\n---\n\nNew paragraph.\n\n# Heading", vm.SelectedDocument!.SourceText);
+    }
+
+    [AvaloniaFact]
+    public void Paste_GoesBelowTheTitle()
+    {
+        var (window, vm) = OpenTitled();
+        window.Clipboard!.SetTextAsync("Pasted.").GetAwaiter().GetResult();
+        Preview(window).FocusPage();
+        PumpRender(window);
+        window.KeyPressQwerty(PhysicalKey.V, CommandModifier);
+        PumpRender(window);
+        Assert.StartsWith("---\nname: demo\n---\n\n# Title\n\nPasted.\n\nFirst.", vm.SelectedDocument!.SourceText);
+    }
+
+    [AvaloniaFact]
+    public void NothingGoesAboveIt_FromAClickInTheMargin()
+    {
+        var (window, vm) = OpenTitled();
+        var scroll = Preview(window).GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Name == "PreviewScroll");
+        var top = scroll.TranslatePoint(new Point(scroll.Bounds.Width / 2, 1), window)!.Value;
+        Assert.True(Block(window)!.TranslatePoint(default, window)!.Value.Y > top.Y);
+
+        ContextMenu? opened = null;
+        using (ContextMenu.OpenedEvent.AddClassHandler<ContextMenu>((menu, _) => opened = menu))
+        {
+            window.MouseDown(top, MouseButton.Right);
+            window.MouseUp(top, MouseButton.Right);
+            PumpRender(window);
+        }
+        Choose(window, Item(opened!.Items.OfType<MenuItem>(), Strings.InsertParagraph));
+        Assert.StartsWith("---\nname: demo\n---\n\n# Title\n\nNew paragraph.", vm.SelectedDocument!.SourceText);
+    }
+
+    [AvaloniaFact]
+    public void Menu_OffersOnlyWhatWorks()
+    {
+        var (window, _) = OpenTitled();
+        var own = Menu(window, Block(window)!);
+        Assert.False(Item(own, Strings.MenuMoveUp).IsEnabled);
+        Assert.False(Item(own, Strings.MenuMoveDown).IsEnabled);
+        Assert.False(Item(own, Strings.MenuDuplicateBlock).IsEnabled);
+        Assert.DoesNotContain(own, i => i.Header as string == Strings.MenuInsertAbove);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("First.", false)]
+    [InlineData("Second.", true)]
+    public void MenuOfABlockBelow_MovesItUp_ButNotAboveTheFrontMatter(string on, bool up)
+    {
+        var (window, _) = OpenTitled();
+        var menu = Menu(window, Texts(window).Find(t => PageSpelling.ShownText(t) == on)!);
+        Assert.Equal(up, Item(menu, Strings.MenuMoveUp).IsEnabled);
+        Assert.True(Item(menu, Strings.MenuDuplicateBlock).IsEnabled);
+        Assert.Contains(menu, i => i.Header as string == Strings.MenuInsertAbove);
+    }
+
+    [AvaloniaFact]
+    public void Duplicating_LeavesTheTextAlone()
+    {
+        var (window, vm) = OpenTitled();
+        Preview(window).FocusPage();
+        PumpRender(window);
+        window.KeyPressQwerty(PhysicalKey.D, CommandModifier | RawInputModifiers.Alt);
+        PumpRender(window);
+        Assert.Equal(Titled, vm.SelectedDocument!.SourceText);
+    }
+
+    [AvaloniaFact]
+    public void EditingTheBody_WithTheTitleShown_KeepsThePage()
+    {
+        var (window, vm) = OpenTitled();
+        var before = Block(window);
+        vm.SelectedDocument!.SourceText = Titled.Replace("Second.", "Second, edited.");
+        PumpRender(window);
+        Assert.Same(before, Block(window));
+        var tops = new[] { "name: demo", "Title", "First.", "Second, edited." }
+            .Select(s => Texts(window).Find(t => PageSpelling.ShownText(t) == s)!.TranslatePoint(default, window)!.Value.Y).ToList();
+        Assert.Equal(tops.Order(), tops);
     }
 
     [AvaloniaFact]

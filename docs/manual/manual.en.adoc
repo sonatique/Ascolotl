@@ -54,7 +54,7 @@ In Split and Source you type AsciiDoc or Markdown. Colours follow each file's fo
 
 === Editing the page
 
-In WYSIWYG, and on the page in Split, one block at a time has the keyboard. `↑` and `↓` move between blocks; `Enter` or a click opens one, so you edit its source in place. `Ctrl+Enter` applies the edit and `Esc` cancels it. While a block is open, an arrow that can't move further inside it applies the edit and opens the next block.
+In WYSIWYG, and on the page in Split, one block at a time has the keyboard. `↑` and `↓` move between blocks; `Enter` or a click opens one, so you edit its source in place. `Ctrl+Enter` applies the edit and `Esc` cancels it, as do the check and the cross in the block's corner. While a block is open, an arrow that can't move further inside it applies the edit and opens the next block.
 
 In an open paragraph, `Enter` splits it in two at the caret and `Backspace` at its start joins it to the one above. Below the last block, `↓` starts a new paragraph.
 
@@ -285,7 +285,7 @@ Images from an imported document wait aside until you save. The first save copie
 
 A file is Markdown when its name ends in `.md` or `.markdown`. A new document is AsciiDoc; saving it as `.md` makes it Markdown.
 
-Markdown files open, preview and export like AsciiDoc ones, styles included. Ascolotl follows CommonMark with GitHub's additions: tables, task lists, strikethrough, autolinks and footnotes. The front matter can set the title, author, date, version and spelling language (`lang:`).
+Markdown files open, preview and export like AsciiDoc ones, styles included. Ascolotl follows CommonMark with GitHub's additions: tables, task lists, strikethrough, autolinks and footnotes. The front matter can set the title, author, date, version and spelling language (`lang:`). The page shows it above the title, where a click edits it; Page Preview and exports leave it out.
 
 The toolbar, the menus and `F1` follow the format: in Markdown they write Markdown. A few things exist only in AsciiDoc, so Markdown files don't offer them: notes, merged table cells and includes.
 

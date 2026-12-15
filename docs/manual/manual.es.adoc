@@ -55,7 +55,7 @@ En las vistas Dividido y Código, escribe AsciiDoc o Markdown. Los colores sigue
 
 === Editar la página
 
-En WYSIWYG, y en la página de la vista Dividido, un solo bloque a la vez tiene el teclado. `↑` y `↓` pasan de un bloque a otro; `Enter` o un clic abre uno, para editar su código en el sitio. `Ctrl+Enter` aplica la edición y `Esc` la cancela. Con un bloque abierto, una flecha que ya no puede avanzar dentro de él aplica la edición y abre el bloque siguiente.
+En WYSIWYG, y en la página de la vista Dividido, un solo bloque a la vez tiene el teclado. `↑` y `↓` pasan de un bloque a otro; `Enter` o un clic abre uno, para editar su código en el sitio. `Ctrl+Enter` aplica la edición y `Esc` la cancela, igual que la marca y la cruz en la esquina del bloque. Con un bloque abierto, una flecha que ya no puede avanzar dentro de él aplica la edición y abre el bloque siguiente.
 
 En un párrafo abierto, `Enter` lo divide en dos en el cursor y `Backspace` al principio lo une al de arriba. Bajo el último bloque, `↓` empieza un párrafo nuevo.
 
@@ -286,7 +286,7 @@ Las imágenes de un documento importado esperan aparte hasta que guarde. El prim
 
 Un archivo es Markdown cuando su nombre termina en `.md` o `.markdown`. Un documento nuevo es AsciiDoc; guardarlo como `.md` lo convierte en Markdown.
 
-Los archivos Markdown se abren, se previsualizan y se exportan como los AsciiDoc, estilos incluidos. Ascolotl sigue CommonMark con los añadidos de GitHub: tablas, listas de tareas, tachado, enlaces automáticos y notas al pie. El front matter puede definir el título, el autor, la fecha, la versión y el idioma de la ortografía (`lang:`).
+Los archivos Markdown se abren, se previsualizan y se exportan como los AsciiDoc, estilos incluidos. Ascolotl sigue CommonMark con los añadidos de GitHub: tablas, listas de tareas, tachado, enlaces automáticos y notas al pie. El front matter puede definir el título, el autor, la fecha, la versión y el idioma de la ortografía (`lang:`). La página lo muestra encima del título, donde un clic lo edita; la vista previa de páginas y las exportaciones lo omiten.
 
 La barra de herramientas, los menús y `F1` siguen el formato: en Markdown escriben Markdown. Algunas cosas solo existen en AsciiDoc, así que los archivos Markdown no las ofrecen: las notas, las celdas de tabla combinadas y las inclusiones.
 

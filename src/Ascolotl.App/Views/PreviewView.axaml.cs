@@ -1382,6 +1382,17 @@ public partial class PreviewView : UserControl
     /// <summary>True for blocks from <paramref name="first"/> on that take in the front matter, which only works as the file's first lines.</summary>
     private bool HoldsFrontMatter(int first) => first == 0 && _blockMap.Count > 0 && _blockMap[0].Block is FrontMatterLayout;
 
+    /// <summary>Where a block put after <paramref name="block"/>, whose source ends at <paramref name="end"/>, goes. After front
+    /// matter that is below the title line, which is no block of its own: with anything above it, it is no longer the title.</summary>
+    private int InsertionPoint(BlockLayout block, int end)
+    {
+        if (block is not FrontMatterLayout || _doc is null) return end;
+        var text = _doc.SourceText;
+        var next = _blockMap.Count > 1 && BlockSourceEditing.ResolveEditorSlice(text, _blockMap[1].Block.Source, _astToEditor) is (int start, _)
+            ? start : text.Length;
+        return text.AsSpan(0, next).TrimEnd().Length;
+    }
+
     /// <summary>A kept visual now standing for <paramref name="block"/>, which
     /// may sit lower or higher in the source than when the visual was rendered.</summary>
     private (Control Vis, BlockLayout Block) Kept(
@@ -2254,8 +2265,8 @@ public partial class PreviewView : UserControl
 
     /// <summary>
     /// Build the in-place editor: an AvaloniaEdit editor over the slice, wrapped
-    /// in a highlighted border. Apply and Cancel live in the toolbar, so even a
-    /// narrow table cell holds nothing but the text.
+    /// in a highlighted border. A block has Apply and Cancel in its corner; a table
+    /// cell can be too narrow for them, and has only the toolbar's.
     /// </summary>
     private (TextEditor Editor, Border Host) BuildInlineEditor(string slice, bool compact)
     {
@@ -2563,7 +2574,7 @@ public partial class PreviewView : UserControl
         // Defer one dispatcher tick so the keystroke/click that moved focus
         // finishes processing before the editor is torn down. After the
         // tick, skip the commit when focus merely moved WITHIN the inline
-        // editor host. (The toolbar's Apply and Cancel never take the
+        // editor host. (Apply and Cancel, on the block and in the toolbar, never take the
         // keyboard, so pressing them doesn't commit here first.)
         Dispatcher.UIThread.Post(() =>
         {
@@ -2900,7 +2911,7 @@ public partial class PreviewView : UserControl
     private bool PasteBlocks(int i)
     {
         if (_doc is null || WholeBlock(i) is not { } after || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return false;
-        PasteAfter(_doc, clipboard, after.Start + after.Length);
+        PasteAfter(_doc, clipboard, InsertionPoint(_blockMap[i].Block, after.Start + after.Length));
         return true;
     }
 
@@ -2949,7 +2960,7 @@ public partial class PreviewView : UserControl
     private bool NewParagraphAfter(int i)
     {
         if (WholeBlock(i) is not { } a) return false;
-        OpenNewParagraph(a.Start + a.Length);
+        OpenNewParagraph(InsertionPoint(_blockMap[i].Block, a.Start + a.Length));
         return true;
     }
 
@@ -3068,20 +3079,25 @@ public partial class PreviewView : UserControl
         items.Add(Cmd(Strings.MenuCopy, () => CopyBlocks(Index(), cut: false), ApplicationCommands.Copy.Gesture));
         items.Add(Cmd(Strings.MenuPaste, () => PasteBlocks(Index()), ApplicationCommands.Paste.Gesture));
         items.Add(new Separator());
-        items.Add(Cmd(Strings.MenuMoveUp, () => MoveBlock(Index(), -1), CommandKey.OnPlatform(new KeyGesture(Key.Up, KeyModifiers.Control | KeyModifiers.Shift))));
-        items.Add(Cmd(Strings.MenuMoveDown, () => MoveBlock(Index(), 1), CommandKey.OnPlatform(new KeyGesture(Key.Down, KeyModifiers.Control | KeyModifiers.Shift))));
-        items.Add(Cmd(Strings.MenuDuplicateBlock, () => DuplicateBlock(Index()), CommandKey.OnPlatform(new KeyGesture(Key.D, KeyModifiers.Control | KeyModifiers.Alt))));
+        var (first, _) = BlocksAt(Index());
+        var moveUp = Cmd(Strings.MenuMoveUp, () => MoveBlock(Index(), -1), CommandKey.OnPlatform(new KeyGesture(Key.Up, KeyModifiers.Control | KeyModifiers.Shift)));
+        var moveDown = Cmd(Strings.MenuMoveDown, () => MoveBlock(Index(), 1), CommandKey.OnPlatform(new KeyGesture(Key.Down, KeyModifiers.Control | KeyModifiers.Shift)));
+        var duplicate = Cmd(Strings.MenuDuplicateBlock, () => DuplicateBlock(Index()), CommandKey.OnPlatform(new KeyGesture(Key.D, KeyModifiers.Control | KeyModifiers.Alt)));
+        moveUp.IsEnabled = !HoldsFrontMatter(Math.Max(0, first - 1));
+        moveDown.IsEnabled = duplicate.IsEnabled = !HoldsFrontMatter(first);
+        items.AddRange([moveUp, moveDown, duplicate]);
         items.Add(Cmd(Strings.MenuDeleteBlock, () => DeleteBlock(Index()), new KeyGesture(Key.Delete)));
         items.Add(Cmd(Strings.MenuNewParagraph, () => NewParagraphAfter(Index()), CommandKey.OnPlatform(new KeyGesture(Key.N, KeyModifiers.Control | KeyModifiers.Shift))));
 
         items.Add(new Separator());
         var markdown = _doc.IsMarkdown;
         var top = WholeBlock(Index())?.Start ?? start; // above its title and attribute lines too
+        var below = InsertionPoint(block, start + length);
         if (block is not FrontMatterLayout)
             items.Add(BuildInsertSubmenu(Strings.MenuInsertAbove, markdown,
                 snippet => { if (_doc is not null) _doc.SourceText = BlockInsertion.InsertBefore(_doc.SourceText, top, snippet); }));
         items.Add(BuildInsertSubmenu(Strings.MenuInsertBelow, markdown,
-            snippet => { if (_doc is not null) _doc.SourceText = BlockInsertion.InsertAfter(_doc.SourceText, start + length, snippet); }));
+            snippet => { if (_doc is not null) _doc.SourceText = BlockInsertion.InsertAfter(_doc.SourceText, below, snippet); }));
 
         var menu = new ContextMenu { ItemsSource = items };
         if (fromKeyboard) OpenAtBlock(menu, clickTarget as Control ?? blockVis);
@@ -3136,7 +3152,7 @@ public partial class PreviewView : UserControl
         if (above is not null
             && BlockSourceEditing.ResolveEditorSlice(_doc.SourceText, above.Source, _astToEditor) is (int s, int len))
         {
-            var end = s + len;
+            var end = InsertionPoint(above, s + len);
             insert = snippet =>
             {
                 if (_doc is not null)

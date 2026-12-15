@@ -55,7 +55,7 @@ En vue Partagé et Source, vous tapez de l'AsciiDoc ou du Markdown. Les couleurs
 
 === Modifier la page
 
-En WYSIWYG, et sur la page en vue Partagé, un seul bloc à la fois a le clavier. `↑` et `↓` passent d'un bloc à l'autre ; `Enter` ou un clic en ouvre un, pour modifier sa source sur place. `Ctrl+Enter` applique la modification et `Esc` l'annule. Quand un bloc est ouvert, une flèche qui ne peut plus avancer à l'intérieur applique la modification et ouvre le bloc suivant.
+En WYSIWYG, et sur la page en vue Partagé, un seul bloc à la fois a le clavier. `↑` et `↓` passent d'un bloc à l'autre ; `Enter` ou un clic en ouvre un, pour modifier sa source sur place. `Ctrl+Enter` applique la modification et `Esc` l'annule, tout comme la coche et la croix dans le coin du bloc. Quand un bloc est ouvert, une flèche qui ne peut plus avancer à l'intérieur applique la modification et ouvre le bloc suivant.
 
 Dans un paragraphe ouvert, `Enter` le coupe en deux au curseur et `Backspace` en son début le joint au précédent. Sous le dernier bloc, `↓` commence un nouveau paragraphe.
 
@@ -286,7 +286,7 @@ Les images d'un document importé attendent à l'écart jusqu'à l'enregistremen
 
 Un fichier est en Markdown quand son nom se termine par `.md` ou `.markdown`. Un nouveau document est en AsciiDoc ; l'enregistrer en `.md` le fait passer en Markdown.
 
-Les fichiers Markdown s'ouvrent, s'affichent et s'exportent comme les fichiers AsciiDoc, styles compris. Ascolotl suit CommonMark avec les ajouts de GitHub : tableaux, listes de tâches, texte barré, liens automatiques et notes de bas de page. L'en-tête YAML peut définir le titre, l'auteur, la date, la version et la langue de l'orthographe (`lang:`).
+Les fichiers Markdown s'ouvrent, s'affichent et s'exportent comme les fichiers AsciiDoc, styles compris. Ascolotl suit CommonMark avec les ajouts de GitHub : tableaux, listes de tâches, texte barré, liens automatiques et notes de bas de page. L'en-tête YAML peut définir le titre, l'auteur, la date, la version et la langue de l'orthographe (`lang:`). La page l'affiche au-dessus du titre, où un clic permet de le modifier ; l'aperçu des pages et les exports ne le montrent pas.
 
 La barre d'outils, les menus et `F1` suivent le format : en Markdown, ils écrivent du Markdown. Quelques éléments n'existent qu'en AsciiDoc, aussi les fichiers Markdown ne les proposent pas : les notes, les cellules de tableau fusionnées et les inclusions.
 

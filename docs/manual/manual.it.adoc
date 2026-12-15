@@ -55,7 +55,7 @@ Nelle viste Divisa e Sorgente scrivi AsciiDoc o Markdown. I colori seguono il fo
 
 === Modificare la pagina
 
-In WYSIWYG, e sulla pagina nella vista Divisa, un solo blocco alla volta ha la tastiera. `↑` e `↓` passano da un blocco all'altro; `Enter` o un clic ne apre uno, così ne modifichi il sorgente sul posto. `Ctrl+Enter` applica la modifica e `Esc` la annulla. Con un blocco aperto, una freccia che non può più avanzare al suo interno applica la modifica e apre il blocco successivo.
+In WYSIWYG, e sulla pagina nella vista Divisa, un solo blocco alla volta ha la tastiera. `↑` e `↓` passano da un blocco all'altro; `Enter` o un clic ne apre uno, così ne modifichi il sorgente sul posto. `Ctrl+Enter` applica la modifica e `Esc` la annulla, come il segno di spunta e la croce nell'angolo del blocco. Con un blocco aperto, una freccia che non può più avanzare al suo interno applica la modifica e apre il blocco successivo.
 
 In un paragrafo aperto, `Enter` lo divide in due al cursore e `Backspace` all'inizio lo unisce a quello sopra. Sotto l'ultimo blocco, `↓` inizia un nuovo paragrafo.
 
@@ -286,7 +286,7 @@ Le immagini di un documento importato aspettano da parte finché non salvi. Il p
 
 Un file è Markdown quando il suo nome termina con `.md` o `.markdown`. Un nuovo documento è AsciiDoc; salvarlo come `.md` lo rende Markdown.
 
-I file Markdown si aprono, si visualizzano e si esportano come quelli AsciiDoc, stili compresi. Ascolotl segue CommonMark con le aggiunte di GitHub: tabelle, liste di attività, testo barrato, link automatici e note a piè di pagina. Il front matter può impostare titolo, autore, data, versione e lingua dell'ortografia (`lang:`).
+I file Markdown si aprono, si visualizzano e si esportano come quelli AsciiDoc, stili compresi. Ascolotl segue CommonMark con le aggiunte di GitHub: tabelle, liste di attività, testo barrato, link automatici e note a piè di pagina. Il front matter può impostare titolo, autore, data, versione e lingua dell'ortografia (`lang:`). La pagina lo mostra sopra il titolo, dove un clic lo modifica; l'anteprima pagine e le esportazioni lo omettono.
 
 La barra degli strumenti, i menu e `F1` seguono il formato: in Markdown scrivono Markdown. Alcune cose esistono solo in AsciiDoc, perciò i file Markdown non le offrono: le note, le celle di tabella unite e le inclusioni.
 
