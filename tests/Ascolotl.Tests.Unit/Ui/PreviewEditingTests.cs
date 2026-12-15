@@ -42,6 +42,18 @@ public sealed class PreviewEditingTests
         }
     }
 
+    /// <summary>Pumps until the render asked for is shown: a document with a file path is checked off the UI thread.</summary>
+    internal static void PumpRender(Window window)
+    {
+        Pump(window);
+        for (var i = 0; i < 500 && ((MainWindowViewModel)window.DataContext!).PendingRenderTask is { IsCompleted: false }; i++)
+        {
+            Thread.Sleep(10);
+            Pump(window);
+        }
+        Pump(window);
+    }
+
     internal static PreviewView Preview(Window window) =>
         window.GetVisualDescendants().OfType<PreviewView>().Single();
 
@@ -333,8 +345,19 @@ public sealed class PreviewEditingTests
     {
         var (window, vm) = Open(text, mode);
         vm.PagePreview = true;
-        Pump(window);
+        WaitForPages(window);
         return (window, vm);
+    }
+
+    /// <summary>The pages are laid out off the UI thread: a click before they show would land on the page they replace.</summary>
+    internal static void WaitForPages(Window window)
+    {
+        for (var i = 0; i < 250 && !PreviewThemeTests.Paper(window); i++)
+        {
+            Thread.Sleep(20);
+            Pump(window);
+        }
+        Assert.True(PreviewThemeTests.Paper(window), "the pages show");
     }
 
     private static void Click(Window window, Point p)
@@ -372,7 +395,7 @@ public sealed class PreviewEditingTests
         Assert.Equal(EditorMode.Split, vm.EditorMode);
 
         vm.PagePreview = true;
-        Pump(window);
+        WaitForPages(window);
         Preview(window).GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Name == "PreviewScroll").Focus();
         window.KeyTextInput("x");
         Pump(window);

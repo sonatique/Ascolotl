@@ -111,7 +111,7 @@ public sealed class PreviewThemeTests
     private static Color BoxUnder(Window window, string text) =>
         Shown(window, text).GetVisualAncestors().OfType<Border>().Select(b => b.Background).OfType<ISolidColorBrush>().First().Color;
 
-    private static bool Paper(Window window) =>
+    internal static bool Paper(Window window) =>
         Preview(window).GetVisualDescendants().OfType<Border>().Any(b => b.Background is ISolidColorBrush { Color: var c } && c == Colors.White);
 
     private static double Luminance(Color c) => (0.299 * c.R + 0.587 * c.G + 0.114 * c.B) / 255;

@@ -880,25 +880,25 @@ public sealed class ViewSwitchTests
         {
             var (window, vm) = Open("Text.\n\n:imagesdir: ../elsewhere\n", EditorMode.Wysiwyg);
             vm.SelectedDocument!.FilePath = Path.Combine(folder, "doc.adoc");
-            Pump(window);
+            PumpRender(window);
             var clipboard = TopLevel.GetTopLevel(window)!.Clipboard!;
             using (var bitmap = new Avalonia.Media.Imaging.WriteableBitmap(new PixelSize(2, 2), new Vector(96, 96),
                        Avalonia.Platform.PixelFormat.Bgra8888, Avalonia.Platform.AlphaFormat.Premul))
                 clipboard.SetBitmapAsync(bitmap).GetAwaiter().GetResult();
             Preview(window).FocusPage();
-            Pump(window);
+            PumpRender(window);
 
             Press(window, Key.V, Command); // an images folder outside the document's: refused
-            Pump(window);
+            PumpRender(window);
             Assert.Equal(Strings.StatusImagesDirOutside, vm.StatusText);
             Assert.False(Directory.Exists(Path.Combine(folder, "..", "elsewhere")));
 
             vm.SelectedDocument.SourceText = "Text.\n";
-            Pump(window);
+            PumpRender(window);
             Preview(window).FocusPage();
-            Pump(window);
+            PumpRender(window);
             Press(window, Key.V, Command);
-            Pump(window);
+            PumpRender(window);
             // Beside the document, in images/. The headless platform's bitmaps can't be saved (the real
             // app's can): it fails here as a full disk would, said in the status, the text left as it was.
             Assert.True(Directory.Exists(Path.Combine(folder, "images")));
@@ -972,9 +972,9 @@ public sealed class ViewSwitchTests
     {
         var (window, vm) = Open("Before.\n\n| A | B |\n|---|---|\n| a1 | b1 |\n", EditorMode.Wysiwyg);
         vm.SelectedDocument!.FilePath = Path.Combine(Path.GetTempPath(), "table.md");
-        Pump(window);
+        PumpRender(window);
         Preview(window).FocusPage();
-        Pump(window);
+        PumpRender(window);
         string Cell() => BlockEditor(window)!.Text;
 
         Press(window, Key.Enter);
@@ -985,15 +985,15 @@ public sealed class ViewSwitchTests
         Press(window, Key.Tab);
         Assert.Equal("b1", Cell());
         Press(window, Key.Enter, Command); // a new row, its first cell open
-        Pump(window);
+        PumpRender(window);
         Assert.Equal("", Cell());
         window.KeyTextInput("a2");
         Press(window, Key.Tab);
-        Pump(window);
+        PumpRender(window);
         Assert.Equal("", Cell()); // the next empty one too
         window.KeyTextInput("b2");
         Press(window, Key.Escape);
-        Pump(window);
+        PumpRender(window);
         Assert.Contains(vm.SelectedDocument.SourceText.Split('\n'), line => line.StartsWith('|') && line.Contains(" a2") && !line.Contains("b2"));
     }
 
