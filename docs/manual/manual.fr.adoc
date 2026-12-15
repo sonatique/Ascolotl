@@ -57,7 +57,9 @@ En vue Partagé et Source, vous tapez de l'AsciiDoc ou du Markdown. Les couleurs
 
 En WYSIWYG, et sur la page en vue Partagé, un seul bloc à la fois a le clavier. `↑` et `↓` passent d'un bloc à l'autre ; `Enter` ou un clic en ouvre un, pour modifier sa source sur place. `Ctrl+Enter` applique la modification et `Esc` l'annule, tout comme la coche et la croix dans le coin du bloc. Quand un bloc est ouvert, une flèche qui ne peut plus avancer à l'intérieur applique la modification et ouvre le bloc suivant.
 
-Dans un paragraphe ouvert, `Enter` le coupe en deux au curseur et `Backspace` en son début le joint au précédent. Sous le dernier bloc, `↓` commence un nouveau paragraphe.
+Dans un paragraphe ouvert, `Enter` le coupe en deux au curseur et `Backspace` en son début le joint au précédent. Sous le dernier bloc, `↓` commence un nouveau paragraphe. Sur une ligne vide à part, `/` liste les blocs à insérer : tapez une partie d'un nom pour réduire la liste, puis `Enter`.
+
+Un bloc ouvert garde l'aspect qu'il a sur la page, son balisage en couleur. Sélectionnez-y des mots, et une petite barre propose gras, italique, code et lien. Le titre du document s'ouvre comme tout autre bloc. Un clic sur la case d'une tâche la coche, ou la décoche, sans ouvrir la liste.
 
 Un bloc fermé peut être déplacé (`Ctrl+Shift+↑` et `Ctrl+Shift+↓`), dupliqué (`Ctrl+Alt+D`), supprimé (`Delete`) ou transformé en titre, liste, citation ou bloc de code (`Ctrl+/`). `Shift+F10`, ou un clic droit, ouvre le menu du bloc. `Ctrl+C` copie un bloc en source pour les éditeurs, et mis en forme pour Word, Outlook, Teams ou un commentaire GitHub.
 

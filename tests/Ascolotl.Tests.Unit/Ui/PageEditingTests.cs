@@ -1,0 +1,484 @@
+using Ascolotl.App.Views;
+using Ascolotl.App.Views.Assist;
+using Ascolotl.Core.Models;
+using Ascolotl.Core.Resources;
+using Ascolotl.Core.ViewModels;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Documents;
+using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Media;
+using Avalonia.VisualTree;
+using AvaloniaEdit;
+using AvaloniaEdit.Rendering;
+using static Ascolotl.Tests.Unit.Ui.PreviewEditingTests;
+
+namespace Ascolotl.Tests.Unit.Ui;
+
+/// <summary>Editing on the page itself: how an open block looks, the title, checkboxes, the format bar and the / menu.</summary>
+public sealed class PageEditingTests
+{
+    private static readonly RawInputModifiers Command =
+        OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control;
+
+    private static (MainWindow Window, MainWindowViewModel Vm) OpenPage(string text, string file = "doc.adoc", bool title = true)
+    {
+        var (window, vm) = Open(text, EditorMode.Wysiwyg);
+        vm.ShowTitleAndToc = title;
+        vm.SelectedDocument!.FilePath = Path.Combine(Path.GetTempPath(), file);
+        vm.RequestRender(immediate: true);
+        PumpRender(window);
+        return (window, vm);
+    }
+
+    private static TextEditor? Editor(Window window) =>
+        Preview(window).GetVisualDescendants().OfType<TextEditor>().SingleOrDefault(e => !e.IsReadOnly);
+
+    private static TextBlock Text(Window window, string shown) =>
+        Preview(window).GetVisualDescendants().OfType<TextBlock>().First(t => t.IsEffectivelyVisible && PageSpelling.ShownText(t).Trim() == shown);
+
+    private static void ClickAt(Window window, Point p)
+    {
+        window.MouseDown(p, MouseButton.Left);
+        window.MouseUp(p, MouseButton.Left);
+        PumpRender(window);
+    }
+
+    /// <summary>A click before character <paramref name="at"/> of the text shown.</summary>
+    private static TextEditor OpenAt(Window window, string shown, int at = 0)
+    {
+        var text = Text(window, shown);
+        var r = text.TextLayout.HitTestTextPosition(at);
+        ClickAt(window, text.TranslatePoint(new Point(r.X + 1, r.Center.Y), window)!.Value);
+        return Editor(window)!;
+    }
+
+    private static void Press(Window window, Key key, RawInputModifiers mods = RawInputModifiers.None)
+    {
+        window.KeyPress(key, mods, PhysicalKey.None, null);
+        PumpRender(window);
+    }
+
+    private static void Type(Window window, string text)
+    {
+        foreach (var c in text)
+        {
+            window.KeyTextInput(c.ToString());
+            Pump(window);
+        }
+    }
+
+    // ── The open block ──
+
+    [AvaloniaTheory]
+    [InlineData("Some words here.", "Some words here.")]
+    [InlineData("== A heading", "A heading")]
+    public void OpenBlock_HasTheLookOfThePage_AndItsPlace(string source, string shown)
+    {
+        var (window, _) = OpenPage($"Above.\n\n{source}\n\nBelow.\n");
+        var text = Text(window, shown);
+        Point Place(Visual v) => v.TranslatePoint(default, window)!.Value;
+        var place = Place(text);
+        var look = (text.FontFamily, text.FontSize, text.FontWeight, text.Foreground);
+        var editor = OpenAt(window, shown);
+
+        Assert.Equal(look, (editor.FontFamily, editor.FontSize, editor.FontWeight, editor.Foreground));
+        Assert.Equal(place, Place(editor.TextArea.TextView));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(50)]
+    [InlineData(100)]
+    [InlineData(150)]
+    public void Page_IsCentred_AndAsWideForAShortText(int zoom)
+    {
+        var (window, vm) = OpenPage("Short.\n");
+        window.Width = 1900;
+        vm.SelectedDocument!.ZoomLevel = zoom;
+        vm.RequestRender(immediate: true);
+        PumpRender(window);
+
+        var scroll = Preview(window).FindControl<ScrollViewer>("PreviewScroll")!;
+        var page = Text(window, "Short.").GetVisualParent<StackPanel>()!;
+        var (left, right) = (page.TranslatePoint(default, scroll)!.Value.X, page.TranslatePoint(new Point(page.Bounds.Width, 0), scroll)!.Value.X);
+        Assert.Equal(860 * zoom / 100.0, right - left, 1.0);
+        Assert.Equal(scroll.Viewport.Width / 2, (left + right) / 2, 1.0);
+    }
+
+    [AvaloniaFact]
+    public void OpenCode_KeepsTheCodeFont()
+    {
+        var (window, _) = OpenPage("----\nint x;\n----\n");
+        var code = Text(window, "int x;").FontFamily;
+        Assert.Equal(code, OpenAt(window, "int x;").FontFamily);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "A *bold* and _slanted_ `code` word.")]
+    [InlineData("doc.md", "A **bold** and *slanted* `code` word.")]
+    public void OpenBlock_ShowsItsFormats(string file, string source)
+    {
+        var (window, _) = OpenPage(source + "\n", file);
+        var editor = OpenAt(window, "A bold and slanted code word.");
+        Typeface Face(string word)
+        {
+            var line = editor.TextArea.TextView.VisualLines[0];
+            var at = source.IndexOf(word, StringComparison.Ordinal);
+            return line.Elements.Last(e => e.RelativeTextOffset <= at).TextRunProperties.Typeface;
+        }
+        Assert.Equal(FontWeight.Bold, Face("bold").Weight);
+        Assert.Equal(FontStyle.Italic, Face("slanted").Style);
+        Assert.Equal((FontWeight.Normal, FontStyle.Normal), (Face("word").Weight, Face("word").Style));
+        Assert.NotEqual(editor.FontFamily, Face("code").FontFamily);
+    }
+
+    [AvaloniaFact]
+    public void CancelPressedWithTheMouse_DropsTheTypedText()
+    {
+        var (window, vm) = OpenPage("Hello world");
+        OpenAt(window, "Hello world");
+        Type(window, "typed ");
+
+        FormattingTests.Click(window, Preview(window).GetVisualDescendants().OfType<Button>()
+            .Single(b => AutomationProperties.GetName(b) == Strings.InlineCancel));
+
+        Assert.Null(Editor(window));
+        Assert.Equal("Hello world", vm.SelectedDocument!.SourceText);
+    }
+
+    [AvaloniaFact]
+    public void ScrollBarPressed_KeepsTheEdit_AndThePlace()
+    {
+        var (window, _) = OpenPage(string.Concat(Enumerable.Range(1, 100).Select(i => $"Paragraph {i}.\n\n")));
+        OpenAt(window, "Paragraph 1.");
+        Type(window, "typed ");
+        var scroll = Preview(window).FindControl<ScrollViewer>("PreviewScroll")!;
+        scroll.Offset = new Vector(0, 1000);
+        Pump(window);
+        var bar = scroll.GetVisualDescendants().OfType<ScrollBar>().Single(b => b.TemplatedParent == scroll && b.Orientation == Avalonia.Layout.Orientation.Vertical);
+        var thumb = bar.GetVisualDescendants().OfType<Thumb>().Single();
+        var p = thumb.TranslatePoint(new Point(thumb.Bounds.Width / 2, thumb.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(p, MouseButton.Left);
+        Pump(window);
+        Assert.Equal(1000, scroll.Offset.Y);
+        window.MouseUp(p, MouseButton.Left);
+        Pump(window);
+        Assert.StartsWith("typed ", Editor(window)!.Text);
+    }
+
+    // ── The title ──
+
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "= My doc\nJane Doe <jane@example.org>\n:toc:\n\nText.\n", "= My doc", 5)]
+    [InlineData("doc.adoc", "// note\n\n////\n= Not this\n////\n:x: 1\n= My doc\n\nText.\n", "= My doc", 5)]
+    [InlineData("doc.adoc", "ifdef::none[]\n= Other\nendif::[]\n= My doc\n\nText.\n", "= My doc", 5)]
+    [InlineData("doc.adoc", "= My doc\r\n:toc:\r\n\r\nText.\r\n", "= My doc", 5)]
+    [InlineData("doc.md", "# My doc\n\nText.\n", "# My doc", 5)]
+    [InlineData("doc.md", "---\nname: demo\n---\n\n<!-- note -->\n\n# My doc\n\nText.\n", "# My doc", 5)]
+    [InlineData("doc.md", "My doc\n======\n\nText.\n", "My doc\n======", 3)]
+    public void Title_OpensWhereClicked_AndChanges(string file, string source, string line, int caret)
+    {
+        var (window, vm) = OpenPage(source, file);
+        var editor = OpenAt(window, "My doc", 3);
+        Assert.Equal(line, editor.Text);
+        Assert.Equal(caret, editor.CaretOffset);
+
+        Type(window, "new ");
+        Press(window, Key.Enter, Command);
+        Assert.Equal(source.Replace("My doc", "My new doc"), vm.SelectedDocument!.SourceText);
+        Text(window, "My new doc");
+    }
+
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "= My doc\nJane Doe <jane@example.org>\n:toc:\n\nText.\n", "= My doc!\nJane Doe <jane@example.org>\n:toc:\n\nNew paragraph.\n\nText.\n")]
+    [InlineData("doc.adoc", "= My doc\n:toc:\n", "= My doc!\n:toc:\n\nNew paragraph.\n")]
+    [InlineData("doc.adoc", "= My doc\n:toc:\n== Part\n\nText.\n", "= My doc!\n:toc:\n\nNew paragraph.\n\n== Part\n\nText.\n")]
+    [InlineData("doc.md", "# My doc\n\nText.\n", "# My doc!\n\nNew paragraph.\n\nText.\n")]
+    public void EnterInTheTitle_OpensAParagraphBelowTheHeader(string file, string source, string expected)
+    {
+        var (window, vm) = OpenPage(source, file);
+        OpenAt(window, "My doc");
+        Press(window, Key.End);
+        Type(window, "!");
+        Press(window, Key.Enter);
+        Assert.Equal(expected.TrimEnd(), vm.SelectedDocument!.SourceText.TrimEnd());
+        Assert.Equal("New paragraph.", Editor(window)!.SelectedText.TrimEnd());
+    }
+
+    [AvaloniaFact]
+    public void TitleSetInTheFrontMatter_OpensTheFrontMatter()
+    {
+        var (window, _) = OpenPage("---\nname: demo\ntitle: My doc\n---\n\nText.\n", "doc.md");
+        var editor = OpenAt(window, "My doc");
+        Assert.Equal("---\nname: demo\ntitle: ".Length, editor.CaretOffset);
+    }
+
+    [AvaloniaFact]
+    public void TitleFromAnotherFile_IsShown_ButNoBlock()
+    {
+        var part = Path.Combine(Path.GetTempPath(), $"title-{Guid.NewGuid():N}.adoc");
+        File.WriteAllText(part, "= My doc\n");
+        try
+        {
+            var source = $"include::{Path.GetFileName(part)}[]\n\nText.\n\n----\n= Code\n----\n";
+            var (window, vm) = OpenPage(source);
+            var text = Text(window, "My doc");
+            ClickAt(window, text.TranslatePoint(new Point(4, text.Bounds.Height / 2), window)!.Value);
+            Assert.Null(Editor(window));
+
+            // The same title moved into the document, then back into the other file: shown once each time.
+            foreach (var moved in new[] { source.Replace($"include::{Path.GetFileName(part)}[]", "= My doc"), source })
+            {
+                vm.SelectedDocument!.SourceText = moved;
+                vm.RequestRender(immediate: true);
+                PumpRender(window);
+                Assert.Single(Preview(window).GetVisualDescendants().OfType<TextBlock>(), t => PageSpelling.ShownText(t).Trim() == "My doc");
+            }
+        }
+        finally
+        {
+            File.Delete(part);
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "= My doc\n\nFirst.\n\nSecond.\n")]
+    [InlineData("doc.md", "# My doc\n\nFirst.\n\nSecond.\n")]
+    public void NothingMovesAboveTheTitle(string file, string source)
+    {
+        var (window, vm) = OpenPage(source, file);
+        Preview(window).FocusPage();
+        Pump(window);
+        Press(window, Key.Down, Command | RawInputModifiers.Shift); // the title down
+        Press(window, Key.Down);
+        Press(window, Key.Up, Command | RawInputModifiers.Shift); // the first paragraph up
+        Assert.Equal(source, vm.SelectedDocument!.SourceText);
+    }
+
+    // ── Checkboxes ──
+
+    /// <summary>The middle of the box of the checklist item shown as <paramref name="words"/>.</summary>
+    private static Point Box(Window window, string words)
+    {
+        var item = Preview(window).GetVisualDescendants().OfType<TextBlock>()
+            .Last(t => t.IsEffectivelyVisible && PageSpelling.ShownText(t).EndsWith(words, StringComparison.Ordinal));
+        var box = item.Inlines!.OfType<InlineUIContainer>().First().Child;
+        return box.TranslatePoint(new Point(box.Bounds.Width / 2, box.Bounds.Height / 2), window)!.Value;
+    }
+
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "Text.\n\n* [ ] one\n* [x] two\n** [*] three\n")]
+    [InlineData("doc.md", "Text.\n\n- [ ] one\n- [x] two\n  - [X] three\n")]
+    [InlineData("doc.md", "Text.\r\n\r\n1. [ ] one\r\n2. [x] two\r\n\r\n> - [x] three\r\n")]
+    public void ClickOnABox_TicksIt_OrClearsIt(string file, string source)
+    {
+        var (window, vm) = OpenPage(source, file);
+        ClickAt(window, Box(window, "one"));
+        ClickAt(window, Box(window, "two"));
+        ClickAt(window, Box(window, "three"));
+        Assert.Equal(source.Replace("] one", "#] one").Replace("[ #]", "[x]").Replace("[x] two", "[ ] two")
+            .Replace("[*] three", "[ ] three").Replace("[X] three", "[ ] three").Replace("[x] three", "[ ] three"), vm.SelectedDocument!.SourceText);
+        Assert.Null(Editor(window));
+
+        ClickAt(window, Box(window, "two"));
+        Assert.Contains("[x] two", vm.SelectedDocument.SourceText);
+    }
+
+    [AvaloniaFact]
+    public void ClickOnABox_AppliesTheOpenBlockFirst()
+    {
+        var (window, vm) = OpenPage("Text.\n\n* [ ] one\n\nEnd.\n");
+        OpenAt(window, "Text.");
+        Type(window, "More ");
+        ClickAt(window, Box(window, "one"));
+        Assert.Equal("More Text.\n\n* [x] one\n\nEnd.\n", vm.SelectedDocument!.SourceText);
+
+        OpenAt(window, "End.");
+        Type(window, "The ");
+        ClickAt(window, Box(window, "one"));
+        Assert.Equal("More Text.\n\n* [ ] one\n\nThe End.\n", vm.SelectedDocument.SourceText);
+    }
+
+    [AvaloniaFact]
+    public void ClickOnABox_LeavesItWhileReading()
+    {
+        var (window, vm) = OpenPage("* [ ] one\n");
+        vm.EditorMode = EditorMode.Read;
+        PumpRender(window);
+        ClickAt(window, Box(window, "one"));
+        Assert.Equal("* [ ] one\n", vm.SelectedDocument!.SourceText);
+    }
+
+    [AvaloniaFact]
+    public void ClickOnABox_FromAnotherFile_ChangesNothing()
+    {
+        var part = Path.Combine(Path.GetTempPath(), $"tasks-{Guid.NewGuid():N}.adoc");
+        File.WriteAllText(part, "* [ ] theirs\n");
+        try
+        {
+            var source = $"* [ ] ours\n\nText.\n\ninclude::{Path.GetFileName(part)}[]\n";
+            var (window, vm) = OpenPage(source);
+            ClickAt(window, Box(window, "theirs"));
+            Assert.Equal(source, vm.SelectedDocument!.SourceText);
+            Assert.Equal(Strings.StatusBlockFromIncludeCannotModify, vm.StatusText);
+        }
+        finally
+        {
+            File.Delete(part);
+        }
+    }
+
+    [AvaloniaFact]
+    public void ClickBesideABox_OpensTheList()
+    {
+        var (window, vm) = OpenPage("* [ ] one\n");
+        ClickAt(window, Box(window, "one") + new Vector(25, 0));
+        Assert.Equal("* [ ] one", Editor(window)!.Text.TrimEnd());
+        Assert.Equal("* [ ] one\n", vm.SelectedDocument!.SourceText);
+    }
+
+    // ── The format bar ──
+
+    private static List<Button> FormatBar(Window window) =>
+        [.. Preview(window).GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("format") && b.IsEffectivelyVisible)];
+
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "A *long* word.")]
+    [InlineData("doc.md", "A **long** word.")]
+    public void FormatBar_FormatsTheSelection(string file, string expected)
+    {
+        var (window, vm) = OpenPage("Above.\n\nAbove too.\n\nA long word.\n", file);
+        var editor = OpenAt(window, "A long word.");
+        Assert.Empty(FormatBar(window));
+
+        editor.Select(2, 4);
+        Pump(window);
+        var bar = FormatBar(window);
+        Assert.Equal([Strings.FormatBold, Strings.FormatItalic], bar.Take(2).Select(AutomationProperties.GetName));
+        var line = editor.TextArea.TextView.TranslatePoint(default, window)!.Value.Y;
+        Assert.True(bar[0].TranslatePoint(new Point(0, bar[0].Bounds.Height), window)!.Value.Y <= line); // clear of the text
+        FormattingTests.Click(window, bar[0]);
+        Assert.Equal(expected, editor.Text.TrimEnd());
+        Assert.Equal("long", editor.SelectedText);
+
+        Press(window, Key.Enter, Command);
+        Assert.Empty(FormatBar(window));
+        Assert.Equal($"Above.\n\nAbove too.\n\n{expected}\n", vm.SelectedDocument!.SourceText);
+    }
+
+    [AvaloniaFact]
+    public void FormatBar_StaysInView()
+    {
+        var (window, _) = OpenPage("A long word at the very top.\n", title: false);
+        OpenAt(window, "A long word at the very top.").Select(0, 6);
+        Pump(window);
+        var scroll = Preview(window).FindControl<ScrollViewer>("PreviewScroll")!;
+        Assert.All(FormatBar(window), b => Assert.True(b.TranslatePoint(default, scroll) is { X: >= 0, Y: >= 0 }));
+    }
+
+    [AvaloniaTheory]
+    [InlineData("----\nlong\n----\n", "long")]
+    [InlineData("= long\n\nText.\n", "long")]
+    public void FormatBar_IsNotForCodeOrTheTitle(string source, string shown)
+    {
+        var (window, _) = OpenPage(source);
+        OpenAt(window, shown).SelectAll();
+        Pump(window);
+        Assert.Empty(FormatBar(window));
+    }
+
+    [AvaloniaFact]
+    public void FormatBar_WorksInATableCell()
+    {
+        var (window, vm) = OpenPage("Above.\n\n|===\n| one | two\n|===\n");
+        OpenAt(window, "two").SelectAll();
+        Pump(window);
+        FormattingTests.Click(window, FormatBar(window)[1]);
+        Press(window, Key.Enter, Command);
+        Assert.Contains("| _two_", vm.SelectedDocument!.SourceText);
+    }
+
+    // ── The / menu ──
+
+    private static void NewParagraph(Window window)
+    {
+        Preview(window).FocusPage();
+        Pump(window);
+        Press(window, Key.N, Command | RawInputModifiers.Shift);
+        Assert.Empty(FormatBar(window)); // its words are there to be typed over
+    }
+
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "/h3", "=== ")]
+    [InlineData("doc.adoc", "/", "== ")]
+    [InlineData("doc.md", "/h3", "### ")]
+    [InlineData("doc.md", "/rule", "---")]
+    [InlineData("doc.adoc", "/bullet", "* ")]
+    [InlineData("doc.adoc", "/code", "[source,")]
+    [InlineData("doc.md", "/table", "| ")]
+    public void Slash_InsertsABlock(string file, string typed, string starts)
+    {
+        var (window, vm) = OpenPage("Text.\n", file);
+        NewParagraph(window);
+        Type(window, typed);
+        Press(window, Key.Enter);
+        Assert.StartsWith(starts, Editor(window)!.Text);
+        Assert.Empty(FormatBar(window)); // the first field is selected to be typed over
+        Press(window, Key.Enter, Command);
+        Assert.StartsWith($"Text.\n\n{starts}", vm.SelectedDocument!.SourceText);
+        Assert.DoesNotContain("/", vm.SelectedDocument.SourceText);
+    }
+
+    [AvaloniaFact]
+    public void Slash_PutsInACodeBlock_AndEnterStaysInIt()
+    {
+        var (window, vm) = OpenPage("Text.\n", "doc.md");
+        NewParagraph(window);
+        Type(window, "/code");
+        Press(window, Key.Enter);
+        var editor = Editor(window)!;
+        var lines = editor.Text.Split('\n').Length;
+        editor.CaretOffset = editor.Document.GetLineByNumber(2).EndOffset;
+        Press(window, Key.Escape); // done with the fields
+        Press(window, Key.Enter);
+        Assert.Equal(lines + 1, Editor(window)!.Text.Split('\n').Length);
+        Press(window, Key.Enter, Command);
+        Assert.Equal(2, vm.SelectedDocument!.SourceText.Split("```").Length - 1);
+    }
+
+    [AvaloniaFact]
+    public void Slash_InText_IsASlash()
+    {
+        var (window, vm) = OpenPage("Text.\n");
+        NewParagraph(window);
+        Type(window, "and/or");
+        Press(window, Key.Enter, Command);
+        Assert.Equal("Text.\n\nand/or", vm.SelectedDocument!.SourceText.TrimEnd());
+    }
+
+    [AvaloniaFact]
+    public void Slash_UnderALineOfText_IsASlash()
+    {
+        var (window, vm) = OpenPage("Text.\n");
+        NewParagraph(window);
+        Type(window, "word");
+        Press(window, Key.Enter, RawInputModifiers.Shift);
+        Type(window, "/h3");
+        Press(window, Key.Enter);
+        Assert.StartsWith("Text.\n\nword\n/h3", vm.SelectedDocument!.SourceText);
+    }
+
+    [AvaloniaFact]
+    public void Slash_InATableCell_IsASlash()
+    {
+        var (window, vm) = OpenPage("|===\n| one | two\n|===\n");
+        OpenAt(window, "one").SelectAll();
+        Type(window, "/h3");
+        Press(window, Key.Tab); // the next cell, or the suggestion if there were one
+        Assert.Contains("| /h3 ", vm.SelectedDocument!.SourceText);
+    }
+}

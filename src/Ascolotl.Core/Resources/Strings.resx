@@ -465,6 +465,7 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="StatusPageKeys" xml:space="preserve"><value>↑ ↓ move between blocks · Enter edit · Shift+F10 menu · Tab leave the page</value></data>
   <data name="StatusReadKeys" xml:space="preserve"><value>Reading · drag selects, double-click a word · Ctrl+C copies · Enter edits</value></data>
   <data name="StatusEditingBlock" xml:space="preserve"><value>Editing block — Apply (Ctrl+Enter) or click away to commit, Esc to cancel</value></data>
+  <data name="StatusNewParagraph" xml:space="preserve"><value>New paragraph — type, or / for a list of blocks; Apply (Ctrl+Enter) or click away to commit, Esc to cancel</value></data>
   <data name="StatusEditingCell" xml:space="preserve"><value>Editing cell — Tab to the next cell, Ctrl+Enter for a new row, Esc to cancel</value></data>
   <data name="StatusEditTableSourceForLayout" xml:space="preserve"><value>Edit the table source for this layout</value></data>
   <data name="StatusTableCellsDontFill" xml:space="preserve"><value>This table's cells don't fill all its rows and columns, so they can't change here: fix it in the source (F8 shows the problem)</value></data>

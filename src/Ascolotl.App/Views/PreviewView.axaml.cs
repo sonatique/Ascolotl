@@ -31,6 +31,8 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
+using AvaloniaEdit.Editing;
+using AvaloniaEdit.Rendering;
 using Ascolotl.Core.Resources;
 
 namespace Ascolotl.App.Views;
@@ -114,6 +116,7 @@ public partial class PreviewView : UserControl
             _openEdit = value;
             if (_mainVm is not null) _mainVm.InPlaceEditOpen = value is not null;
             if (value is null && _doc is not null) _doc.UnappliedEdit = null;
+            if (value is null) _formatBar.IsVisible = false;
             ShowPageKeys();
         }
     }
@@ -171,9 +174,16 @@ public partial class PreviewView : UserControl
         _selectionBox.Bind(Border.BackgroundProperty, this.GetResourceObservable("ForgeAccentBrush"));
         _pages.Children.Add(_spelling);
         _pages.Children.Add(_textSelection);
+        _formatBar.Bind(Border.BackgroundProperty, this.GetResourceObservable("ForgeBgSurfaceBrush"));
+        _formatBar.Bind(Border.BorderBrushProperty, this.GetResourceObservable("ForgeBorderBrush"));
+        var formats = new StackPanel { Orientation = Orientation.Horizontal };
+        formats.Children.AddRange(Toolbar.TextButtons(command => _activeEdit?.Assist?.Format(command)));
+        _formatBar.Child = formats;
+        _pages.Children.Add(new Canvas { ZIndex = 2, Children = { _formatBar } });
         PreviewScroll.LayoutUpdated += (_, _) =>
         {
             PlaceOutline();
+            PlaceFormatBar();
             _spelling.Place(_renderedRoot, _activeEdit);
             _textSelection.Place();
         };
@@ -256,6 +266,7 @@ public partial class PreviewView : UserControl
         // Read view: the text selection follows the mouse while its button is down, scrolling at the edges.
         PreviewScroll.AddHandler(InputElement.PointerMovedEvent, (_, e) =>
         {
+            PreviewScroll.Cursor = !Reading && _mainVm?.PagePreview != true && CheckboxAt(e.Source as Visual, e) is not null ? BoxCursor : null;
             if (!_selectingText) return;
             _textSelection.Extend(e.GetPosition(_textSelection));
             var y = e.GetPosition(PreviewScroll).Y;
@@ -299,6 +310,8 @@ public partial class PreviewView : UserControl
             if (e.NewValue is false) RefocusSoon(); // it checks, once settled, that the keyboard went nowhere
         };
     }
+
+    private static readonly Cursor BoxCursor = new(StandardCursorType.Hand);
 
     // The block the keyboard is on, or returns to after an edit: an index into _blockMap.
     private int _current;
@@ -507,6 +520,36 @@ public partial class PreviewView : UserControl
         if (FindBar.IsVisible) PlaceFindMarks();
     }
 
+    // Over the text selected in an open block: bold, italic, code and link, at hand.
+    private readonly Border _formatBar = new()
+    {
+        Height = 30, Padding = new Thickness(3), CornerRadius = new CornerRadius(6), BorderThickness = new Thickness(1), IsVisible = false,
+    };
+
+    /// <summary>Puts the format bar above the selected text, or below it at the top of the view. Not over a new
+    /// paragraph's own words or a snippet's field, selected to be typed over.</summary>
+    private void PlaceFormatBar()
+    {
+        Point? at = null;
+        if (_activeEdit is { Prose: true, Assist.IsActive: false, Editor: { SelectionLength: > 0 } editor } edit
+            && !(edit.NewParagraph is not null && editor.Text == BlockSnippets.Paragraph)
+            && editor.TextArea.TextView is { VisualLinesValid: true } view)
+        {
+            Point? On(int offset, VisualYPosition y) => view.TranslatePoint(
+                view.GetVisualPosition(new TextViewPosition(editor.Document.GetLocation(offset)), y) - view.ScrollOffset, _pages);
+            if (On(editor.SelectionStart, VisualYPosition.LineTop) is { } above
+                && On(editor.SelectionStart + editor.SelectionLength, VisualYPosition.LineBottom) is { } below)
+                at = new Point(Math.Max(0, Math.Min(above.X, _pages.Bounds.Width - _formatBar.Bounds.Width)),
+                    above.Y - _formatBar.Height - 6 is var top && top >= (PreviewScroll.TranslatePoint(default, _pages)?.Y ?? 0) ? top : below.Y + 6);
+        }
+        if (at is { } place)
+        {
+            Canvas.SetLeft(_formatBar, place.X);
+            Canvas.SetTop(_formatBar, place.Y);
+        }
+        _formatBar.IsVisible = at is not null;
+    }
+
     // ── Find on the page ──────────────────────────────────────────────────
     // ponytail: the rendered text block by block: a match across two styles or blocks isn't found.
 
@@ -706,6 +749,7 @@ public partial class PreviewView : UserControl
         AutomationProperties.SetAccessibilityView(vis, AccessibilityView.Content);
         // AdocNet counts sections from 1 (==); for a reader the document title (=) is heading 1.
         if (block is HeadingLayout heading) AutomationProperties.SetHeadingLevel(vis, heading.Level + 1);
+        else if (block is TitleLayout) AutomationProperties.SetHeadingLevel(vis, 1);
     }
 
     /// <summary>The key for a command as the editors take it: Ctrl+C on Windows and Linux, Cmd+C on a Mac.</summary>
@@ -1104,13 +1148,21 @@ public partial class PreviewView : UserControl
             }
 
             // Not on the pages above: the PDF doesn't print it.
-            if (doc.IsMarkdown && FrontMatterLayout.Of(doc.RenderedSource ?? "") is { } frontMatter)
-                layout = new DocumentLayout(layout.Title, [frontMatter, .. layout.Children]);
+            var blocks = new List<BlockLayout>();
+            if (doc.IsMarkdown && FrontMatterLayout.Of(doc.RenderedSource ?? "") is { } frontMatter) blocks.Add(frontMatter);
+            // Gated on the "Show Title & TOC" toggle. (The TOC itself is dropped upstream by omitting
+            // the toc parse attribute.) The app's own documents always show theirs.
+            var showTitleAndToc = (_mainVm?.ShowTitleAndToc ?? true) || doc.IsShipped;
+            var wantsTitlePage = style is not null && TitlePageLayout.Wanted(doc.RenderedDocument);
+            var titleLine = showTitleAndToc && !wantsTitlePage
+                ? TitleLayout.Of(layout, doc.RenderedSource ?? "", doc.IsMarkdown, doc.LineOrigins) : null;
+            if (titleLine is not null) blocks.Add(titleLine);
+            if (blocks.Count > 0) layout = new DocumentLayout(layout.Title, [.. blocks, .. layout.Children]);
 
-            var frame = new PreviewFrame(doc, doc.BaseDirectory, _avaloniaRenderer.Theme, style, (_mainVm?.ShowTitleAndToc ?? true) || doc.IsShipped,
+            var frame = new PreviewFrame(doc, doc.BaseDirectory, _avaloniaRenderer.Theme, style, showTitleAndToc,
                 HeaderKey(doc.RenderedDocument),
                 _mainVm?.PreviewFitWidth == true ? Math.Round(PreviewScroll.Viewport.Width) : 0);
-            if (reuseBlocks && frame == shownFrame && TryReuseBlocks(layout))
+            if (reuseBlocks && frame == shownFrame && TryReuseBlocks(layout, style))
             {
                 _frame = frame;
                 _panelSource = doc.RenderedSource;
@@ -1130,39 +1182,19 @@ public partial class PreviewView : UserControl
             };
             var blockMap = new List<(Control, BlockLayout)>();
 
-            // The document title (= Title) isn't a layout child — it's
-            // DocumentLayout.Title. Render it ourselves so block-by-block
-            // output matches the whole-document render's leading title.
-            // Gated on the "Show Title & TOC" toggle: AdocNet always populates
-            // DocumentLayout.Title (it doesn't honour :notitle:), so we skip
-            // emitting it here when the toggle is off. (The TOC itself is
-            // dropped upstream by omitting the toc parse attribute.) The app's own documents always show theirs.
-            var showTitleAndToc = (_mainVm?.ShowTitleAndToc ?? true) || doc.IsShipped;
             // A styled document that asks for a title page gets the theme's
             // title sheet above the body, as the PDF prints it; otherwise the
             // title is one heading line, like the PDF without a title page.
-            var titlePage = showTitleAndToc && style is not null && TitlePageLayout.Wanted(doc.RenderedDocument)
-                ? PreviewTitlePage.Build(style, doc.RenderedDocument, darkPage)
+            var titlePage = showTitleAndToc && wantsTitlePage
+                ? PreviewTitlePage.Build(style!, doc.RenderedDocument, darkPage)
                 : null;
-            if (titlePage is null && showTitleAndToc && !string.IsNullOrWhiteSpace(layout.Title))
-            {
-                var title = new TextBlock
-                {
-                    Text = TitlePageLayout.PlainTitle(layout.Title),
-                    FontWeight = style is null ? FontWeight.Bold : FontWeight.Normal,
-                    FontSize = _avaloniaRenderer.Theme.DocumentTitleFontSize,
-                    TextWrapping = TextWrapping.Wrap,
-                    Margin = new Thickness(0, 0, 0, style is null ? 12 : style.TitleMarginBottom * PreviewStyle.DipPerPoint),
-                    FontFamily = _avaloniaRenderer.Theme.HeadingFont ?? FontFamily.Default,
-                };
-                // No heading colour: the page's text colour, as AdocNet's headings take; a null brush draws nothing.
-                if (_avaloniaRenderer.Theme.HeadingForeground(0) is { } colour) title.Foreground = colour;
-                panel.Children.Add(title);
-            }
+            // A title with no line of its own to edit (it's in an included file, or a front matter key) is shown, but is no block.
+            if (titleLine is null && titlePage is null && showTitleAndToc && !string.IsNullOrWhiteSpace(layout.Title))
+                panel.Children.Add(new TitleLayout(layout.Title).Render(_avaloniaRenderer.Theme, TitleGap(style)));
 
             foreach (var block in layout.Children)
             {
-                var vis = RenderBlock(block);
+                var vis = RenderBlock(block, style);
                 if (vis is null) continue;
                 if (block is FrontMatterLayout) panel.Children.Insert(0, vis); // above the title, as in the file
                 else panel.Children.Add(vis);
@@ -1188,8 +1220,8 @@ public partial class PreviewView : UserControl
             // (which runs on the StackPanel via _renderedRoot) are unaffected.
             var content = new Border
             {
-                MaxWidth = 860,
-                HorizontalAlignment = HorizontalAlignment.Center,
+                MaxWidth = 860, // as wide whatever the text, so that it stays in place while it is typed
+                HorizontalAlignment = HorizontalAlignment.Stretch,
                 Child = panel,
             };
             if (style is not null)
@@ -1207,7 +1239,7 @@ public partial class PreviewView : UserControl
             // The title sheet is its own page, like the PDF's page 1.
             Shown = Zoomed(
                 titlePage is null ? content
-                    : new StackPanel { Spacing = 16, Children = { PageEdge(new Border { Child = titlePage }), content } },
+                    : new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, Spacing = 16, Children = { PageEdge(new Border { Child = titlePage }), content } },
                 content.MaxWidth, doc);
             _renderedRoot = panel;
 
@@ -1318,15 +1350,16 @@ public partial class PreviewView : UserControl
     /// skip rendering, styling and measuring), only the ones between are
     /// rebuilt. False when the shown panel can't be patched.
     /// </summary>
-    private bool TryReuseBlocks(DocumentLayout layout)
+    private bool TryReuseBlocks(DocumentLayout layout, PdfRenderOptions? style)
     {
         if (_renderedRoot is not StackPanel panel || _blockMap.Count == 0)
             return false;
         var old = _blockMap;
         var blocks = layout.Children;
-        // The panel holds an optional title line, the block visuals, then a bottom spacer.
+        // The panel holds the block visuals, then a bottom spacer; a title that is no block comes first.
         var lead = panel.Children.Count - old.Count - 1;
-        if (lead < 0)
+        // The same title moved to an included file, or back from one: a block no more, or now one.
+        if (lead < 0 || old.Any(b => b.Block is TitleLayout) != blocks.Any(b => b is TitleLayout))
             return false;
         // Front matter sits above the title line: added, changed or removed, the page is built again.
         var onTop = old[0].Block is FrontMatterLayout;
@@ -1353,7 +1386,7 @@ public partial class PreviewView : UserControl
         var fresh = new List<Control>();
         for (var i = same; i < blocks.Count - sameAfter; i++)
         {
-            if (RenderBlock(blocks[i]) is not { } vis) continue;
+            if (RenderBlock(blocks[i], style) is not { } vis) continue;
             fresh.Add(vis);
             map.Add((vis, blocks[i]));
         }
@@ -1376,22 +1409,37 @@ public partial class PreviewView : UserControl
         return true;
     }
 
-    private static Control? RenderBlock(BlockLayout block) =>
-        block is FrontMatterLayout frontMatter ? frontMatter.Render(_avaloniaRenderer.Theme, IsDarkTheme) : _avaloniaRenderer.Render(block);
+    private static Control? RenderBlock(BlockLayout block, PdfRenderOptions? style) => block switch
+    {
+        FrontMatterLayout frontMatter => frontMatter.Render(_avaloniaRenderer.Theme, IsDarkTheme),
+        TitleLayout title => title.Render(_avaloniaRenderer.Theme, TitleGap(style)),
+        _ => _avaloniaRenderer.Render(block),
+    };
 
-    /// <summary>True for blocks from <paramref name="first"/> on that take in the front matter, which only works as the file's first lines.</summary>
-    private bool HoldsFrontMatter(int first) => first == 0 && _blockMap.Count > 0 && _blockMap[0].Block is FrontMatterLayout;
+    private static double? TitleGap(PdfRenderOptions? style) => style?.TitleMarginBottom * PreviewStyle.DipPerPoint;
 
-    /// <summary>Where a block put after <paramref name="block"/>, whose source ends at <paramref name="end"/>, goes. After front
-    /// matter that is below the title line, which is no block of its own: with anything above it, it is no longer the title.</summary>
+    /// <summary>True for a block that stays where it is, at the top: the front matter only works as the file's first lines,
+    /// and the title only with no text above it.</summary>
+    private bool StaysOnTop(int i) => i >= 0 && i < _blockMap.Count && _blockMap[i].Block is FrontMatterLayout or TitleLayout;
+
+    /// <summary>Where a block put after <paramref name="block"/>, whose source ends at <paramref name="end"/>, goes. After the
+    /// title that is below the lines that belong to it (author, attributes). After front matter, below the title line
+    /// too, shown or not: with anything above it, it is no longer the title.</summary>
     private int InsertionPoint(BlockLayout block, int end)
     {
-        if (block is not FrontMatterLayout || _doc is null) return end;
+        if (_doc is null || block is not (FrontMatterLayout or TitleLayout) || (block is TitleLayout && _doc.IsMarkdown)) return end;
         var text = _doc.SourceText;
-        var next = _blockMap.Count > 1 && BlockSourceEditing.ResolveEditorSlice(text, _blockMap[1].Block.Source, _astToEditor) is (int start, _)
-            ? start : text.Length;
+        var body = _blockMap.Where(b => b.Block is not (FrontMatterLayout or TitleLayout))
+            .Select(b => BlockSourceEditing.ResolveEditorSlice(text, b.Block.Source, _astToEditor)).FirstOrDefault(s => s is not null); // a table of contents has none
+        var next = body is (int start, _) ? Math.Max(start, end) : text.Length;
+        if (block is TitleLayout && HeaderEnd().Match(text, end, next - end) is { Success: true } blank) return blank.Index;
         return text.AsSpan(0, next).TrimEnd().Length;
     }
+
+    /// <summary>The blank line that ends an AsciiDoc header.</summary>
+    // ponytail: a //// comment in the header with a blank line of its own ends it here too soon.
+    [GeneratedRegex(@"\r?\n[ \t]*\r?\n")]
+    private static partial Regex HeaderEnd();
 
     /// <summary>A kept visual now standing for <paramref name="block"/>, which
     /// may sit lower or higher in the source than when the visual was rendered.</summary>
@@ -1554,8 +1602,9 @@ public partial class PreviewView : UserControl
         return new LayoutTransformControl
         {
             LayoutTransform = new ScaleTransform(zoom, zoom),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            Child = child,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            ClipToBounds = false, // the frame of an open block reaches past the page's text
+            Child = new Decorator { Child = child }, // the zoom leaves its child's own offset unscaled: the page is centred in here
         };
     }
 
@@ -1686,6 +1735,11 @@ public partial class PreviewView : UserControl
         // A right-click in the selection keeps it: its menu acts on all of it.
         if (!(right && Selection is var (first, last) && hit >= first && hit <= last)) ClearSelection();
         var inScrollBar = IsInScrollBar(src);
+        if (!right && !Reading && CheckboxAt(src, e) is { } ticked && Tick(ticked))
+        {
+            e.Handled = true;
+            return;
+        }
         if (HandlePressDuringEdit(src, inScrollBar, e) || inScrollBar) return;
 
         // Page preview is a reading mode: no block editing, no insert menus —
@@ -1752,6 +1806,50 @@ public partial class PreviewView : UserControl
             if (entered)
                 e.Handled = true;
         }
+        // A title set in the front matter is written there.
+        else if (_blockMap is [(var top, FrontMatterLayout frontMatter), ..] && _renderedRoot is Panel panel
+            && panel.Children.Count > _blockMap.Count + 1 && IsAncestorOrSelf(panel.Children[1], src))
+            e.Handled = EnterBlockEdit(top, frontMatter, TitleKey().Match(_doc!.SourceText) is { Success: true } key ? key.Index + key.Length : null);
+    }
+
+    [GeneratedRegex(@"^title[ \t]*:[ \t]*", RegexOptions.Multiline)]
+    private static partial Regex TitleKey();
+
+    /// <summary>The checklist item whose box is under the pointer: its text, the box in it. Found by its place:
+    /// the box is an outline, and a press inside it goes through to the page.</summary>
+    private TextBlock? CheckboxAt(Visual? src, PointerEventArgs e) =>
+        TryHitBlock(src, e.GetPosition(PreviewScroll), out var vis, out _)
+        && vis.GetVisualDescendants().OfType<Viewbox>().FirstOrDefault(box => new Rect(box.Bounds.Size).Inflate(3).Contains(e.GetPosition(box))) is { } hit
+            ? FindAncestorTextBlock(hit) : null;
+
+    /// <summary>Ticks the box of a checklist item, or clears it, in the source; an open block is applied first.
+    /// False when the item's line can't be told.</summary>
+    private bool Tick(TextBlock item)
+    {
+        var words = item.Inlines!.Select(AvaloniaRenderer.GetSourceRange).FirstOrDefault(r => !r.IsNone);
+        if (_doc is null || words.IsNone) return false;
+        if (!PanelIsCurrent()) return true;
+        var line = IncludeExpansionMap.AstLineToEditor(_astToEditor, CurrentRange(item, words).Start.Line - 1, fallback: -1);
+        if (line < 0)
+        {
+            if (_mainVm is not null) _mainVm.StatusText = Strings.StatusBlockFromIncludeCannotModify;
+            return true;
+        }
+        var text = _doc.SourceText;
+        var start = EditorOffsetFromLineCol(line, 0) ?? 0;
+        var end = text.IndexOf('\n', start) is var nl and >= 0 ? nl : text.Length;
+        if (Checkbox.Toggled(text[start..end]) is not var (at, mark)) return false;
+        at += start;
+        var block = _blockMap.FindIndex(b => IsAncestorOrSelf(b.Vis, item));
+        if (_activeEdit is { } edit)
+        {
+            CommitBlockEdit();
+            if (at >= edit.Start + edit.Length) at += _doc.SourceText.Length - text.Length; // the applied text moved it
+        }
+        if (block >= 0) _current = block;
+        _doc.SourceText = _doc.SourceText.Remove(at, 1).Insert(at, mark.ToString());
+        _mainVm?.RequestRender(immediate: true); // the box turns at once, ready for the next one
+        return true;
     }
 
     /// <summary>
@@ -1874,8 +1972,18 @@ public partial class PreviewView : UserControl
     private bool HandlePressDuringEdit(Visual? src, bool inScrollBar, PointerPressedEventArgs e)
     {
         if (_activeEdit is null) return false;
-        if (inScrollBar || IsAncestorOrSelf(_activeEdit.Host, src))
+        if (inScrollBar || IsAncestorOrSelf(_activeEdit.Host, src) || IsAncestorOrSelf(_formatBar, src))
+        {
+            // A press on what takes no keyboard (the bar, Apply, Cancel, the scroll bar) gives it to the page
+            // around it: back to the text, or losing it would apply the edit before the button acts.
+            if (!_activeEdit.Editor.IsKeyboardFocusWithin)
+            {
+                var place = PreviewScroll.Offset;
+                _activeEdit.Editor.TextArea.Focus();
+                PreviewScroll.Offset = place; // taking the keyboard scrolls the text into view
+            }
             return true;
+        }
 
         // A left-click on ANOTHER block queues that block — or, inside a table,
         // the specific clicked cell — so the same click also opens it.
@@ -2003,7 +2111,13 @@ public partial class PreviewView : UserControl
         var (start, length) = slice.Value;
         var original = text.Substring(start, length);
 
-        var (editor, host) = BuildInlineEditor(original, compact: false);
+        // Prose looks as it does on the page; code, a table's source and the like stay source.
+        var prose = block is ParagraphLayout or HeadingLayout or TitleLayout or ListLayout or DescriptionListLayout
+            or QuoteLayout or AdmonitionLayout or ExampleLayout or SidebarLayout;
+        var (editor, host) = BuildInlineEditor(original, blockVis, compact: false, prose);
+        // Bare text stays where it was, the frame growing around it; a block drawn as a box gives its place.
+        host.Margin = block is ParagraphLayout or HeadingLayout or TitleLayout or ListLayout or DescriptionListLayout
+            ? blockVis.Margin - new Thickness(9, 7) : blockVis.Margin;
         panel.Children[index] = host;
 
         BeginEdit(editor, host, start, length, original,
@@ -2013,7 +2127,8 @@ public partial class PreviewView : UserControl
                 if (idx >= 0) panel.Children[idx] = blockVis;
             },
             statusHint: CommandKey.Text(Strings.StatusEditingBlock)!,
-            caretInSlice: caretAbsOffset is int abs ? abs - start : null);
+            caretInSlice: caretAbsOffset is int abs ? abs - start : null,
+            prose: prose && block is not TitleLayout); // a title is plain text, and one line: no formats or blocks in it
         return true;
     }
 
@@ -2088,7 +2203,9 @@ public partial class PreviewView : UserControl
         var (start, length) = cellSlice.Value;
         var original = text.Substring(start, length);
 
-        var (editor, host) = BuildInlineEditor(original, compact: true);
+        var (editor, host) = BuildInlineEditor(original,
+            cellControl.GetSelfAndVisualDescendants().OfType<TextBlock>().FirstOrDefault() ?? cellControl, compact: true, prose: true);
+        host.Margin = new Thickness(-5, -3); // the text stays where it was, the frame taking the cell's own padding
 
         Action restore;
         if (cellControl is Border cellBorder)
@@ -2131,7 +2248,7 @@ public partial class PreviewView : UserControl
     /// <summary>Common tail of both edit entry points: record state, place
     /// the caret, wire the commit/cancel handlers, focus the editor.</summary>
     private void BeginEdit(TextEditor editor, Control host, int start, int length,
-        string originalSlice, Action restore, string statusHint, int? caretInSlice = null, (int Row, int Cell)? cell = null)
+        string originalSlice, Action restore, string statusHint, int? caretInSlice = null, (int Row, int Cell)? cell = null, bool prose = true)
     {
         ClearSelection();
         if (cell is { } at && _blockMap.FindIndex(b => b.Vis == host || b.Vis.IsVisualAncestorOf(host)) is var table and >= 0)
@@ -2147,6 +2264,7 @@ public partial class PreviewView : UserControl
             WasDirty = _doc?.IsDirty ?? false,
             SourceAtOpen = _doc?.SourceText ?? string.Empty,
             Cell = cell,
+            Prose = prose,
             NewParagraph = _newParagraph is { } added && added.At == start && added.After == _doc?.SourceText
                 ? (added.Before, added.WasDirty) : null,
             // The inline editor holds one block's slice, so feed the whole
@@ -2156,6 +2274,7 @@ public partial class PreviewView : UserControl
             {
                 Markdown = _doc?.IsMarkdown == true,
                 DocumentFolder = () => _doc?.BaseDirectory,
+                BlockMenu = prose && cell is null,
             },
         };
         _newParagraph = null;
@@ -2196,7 +2315,8 @@ public partial class PreviewView : UserControl
         }, DispatcherPriority.Input);
 
         if (_mainVm is not null)
-            _mainVm.StatusText = statusHint;
+            _mainVm.StatusText = _activeEdit.NewParagraph is null ? statusHint : CommandKey.Text(Strings.StatusNewParagraph)!;
+        editor.TextArea.SelectionChanged += (_, _) => PlaceFormatBar();
     }
 
     /// <summary>
@@ -2267,19 +2387,30 @@ public partial class PreviewView : UserControl
     /// Build the in-place editor: an AvaloniaEdit editor over the slice, wrapped
     /// in a highlighted border. A block has Apply and Cancel in its corner; a table
     /// cell can be too narrow for them, and has only the toolbar's.
+    /// Its text takes the look of <paramref name="shown"/>, what it stands in for; the code font when it isn't <paramref name="prose"/>.
     /// </summary>
-    private (TextEditor Editor, Border Host) BuildInlineEditor(string slice, bool compact)
+    private (TextEditor Editor, Border Host) BuildInlineEditor(string slice, Control shown, bool compact, bool prose)
     {
+        var code = (_frame?.Theme ?? _avaloniaRenderer.Theme).MonospaceFont;
         var editor = new AccessibleTextEditor(Strings.ModeSource)
         {
             Document = new TextDocument(slice),
-            FontFamily = new FontFamily("Cascadia Mono,Consolas,Menlo,monospace"),
-            FontSize = compact ? 12 : 13,
+            FontFamily = prose ? TextElement.GetFontFamily(shown) : code,
+            FontSize = TextElement.GetFontSize(shown),
+            FontWeight = TextElement.GetFontWeight(shown),
+            Foreground = TextElement.GetForeground(shown),
             ShowLineNumbers = false,
             WordWrap = true,
             Background = Brushes.Transparent,
             Padding = compact ? new Thickness(4, 2) : new Thickness(8, 6, 52, 6),
         };
+        var colours = new AsciiDocColorizer { Markdown = _doc?.IsMarkdown == true, PageCodeFont = prose ? code : null };
+        colours.UseTheme(IsDarkTheme);
+        editor.TextArea.TextView.LineTransformers.Add(colours);
+        // As in the source editor: the system's selection colour hides the text.
+        editor.TextArea.Bind(TextArea.SelectionBrushProperty, this.GetResourceObservable("ForgeAccentLightBrush"));
+        editor.TextArea.SelectionForeground = null;
+        editor.TextArea.Caret.CaretBrush = this.FindResource(ActualThemeVariant, "ForgeAccentBrush") as IBrush;
 
         var host = new Border
         {
@@ -2287,7 +2418,6 @@ public partial class PreviewView : UserControl
             BorderBrush = new SolidColorBrush(Color.Parse(IsDarkTheme ? "#E8608A" : "#D94F7A")),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(3),
-            Margin = new Thickness(0, 2),
             Child = compact ? editor : null,
         };
         if (!compact) host.Child = new Grid { Children = { editor, EditChip() } };
@@ -2418,6 +2548,14 @@ public partial class PreviewView : UserControl
     /// second. At the start, a new paragraph above; at the end, one below. Shift+Enter: a line.</summary>
     private bool SplitBlock()
     {
+        // The title is one line: Enter goes on below it.
+        if (_activeEdit is { Cell: null } open && _current < _blockMap.Count && _blockMap[_current].Block is TitleLayout title)
+        {
+            var below = InsertionPoint(title, open.Start + open.Length) + AsInDocument(open.Editor.Text).Length - open.Length;
+            CommitBlockEdit();
+            OpenNewParagraph(below);
+            return true;
+        }
         if (_doc is null || _activeEdit is not { Cell: null } edit || _current >= _blockMap.Count
             || _blockMap[_current].Block is not (ParagraphLayout or HeadingLayout) || !edit.Editor.TextArea.Selection.IsEmpty)
             return false;
@@ -2439,6 +2577,9 @@ public partial class PreviewView : UserControl
             CommitBlockEdit();
             OpenNewParagraph(end);
         }
+        else if (text.Split('\n').Any(l => (_doc.IsMarkdown ? MarkdownSyntax.Classify(l.TrimEnd('\r')) : AsciiDocSyntax.Classify(l.TrimEnd('\r')))
+                     is [{ Kind: SyntaxKind.Delimiter }]))
+            return false; // a code block or table put in from the / menu: a line of it
         else
         {
             var second = edit.Start + AsInDocument(before + "\n\n").Length;
@@ -2871,7 +3012,7 @@ public partial class PreviewView : UserControl
     {
         var (first, last) = BlocksAt(i);
         var other = step < 0 ? first - 1 : last + 1;
-        if (_doc is null || other < 0 || other >= _blockMap.Count || HoldsFrontMatter(Math.Min(first, other))
+        if (_doc is null || other < 0 || other >= _blockMap.Count || StaysOnTop(Math.Min(first, other))
             || Blocks(first, last) is not { } moved || WholeBlock(other) is not { } passed)
             return false;
         var (a, b) = step < 0 ? (passed, moved) : (moved, passed);
@@ -2885,7 +3026,7 @@ public partial class PreviewView : UserControl
     private bool DuplicateBlock(int i)
     {
         var (first, last) = BlocksAt(i);
-        if (_doc is null || HoldsFrontMatter(first) || Blocks(first, last) is not { } range) return false;
+        if (_doc is null || StaysOnTop(first) || Blocks(first, last) is not { } range) return false;
         var text = _doc.SourceText;
         // Each block of the copy without its ID: the document mustn't hold one twice.
         var copy = _doc.IsMarkdown ? text.Substring(range.Start, range.Length)
@@ -3083,8 +3224,8 @@ public partial class PreviewView : UserControl
         var moveUp = Cmd(Strings.MenuMoveUp, () => MoveBlock(Index(), -1), CommandKey.OnPlatform(new KeyGesture(Key.Up, KeyModifiers.Control | KeyModifiers.Shift)));
         var moveDown = Cmd(Strings.MenuMoveDown, () => MoveBlock(Index(), 1), CommandKey.OnPlatform(new KeyGesture(Key.Down, KeyModifiers.Control | KeyModifiers.Shift)));
         var duplicate = Cmd(Strings.MenuDuplicateBlock, () => DuplicateBlock(Index()), CommandKey.OnPlatform(new KeyGesture(Key.D, KeyModifiers.Control | KeyModifiers.Alt)));
-        moveUp.IsEnabled = !HoldsFrontMatter(Math.Max(0, first - 1));
-        moveDown.IsEnabled = duplicate.IsEnabled = !HoldsFrontMatter(first);
+        moveUp.IsEnabled = !StaysOnTop(Math.Max(0, first - 1));
+        moveDown.IsEnabled = duplicate.IsEnabled = !StaysOnTop(first);
         items.AddRange([moveUp, moveDown, duplicate]);
         items.Add(Cmd(Strings.MenuDeleteBlock, () => DeleteBlock(Index()), new KeyGesture(Key.Delete)));
         items.Add(Cmd(Strings.MenuNewParagraph, () => NewParagraphAfter(Index()), CommandKey.OnPlatform(new KeyGesture(Key.N, KeyModifiers.Control | KeyModifiers.Shift))));
@@ -3093,7 +3234,7 @@ public partial class PreviewView : UserControl
         var markdown = _doc.IsMarkdown;
         var top = WholeBlock(Index())?.Start ?? start; // above its title and attribute lines too
         var below = InsertionPoint(block, start + length);
-        if (block is not FrontMatterLayout)
+        if (block is not (FrontMatterLayout or TitleLayout))
             items.Add(BuildInsertSubmenu(Strings.MenuInsertAbove, markdown,
                 snippet => { if (_doc is not null) _doc.SourceText = BlockInsertion.InsertBefore(_doc.SourceText, top, snippet); }));
         items.Add(BuildInsertSubmenu(Strings.MenuInsertBelow, markdown,
@@ -3138,7 +3279,7 @@ public partial class PreviewView : UserControl
             if (top <= contentY && top > aboveTop) { aboveTop = top; above = block; }
         }
 
-        if (first is FrontMatterLayout) above ??= first; // nothing goes above it
+        if (first is FrontMatterLayout or TitleLayout) above ??= first; // nothing goes above it
 
         // Pick the splice action by location, preferring "after the block
         // above the click". Falls back through "before the first block" to
@@ -3423,6 +3564,8 @@ public partial class PreviewView : UserControl
         public required string SourceAtOpen { get; init; }
         /// <summary>The open table cell, by row and declared cell; null for a whole block.</summary>
         public (int Row, int Cell)? Cell { get; init; }
+        /// <summary>Text to format, not code or a table's source.</summary>
+        public bool Prose { get; init; }
         /// <summary>For a new paragraph: the text before it went in, and whether the document had changes.</summary>
         public (string Before, bool WasDirty)? NewParagraph { get; init; }
 

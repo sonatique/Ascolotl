@@ -135,7 +135,7 @@ public sealed class FrontMatterTests
     [AvaloniaTheory]
     [InlineData("key")]
     [InlineData("insert below")]
-    [InlineData("menu on the title")]
+    [InlineData("insert below the title")]
     public void ABlockPutAfterIt_GoesBelowTheTitle(string how)
     {
         var (window, vm) = OpenTitled();
@@ -146,10 +146,11 @@ public sealed class FrontMatterTests
             window.KeyPressQwerty(PhysicalKey.N, CommandModifier | RawInputModifiers.Shift);
             PumpRender(window);
         }
-        else if (how == "insert below")
-            Choose(window, Item(Item(Menu(window, Block(window)!), Strings.MenuInsertBelow).Items.OfType<MenuItem>(), Strings.InsertParagraph));
         else
-            Choose(window, Item(Menu(window, Texts(window).Find(t => PageSpelling.ShownText(t) == "Title")!), Strings.InsertParagraph));
+        {
+            var on = how == "insert below" ? Block(window)! : Texts(window).Find(t => PageSpelling.ShownText(t) == "Title")!;
+            Choose(window, Item(Item(Menu(window, on), Strings.MenuInsertBelow).Items.OfType<MenuItem>(), Strings.InsertParagraph));
+        }
 
         Assert.StartsWith("---\nname: demo\n---\n\n# Title\n\nNew paragraph.\n\nFirst.", vm.SelectedDocument!.SourceText);
         Assert.Equal("Title", vm.SelectedDocument.RenderedDocument!.Title);

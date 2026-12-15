@@ -173,17 +173,7 @@ public sealed class Toolbar : Border
         {
             var buttons = new List<Control>();
             foreach (var (command, icon) in group)
-            {
-                var button = IconButton(icon, Tooltip(command), Tooltip(command));
-                button.Click += (_, _) => FormatRequested?.Invoke(command);
-                if (KeyFor(command) is { } key)
-                {
-                    ToolTip.SetTip(button, $"{Tooltip(command)} ({key.ToString("p", null)})"); // "p": as the menus show keys
-                    AutomationProperties.SetAcceleratorKey(button, key.ToString("p", null));
-                }
-                _buttons[command] = button;
-                buttons.Add(button);
-            }
+                buttons.Add(_buttons[command] = FormatButton(command, icon, c => FormatRequested?.Invoke(c)));
             var formatGroup = Group(true, [.. buttons]);
             _formatGroups.Add(formatGroup);
             _strip.Children.Add(formatGroup);
@@ -321,6 +311,21 @@ public sealed class Toolbar : Border
         AutomationProperties.SetName(button, name);
         return button;
     }
+
+    private static Button FormatButton(FormatCommand command, string icon, Action<FormatCommand> apply)
+    {
+        var button = IconButton(icon, Tooltip(command), Tooltip(command));
+        button.Click += (_, _) => apply(command);
+        if (KeyFor(command) is { } key)
+        {
+            ToolTip.SetTip(button, $"{Tooltip(command)} ({key.ToString("p", null)})"); // "p": as the menus show keys
+            AutomationProperties.SetAcceleratorKey(button, key.ToString("p", null));
+        }
+        return button;
+    }
+
+    /// <summary>Bold, italic, code and link, for the bar over a selection on the page.</summary>
+    public static IEnumerable<Button> TextButtons(Action<FormatCommand> apply) => Groups[0].Select(b => FormatButton(b.Command, b.Icon, apply));
 
     /// <summary>A view setting, on or off: the button shows which, to the eye and to a screen reader.</summary>
     private static ToggleButton ViewToggle(string icon, string name)

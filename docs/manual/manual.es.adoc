@@ -57,7 +57,9 @@ En las vistas Dividido y Código, escribe AsciiDoc o Markdown. Los colores sigue
 
 En WYSIWYG, y en la página de la vista Dividido, un solo bloque a la vez tiene el teclado. `↑` y `↓` pasan de un bloque a otro; `Enter` o un clic abre uno, para editar su código en el sitio. `Ctrl+Enter` aplica la edición y `Esc` la cancela, igual que la marca y la cruz en la esquina del bloque. Con un bloque abierto, una flecha que ya no puede avanzar dentro de él aplica la edición y abre el bloque siguiente.
 
-En un párrafo abierto, `Enter` lo divide en dos en el cursor y `Backspace` al principio lo une al de arriba. Bajo el último bloque, `↓` empieza un párrafo nuevo.
+En un párrafo abierto, `Enter` lo divide en dos en el cursor y `Backspace` al principio lo une al de arriba. Bajo el último bloque, `↓` empieza un párrafo nuevo. En una línea vacía aparte, `/` lista los bloques que puede insertar: escriba parte de un nombre para reducir la lista y pulse `Enter`.
+
+Un bloque abierto conserva el aspecto que tiene en la página, con su marcado en color. Seleccione palabras en él, y una pequeña barra ofrece negrita, cursiva, código y enlace. El título del documento se abre como cualquier otro bloque. Un clic en la casilla de una tarea la marca, o la desmarca, sin abrir la lista.
 
 Un bloque cerrado se puede mover (`Ctrl+Shift+↑` y `Ctrl+Shift+↓`), duplicar (`Ctrl+Alt+D`), eliminar (`Delete`) o convertir en título, lista, cita o bloque de código (`Ctrl+/`). `Shift+F10`, o un clic derecho, abre el menú del bloque. `Ctrl+C` copia un bloque como código para los editores y con formato para Word, Outlook, Teams o un comentario de GitHub.
 

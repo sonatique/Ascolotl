@@ -114,7 +114,7 @@ public sealed class FormattingTests
         Assert.False(ToolbarButton(window, CommandKey.Text(Strings.InlineApplyTip)!).IsEffectivelyVisible);
 
         var editor = OpenInlineEditor(window);
-        Assert.Equal(2, Preview(window).FindControl<ScrollViewer>("PreviewScroll")!.GetVisualDescendants().OfType<Button>().Count()); // the block's Apply and Cancel chip
+        Assert.Equal(2, Preview(window).FindControl<ScrollViewer>("PreviewScroll")!.GetVisualDescendants().OfType<Button>().Count(b => b.IsEffectivelyVisible)); // the block's Apply and Cancel chip
         editor.Document.Insert(editor.Document.TextLength, " again");
         Click(window, ToolbarButton(window, CommandKey.Text(Strings.InlineApplyTip)!));
 

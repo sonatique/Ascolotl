@@ -15,17 +15,21 @@ internal sealed class AsciiDocCompletionData : ICompletionData
 {
     private readonly AssistItem _item;
     private readonly Action<int, ParsedSnippet> _activate;
+    private readonly int _before;
 
-    public AsciiDocCompletionData(AssistItem item, Action<int, ParsedSnippet> activate)
+    /// <param name="before">How many characters before the typed word go with it: the / of the block menu.</param>
+    public AsciiDocCompletionData(AssistItem item, Action<int, ParsedSnippet> activate, int before = 0)
     {
         _item = item;
         _activate = activate;
+        _before = before;
     }
 
     public IImage? Image => null;
 
-    /// <summary>The text AvaloniaEdit filters on as the user keeps typing.</summary>
-    public string Text => _item.Trigger;
+    /// <summary>The text AvaloniaEdit filters on as the user keeps typing. The block menu is read, not known by heart:
+    /// the words shown find a block there too.</summary>
+    public string Text => _before > 0 ? $"{_item.Label} {_item.Trigger}" : _item.Trigger;
 
     public object Content => _item.Label;
 
@@ -41,8 +45,8 @@ internal sealed class AsciiDocCompletionData : ICompletionData
         // text. Using the post-replace value placed every tab-stop past the
         // snippet (wrong navigation on a populated doc; out-of-range crash on an
         // empty one).
-        var baseOffset = completionSegment.Offset;
-        textArea.Document.Replace(completionSegment, parsed.Text);
+        var baseOffset = completionSegment.Offset - _before;
+        textArea.Document.Replace(baseOffset, completionSegment.Length + _before, parsed.Text);
         _activate(baseOffset, parsed);
     }
 }

@@ -112,6 +112,9 @@ internal sealed class CompletionController
     /// text: its table edits go to the whole document instead.</summary>
     public Action<TableOp>? CellTableEdit { get; set; }
 
+    /// <summary>For a block open on the page: a / on an empty line lists every block there is to insert.</summary>
+    public bool BlockMenu { get; set; }
+
     /// <summary>The caret is on a table row (or in a table cell's editor).</summary>
     public bool InTable
     {
@@ -232,7 +235,31 @@ internal sealed class CompletionController
             HideIfEmpty();
             return;
         }
+        if (e.Text == "/" && BlockMenu && ShowBlockMenu()) return;
         ShowCompletion(force: false);
+    }
+
+    // The blocks most asked for come first in the / menu; the rest keep the catalog's order.
+    private static readonly string[] CommonBlocks =
+        ["h2", "h3", "h4", "ulist", "olist", "checklist", "task", "table", "source", "code", "quote", "image", "note", "rule"];
+
+    /// <summary>Every block to insert, in place of the / just typed. False where a block can't start: in text, or in a code block.</summary>
+    private bool ShowBlockMenu()
+    {
+        var (doc, caret) = (_editor.Document, _editor.CaretOffset);
+        var line = doc.GetLineByOffset(caret);
+        bool Blank(AvaloniaEdit.Document.DocumentLine? l) => l is null || string.IsNullOrWhiteSpace(doc.GetText(l));
+        if (doc.GetText(line) != "/" || !Blank(line.PreviousLine) || !Blank(line.NextLine)) return false;
+        var query = Analyze(doc.Text.Remove(line.Offset, 1), line.Offset);
+        if (query.Kind != AssistContextKind.BlockStart) return false;
+        var blocks = PoolFor(query)
+            .OrderBy(i => Array.IndexOf(CommonBlocks, i.Trigger) is var at and >= 0 ? at : int.MaxValue)
+            // The block is the whole of what is open: no empty line after it.
+            .Select(i => i.Snippet.EndsWith("\n$0", StringComparison.Ordinal) ? i with { Snippet = i.Snippet[..^3] + "$0" } : i)
+            .ToList();
+        OpenList(query with { ReplaceStart = caret }, blocks, before: 1);
+        if (_window is { CompletionList: var list }) list.SelectedItem = list.CompletionData[0];
+        return true;
     }
 
     // What the open list completes, and whether the arrows moved in it.
@@ -359,10 +386,10 @@ internal sealed class CompletionController
 
     /// <summary>Tab as an explicit trigger: open completion when the caret has
     /// something completable, else return false so Tab inserts a literal tab.</summary>
-    private AssistQuery Analyze()
-        => _markdown
-            ? MarkdownAssist.Analyze(_editor.Document.Text, _editor.CaretOffset)
-            : AsciiDocContextAnalyzer.Analyze(_editor.Document.Text, _editor.CaretOffset);
+    private AssistQuery Analyze() => Analyze(_editor.Document.Text, _editor.CaretOffset);
+
+    private AssistQuery Analyze(string text, int caret)
+        => _markdown ? MarkdownAssist.Analyze(text, caret) : AsciiDocContextAnalyzer.Analyze(text, caret);
 
     private bool TryTriggerWithTab()
     {
@@ -398,7 +425,11 @@ internal sealed class CompletionController
         var pool = PoolFor(query);
         if (!force && !ShouldAutoTrigger(query, pool)) return;
         if (pool.Count == 0) return;
+        OpenList(query, pool);
+    }
 
+    private void OpenList(AssistQuery query, IReadOnlyList<AssistItem> pool, int before = 0)
+    {
         // Positioning the popup reads the caret's VISUAL position. On a freshly
         // created (e.g. empty) document the text view may not have built its
         // visual lines yet, and the CompletionWindow ctor throws. Force the
@@ -415,7 +446,7 @@ internal sealed class CompletionController
             };
 
             foreach (var item in pool)
-                window.CompletionList.CompletionData.Add(new AsciiDocCompletionData(item, OnSnippetActivated));
+                window.CompletionList.CompletionData.Add(new AsciiDocCompletionData(item, OnSnippetActivated, before));
 
             if (!string.IsNullOrEmpty(query.Word))
             {

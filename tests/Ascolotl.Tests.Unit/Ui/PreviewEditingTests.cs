@@ -1,4 +1,5 @@
 using Ascolotl.App.Views;
+using Ascolotl.App.Views.Assist;
 using Ascolotl.Core.Models;
 using Ascolotl.Core.ViewModels;
 using Ascolotl.Tests.Unit.Mocks;
@@ -458,11 +459,11 @@ public sealed class PreviewEditingTests
         vm.PreviewFitWidth = true;
         Pump(window);
         var column = Preview(window).GetVisualDescendants().OfType<ContentControl>().First(c => c.Name == "PreviewHost");
-        var page = column.GetVisualDescendants().OfType<LayoutTransformControl>().First();
+        var page = column.GetVisualDescendants().OfType<LayoutTransformControl>().First().GetVisualDescendants().OfType<StackPanel>().First();
 
         // Scaled to its full width, the page leaves Fit Width's 12px gap on each side of the column.
-        Assert.True(page.Bounds.Width <= column.Bounds.Width - 2 * 12 + 0.5,
-            $"page {page.Bounds.Width} in a {column.Bounds.Width} column");
+        Assert.Equal(12, page.TranslatePoint(default, column)!.Value.X, 0.5);
+        Assert.Equal(column.Bounds.Width - 12, page.TranslatePoint(new Point(page.Bounds.Width, 0), column)!.Value.X, 0.5);
     }
 
     [AvaloniaFact]
@@ -536,7 +537,7 @@ public sealed class PreviewEditingTests
     public void ShowingTheTitle_AddsItsLine()
     {
         var (window, vm) = Open("= Document Title\n\nBody text.", EditorMode.Split);
-        bool TitleShown() => Preview(window).GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Document Title");
+        bool TitleShown() => Preview(window).GetVisualDescendants().OfType<TextBlock>().Any(t => PageSpelling.ShownText(t) == "Document Title");
         Assert.False(TitleShown());
 
         vm.ShowTitleAndToc = true; // re-renders; the body block is unchanged

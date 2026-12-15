@@ -33,7 +33,7 @@ public sealed class ViewSwitchTests
         var right = modeSwitch.TranslatePoint(new Point(modeSwitch.Bounds.Width, 0), window)!.Value.X;
         Assert.InRange(right, window.Bounds.Width - 20, window.Bounds.Width); // apart from the formatting tools
 
-        Control Bold() => window.GetVisualDescendants().OfType<Button>().Single(b => AutomationProperties.GetName(b) == Strings.FormatBold);
+        Control Bold() => FormattingTests.ToolbarButton(window, Strings.FormatBold);
         void Click(EditorMode mode)
         {
             var b = buttons.Single(b => Equals(b.CommandParameter, mode));
