@@ -481,4 +481,25 @@ public sealed class PageEditingTests
         Press(window, Key.Tab); // the next cell, or the suggestion if there were one
         Assert.Contains("| /h3 ", vm.SelectedDocument!.SourceText);
     }
+
+    [AvaloniaFact]
+    public void Tab_InAnOpenList_MovesTheItemIn_AndShiftTabBack()
+    {
+        var (window, vm) = OpenPage("Text.\n\n* one\n* two\n");
+        Preview(window).FocusPage();
+        Press(window, Key.Down);
+        Press(window, Key.Enter);
+        var editor = Editor(window)!;
+        Assert.Equal("* one\n* two", editor.Text);
+        editor.CaretOffset = editor.Text.Length;
+        Press(window, Key.Enter);
+        Press(window, Key.Tab);
+        Type(window, "three");
+        Press(window, Key.Enter);
+        Press(window, Key.Tab, RawInputModifiers.Shift);
+        Type(window, "four");
+        Assert.Same(editor, Editor(window)); // still open: Tab didn't leave it
+        Press(window, Key.Enter, Command);
+        Assert.Equal("Text.\n\n* one\n* two\n** three\n* four", vm.SelectedDocument!.SourceText.ReplaceLineEndings("\n").TrimEnd());
+    }
 }

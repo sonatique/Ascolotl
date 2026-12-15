@@ -389,6 +389,13 @@ internal sealed class CompletionController
             return;
         }
 
+        // On a list item, Tab and Shift+Tab move it a level in and back.
+        if (e.Key == Key.Tab && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift && MoveListItems(e.KeyModifiers == KeyModifiers.Shift))
+        {
+            e.Handled = true;
+            return;
+        }
+
         // Tab also OPENS completion when the caret has something to complete (a
         // block menu on an empty line, an attribute/macro/anchor prefix, …).
         // When there's nothing to suggest, fall through to a normal tab.
@@ -406,6 +413,16 @@ internal sealed class CompletionController
             if (HandleSmartEnter())
                 e.Handled = true;
         }
+    }
+
+    /// <summary>The selected list items one level in, or back. False off an item.</summary>
+    private bool MoveListItems(bool back)
+    {
+        var doc = _editor.Document;
+        if (_editor.IsReadOnly || ListLevels.Move(doc.Text, _editor.SelectionStart, _editor.SelectionLength, back, _markdown) is not { } edits) return false;
+        using (doc.RunUpdate()) // one step to undo
+            foreach (var edit in edits.Reverse()) doc.Replace(edit.Start, edit.Length, edit.Text);
+        return true;
     }
 
     /// <summary>Inside a table, on a cell row, Tab inserts the next cell

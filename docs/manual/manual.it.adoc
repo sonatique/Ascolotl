@@ -49,6 +49,7 @@ Sotto i problemi, il pannello ortografia elenca le parole scritte male del docum
 Nelle viste Divisa e Sorgente scrivi AsciiDoc o Markdown. I colori seguono il formato di ogni file. Mentre scrivi, Ascolotl ti aiuta dove può:
 
 * Elenchi, citazioni e blocchi di codice proseguono o si chiudono quando premi `Enter`.
+* `Tab` sposta una voce di elenco un livello più in basso, sotto la voce che la precede, e `Shift+Tab` la riporta indietro, con tutto ciò che contiene. Seleziona più voci per spostarle insieme.
 * `Ctrl+Space` (o `Tab`) completa macro, attributi e modelli di blocco in AsciiDoc; in Markdown, destinazioni dei link (file, titoli, etichette di riferimento), linguaggi dei blocchi di codice e inizi di blocco.
 * `Ctrl+B`, `Ctrl+I`, `Ctrl+Shift+C` e `Ctrl+K` rendono la selezione grassetto, corsivo, codice o un link.
 * Il testo copiato da una pagina web, da Word, da Google Docs o da un foglio di calcolo si incolla in un documento AsciiDoc con la sua formattazione: titoli, elenchi, tabelle, link, grassetto e corsivo diventano AsciiDoc. Le immagini seguono quando hanno un indirizzo web. `Ctrl+Shift+V` incolla il testo semplice; nel codice, in una tabella e in un documento Markdown lo fa anche `Ctrl+V`.

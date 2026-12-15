@@ -48,6 +48,7 @@ Under the problems, the spelling pane lists the document's misspelled words with
 In Split and Source you type AsciiDoc or Markdown. Colours follow each file's format. Typing helps where it can:
 
 * Lists, quotes and code fences continue or close when you press `Enter`.
+* `Tab` moves a list item one level in, under the item above it, and `Shift+Tab` moves it back, with everything nested in it. Select several items to move them together.
 * `Ctrl+Space` (or `Tab`) completes macros, attributes and block snippets in AsciiDoc; in Markdown, link targets (files, headings, reference labels), code-fence languages and block starters.
 * `Ctrl+B`, `Ctrl+I`, `Ctrl+Shift+C` and `Ctrl+K` make the selection bold, italic, inline code or a link.
 * Text copied from a web page, Word, Google Docs or a spreadsheet pastes into an AsciiDoc document with its formatting: headings, lists, tables, links, bold and italic become AsciiDoc. Pictures come along when they have a web address. `Ctrl+Shift+V` pastes the plain text; in code, in a table and in a Markdown document, so does `Ctrl+V`.

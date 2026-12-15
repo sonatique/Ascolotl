@@ -49,6 +49,7 @@ Sous les problèmes, le panneau orthographe liste les mots mal orthographiés du
 En vue Partagé et Source, vous tapez de l'AsciiDoc ou du Markdown. Les couleurs suivent le format de chaque fichier. La saisie vous aide là où elle le peut :
 
 * Les listes, citations et blocs de code continuent ou se ferment quand vous appuyez sur `Enter`.
+* `Tab` descend un élément de liste d'un niveau, sous l'élément qui le précède, et `Shift+Tab` le remonte, avec tout ce qu'il contient. Sélectionnez plusieurs éléments pour les déplacer ensemble.
 * `Ctrl+Space` (ou `Tab`) complète les macros, attributs et modèles de blocs en AsciiDoc ; en Markdown, les cibles de liens (fichiers, titres, étiquettes de référence), les langages des blocs de code et les débuts de blocs.
 * `Ctrl+B`, `Ctrl+I`, `Ctrl+Shift+C` et `Ctrl+K` mettent la sélection en gras, en italique, en code ou en lien.
 * Un texte copié depuis une page web, Word, Google Docs ou un tableur se colle dans un document AsciiDoc avec sa mise en forme : titres, listes, tableaux, liens, gras et italique deviennent de l'AsciiDoc. Les images suivent quand elles ont une adresse web. `Ctrl+Shift+V` colle le texte brut ; dans du code, dans un tableau et dans un document Markdown, `Ctrl+V` aussi.

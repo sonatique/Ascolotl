@@ -300,4 +300,38 @@ public sealed class FormattingTests
         Assert.Same(editor, Preview(window).GetVisualDescendants().OfType<TextEditor>().Single());
         Assert.Equal("Hello *world*", editor.Text.TrimEnd());
     }
+
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "* a\n* b\n* c\n\nText", "* a\n** b\n** c\n\nText")]
+    [InlineData("doc.md", "1. a\n2. b\n3. c\n\nText", "1. a\n   1. b\n   2. c\n\nText")]
+    public void Tab_MovesTheSelectedItems_InOneStep(string file, string before, string after)
+    {
+        var (window, vm) = Open(before, EditorMode.Split);
+        vm.SelectedDocument!.FilePath = Path.Combine(Path.GetTempPath(), file);
+        Pump(window);
+        var editor = SourceEditor(window);
+        editor.TextArea.Focus();
+        editor.Select(before.IndexOf('b'), 3 + before.IndexOf('c') - before.IndexOf('b') - 2); // b to c
+
+        void Tab(RawInputModifiers mods)
+        {
+            window.KeyPress(Key.Tab, mods, PhysicalKey.Tab, null);
+            Pump(window);
+        }
+        Tab(RawInputModifiers.None);
+        Assert.Equal(after, editor.Text);
+        Assert.StartsWith("b", editor.SelectedText); // the same words, to move on
+        Assert.EndsWith("c", editor.SelectedText);
+        editor.Undo();
+        Assert.Equal(before, editor.Text);
+
+        Tab(RawInputModifiers.None);
+        Tab(RawInputModifiers.Shift);
+        Assert.Equal(before, editor.Text);
+
+        editor.CaretOffset = editor.Text.Length; // off a list, the editor's own tab
+        editor.TextArea.ClearSelection();
+        Tab(RawInputModifiers.None);
+        Assert.StartsWith(before, editor.Text);
+    }
 }

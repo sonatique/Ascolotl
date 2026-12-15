@@ -240,6 +240,7 @@ On a Mac, `Cmd` stands for `Ctrl` in these keys, except in `Ctrl+Tab` and `Ctrl+
 | Print / Preferences | `Ctrl+Alt+P` / `Ctrl+,` |
 | Apply / cancel an in-place edit (a table cell: add a row) | `Ctrl+Enter` / `Esc` |
 | Completion | `Ctrl+Space` or `Tab` |
+| List item one level in / back, with what is nested in it | `Tab` / `Shift+Tab` |
 | Read / WYSIWYG / Split / Source | `Ctrl+1` / `Ctrl+2` / `Ctrl+3` / `Ctrl+4` |
 | Syntax reference (AsciiDoc or Markdown) | `F1` |
 | Toggle outline | `Ctrl+Shift+L` |

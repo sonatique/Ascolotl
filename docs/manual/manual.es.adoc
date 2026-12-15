@@ -49,6 +49,7 @@ Bajo los problemas, el panel de ortografía lista las palabras mal escritas del 
 En las vistas Dividido y Código, escribe AsciiDoc o Markdown. Los colores siguen el formato de cada archivo. Mientras escribe, Ascolotl ayuda donde puede:
 
 * Las listas, citas y bloques de código continúan o se cierran al pulsar `Enter`.
+* `Tab` baja un elemento de lista un nivel, bajo el elemento anterior, y `Shift+Tab` lo devuelve, con todo lo que contiene. Seleccione varios elementos para moverlos juntos.
 * `Ctrl+Space` (o `Tab`) completa macros, atributos y plantillas de bloque en AsciiDoc; en Markdown, destinos de enlaces (archivos, títulos, etiquetas de referencia), lenguajes de bloques de código e inicios de bloque.
 * `Ctrl+B`, `Ctrl+I`, `Ctrl+Shift+C` y `Ctrl+K` ponen la selección en negrita, cursiva, código o enlace.
 * El texto copiado de una página web, de Word, de Google Docs o de una hoja de cálculo se pega en un documento AsciiDoc con su formato: títulos, listas, tablas, enlaces, negrita y cursiva pasan a AsciiDoc. Las imágenes vienen también cuando tienen una dirección web. `Ctrl+Shift+V` pega el texto sin formato; en código, en una tabla y en un documento Markdown, `Ctrl+V` también.

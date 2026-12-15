@@ -625,6 +625,7 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="KeysGroupRead" xml:space="preserve"><value>Reading</value></data>
   <data name="KeysHeadings" xml:space="preserve"><value>Heading level 1 to 6 / back to a paragraph</value></data>
   <data name="KeysCompletion" xml:space="preserve"><value>Complete the syntax</value></data>
+  <data name="KeysListLevel" xml:space="preserve"><value>List item one level in / back</value></data>
   <data name="KeysBlocks" xml:space="preserve"><value>Previous / next block</value></data>
   <data name="KeysFirstLast" xml:space="preserve"><value>First / last block</value></data>
   <data name="KeysEditBlock" xml:space="preserve"><value>Edit the block (a table: its first cell)</value></data>

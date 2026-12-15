@@ -625,6 +625,7 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="KeysGroupRead" xml:space="preserve"><value>Lectura</value></data>
   <data name="KeysHeadings" xml:space="preserve"><value>Encabezado de nivel 1 a 6 / volver a párrafo</value></data>
   <data name="KeysCompletion" xml:space="preserve"><value>Completar la sintaxis</value></data>
+  <data name="KeysListLevel" xml:space="preserve"><value>Elemento de lista un nivel más adentro / atrás</value></data>
   <data name="KeysBlocks" xml:space="preserve"><value>Bloque anterior / siguiente</value></data>
   <data name="KeysFirstLast" xml:space="preserve"><value>Primer / último bloque</value></data>
   <data name="KeysEditBlock" xml:space="preserve"><value>Editar el bloque (una tabla: su primera celda)</value></data>
