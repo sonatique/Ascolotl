@@ -555,6 +555,7 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="MenuCut" xml:space="preserve"><value>Cut</value></data>
   <data name="MenuCopy" xml:space="preserve"><value>Copy</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Paste</value></data>
+  <data name="MenuPasteText" xml:space="preserve"><value>Paste as plain text</value></data>
   <data name="StatusClickTextToFormat" xml:space="preserve"><value>Click into the text to format it</value></data>
   <data name="Help" xml:space="preserve"><value>_Help</value></data>
   <data name="MenuAbout" xml:space="preserve"><value>_About Ascolotl</value></data>
@@ -602,6 +603,8 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="StatusBlocksSelected" xml:space="preserve"><value>{0} blocks selected</value></data>
   <data name="StatusColumnMoved" xml:space="preserve"><value>Column moved</value></data>
   <data name="StatusImagePasted" xml:space="preserve"><value>Image saved as {0}</value></data>
+  <data name="StatusPastedFormatted" xml:space="preserve"><value>Pasted with its formatting ({0}: as plain text)</value></data>
+  <data name="StatusPastedImagesLeftOut" xml:space="preserve"><value>Pasted, without the pictures that have no web address ({0})</value></data>
   <data name="StatusImagePasteFailed" xml:space="preserve"><value>The image couldn’t be saved: {0}</value></data>
   <data name="StatusImagesDirOutside" xml:space="preserve"><value>The document’s images folder (:imagesdir:) is outside its folder: the image wasn’t saved</value></data>
   <data name="StatusNoDictionary" xml:space="preserve"><value>No spelling dictionary for {0}: put its .aff and .dic files in {1}</value></data>

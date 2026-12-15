@@ -23,7 +23,19 @@ public static partial class ClipboardHtml
             StemRenderer = Formulas.Renderer,
         });
         html = TableTag().Replace(html, TableAttributes);
-        return CellTag().Replace(html, m => $"<{m.Groups[1].Value} {CellAttributes}");
+        return (markdown ? "" : SourceMark) + CellTag().Replace(html, m => $"<{m.Groups[1].Value} {CellAttributes}");
+    }
+
+    /// <summary>Says that the text beside this HTML is its AsciiDoc source, to paste as it is.</summary>
+    public const string SourceMark = "<!--ascolotl:asciidoc-->";
+
+    /// <summary>The HTML in the bytes of <see cref="PlatformFormat"/>. Whole, not its fragment alone:
+    /// Excel's holds the rows of a table without the table.</summary>
+    public static string Read(byte[] bytes)
+    {
+        using var reader = new StreamReader(new MemoryStream(bytes), Encoding.UTF8); // UTF-16 where a byte order mark says so
+        var text = reader.ReadToEnd();
+        return text[Math.Max(0, text.IndexOf('<'))..].TrimEnd('\0'); // past Windows' header
     }
 
     /// <summary>A table's borders in its own tag, for a paste without the stylesheet.</summary>

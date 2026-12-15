@@ -24,6 +24,15 @@ public static class BlockInsertion
         return l + "\n\n" + r;
     }
 
+    /// <summary>The line ends blocks need before and after them, between two pieces of text, to stand on their own.</summary>
+    public static (string Before, string After) LinesAround(string left, string right)
+    {
+        var above = left.Length - left.TrimEnd('\n').Length;
+        var below = right.Length - right.TrimStart('\n').Length;
+        return (string.IsNullOrWhiteSpace(left) ? "" : new string('\n', Math.Max(0, 2 - above)),
+            string.IsNullOrWhiteSpace(right) ? "" : new string('\n', Math.Max(0, 2 - below)));
+    }
+
     /// <summary>
     /// Insert <paramref name="snippet"/> as a new block immediately after the
     /// block whose content ends at exclusive offset <paramref name="blockEnd"/>.

@@ -859,6 +859,7 @@ public partial class PreviewView : UserControl
                 _ when Hotkey(e, ApplicationCommands.Copy) => CopyBlocks(on, cut: false),
                 _ when Hotkey(e, ApplicationCommands.Cut) => CopyBlocks(on, cut: true),
                 _ when Hotkey(e, ApplicationCommands.Paste) => PasteBlocks(on),
+                _ when PastedFormats.TextOnly.Matches(e) => PasteBlocks(on, textOnly: true),
                 (Key.N, KeyModifiers.Control | KeyModifiers.Shift) => NewParagraphAfter(on),
                 (>= Key.D0 and <= Key.D6, KeyModifiers.Control | KeyModifiers.Shift) =>
                     TurnBlockInto(on, e.Key == Key.D0 ? BlockKind.Paragraph : BlockKind.Heading1 + (e.Key - Key.D1)),
@@ -3048,21 +3049,22 @@ public partial class PreviewView : UserControl
     }
 
     /// <summary>Ctrl+V on a block: the clipboard's text, or an image alone on it, as new blocks after it,
-    /// the keyboard on the first. The image is saved beside the document.</summary>
-    private bool PasteBlocks(int i)
+    /// the keyboard on the first. The image is saved beside the document; formatted text becomes AsciiDoc.</summary>
+    private bool PasteBlocks(int i, bool textOnly = false)
     {
         if (_doc is null || WholeBlock(i) is not { } after || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return false;
-        PasteAfter(_doc, clipboard, InsertionPoint(_blockMap[i].Block, after.Start + after.Length));
+        PasteAfter(_doc, clipboard, InsertionPoint(_blockMap[i].Block, after.Start + after.Length), textOnly);
         return true;
     }
 
-    private async void PasteAfter(DocumentViewModel doc, IClipboard clipboard, int end)
+    private async void PasteAfter(DocumentViewModel doc, IClipboard clipboard, int end, bool textOnly)
     {
         void Status(string text) { if (_mainVm is not null) _mainVm.StatusText = text; }
         try
         {
             var before = doc.SourceText;
             string? pasted;
+            PastedHtml.Result? formatted = null;
             if (await PastedImage.OnlyImageAsync(clipboard))
             {
                 if (doc.BaseDirectory is not { Length: > 0 } folder)
@@ -3074,12 +3076,17 @@ public partial class PreviewView : UserControl
                 pasted = PastedImage.Reference(target, doc.IsMarkdown, ownLine: true);
                 Status(string.Format(Strings.StatusImagePasted, target));
             }
-            else pasted = (await clipboard.TryGetTextAsync())?.Trim();
+            else
+            {
+                if (!textOnly && !doc.IsMarkdown) formatted = await PastedFormats.ReadAsync(clipboard);
+                pasted = formatted?.Text ?? (await clipboard.TryGetTextAsync())?.Trim();
+            }
             // Changed meanwhile, or another tab: the place found before no longer holds.
             if (string.IsNullOrEmpty(pasted) || doc != _doc || doc.SourceText != before) return;
             _current++;
             _refocusCurrent = true;
             doc.SourceText = BlockInsertion.InsertAfter(before, end, pasted);
+            if (formatted is not null) Status(PastedFormats.Status(formatted));
         }
         catch (Exception ex)
         {

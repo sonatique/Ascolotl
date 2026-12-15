@@ -555,6 +555,7 @@ Diese Datei existiert, konnte aber nicht gelesen werden. Vielleicht ist sie durc
   <data name="MenuCut" xml:space="preserve"><value>Ausschneiden</value></data>
   <data name="MenuCopy" xml:space="preserve"><value>Kopieren</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Einfügen</value></data>
+  <data name="MenuPasteText" xml:space="preserve"><value>Als reinen Text einfügen</value></data>
   <data name="StatusClickTextToFormat" xml:space="preserve"><value>Klicken Sie in den Text, um ihn zu formatieren</value></data>
   <data name="Help" xml:space="preserve"><value>_Hilfe</value></data>
   <data name="MenuAbout" xml:space="preserve"><value>_Über Ascolotl</value></data>
@@ -602,6 +603,8 @@ Diese Datei existiert, konnte aber nicht gelesen werden. Vielleicht ist sie durc
   <data name="StatusBlocksSelected" xml:space="preserve"><value>{0} Blöcke ausgewählt</value></data>
   <data name="StatusColumnMoved" xml:space="preserve"><value>Spalte verschoben</value></data>
   <data name="StatusImagePasted" xml:space="preserve"><value>Bild gespeichert als {0}</value></data>
+  <data name="StatusPastedFormatted" xml:space="preserve"><value>Mit Formatierung eingefügt ({0}: als reiner Text)</value></data>
+  <data name="StatusPastedImagesLeftOut" xml:space="preserve"><value>Eingefügt, ohne die Bilder, die keine Webadresse haben ({0})</value></data>
   <data name="StatusImagePasteFailed" xml:space="preserve"><value>Das Bild konnte nicht gespeichert werden: {0}</value></data>
   <data name="StatusImagesDirOutside" xml:space="preserve"><value>Der Bildordner des Dokuments (:imagesdir:) liegt außerhalb seines Ordners: Bild nicht gespeichert</value></data>
   <data name="StatusNoDictionary" xml:space="preserve"><value>Kein Rechtschreibwörterbuch für {0}: seine .aff- und .dic-Dateien nach {1} legen</value></data>

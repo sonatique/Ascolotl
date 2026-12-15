@@ -1,15 +1,18 @@
 using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
+using AvaloniaEdit.Editing;
 using Ascolotl.App.Services;
 using Ascolotl.Core.Editing;
 using Ascolotl.Core.Editing.Assist;
 using Ascolotl.Core.Resources;
 using Ascolotl.Core.ViewModels;
+using Ascolotl.Export;
 
 namespace Ascolotl.App.Views.Assist;
 
@@ -191,19 +194,55 @@ internal sealed class CompletionController
     /// host's own key handling (e.g. block-edit Esc/Tab) should defer to us.</summary>
     public bool IsActive => _window is not null || _session is { Active: true };
 
+    /// <summary>The clipboard at the caret: an image alone as a file beside the document, formatted text
+    /// as AsciiDoc, and else the text as the editor pastes it.</summary>
+    public async void Paste()
+    {
+        if (TopLevel.GetTopLevel(_editor)?.Clipboard is not { } clipboard || await PasteImage(clipboard)) return;
+        var document = _editor.Document;
+        if (TakesFormats() && await PastedFormats.ReadAsync(clipboard) is { } pasted)
+        {
+            if (_editor.Document == document && !_editor.IsReadOnly) PasteFormatted(pasted); // else another tab's by now
+            return;
+        }
+        _editor.Paste();
+    }
+
+    /// <summary>The caret is in text: not in code, a table, a macro's target or the like, where formats have no place.</summary>
+    private bool TakesFormats()
+    {
+        if (_markdown || CellTableEdit is not null || _editor.TextArea.Selection is RectangleSelection) return false;
+        var (text, start) = (_editor.Document.Text, _editor.SelectionStart);
+        var query = AsciiDocContextAnalyzer.Analyze(text, start);
+        return query.Kind is AssistContextKind.BlockStart or AssistContextKind.Inline
+            && query.Lead[(query.Lead.LastIndexOf(' ') + 1)..].IndexOfAny([':', '`']) < 0
+            && !AsciiDocContextAnalyzer.IsInsideTable(text, start);
+    }
+
+    private void PasteFormatted(PastedHtml.Result pasted)
+    {
+        var (text, start, length) = (_editor.Document.Text, _editor.SelectionStart, _editor.SelectionLength);
+        var (before, after) = pasted.Inline ? ("", "") : BlockInsertion.LinesAround(text[..start], text[(start + length)..]);
+        _editor.TextArea.ClearSelection();
+        _editor.Document.Replace(start, length, before + pasted.Text + after);
+        _editor.CaretOffset = start + before.Length + pasted.Text.Length;
+        _editor.TextArea.Caret.BringCaretToView();
+        Status(PastedFormats.Status(pasted));
+    }
+
     /// <summary>An image alone on the clipboard: saved beside the document, and its macro (or Markdown)
-    /// put at the caret, a block of its own on an empty line.</summary>
-    private async void PasteImage()
+    /// put at the caret, a block of its own on an empty line. False when there is none.</summary>
+    private async Task<bool> PasteImage(IClipboard clipboard)
     {
         try
         {
-            if (TopLevel.GetTopLevel(_editor)?.Clipboard is not { } clipboard || !await PastedImage.OnlyImageAsync(clipboard)) return;
+            if (!await PastedImage.OnlyImageAsync(clipboard)) return false;
             if (DocumentFolder?.Invoke() is not { Length: > 0 } folder)
             {
                 Status(Strings.StatusSaveBeforePastingImage);
-                return;
+                return true;
             }
-            if (await PastedImage.SaveAsync(clipboard, folder, DocumentSource(), _markdown, Status) is not { } target) return;
+            if (await PastedImage.SaveAsync(clipboard, folder, DocumentSource(), _markdown, Status) is not { } target) return true;
             var caret = _editor.CaretOffset;
             var reference = PastedImage.Reference(target, _markdown, _editor.Document.GetText(_editor.Document.GetLineByOffset(caret)).Trim().Length == 0);
             _editor.Document.Insert(caret, reference);
@@ -213,7 +252,9 @@ internal sealed class CompletionController
         catch (Exception ex)
         {
             Status(string.Format(Strings.StatusImagePasteFailed, ex.Message)); // a clipboard that failed: never the app
+            return false; // its text may still paste
         }
+        return true;
     }
 
     /// <summary>What Enter does when typing: closes a fence, continues a list or a table row. False when none applies.</summary>
@@ -276,9 +317,13 @@ internal sealed class CompletionController
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        // The editor pastes text as ever; an image alone on the clipboard is saved and referred to.
-        if (ApplicationCommands.Paste.Gesture.Matches(e))
-            PasteImage();
+        if (ApplicationCommands.Paste.Gesture.Matches(e) || PastedFormats.TextOnly.Matches(e))
+        {
+            if (PastedFormats.TextOnly.Matches(e)) _editor.Paste();
+            else Paste();
+            e.Handled = true;
+            return;
+        }
 
         // While the popup is open, let it own navigation — but make Tab COMMIT
         // the highlighted suggestion. AvaloniaEdit otherwise lets Tab fall

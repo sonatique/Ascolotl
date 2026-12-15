@@ -51,6 +51,7 @@ En vue Partagé et Source, vous tapez de l'AsciiDoc ou du Markdown. Les couleurs
 * Les listes, citations et blocs de code continuent ou se ferment quand vous appuyez sur `Enter`.
 * `Ctrl+Space` (ou `Tab`) complète les macros, attributs et modèles de blocs en AsciiDoc ; en Markdown, les cibles de liens (fichiers, titres, étiquettes de référence), les langages des blocs de code et les débuts de blocs.
 * `Ctrl+B`, `Ctrl+I`, `Ctrl+Shift+C` et `Ctrl+K` mettent la sélection en gras, en italique, en code ou en lien.
+* Un texte copié depuis une page web, Word, Google Docs ou un tableur se colle dans un document AsciiDoc avec sa mise en forme : titres, listes, tableaux, liens, gras et italique deviennent de l'AsciiDoc. Les images suivent quand elles ont une adresse web. `Ctrl+Shift+V` colle le texte brut ; dans du code, dans un tableau et dans un document Markdown, `Ctrl+V` aussi.
 * `Ctrl+Shift+1` à `Ctrl+Shift+6` transforment la ligne en titre de ce niveau, et `Ctrl+Shift+0` à nouveau en paragraphe.
 
 === Modifier la page

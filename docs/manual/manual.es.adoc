@@ -51,6 +51,7 @@ En las vistas Dividido y Código, escribe AsciiDoc o Markdown. Los colores sigue
 * Las listas, citas y bloques de código continúan o se cierran al pulsar `Enter`.
 * `Ctrl+Space` (o `Tab`) completa macros, atributos y plantillas de bloque en AsciiDoc; en Markdown, destinos de enlaces (archivos, títulos, etiquetas de referencia), lenguajes de bloques de código e inicios de bloque.
 * `Ctrl+B`, `Ctrl+I`, `Ctrl+Shift+C` y `Ctrl+K` ponen la selección en negrita, cursiva, código o enlace.
+* El texto copiado de una página web, de Word, de Google Docs o de una hoja de cálculo se pega en un documento AsciiDoc con su formato: títulos, listas, tablas, enlaces, negrita y cursiva pasan a AsciiDoc. Las imágenes vienen también cuando tienen una dirección web. `Ctrl+Shift+V` pega el texto sin formato; en código, en una tabla y en un documento Markdown, `Ctrl+V` también.
 * `Ctrl+Shift+1` a `Ctrl+Shift+6` convierten la línea en un título de ese nivel, y `Ctrl+Shift+0` de nuevo en párrafo.
 
 === Editar la página

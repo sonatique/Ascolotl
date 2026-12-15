@@ -38,7 +38,9 @@ internal static class FormattingMenu
             items.Add(Do(Strings.MenuCut, editor.Cut));
             items.Add(Do(Strings.MenuCopy, editor.Copy));
         }
-        items.Add(Do(Strings.MenuPaste, editor.Paste));
+        items.Add(Do(Strings.MenuPaste, assist.Paste));
+        if (!assist.Markdown) // where pasting takes the formats along
+            items.Add(Do(Strings.MenuPasteText, editor.Paste));
         items.Add(new Separator());
 
         if (assist.InTable)

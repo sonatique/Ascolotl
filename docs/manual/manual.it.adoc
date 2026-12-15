@@ -51,6 +51,7 @@ Nelle viste Divisa e Sorgente scrivi AsciiDoc o Markdown. I colori seguono il fo
 * Elenchi, citazioni e blocchi di codice proseguono o si chiudono quando premi `Enter`.
 * `Ctrl+Space` (o `Tab`) completa macro, attributi e modelli di blocco in AsciiDoc; in Markdown, destinazioni dei link (file, titoli, etichette di riferimento), linguaggi dei blocchi di codice e inizi di blocco.
 * `Ctrl+B`, `Ctrl+I`, `Ctrl+Shift+C` e `Ctrl+K` rendono la selezione grassetto, corsivo, codice o un link.
+* Il testo copiato da una pagina web, da Word, da Google Docs o da un foglio di calcolo si incolla in un documento AsciiDoc con la sua formattazione: titoli, elenchi, tabelle, link, grassetto e corsivo diventano AsciiDoc. Le immagini seguono quando hanno un indirizzo web. `Ctrl+Shift+V` incolla il testo semplice; nel codice, in una tabella e in un documento Markdown lo fa anche `Ctrl+V`.
 * `Ctrl+Shift+1`–`Ctrl+Shift+6` trasformano la riga in un titolo di quel livello, e `Ctrl+Shift+0` di nuovo in paragrafo.
 
 === Modificare la pagina

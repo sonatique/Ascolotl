@@ -555,6 +555,7 @@ Ce fichier existe mais n'a pas pu être lu. Il est peut-être verrouillé par un
   <data name="MenuCut" xml:space="preserve"><value>Couper</value></data>
   <data name="MenuCopy" xml:space="preserve"><value>Copier</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Coller</value></data>
+  <data name="MenuPasteText" xml:space="preserve"><value>Coller en texte brut</value></data>
   <data name="StatusClickTextToFormat" xml:space="preserve"><value>Cliquez dans le texte pour le mettre en forme</value></data>
   <data name="Help" xml:space="preserve"><value>Ai_de</value></data>
   <data name="MenuAbout" xml:space="preserve"><value>À _propos d'Ascolotl</value></data>
@@ -602,6 +603,8 @@ Ce fichier existe mais n'a pas pu être lu. Il est peut-être verrouillé par un
   <data name="StatusBlocksSelected" xml:space="preserve"><value>{0} blocs sélectionnés</value></data>
   <data name="StatusColumnMoved" xml:space="preserve"><value>Colonne déplacée</value></data>
   <data name="StatusImagePasted" xml:space="preserve"><value>Image enregistrée sous {0}</value></data>
+  <data name="StatusPastedFormatted" xml:space="preserve"><value>Collé avec sa mise en forme ({0} : en texte brut)</value></data>
+  <data name="StatusPastedImagesLeftOut" xml:space="preserve"><value>Collé, sans les images qui n’ont pas d’adresse web ({0})</value></data>
   <data name="StatusImagePasteFailed" xml:space="preserve"><value>L’image n’a pas pu être enregistrée : {0}</value></data>
   <data name="StatusImagesDirOutside" xml:space="preserve"><value>Le dossier d’images du document (:imagesdir:) est hors de son dossier : l’image n’a pas été enregistrée</value></data>
   <data name="StatusNoDictionary" xml:space="preserve"><value>Aucun dictionnaire d’orthographe pour {0} : placez ses fichiers .aff et .dic dans {1}</value></data>

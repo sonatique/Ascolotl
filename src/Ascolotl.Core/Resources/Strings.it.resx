@@ -555,6 +555,7 @@ Questo file esiste ma non è stato possibile leggerlo. Forse è bloccato da un a
   <data name="MenuCut" xml:space="preserve"><value>Taglia</value></data>
   <data name="MenuCopy" xml:space="preserve"><value>Copia</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Incolla</value></data>
+  <data name="MenuPasteText" xml:space="preserve"><value>Incolla come testo semplice</value></data>
   <data name="StatusClickTextToFormat" xml:space="preserve"><value>Fare clic nel testo per formattarlo</value></data>
   <data name="Help" xml:space="preserve"><value>_Aiuto</value></data>
   <data name="MenuAbout" xml:space="preserve"><value>_Informazioni su Ascolotl</value></data>
@@ -602,6 +603,8 @@ Questo file esiste ma non è stato possibile leggerlo. Forse è bloccato da un a
   <data name="StatusBlocksSelected" xml:space="preserve"><value>{0} blocchi selezionati</value></data>
   <data name="StatusColumnMoved" xml:space="preserve"><value>Colonna spostata</value></data>
   <data name="StatusImagePasted" xml:space="preserve"><value>Immagine salvata come {0}</value></data>
+  <data name="StatusPastedFormatted" xml:space="preserve"><value>Incollato con la formattazione ({0}: come testo semplice)</value></data>
+  <data name="StatusPastedImagesLeftOut" xml:space="preserve"><value>Incollato, senza le immagini che non hanno un indirizzo web ({0})</value></data>
   <data name="StatusImagePasteFailed" xml:space="preserve"><value>Impossibile salvare l’immagine: {0}</value></data>
   <data name="StatusImagesDirOutside" xml:space="preserve"><value>La cartella immagini del documento (:imagesdir:) è fuori dalla sua cartella: immagine non salvata</value></data>
   <data name="StatusNoDictionary" xml:space="preserve"><value>Nessun dizionario ortografico per {0}: metti i suoi file .aff e .dic in {1}</value></data>

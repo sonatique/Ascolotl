@@ -28,6 +28,7 @@ public sealed record ShortcutGroup(string Title, IReadOnlyList<Shortcut> Rows)
                 new(Strings.FormatItalic, "Ctrl+I"),
                 new(Strings.FormatCode, "Ctrl+Shift+C"),
                 new(Strings.FormatLink, "Ctrl+K"),
+                new(Strings.MenuPasteText, "Ctrl+Shift+V"),
                 new(Strings.KeysHeadings, "Ctrl+Shift+1…6 / Ctrl+Shift+0"),
                 new(Strings.KeysCompletion, "Ctrl+Space"),
             ]),

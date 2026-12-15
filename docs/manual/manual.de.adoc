@@ -51,6 +51,7 @@ In den Ansichten Geteilt und Quelltext tippen Sie AsciiDoc oder Markdown. Die Fa
 * Listen, Zitate und Codeblöcke werden mit `Enter` fortgesetzt oder geschlossen.
 * `Ctrl+Space` (oder `Tab`) vervollständigt in AsciiDoc Makros, Attribute und Blockvorlagen; in Markdown Linkziele (Dateien, Überschriften, Referenzbezeichnungen), Sprachen von Codeblöcken und Blockanfänge.
 * `Ctrl+B`, `Ctrl+I`, `Ctrl+Shift+C` und `Ctrl+K` machen die Auswahl fett, kursiv, zu Code oder zu einem Link.
+* Text aus einer Webseite, Word, Google Docs oder einer Tabellenkalkulation behält beim Einfügen in ein AsciiDoc-Dokument seine Formatierung: Überschriften, Listen, Tabellen, Links, Fett und Kursiv werden zu AsciiDoc. Bilder kommen mit, wenn sie eine Webadresse haben. `Ctrl+Shift+V` fügt den reinen Text ein; in Code, in einer Tabelle und in einem Markdown-Dokument tut das auch `Ctrl+V`.
 * `Ctrl+Shift+1` bis `Ctrl+Shift+6` machen die Zeile zu einer Überschrift dieser Ebene, `Ctrl+Shift+0` wieder zu einem Absatz.
 
 === Auf der Seite bearbeiten
