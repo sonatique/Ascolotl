@@ -24,7 +24,7 @@ public sealed class MarkdownPreviewTests
         Assert.Single(Paragraph(window).Inlines!.OfType<Bold>());
 
         vm.SelectedDocument!.FilePath = Path.Combine(Path.GetTempPath(), "notes.md");
-        Pump(window);
+        PumpRender(window);
 
         var italic = Assert.Single(Paragraph(window).Inlines!.OfType<Italic>());
         var range = AvaloniaRenderer.GetSourceRange(italic);
@@ -36,7 +36,7 @@ public sealed class MarkdownPreviewTests
     {
         var (window, vm) = Open("Some *word* here.", EditorMode.Wysiwyg);
         vm.SelectedDocument!.FilePath = Path.Combine(Path.GetTempPath(), "notes.md");
-        Pump(window);
+        PumpRender(window);
 
         var editor = OpenInlineEditor(window);
 
