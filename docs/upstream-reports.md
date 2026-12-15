@@ -137,3 +137,25 @@ Impact on Ascolotl: a document check's warning after an `{attribute}` underlines
 the wrong words. The checks keep such a warning on its line when it would end
 past it, so it never underlines the whole line, but they cannot put it back in
 place.
+
+## An AsciiDoc list ends on the first line of its last item
+
+Package: AdocNet.Layout 1.0.56 with AdocNet.Parser 1.0.56.
+
+Input:
+
+```asciidoc
+* a
+b
+
+After.
+```
+
+Expected: the list's source range is lines 1 to 2, as for the same list in
+Markdown.
+
+Actual: it is line 1 alone. `* a`, `+`, `b` on three lines ends on line 1 too.
+An item that isn't the last one keeps its lines.
+
+Impact on Ascolotl: a list opened on the page lacks the last item's other lines.
+They stay in the document, but can be edited only in the source.

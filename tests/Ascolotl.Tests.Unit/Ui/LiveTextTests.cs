@@ -1,0 +1,371 @@
+using Ascolotl.App.Views;
+using Ascolotl.App.Views.Assist;
+using Ascolotl.Core.Models;
+using Ascolotl.Core.ViewModels;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.VisualTree;
+using AvaloniaEdit;
+using AvaloniaEdit.Rendering;
+using static Ascolotl.Tests.Unit.Ui.PreviewEditingTests;
+
+namespace Ascolotl.Tests.Unit.Ui;
+
+/// <summary>A text open on the page looks as on the page: its marks hidden but at the caret, its lines flowing.</summary>
+public sealed class LiveTextTests
+{
+    // ── The marks, as the parser finds them ──
+
+    /// <summary>The text with each mark in ‹›, and · for a line break shown as a space.</summary>
+    private static string Marked(string text, bool markdown, bool keepLines = false, IReadOnlyDictionary<string, string>? attributes = null)
+    {
+        var found = LiveMarks.Find(text, markdown, attributes, keepLines);
+        var pieces = found.Runs.SelectMany(r => new[] { (r.Start, End: r.TextStart), (Start: r.TextEnd, r.End) }).Where(m => m.End > m.Start)
+            .Select(m => (m.Start, m.End, Shown: $"‹{text[m.Start..m.End]}›"))
+            .Concat(found.Joined.Select(j => (Start: j, End: text.IndexOf('\n', j) + 1, Shown: "·")));
+        foreach (var (start, end, shown) in pieces.OrderByDescending(p => p.Start).ToList())
+            text = text[..start] + shown + text[end..];
+        return text;
+    }
+
+    [Theory]
+    [InlineData("A *bold* and _slanted_ `code` #mark# H~2~O x^2^", "A ‹*›bold‹*› and ‹_›slanted‹_› ‹`›code‹`› ‹#›mark‹#› H‹~›2‹~›O x‹^›2‹^›")]
+    [InlineData("un**believ**able *bold _both_* `*c*`", "un‹**›believ‹**›able ‹*›bold ‹_›both‹_›‹*› ‹`›‹*›c‹*›‹`›")]
+    [InlineData("`+{x}+` [.red]#hi# [#id]*x* [.line-through]#gone#", "‹`+›{x}‹+`› ‹[.red]#›hi‹#› ‹[#id]*›x‹*› ‹[.line-through]#›gone‹#›")]
+    [InlineData("https://a.org[site] link:b[B] https://c.org https://d.org[out^] https://e.org[]", "‹https://a.org[›site‹]› ‹link:b[›B‹]› https://c.org ‹https://d.org[›out‹^]› https://e.org‹[]›")]
+    [InlineData("<<id,here>> <<id>> xref:id[there] xref:o.adoc[other]", "‹<<id,›here‹>>› <<id>> ‹xref:id[›there‹]› ‹xref:o.adoc[›other‹]›")]
+    [InlineData("{nbsp}x *b* it's -- _i_ \\*no* 2 * 3 * 4 snake_case_name *a", "{nbsp}x ‹*›b‹*› it's -- ‹_›i‹_› \\*no* 2 * 3 * 4 snake_case_name *a")]
+    [InlineData("a footnote:[n *b*] image:x.png[*a*] *c*", "a footnote:[n *b*] image:x.png[*a*] ‹*›c‹*›")]
+    [InlineData("One *a*.\nTwo _b\nc_ d.", "One ‹*›a‹*›.·Two ‹_›b·c‹_› d.")]
+    [InlineData("One +\ntwo\nthree", "One +\ntwo·three")]
+    [InlineData("a *b*\r\nc\r\nd", "a ‹*›b‹*›·c·d")]
+    [InlineData("a *b*\n// a comment\nc *d*\ne", "a ‹*›b‹*›\n// a comment\nc ‹*›d‹*›·e")]
+    [InlineData("a\ninclude::other.adoc[]\n*b*", "a\ninclude::other.adoc[]\n‹*›b‹*›")]
+    [InlineData("a\n\nb\nc", "a\n\nb·c")]
+    [InlineData("== A *bold* head", "== A ‹*›bold‹*› head")]
+    [InlineData("= My *doc*", "= My ‹*›doc‹*›")]
+    [InlineData(":not: *an attribute*\nhere", ":not: *an attribute*\nhere")]
+    [InlineData("* a *b*\n** c _d_\n+\nmore *e*\n\n. f `g`", "* a ‹*›b‹*›\n** c ‹_›d‹_›\n+\nmore ‹*›e‹*›\n\n. f ‹`›g‹`›")]
+    [InlineData("NOTE: a *b* c\nd _e_", "NOTE: a ‹*›b‹*› c\nd ‹_›e‹_›")]
+    [InlineData("a:: b *c*\n*d*:: e", "a:: b ‹*›c‹*›\n‹*›d‹*›:: e")]
+    [InlineData("====\na *b*\nc\n====", "====\na ‹*›b‹*›\nc\n====")]
+    [InlineData("a *b*\n\n----\nint *p*;\n// *c*\n----", "a ‹*›b‹*›\n\n----\nint *p*;\n// *c*\n----")]
+    [InlineData("== See link:b[the\nend]", "== See link:b[the\nend]")]
+    [InlineData("", "")]
+    public void AsciiDoc(string text, string expected) => Assert.Equal(expected, Marked(text, markdown: false));
+
+    [Theory]
+    [InlineData("A **bold** and *slanted* __b__ _i_ `code` ~~gone~~", "A ‹**›bold‹**› and ‹*›slanted‹*› ‹__›b‹__› ‹_›i‹_› ‹`›code‹`› ‹~~›gone‹~~›")]
+    [InlineData("***both*** **a *b*** `` a`b ``", "‹*›‹**›both‹**›‹*› ‹**›a ‹*›b‹*›‹**› ‹`` ›a`b‹ ``›")]
+    [InlineData("[plain](b.md \"title\") [the *site*](a) <https://d.org> https://e.org [ref][r]", "‹[›plain‹](b.md \"title\")› ‹[›the *site*‹](a)› ‹<›https://d.org‹>› https://e.org [ref][r]")]
+    [InlineData("[![i](x.png)](y) ![i](x.png) **c**", "[![i](x.png)](y) ![i](x.png) ‹**›c‹**›")]
+    [InlineData("One **a**.\nTwo *b\nc* d.", "One ‹**›a‹**›.·Two ‹*›b·c‹*› d.")]
+    [InlineData("One  \ntwo\\\nthree\nfour", "One  \ntwo\\\nthree·four")]
+    [InlineData("## A *b* ##", "## A ‹*›b‹*› ##")]
+    [InlineData("Title *x*\n=======", "Title ‹*›x‹*›\n=======")]
+    [InlineData("- a **b**\n  c *d*\n\n> e **f**\n> g", "- a ‹**›b‹**›\n  c ‹*›d‹*›\n\n> e ‹**›f‹**›\n> g")]
+    [InlineData("a{x} \\*no* snake_case_name *a*", "a{x} \\*no* snake_case_name ‹*›a‹*›")]
+    public void Markdown(string text, string expected) => Assert.Equal(expected, Marked(text, markdown: true));
+
+    [Fact]
+    public void LinesThatBreakOnThePage_StayApart()
+    {
+        Assert.Equal("a ‹*›b‹*›\nc", Marked("a *b*\nc", markdown: false, keepLines: true));
+        Assert.Equal("a ‹*›b‹*›\nc", Marked("a *b*\nc", markdown: false, attributes: new Dictionary<string, string> { ["hardbreaks-option"] = "" }));
+    }
+
+    // ── The open text ──
+
+    private static (MainWindow Window, MainWindowViewModel Vm) OpenPage(string text, string file = "doc.adoc", double width = 900)
+    {
+        var (window, vm) = Open(text, EditorMode.Wysiwyg);
+        (window.MinWidth, window.Width) = (0, width);
+        vm.SelectedDocument!.FilePath = Path.Combine(Path.GetTempPath(), file);
+        vm.RequestRender(immediate: true);
+        PumpRender(window);
+        return (window, vm);
+    }
+
+    private static TextEditor? Editor(Window window) =>
+        Preview(window).GetVisualDescendants().OfType<TextEditor>().SingleOrDefault(e => !e.IsReadOnly);
+
+    private static TextBlock Text(Window window, string words) =>
+        Preview(window).GetVisualDescendants().OfType<TextBlock>().First(t => t.IsEffectivelyVisible && PageSpelling.ShownText(t).Contains(words));
+
+    private static void Click(Window window, Visual on, Point at)
+    {
+        var p = on.TranslatePoint(at, window)!.Value;
+        window.MouseDown(p, MouseButton.Left);
+        window.MouseUp(p, MouseButton.Left);
+        PumpRender(window);
+    }
+
+    /// <summary>A click before character <paramref name="at"/> of the text holding <paramref name="words"/>.</summary>
+    private static TextEditor OpenAt(Window window, string words, int at = 0)
+    {
+        var text = Text(window, words);
+        var r = text.TextLayout.HitTestTextPosition(at);
+        Click(window, text, new Point(r.X + 1, r.Center.Y));
+        return Editor(window)!;
+    }
+
+    private static void Press(Window window, Key key, RawInputModifiers mods = RawInputModifiers.None)
+    {
+        window.KeyPress(key, mods, PhysicalKey.None, null);
+        PumpRender(window);
+    }
+
+    /// <summary>The lines of an open text as they are seen.</summary>
+    private static List<string> Lines(TextEditor editor)
+    {
+        var lines = new List<string>();
+        foreach (var line in editor.TextArea.TextView.VisualLines)
+        {
+            // One character for each visual column; a hidden mark takes one too.
+            var shown = string.Concat(line.Elements.Select(e => e is VisualLineText
+                ? editor.Document.GetText(line.StartOffset + e.RelativeTextOffset, e.DocumentLength) : e.IsWhitespace(e.VisualColumn) ? " " : "\0"));
+            var at = 0;
+            foreach (var part in line.TextLines)
+            {
+                lines.Add(shown.Substring(at, Math.Min(part.Length, shown.Length - at)).Replace("\0", "").TrimEnd());
+                at += part.Length;
+            }
+        }
+        return lines;
+    }
+
+    private static List<string> Lines(TextBlock text)
+    {
+        var shown = PageSpelling.ShownText(text);
+        return [.. text.TextLayout.TextLines.Select(l => shown.Substring(l.FirstTextSourceIndex, Math.Min(l.Length, shown.Length - l.FirstTextSourceIndex)).TrimEnd())];
+    }
+
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "Plain words first, then *bold ones* and _slanted ones_, some `code here`, a (https://example.org/a/long/address[link to a page]), #marked words#, H~2~O, the un**believ**able end; and *more*, _more_, until it wraps *for good*.")]
+    [InlineData("doc.adoc", "Plain words first, with a *bold* one.\nA second sentence, a bit longer than it, has `code` and _slanted\nwords_ over two lines.\nShort.\nAnd the last one goes on for long enough to wrap once more.")]
+    [InlineData("doc.md", "Plain words first, then **bold ones** and *slanted ones*, a ([link to a page](https://example.org/a/long/address)), ~~gone words~~.\nA second sentence **here** goes\non and on and on.")]
+    public void OpenParagraph_BreaksItsLinesAsThePage_AndMovesNothing(string file, string source)
+    {
+        for (var width = 330; width < 560; width += 10) // as wide as a letter here: some words fill their line to the edge
+        {
+            var (window, _) = OpenPage($"Top.\n\n{source}\n\nEnd.\n", file, width);
+            double Y(string words) => Text(window, words).TranslatePoint(default, window)!.Value.Y;
+            var (page, end) = (Lines(Text(window, "Plain")), Y("End."));
+            var editor = OpenAt(window, "Plain");
+
+            Assert.Equal(page, Lines(editor));
+            Assert.Equal(end, Y("End."));
+            window.Close();
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "Ab *bold* _it_ `co` a (https://a.org/x[link]), H~2~O un**beli**ev [.red]#hi# <<id,lab>>.\nSecond *line*\nthird.")]
+    [InlineData("doc.md", "Ab **bold** `co` a ([link](https://a.org/x)), ***both***.\nSecond **line**\nthird.")]
+    [InlineData("doc.adoc", "== Ab *bold* and https://a.org[link] end")]
+    [InlineData("doc.adoc", "* Ab *bold* and https://a.org[link] end")]
+    [InlineData("doc.adoc", "|===\n|one |Ab *bold* and https://a.org[link] end\nand _more_ here\n|===")]
+    [InlineData("doc.md", "| one | x |\n|---|---|\n| y | Ab **bold** and [link](https://a.org) end |")]
+    [InlineData("doc.adoc", "Ab *bold*\r\nnext _line_ here\r\nlast.")]
+    public void ClickOnACharacter_PutsTheCaretBeforeIt(string file, string source)
+    {
+        var (window, _) = OpenPage($"Top.\n\n{source}\n", file);
+        var shown = PageSpelling.ShownText(Text(window, "Ab"));
+        for (var i = shown.IndexOf("Ab", StringComparison.Ordinal); i < shown.Length; i++)
+        {
+            var editor = OpenAt(window, "Ab", i);
+            var rest = editor.Text[editor.CaretOffset..].ReplaceLineEndings(" ");
+            Assert.True(rest.StartsWith(shown[i]), $"character {i} of \"{shown}\" opened before \"{rest}\"");
+            Press(window, Key.Escape);
+        }
+    }
+
+    [AvaloniaFact]
+    public void ClickPastTheEndOfALine_PutsTheCaretThere()
+    {
+        var (window, _) = OpenPage("Ab words that are *enough* to wrap onto a second line of it, or a third.\n", width: 400);
+        var lines = Lines(Text(window, "Ab"));
+        Assert.True(lines.Count > 1);
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var text = Text(window, "Ab");
+            Click(window, text, new Point(text.Bounds.Width - 1, text.TextLayout.TextLines.Take(i).Sum(l => l.Height) + 4));
+            var editor = Editor(window)!;
+            Assert.EndsWith(lines[i], editor.Text[..editor.CaretOffset].Replace("*", ""));
+            Press(window, Key.Escape);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Marks_ShowAtTheCaret_AndInTheSelection()
+    {
+        var (window, _) = OpenPage("A *bold _both_* and `code`.\n");
+        var editor = OpenAt(window, "A bold");
+        string Shown(int caret)
+        {
+            editor.CaretOffset = caret;
+            PumpRender(window);
+            return Lines(editor).Single();
+        }
+        Assert.Equal("A bold both and code.", Shown(0));
+        Assert.Equal("A bold both and code.", Shown(1));
+        Assert.Equal("A *bold both* and code.", Shown(2));
+        Assert.Equal("A *bold both* and code.", Shown(5));
+        Assert.Equal("A *bold _both_* and code.", Shown(10));
+        Assert.Equal("A *bold _both_* and code.", Shown(editor.Text.IndexOf(" and", StringComparison.Ordinal) - 1));
+        Assert.Equal("A bold both and code.", Shown(editor.Text.IndexOf("and", StringComparison.Ordinal)));
+        Assert.Equal("A bold both and `code`.", Shown(editor.Text.Length - 1));
+
+        editor.SelectAll(); // the caret stays where it is
+        PumpRender(window);
+        Assert.Equal("A *bold _both_* and `code`.", Lines(editor).Single());
+        editor.Select(0, 4);
+        PumpRender(window);
+        Assert.Equal("A *bold both* and code.", Lines(editor).Single());
+        Assert.Equal("A *b", editor.SelectedText);
+    }
+
+    [AvaloniaFact]
+    public void Marks_StayAsTheyAre_UnderAPressedButton()
+    {
+        var (window, _) = OpenPage("A *bold* word.\n");
+        var editor = OpenAt(window, "A bold");
+        Point At(int offset) => editor.TextArea.TextView.TranslatePoint(
+            editor.TextArea.TextView.GetVisualPosition(new TextViewPosition(editor.Document.GetLocation(offset)), VisualYPosition.LineMiddle), window)!.Value;
+        var (from, to) = (At(5) + new Point(1, 0), At(11) + new Point(1, 0));
+
+        window.MouseDown(from, MouseButton.Left);
+        PumpRender(window);
+        Assert.Equal(5, editor.CaretOffset);
+        Assert.Equal("A bold word.", Lines(editor).Single());
+        window.MouseMove(to, RawInputModifiers.LeftMouseButton);
+        PumpRender(window);
+        Assert.Equal("A bold word.", Lines(editor).Single());
+        window.MouseUp(to, MouseButton.Left);
+        PumpRender(window);
+
+        Assert.Equal("ld* wo", editor.SelectedText);
+        Assert.Equal("A *bold* word.", Lines(editor).Single());
+    }
+
+    [AvaloniaFact]
+    public void Arrows_StopOnBothSidesOfEveryMark()
+    {
+        var (window, _) = OpenPage("A *b* c\nd `e`.\n");
+        var editor = OpenAt(window, "A b");
+        for (var i = 0; i < editor.Text.Length; i++)
+        {
+            Assert.Equal(i, editor.CaretOffset);
+            Press(window, Key.Right);
+        }
+        for (var i = editor.Text.Length; i > 0; i--)
+        {
+            Assert.Equal(i, editor.CaretOffset);
+            Press(window, Key.Left);
+        }
+        Assert.Equal(0, editor.CaretOffset);
+    }
+
+    [AvaloniaFact]
+    public void TypedMarks_TakeTheirLook_AndHideBehindTheCaret()
+    {
+        var (window, vm) = OpenPage("Some text\nhere.\n");
+        var editor = OpenAt(window, "Some");
+        foreach (var c in "*New* ")
+        {
+            window.KeyTextInput(c.ToString());
+            PumpRender(window);
+        }
+        Assert.Equal("New Some text here.", Lines(editor).Single());
+        Press(window, Key.Enter, OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control);
+        Assert.Equal("*New* Some text\nhere.\n", vm.SelectedDocument!.SourceText);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("[subs=none]\nA *star* here\nand there.\n", "A *star* here and there.")]
+    [InlineData("[%hardbreaks]\nA *star* here\nand there.\n", "A star here|and there.")]
+    public void Text_ThatThePageShowsAnotherWay_OpensThatWay(string source, string expected)
+    {
+        var (window, _) = OpenPage("Top.\n\n" + source);
+        Assert.Equal(expected, string.Join('|', Lines(OpenAt(window, "here"))));
+    }
+
+    // Past some length the editor asks no generator: the next line can't be joined.
+    [AvaloniaFact]
+    public void ALineAfterAVeryLongOne_StaysApart()
+    {
+        var source = string.Concat(Enumerable.Repeat("word ", VisualLine.LENGTH_LIMIT / 5 + 1)) + "end.\nThe next *line*. <<id,\nhere>> it ends.";
+        var (window, _) = OpenPage(source + "\n");
+        var lines = Lines(OpenAt(window, "The next line."));
+        Assert.EndsWith("word end.", lines[^2]);
+        Assert.Equal("The next line. here it ends.", lines[^1]);
+    }
+
+    [AvaloniaFact]
+    public void AVeryLongLine_GoesOnFromTheOneAbove()
+    {
+        var (window, _) = OpenPage("A *short* line.\n" + string.Concat(Enumerable.Repeat("word ", VisualLine.LENGTH_LIMIT / 5 + 1)) + "*end*\nand more.\n");
+        var lines = Lines(OpenAt(window, "A short"));
+        Assert.StartsWith("A short line. word word", lines[0]);
+        Assert.EndsWith("word end and more.", lines[^1]);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("a <<id,\nhere>> b", "a here b")]
+    [InlineData("a <<id,\r\nhere>> b", "a here b")]
+    [InlineData("* a\n* *c* <<id,\nhere>>\n* d", "* a|* c <<id,|here>>|* d")]
+    public void AMarkOverTwoLines_IsHiddenWhereTheyAreOne(string source, string expected)
+    {
+        var (window, _) = OpenPage($"Top.\n\n{source}\n");
+        Assert.Equal(expected, string.Join('|', Lines(OpenAt(window, "here"))));
+    }
+
+    [AvaloniaTheory]
+    [InlineData("[%hardbreaks]\nhere\nand there", "x <<id,\ny>> ", "x <<id,|y>> here|and there")]
+    [InlineData("here\nand there", "x <<id,\ry>> ", "x <<id,|y>> here and there")]
+    public void AMarkTypedOverTwoLines_ThatStayApart_Shows(string source, string typed, string expected)
+    {
+        var (window, _) = OpenPage($"Top.\n\n{source}\n");
+        var editor = OpenAt(window, "here");
+        editor.Document.Insert(0, typed);
+        editor.CaretOffset = editor.Document.TextLength;
+        PumpRender(window);
+        Assert.Equal(expected, string.Join('|', Lines(editor)));
+    }
+
+    // A line joined to the one above and not collapsed, or a mark past the end, would throw in the layout and close the app.
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "One *a*.\nTwo _b\nc_ d +\nand link:x[la\nbel] {e}.")]
+    [InlineData("doc.adoc", "One *a*.\r\nTwo _b\r\nc_ d.\r\nThree.")]
+    [InlineData("doc.md", "One **a**.\nTwo *b\nc* d  \nand [la\nbel](x) `e`.")]
+    public void RandomEdits_KeepTheTextAndTheLayout(string file, string source)
+    {
+        var random = new Random(7);
+        string[] pieces = ["*", "_", "`", "**", "\n", "\r\n", "\n\n", " ", "x", "[", "](u)", "link:y[", "]", " +\n", "* ", "== ", "----\n", "|===\n", "// c\n", "include::z[]\n", "<<a,\n", "<<a,\r", ">>", "{", "}", "NOTE: ", "\r", "é😀"];
+        var (window, _) = OpenPage($"Top.\n\n{source}\n\nEnd.\n", file);
+        var editor = OpenAt(window, "One");
+        var view = editor.TextArea.TextView;
+        for (var i = 0; i < 400; i++)
+        {
+            var text = editor.Document;
+            var at = random.Next(text.TextLength + 1);
+            switch (random.Next(5))
+            {
+                case 0: text.Remove(at, Math.Min(random.Next(12), text.TextLength - at)); break;
+                case 1: text.UndoStack.Undo(); break;
+                case 2: editor.Select(at, Math.Min(random.Next(20), text.TextLength - at)); break;
+                case 3 when i % 40 == 3: editor.Text = source; break;
+                default: text.Insert(at, pieces[random.Next(pieces.Length)]); break;
+            }
+            if (random.Next(3) == 0) editor.CaretOffset = random.Next(text.TextLength + 1);
+            window.UpdateLayout();
+            view.EnsureVisualLines();
+            // Every line of the text is in one of the lines drawn.
+            Assert.Equal(text.LineCount, view.VisualLines.Sum(l => l.LastDocumentLine.LineNumber - l.FirstDocumentLine.LineNumber + 1));
+            Assert.All(view.VisualLines, l => Assert.Equal(l.LastDocumentLine.EndOffset - l.StartOffset, l.Elements.Sum(e => e.DocumentLength)));
+        }
+    }
+}

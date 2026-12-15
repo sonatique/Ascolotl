@@ -4,11 +4,12 @@ Type in the page itself. The text you edit looks like the finished page, and
 the marks of the markup (`*`, `_`, `link:…[`) show only around the caret. This
 replaces the block editor for text; code, tables' source and the like keep it.
 
-Status: proposal. Nothing here is built. Each stage below can ship alone.
+Status: stages 1 to 3 are built (`LiveMarks`, `LiveText`); stages 4 to 6 are a
+proposal. Each stage can ship alone.
 
 ## What changes for the writer
 
-| | Today | Live text |
+| | Before | Live text |
 |---|---|---|
 | Click on a paragraph | It opens in a tinted box, with every mark showing and the lines broken as in the source | The caret lands where you clicked. Nothing moves |
 | Bold, code, links | The marks always show while the block is open | The marks show while the caret is in or beside the words |
@@ -48,8 +49,9 @@ mouse button is down nothing changes, so a click lands where it was aimed and a
 drag doesn't jitter.
 
 With every mark hidden, the editor breaks the lines where the page does. A
-click therefore needs no mapping: the editor opens, and its own hit test at the
-pointer gives the place. Today's mapping is approximate in styled words.
+click is placed by the page: the position it gives to the run under the pointer,
+then as many characters into the run's words, its opening mark skipped. That is
+exact in styled words too, and needs no editor laid out first.
 
 The marks of a block (`==`, `*`, `NOTE:`) never show: the editor holds only the
 text. *Turn into*, `Ctrl+Shift+1` to `6`, `Tab`, and `Backspace` at the start
@@ -57,10 +59,9 @@ change them.
 
 ### The parser finds the marks
 
-`InlineEmphasis` finds bold and italic with a pattern, one line at a time, and
-misses marks inside a word or over two lines. Live text asks the parser
-instead, on every change, for the open text alone. Three rules make its
-positions usable:
+A pattern finds bold and italic one line at a time, and misses marks inside a
+word or over two lines. Live text asks the parser instead, on every change, for
+the open text alone. Rules that make its positions usable:
 
 - **Parse the text alone,** not the document, so positions count from its start
   everywhere. In the whole document they do for items and cells, and for a
@@ -69,12 +70,19 @@ positions usable:
   before it looks for marks, and counts in the replaced text: in
   `{nbsp}x *b*` the bold word is reported five columns too early. With the
   brace swapped every position in the samples was right.
+- **Swap whole lines that are comments or directives** for the same character.
+  The parser drops them and counts on without them.
+- **Put a paragraph in front.** The first lines of a document are read as its
+  title, author and attributes.
 - **Check each range.** If the source there doesn't start and end with the marks
   of its kind, the run shows as source. A wrong guess may look plain; it never
   hides text.
 
 Attributes that switch syntax on (`:experimental:` for `kbd:[…]`) are passed to
-that parse. `InlineEmphasis` goes away.
+that parse.
+
+Still shown as written: the marks of a visible line break (` +`, `\`), a Markdown
+reference link (`[text][ref]`), and `<<id>>` without a text of its own.
 
 ### Source lines flow together
 
@@ -86,6 +94,9 @@ collapsed, as code folding does. The breaks stay in the file.
 AvaloniaEdit throws during layout ("Line 2 was skipped by a
 VisualLineElementGenerator, but it is not collapsed"), which would close the
 app. It belongs in one class, with a test that edits at random.
+
+The editor runs no generator on a line of more than 3000 characters, so such a
+line isn't joined to the next.
 
 ### Typing is the edit
 
@@ -136,6 +147,15 @@ control, and with an editor whose marks were hidden, in Inter at 16 px.
 | Wrapped lines under an item's text? | No: AvaloniaEdit starts them at the left edge, with either of its indent options |
 | Cost of parsing a paragraph of 150 characters | 0.06 ms in AsciiDoc, 0.03 ms in Markdown |
 
+Found while building:
+
+- A hidden mark needs a width a hair under zero. Avalonia moves a drawn run that
+  ends exactly at the edge to the next line, and a text only past it.
+- It also needs the baseline of the font around it, or it makes the line taller.
+- At 82 widths from 330 to 900 px, four paragraphs broke their lines as on the page
+  and left the block below in place, in Inter and in the tests' stand-in fonts.
+  The exception: the visible `\` of a Markdown line break can wrap a line.
+
 Not tried: input methods (Chinese, Japanese, Korean) beside a hidden mark,
 screen readers, the fonts of macOS and Linux, and a paragraph of many pages.
 
@@ -144,13 +164,13 @@ screen readers, the fonts of macOS and Linux, and a paragraph of many pages.
 | | Stage | Size | Done when |
 |---|---|---|---|
 | 1 | **Same height.** AvaloniaEdit 11.4.1, `LineHeightFactor` 1 in an open text, and the source view's spacing kept as it is | S | A paragraph opens without moving the one below |
-| 2 | **Hidden marks** in paragraphs, headings and cells, for bold, italic, code, highlight, sub- and superscript and links. The box stays | M | With the caret away from marks, an open paragraph of one source line breaks where the page does |
+| 2 | **Hidden marks** in paragraphs, headings and cells (and in lists, quotes and admonitions, still opened whole), for bold, italic, code, highlight, sub- and superscript and links. The box stays | M | With the caret away from marks, an open paragraph of one source line breaks where the page does |
 | 3 | **Flowing lines** | S | A paragraph of one sentence a line opens without moving |
 | 4 | **No box.** Typing is the edit, one undo, the page follows | L | No check, cross or tint on text; every typing test passes with the page rendering in between |
 | 5 | **Lists, quotes, admonitions,** one text at a time | M | `Enter`, `Backspace` and `Tab` work through a nested list without the mouse |
 | 6 | **Replaced text and objects:** attributes, dashes and quotes, pictures, footnotes, formulas show as on the page until the caret is there | M | A paragraph with each of them opens without moving |
 
-Stages 1 to 3 improve today's editor and carry little risk. Stage 4 is the
+Stages 1 to 3 are done. Stage 4 is the
 change of model: decide again before it, with 1 to 3 in hand.
 
 Stage 5 needs a change in Adoc.Net: the bullet or number is now part of the
@@ -159,11 +179,13 @@ then start under the text, not under the bullet, on the page as well.
 
 ## Tests
 
-- **Marks:** for every inline in the syntax examples of both formats, the text
-  with its marks hidden is the text the page shows.
-- **Place:** for a set of paragraphs and widths, the height and the line breaks
-  before and after opening are equal. This needs the headless tests to draw
-  with real fonts; they use stand-ins now.
+- **Marks:** for each kind of inline in both formats, what is hidden and what is
+  joined (`LiveTextTests`).
+- **Place:** for a set of paragraphs and widths, the line breaks and the place of
+  the block below are the same before and after opening. The tests draw with
+  stand-in fonts; real ones were checked by hand.
+- **Click:** on each character of a paragraph, a heading, an item and a cell, the
+  caret lands before that character.
 - **Typing at random:** inserts, deletes, undo and pauses in a random order give
   the same document as the same edits in the source view, and never throw.
 - **Keys:** each row of the table above, in AsciiDoc and Markdown.

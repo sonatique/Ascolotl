@@ -41,9 +41,11 @@ public sealed class AsciiDocColorizer : DocumentColorizingTransformer
 
     public bool Markdown { get; set; }
 
-    /// <summary>Set for a block open on the page, with the page's code font: the words look as the page shows
-    /// them, bold, italic and code included, and only their marks are coloured.</summary>
-    public FontFamily? PageCodeFont { get; set; }
+    /// <summary>Set for a text open on the page, whose words look as the page shows them (see <see cref="LiveText"/>).</summary>
+    public bool Page { get; set; }
+
+    /// <summary>The colour of a text's marks.</summary>
+    public IBrush MarkColour => _brushes[SyntaxKind.Delimiter];
 
     private static Dictionary<SyntaxKind, IBrush> Brushes(IReadOnlyDictionary<SyntaxKind, string> palette)
         => palette.ToDictionary(p => p.Key, p => (IBrush)new SolidColorBrush(Color.Parse(p.Value)));
@@ -56,16 +58,16 @@ public sealed class AsciiDocColorizer : DocumentColorizingTransformer
             var brush = _brushes[span.Kind];
             var emphasis = span.Kind is SyntaxKind.Heading or SyntaxKind.Admonition;
             var italic = span.Kind is SyntaxKind.Comment;
-            if (PageCodeFont is not null && span.Kind == SyntaxKind.Heading)
+            if (Page && span.Kind == SyntaxKind.Monospace) continue;
+            if (Page && span.Kind == SyntaxKind.Heading)
             {
-                Mark(line, span.Start, text.AsSpan(span.Start).IndexOfAnyExcept('=', '#', ' '));
+                if (text.AsSpan(span.Start).IndexOfAnyExcept('=', '#', ' ') is > 0 and var mark)
+                    ChangeLinePart(line.Offset + span.Start, line.Offset + span.Start + mark, element => element.TextRunProperties.SetForegroundBrush(MarkColour));
                 continue;
             }
             ChangeLinePart(line.Offset + span.Start, line.Offset + span.Start + span.Length, element =>
             {
                 element.TextRunProperties.SetForegroundBrush(brush);
-                if (PageCodeFont is { } code && span.Kind == SyntaxKind.Monospace)
-                    element.TextRunProperties.SetTypeface(new Typeface(code, element.TextRunProperties.Typeface.Style, element.TextRunProperties.Typeface.Weight));
                 if (emphasis || italic)
                 {
                     var face = element.TextRunProperties.Typeface;
@@ -75,24 +77,5 @@ public sealed class AsciiDocColorizer : DocumentColorizingTransformer
                 }
             });
         }
-        if (PageCodeFont is null) return;
-        foreach (var run in InlineEmphasis.Find(text, Markdown))
-        {
-            ChangeLinePart(line.Offset + run.Start, line.Offset + run.Start + run.Length, element =>
-            {
-                var face = element.TextRunProperties.Typeface;
-                element.TextRunProperties.SetTypeface(new Typeface(face.FontFamily,
-                    run.Italic ? FontStyle.Italic : face.Style, run.Bold ? FontWeight.Bold : face.Weight));
-            });
-            Mark(line, run.Start, run.Mark);
-            Mark(line, run.Start + run.Length - run.Mark, run.Mark);
-        }
-    }
-
-    private void Mark(DocumentLine line, int start, int length)
-    {
-        if (length > 0)
-            ChangeLinePart(line.Offset + start, line.Offset + start + length,
-                element => element.TextRunProperties.SetForegroundBrush(_brushes[SyntaxKind.Delimiter]));
     }
 }

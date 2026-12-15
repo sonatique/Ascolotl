@@ -1,0 +1,206 @@
+using AdocNet.Avalonia;
+using AdocNet.Layout;
+using Avalonia;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
+using AvaloniaEdit;
+using AvaloniaEdit.Document;
+using AvaloniaEdit.Rendering;
+using TextRun = Avalonia.Media.TextFormatting.TextRun;
+
+namespace Ascolotl.App.Views;
+
+/// <summary>
+/// Shows the text open on the page as the page shows it: the marks of bold, code, links and the like hidden
+/// but for those at the caret or the selection, and the source lines of a paragraph flowing as one.
+/// The document keeps it all, so offsets, undo and copying are those of the source.
+/// </summary>
+internal sealed class LiveText : VisualLineElementGenerator
+{
+    private readonly TextEditor _editor;
+    private readonly Func<string, LiveMarks> _find;
+    private readonly List<CollapsedLineSection> _collapsed = [];
+    private LiveMarks _marks = LiveMarks.None;
+    private List<(int Start, int Length)> _hidden = []; // in the text's order
+    private readonly HashSet<int> _joined = []; // the ends of the lines that go on in the next one
+    private bool _pressed;
+
+    /// <param name="find">What the page makes of the text, asked again after every change.</param>
+    /// <param name="page">The look of the page.</param>
+    /// <param name="markColour">For the marks that show.</param>
+    public LiveText(TextEditor editor, Func<string, LiveMarks> find, AvaloniaRenderTheme page, IBrush markColour)
+    {
+        (_editor, _find) = (editor, find);
+        var view = editor.TextArea.TextView;
+        view.ElementGenerators.Insert(0, this);
+        view.LineTransformers.Add(new Look(this, page, markColour));
+        view.LinkTextForegroundBrush = page.LinkBrush;
+        editor.Document.Changed += (_, _) => Read();
+        editor.TextArea.Caret.PositionChanged += (_, _) => HideMarks();
+        editor.TextArea.SelectionChanged += (_, _) => HideMarks();
+        // Nothing moves under a pressed button: the click lands where it was aimed, the drag stays steady.
+        editor.AddHandler(InputElement.PointerPressedEvent, (_, e) => _pressed = e.GetCurrentPoint(editor).Properties.IsLeftButtonPressed, RoutingStrategies.Tunnel);
+        editor.AddHandler(InputElement.PointerReleasedEvent, (_, _) => Released(), RoutingStrategies.Bubble, handledEventsToo: true);
+        editor.TextArea.PointerCaptureLost += (_, _) => Released();
+        Read();
+
+        void Released()
+        {
+            _pressed = false;
+            HideMarks();
+        }
+    }
+
+    /// <summary>The place in the text of a character of the page, <paramref name="shown"/> characters into what starts at <paramref name="start"/>.</summary>
+    public int OffsetOf(int start, int shown)
+    {
+        foreach (var run in _marks.Runs)
+            if (run.Start == start) start = run.TextStart;
+        var text = _editor.Document;
+        start = Math.Max(0, start); // a click on an item's bullet
+        while (shown-- > 0 && start < text.TextLength)
+            start += start + 1 < text.TextLength && text.GetCharAt(start) == '\r' && text.GetCharAt(start + 1) == '\n' ? 2 : 1;
+        return Math.Min(start, text.TextLength);
+    }
+
+    private void Read()
+    {
+        var text = _editor.Document;
+        var view = _editor.TextArea.TextView;
+        _marks = _find(text.Text);
+
+        // Lines drawn as part of the one above take no place of their own. Renewed on every change:
+        // a line joined and not collapsed, or the other way round, can't be laid out.
+        foreach (var section in _collapsed) section.Uncollapse();
+        _collapsed.Clear();
+        _joined.Clear();
+        var first = text.Lines[0];
+        foreach (var end in _marks.Joined)
+        {
+            var line = text.GetLineByOffset(end);
+            if (line.PreviousLine is not { } above || !_joined.Contains(above.EndOffset)) first = line;
+            if (first.Length <= VisualLine.LENGTH_LIMIT) _joined.Add(end); // past it the editor asks no generator
+        }
+        for (var line = text.Lines[0]; line is not null; line = line.NextLine)
+        {
+            if (!_joined.Contains(line.EndOffset)) continue;
+            var last = line.NextLine;
+            while (_joined.Contains(last.EndOffset)) last = last.NextLine;
+            _collapsed.Add(view.CollapseLines(line.NextLine, last));
+            line = last;
+        }
+        _hidden = Hidden();
+        view.Redraw(); // a mark typed on one line can change the look of others
+    }
+
+    private void HideMarks()
+    {
+        if (_pressed) return;
+        var hidden = Hidden();
+        if (hidden.SequenceEqual(_hidden)) return;
+        _hidden = hidden;
+        _editor.TextArea.TextView.Redraw();
+    }
+
+    private List<(int Start, int Length)> Hidden()
+    {
+        var (from, to) = _editor.SelectionLength > 0
+            ? (_editor.SelectionStart, _editor.SelectionStart + _editor.SelectionLength) : (_editor.CaretOffset, _editor.CaretOffset);
+        return [.. _marks.Runs.Where(r => to < r.Start || from > r.End)
+            .SelectMany(r => new[] { (Start: r.Start, Length: r.TextStart - r.Start), (Start: r.TextEnd, Length: r.End - r.TextEnd) })
+            .Where(m => m.Length > 0).Order()];
+    }
+
+    public override int GetFirstInterestedOffset(int startOffset)
+    {
+        var next = _hidden.Find(m => m.Start >= startOffset) is { Length: > 0 } mark ? mark.Start : int.MaxValue;
+        foreach (var end in _joined)
+            if (end >= startOffset) next = Math.Min(next, end);
+        return next == int.MaxValue ? -1 : next;
+    }
+
+    public override VisualLineElement? ConstructElement(int offset) =>
+        _hidden.Find(m => m.Start == offset) is { Length: > 0 } mark ? new HiddenMark(mark.Length)
+        : _joined.Contains(offset) ? new JoinedLine(CurrentContext.Document.GetLineByOffset(offset).DelimiterLength)
+        : null;
+
+    /// <summary>A mark that takes no room, with a stop for the caret on each side.</summary>
+    private sealed class HiddenMark(int length) : VisualLineElement(1, length)
+    {
+        public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context) => new Nothing(TextRunProperties);
+
+        private sealed class Nothing(TextRunProperties properties) : DrawableTextRun
+        {
+            public override Size Size => new(-0.0001, 0); // of no width, one that ends right at the edge goes to the next line
+            // That of the words around it: it moves no line.
+            public override double Baseline =>
+                properties.Typeface.GlyphTypeface.Metrics is var font ? -font.Ascent * properties.FontRenderingEmSize / font.DesignEmHeight : 0;
+            public override int Length => 1;
+            public override TextRunProperties Properties => properties;
+            public override void Draw(DrawingContext drawingContext, Point origin) { }
+        }
+    }
+
+    /// <summary>A line break shown as a space.</summary>
+    private sealed class JoinedLine(int length) : VisualLineElement(1, length)
+    {
+        public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context) => new TextCharacters(" ", TextRunProperties);
+        public override bool IsWhitespace(int visualColumn) => true;
+    }
+
+    /// <summary>The words as the page draws them, their marks in a colour of their own.</summary>
+    private sealed class Look(LiveText live, AvaloniaRenderTheme page, IBrush marks) : ColorizingTransformer
+    {
+        protected override void Colorize(ITextRunConstructionContext context)
+        {
+            var line = context.VisualLine;
+            var (from, to) = (line.StartOffset, line.LastDocumentLine.EndOffset);
+            foreach (var run in live._marks.Runs)
+            {
+                Change(run.TextStart, run.TextEnd, words => Give(words, run.Look));
+                Change(run.Start, run.TextStart, mark => mark.SetForegroundBrush(marks));
+                Change(run.TextEnd, run.End, mark => mark.SetForegroundBrush(marks));
+            }
+
+            void Change(int start, int end, Action<VisualLineElementTextRunProperties> change)
+            {
+                (start, end) = (Math.Max(start, from), Math.Min(end, to));
+                if (start < end)
+                    ChangeVisualElements(line.GetVisualColumn(start - from), line.GetVisualColumn(end - from), e => change(e.TextRunProperties));
+            }
+        }
+
+        private void Give(VisualLineElementTextRunProperties words, InlineLayout look)
+        {
+            var face = words.Typeface;
+            switch (look)
+            {
+                case BoldRun:
+                    words.SetTypeface(new Typeface(face.FontFamily, face.Style, FontWeight.Bold));
+                    break;
+                case ItalicRun:
+                    words.SetTypeface(new Typeface(face.FontFamily, FontStyle.Italic, face.Weight));
+                    break;
+                case MonoRun:
+                    words.SetTypeface(new Typeface(page.MonospaceFont, face.Style, face.Weight));
+                    break;
+                case SuperscriptRun or SubscriptRun:
+                    words.SetFontRenderingEmSize(page.SubSuperscriptFontSize); // on the line itself, as Avalonia draws the page's
+                    break;
+                case LinkRun:
+                    words.SetForegroundBrush(page.LinkBrush);
+                    words.SetTextDecorations(TextDecorations.Underline);
+                    break;
+                case StrikethroughRun:
+                    words.SetTextDecorations(TextDecorations.Strikethrough);
+                    break;
+                case HighlightRun:
+                    words.SetBackgroundBrush(page.HighlightBackground);
+                    words.SetForegroundBrush(page.HighlightForeground);
+                    break;
+            }
+        }
+    }
+}

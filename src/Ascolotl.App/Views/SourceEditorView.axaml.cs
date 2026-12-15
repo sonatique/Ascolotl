@@ -33,6 +33,7 @@ public partial class SourceEditorView : UserControl
         SearchPanel.Install(Editor);
         Editor.Options.HighlightCurrentLine = true;
         Editor.Options.AllowScrollBelowDocument = false; // the last line stops at the bottom
+        Editor.Options.LineHeightFactor = 1.35 / 1.32; // 1.35 times the font size, from JetBrains Mono's own 1.32
         Avalonia.Automation.AutomationProperties.SetName(Editor.TextArea, Ascolotl.Core.Resources.Strings.ModeSource);
         Editor.TextArea.TextView.BackgroundRenderers.Add(_diagnosticRenderer);
         Editor.TextArea.TextView.PointerMoved += OnEditorPointerMoved;

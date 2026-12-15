@@ -51,9 +51,10 @@ its source beside the page.
   links open in the browser or mail program; `Enter`, or
   Edit block in the right-click menu, edits a block. Click a rendered block to edit its source in
   place (in Split, the source pane jumps there too), then apply with
-  `Ctrl+Enter` or cancel with `Esc`. An open block keeps the look of the page,
-  with its markup coloured; a bar over selected words makes them bold, italic,
-  code or a link; `/` on an empty line lists the blocks to insert; a click on a
+  `Ctrl+Enter` or cancel with `Esc`. An open block keeps the look of the page:
+  the marks of bold, code, links and the like show only around the caret, and
+  lines broken in the source alone run on; a bar over selected words makes them
+  bold, italic, code or a link; `/` on an empty line lists the blocks to insert; a click on a
   task's checkbox ticks it. The source text stays the single source of truth.
 - **Toolbar:** New, Open (with the recent files) and Save; Undo and Redo; the
   Style and Import menus, Export as PDF and the Export menu. In Split and

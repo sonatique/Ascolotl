@@ -60,7 +60,7 @@ In WYSIWYG, and on the page in Split, one block at a time has the keyboard. `↑
 
 In an open paragraph, `Enter` splits it in two at the caret and `Backspace` at its start joins it to the one above. Below the last block, `↓` starts a new paragraph. On an empty line of its own, `/` lists the blocks you can insert: type part of a name to narrow the list, then press `Enter`.
 
-An open block looks as it does on the page, with its markup in colour. Select words in it, and a small bar offers bold, italic, code and link. The document's title opens like any other block. A click on a task's checkbox ticks it, or clears it, without opening the list.
+An open block looks as it does on the page. The marks of bold, code, links and the like show only around the caret and in the selection, and lines broken in the source alone run on as on the page. Select words in it, and a small bar offers bold, italic, code and link. The document's title opens like any other block. A click on a task's checkbox ticks it, or clears it, without opening the list.
 
 A closed block can be moved (`Ctrl+Shift+↑` and `Ctrl+Shift+↓`), duplicated (`Ctrl+Alt+D`), deleted (`Delete`) or turned into a heading, list, quote or code block (`Ctrl+/`). `Shift+F10`, or a right-click, opens the block's menu. `Ctrl+C` copies a block as source for editors and formatted for Word, Outlook, Teams or a GitHub comment.
 

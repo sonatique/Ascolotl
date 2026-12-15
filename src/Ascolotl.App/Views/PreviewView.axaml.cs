@@ -1802,8 +1802,8 @@ public partial class PreviewView : UserControl
         if (TryHitBlock(src, clickPoint, out var vis, out var block))
         {
             var entered = block is TableLayout table
-                ? EnterCellEdit(vis, table, src, clickPoint, RenderedCharOffset(src, e))
-                : EnterBlockEdit(vis, block, ResolveClickedBlockOffset(src, e));
+                ? EnterCellEdit(vis, table, src, clickPoint, ClickedText(vis, e))
+                : ClickedText(vis, e) is var (at, shown) ? EnterBlockEdit(vis, block, at, shown) : EnterBlockEdit(vis, block);
             if (entered)
                 e.Handled = true;
         }
@@ -2087,7 +2087,8 @@ public partial class PreviewView : UserControl
     /// caret is placed there. Returns false when the block can't be edited (no
     /// source range, or it originates in an included file).
     /// </summary>
-    private bool EnterBlockEdit(Control blockVis, BlockLayout block, int? caretAbsOffset = null)
+    /// <param name="shown">How many characters of the page's text past that offset the caret goes.</param>
+    private bool EnterBlockEdit(Control blockVis, BlockLayout block, int? caretAbsOffset = null, int shown = 0)
     {
         if (_doc is null) return false;
 
@@ -2115,7 +2116,8 @@ public partial class PreviewView : UserControl
         // Prose looks as it does on the page; code, a table's source and the like stay source.
         var prose = block is ParagraphLayout or HeadingLayout or TitleLayout or ListLayout or DescriptionListLayout
             or QuoteLayout or AdmonitionLayout or ExampleLayout or SidebarLayout;
-        var (editor, host) = BuildInlineEditor(original, blockVis, compact: false, prose);
+        var (editor, host, live) = BuildInlineEditor(original, blockVis, compact: false, prose,
+            keepLines: block is ParagraphLayout { Inlines: var inlines } && inlines.OfType<LineBreakRun>().Count() is > 0 and var breaks && breaks == original.Count('\n'));
         // Bare text stays where it was, the frame growing around it; a block drawn as a box gives its place.
         host.Margin = block is ParagraphLayout or HeadingLayout or TitleLayout or ListLayout or DescriptionListLayout
             ? blockVis.Margin - new Thickness(9, 7) : blockVis.Margin;
@@ -2128,7 +2130,7 @@ public partial class PreviewView : UserControl
                 if (idx >= 0) panel.Children[idx] = blockVis;
             },
             statusHint: CommandKey.Text(Strings.StatusEditingBlock)!,
-            caretInSlice: caretAbsOffset is int abs ? abs - start : null,
+            caretInSlice: caretAbsOffset is int abs ? PlaceIn(live, abs - start, shown) : null,
             prose: prose && block is not TitleLayout); // a title is plain text, and one line: no formats or blocks in it
         return true;
     }
@@ -2141,14 +2143,14 @@ public partial class PreviewView : UserControl
     /// specs and pipes stay untouched.
     /// </summary>
     private bool EnterCellEdit(Control tableVis, TableLayout table, Visual? clickTarget,
-        Point pointInScroll, int? caretInContent = null)
+        Point pointInScroll, (int Offset, int Shown)? caretAt = null)
     {
         if (_doc is null) return false;
         MakeCurrent(tableVis);
         if (!TryResolveCell(tableVis, table, clickTarget, pointInScroll,
                 out var cellControl, out var r, out var cellIdx))
             return false;
-        return EnterCellEditCore(cellControl, table, r, cellIdx, caretInContent);
+        return EnterCellEditCore(cellControl, table, r, cellIdx, caretAt);
     }
 
     /// <summary>Open a cell for editing addressed by (row, column) instead of a
@@ -2156,7 +2158,7 @@ public partial class PreviewView : UserControl
     /// row/column into the child index (the inverse of
     /// <see cref="TryResolveCell"/>). Used to chain a commit into the
     /// just-clicked cell after the table re-renders.</summary>
-    private bool EnterCellEditByIndex(Control tableVis, TableLayout table, int rowIndex, int cellIndex, int? caretInContent = null)
+    private bool EnterCellEditByIndex(Control tableVis, TableLayout table, int rowIndex, int cellIndex, bool caretAtEnd = false)
     {
         MakeCurrent(tableVis);
         var grid = tableVis as Grid ?? FindDescendantGrid(tableVis);
@@ -2167,7 +2169,7 @@ public partial class PreviewView : UserControl
             return false;
         if (flat < 0 || flat >= grid.Children.Count) return false;
         if (grid.Children[flat] is not Control cellControl) return false;
-        return EnterCellEditCore(cellControl, table, rowIndex, cellIndex, caretInContent);
+        return EnterCellEditCore(cellControl, table, rowIndex, cellIndex, caretAtEnd ? (int.MaxValue, 0) : null);
     }
 
     /// <summary>A cell's slice of the source. An empty Markdown cell has no range of its own: it is found between its pipes.</summary>
@@ -2181,7 +2183,7 @@ public partial class PreviewView : UserControl
     }
 
     private bool EnterCellEditCore(Control cellControl, TableLayout table, int r, int cellIdx,
-        int? caretInContent)
+        (int Offset, int Shown)? caretAt)
     {
         if (_doc is null) return false;
 
@@ -2204,7 +2206,7 @@ public partial class PreviewView : UserControl
         var (start, length) = cellSlice.Value;
         var original = text.Substring(start, length);
 
-        var (editor, host) = BuildInlineEditor(original,
+        var (editor, host, live) = BuildInlineEditor(original,
             cellControl.GetSelfAndVisualDescendants().OfType<TextBlock>().FirstOrDefault() ?? cellControl, compact: true, prose: true);
         host.Margin = new Thickness(-5, -3); // the text stays where it was, the frame taking the cell's own padding
 
@@ -2241,7 +2243,7 @@ public partial class PreviewView : UserControl
 
         BeginEdit(editor, host, start, length, original, restore,
             statusHint: CommandKey.Text(Strings.StatusEditingCell)!,
-            caretInSlice: caretInContent, cell: (r, cellIdx));
+            caretInSlice: caretAt is var (at, shown) ? PlaceIn(live, at - start, shown) : null, cell: (r, cellIdx));
         if (_activeEdit?.Assist is { } assist) assist.CellTableEdit = op => TableEditAtCell(op);
         return true;
     }
@@ -2320,49 +2322,43 @@ public partial class PreviewView : UserControl
         editor.TextArea.SelectionChanged += (_, _) => PlaceFormatBar();
     }
 
+    /// <summary>A place in an open text, <paramref name="shown"/> characters of the page past <paramref name="offset"/>.</summary>
+    private static int PlaceIn(LiveText? live, int offset, int shown) => live?.OffsetOf(offset, shown) ?? offset + shown;
+
     /// <summary>
-    /// Absolute editor offset of the character under the click, via the
-    /// inline source ranges stamped on the rendered text (absolute since
-    /// AdocNet 1.0.10). Returns null when the click isn't over a mapped
+    /// The text under the click: where its run starts in the source, and how many
+    /// characters into it the click is, via the inline source ranges stamped on
+    /// the rendered text. Null when the click isn't over a mapped
     /// inline (e.g. block chrome, or content from an include).
     /// </summary>
-    private int? ResolveClickedBlockOffset(Visual? src, PointerPressedEventArgs e)
+    private (int Offset, int Shown)? ClickedText(Control block, PointerPressedEventArgs e)
     {
-        var tb = FindAncestorTextBlock(src);
+        // By its place: beside the letters, as past the end of a line, the pointer is over no text.
+        var tb = block.GetSelfAndVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => new Rect(t.Bounds.Size).Contains(e.GetPosition(t)));
         if (tb is null || tb.Inlines is not { Count: > 0 }) return null;
 
         int textPos;
-        try { textPos = tb.TextLayout.HitTestPoint(e.GetPosition(tb)).TextPosition; }
+        try
+        {
+            var hit = tb.TextLayout.HitTestPoint(e.GetPosition(tb));
+            // Past a wrapped line: its end, not the start of the next one.
+            textPos = hit.TextPosition - (hit.IsTrailing && tb.TextLayout.TextLines is [.., var last] && hit.TextPosition <= last.FirstTextSourceIndex ? 1 : 0);
+        }
         catch { return null; }
 
         var pos = 0;
-        if (!TryFindInlineRange(tb.Inlines, ref pos, textPos, SourceRange.None, out var sr) || sr.IsNone)
-            return null;
+        if (!TryFindInlineRange(tb.Inlines, ref pos, textPos, SourceRange.None, out var sr))
+        {
+            pos = 0; // past the last character
+            TryFindInlineRange(tb.Inlines, ref pos, textPos - 1, SourceRange.None, out sr);
+        }
+        if (sr.IsNone) return null;
         sr = CurrentRange(tb, sr);
 
         var editorLine = IncludeExpansionMap.AstLineToEditor(_astToEditor, sr.Start.Line - 1, fallback: -1);
         if (editorLine < 0) return null;
 
-        // Add the rendered offset INTO the matched run so the caret lands on
-        // the clicked character, not the run's start. Exact for plain runs
-        // (rendered text == source); approximate for styled runs (markup
-        // chars make rendered shorter than source) — clamped to the line.
-        var intra = Math.Max(0, textPos - pos);
-        return EditorOffsetFromLineCol(editorLine, sr.Start.Column - 1 + intra);
-    }
-
-    /// <summary>
-    /// Rendered character offset within the clicked cell's <see cref="TextBlock"/>,
-    /// used as a best-effort caret for cell editing. (Cell inline ranges are
-    /// cell-relative — upstream #45 — so source-range mapping isn't usable
-    /// here; this is exact for plain cells.)
-    /// </summary>
-    private int? RenderedCharOffset(Visual? src, PointerPressedEventArgs e)
-    {
-        var tb = FindAncestorTextBlock(src);
-        if (tb is null) return null;
-        try { return tb.TextLayout.HitTestPoint(e.GetPosition(tb)).TextPosition; }
-        catch { return null; }
+        return EditorOffsetFromLineCol(editorLine, sr.Start.Column - 1) is int start ? (start, Math.Max(0, textPos - pos)) : null;
     }
 
     /// <summary>Absolute offset in the current document's source for a 0-based
@@ -2390,24 +2386,37 @@ public partial class PreviewView : UserControl
     /// cell can be too narrow for them, and has only the toolbar's.
     /// Its text takes the look of <paramref name="shown"/>, what it stands in for; the code font when it isn't <paramref name="prose"/>.
     /// </summary>
-    private (TextEditor Editor, Border Host) BuildInlineEditor(string slice, Control shown, bool compact, bool prose)
+    /// <param name="keepLines">Every line break shows on the page.</param>
+    private (TextEditor Editor, Border Host, LiveText? Live) BuildInlineEditor(string slice, Control shown, bool compact, bool prose, bool keepLines = false)
     {
-        var code = (_frame?.Theme ?? _avaloniaRenderer.Theme).MonospaceFont;
+        var page = _frame?.Theme ?? _avaloniaRenderer.Theme;
+        var markdown = _doc?.IsMarkdown == true;
         var editor = new AccessibleTextEditor(Strings.ModeSource)
         {
             Document = new TextDocument(slice),
-            FontFamily = prose ? TextElement.GetFontFamily(shown) : code,
+            FontFamily = prose ? TextElement.GetFontFamily(shown) : page.MonospaceFont,
             FontSize = TextElement.GetFontSize(shown),
             FontWeight = TextElement.GetFontWeight(shown),
             Foreground = TextElement.GetForeground(shown),
             ShowLineNumbers = false,
             WordWrap = true,
             Background = Brushes.Transparent,
-            Padding = compact ? new Thickness(4, 2) : new Thickness(8, 6, 52, 6),
+            Padding = compact ? new Thickness(4, 2) : new Thickness(8, 6),
+            Options = { LineHeightFactor = 1 }, // lines as tall as the page's
         };
-        var colours = new AsciiDocColorizer { Markdown = _doc?.IsMarkdown == true, PageCodeFont = prose ? code : null };
+        var colours = new AsciiDocColorizer { Markdown = markdown, Page = prose };
         colours.UseTheme(IsDarkTheme);
         editor.TextArea.TextView.LineTransformers.Add(colours);
+        LiveText? live = null;
+        if (prose)
+        {
+            // A text whose marks the page shows ([subs=none]) is as written.
+            var asWritten = shown.GetSelfAndVisualDescendants().OfType<TextBlock>().FirstOrDefault() is { } text
+                && PageSpelling.ShownText(text) == slice.ReplaceLineEndings(" ") && Marks(slice).Runs.Any(r => r.TextStart > r.Start);
+            live = new LiveText(editor, source => asWritten ? Marks(source) with { Runs = [] } : Marks(source), page, colours.MarkColour);
+
+            LiveMarks Marks(string source) => LiveMarks.Find(source, markdown, _doc?.RenderedDocument?.Attributes, keepLines);
+        }
         // As in the source editor: the system's selection colour hides the text.
         editor.TextArea.Bind(TextArea.SelectionBrushProperty, this.GetResourceObservable("ForgeAccentLightBrush"));
         editor.TextArea.SelectionForeground = null;
@@ -2421,19 +2430,19 @@ public partial class PreviewView : UserControl
             CornerRadius = new CornerRadius(3),
             Child = compact ? editor : null,
         };
-        if (!compact) host.Child = new Grid { Children = { editor, EditChip() } };
-        return (editor, host);
+        if (!compact) host.Child = new Grid { Children = { editor, EditChip(host) } };
+        return (editor, host, live);
     }
 
-    /// <summary>Apply and Cancel at the open block's corner. They never take the keyboard, so pressing one does not commit first (see <see cref="OnBlockEditLostFocus"/>).</summary>
-    private StackPanel EditChip()
+    /// <summary>Apply and Cancel across the open block's top edge, which leaves its text the page's width. They never take the keyboard, so pressing one does not commit first (see <see cref="OnBlockEditLostFocus"/>).</summary>
+    private Border EditChip(Border frame)
     {
         // Drawn, not typed: the same weight in every font, and the colour holds under the pointer.
         Button Tool(string mark, string colour, string tip, string name, Action act)
         {
             var button = new Button
             {
-                Focusable = false, Width = 22, Height = 22, Padding = new Thickness(0),
+                Focusable = false, Width = 24, Height = 18, Padding = new Thickness(0),
                 HorizontalContentAlignment = HorizontalAlignment.Center,
                 VerticalContentAlignment = VerticalAlignment.Center,
                 Content = new Avalonia.Controls.Shapes.Path
@@ -2452,16 +2461,23 @@ public partial class PreviewView : UserControl
             button.Click += (_, _) => act();
             return button;
         }
-        return new StackPanel
+        return new Border
         {
-            Orientation = Orientation.Horizontal,
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 3, 4, 0),
-            Children =
+            Margin = new Thickness(0, -10, 8, 0),
+            Background = frame.Background,
+            BorderBrush = frame.BorderBrush,
+            BorderThickness = frame.BorderThickness,
+            CornerRadius = frame.CornerRadius,
+            Child = new StackPanel
             {
-                Tool("M1,5.5 L4,8.5 L10,1.5", IsDarkTheme ? "#6CC070" : "#2E7D32", CommandKey.Text(Strings.InlineApplyTip)!, Strings.InlineApply, () => { CommitBlockEdit(); FocusBlock(_current); }),
-                Tool("M1,1 L9,9 M9,1 L1,9", IsDarkTheme ? "#DE6A66" : "#C0241F", Strings.InlineCancelTip, Strings.InlineCancel, () => { CancelBlockEdit(); FocusBlock(_current); }),
+                Orientation = Orientation.Horizontal,
+                Children =
+                {
+                    Tool("M1,5.5 L4,8.5 L10,1.5", IsDarkTheme ? "#6CC070" : "#2E7D32", CommandKey.Text(Strings.InlineApplyTip)!, Strings.InlineApply, () => { CommitBlockEdit(); FocusBlock(_current); }),
+                    Tool("M1,1 L9,9 M9,1 L1,9", IsDarkTheme ? "#DE6A66" : "#C0241F", Strings.InlineCancelTip, Strings.InlineCancel, () => { CancelBlockEdit(); FocusBlock(_current); }),
+                },
             },
         };
     }
@@ -2814,7 +2830,7 @@ public partial class PreviewView : UserControl
         var caret = _caretOnNextEdit;
         _caretOnNextEdit = null;
         var opened = block is TableLayout tbl
-            ? req.CellIndex >= 0 && EnterCellEditByIndex(vis, tbl, req.RowIndex, req.CellIndex, req.AtEnd ? int.MaxValue : null)
+            ? req.CellIndex >= 0 && EnterCellEditByIndex(vis, tbl, req.RowIndex, req.CellIndex, req.AtEnd)
             : EnterBlockEdit(vis, block, caret ?? (req.AtEnd ? int.MaxValue : null));
         // A block it can't open (from an included file) is stopped on instead.
         if (!opened) FocusBlock(_blockMap.FindIndex(b => b.Vis == vis));
