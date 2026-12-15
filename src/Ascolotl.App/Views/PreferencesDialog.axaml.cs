@@ -60,7 +60,7 @@ public partial class PreferencesDialog : Window
         AutoSaveIntervalBox.SelectedItem = defaults.AutoSaveIntervalSeconds;
         TitleTocBox.IsChecked = defaults.ShowTitleAndToc;
         SyncBox.IsChecked = defaults.SyncScrolling;
-        WordWrapBox.IsChecked = false; // not a setting: every start begins without it
+        WordWrapBox.IsChecked = true; // not a setting: every start begins with it
         HamburgerBox.IsChecked = defaults.HamburgerMenu;
         AccessiblePdfBox.IsChecked = defaults.AccessiblePdf;
     }

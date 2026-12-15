@@ -3,6 +3,7 @@ using Ascolotl.Core.Models;
 using Ascolotl.Core.ViewModels;
 using Ascolotl.Tests.Unit.Mocks;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -92,6 +93,45 @@ public sealed class PreviewEditingTests
         Pump(window);
         Assert.Equal("Hello world\n\nMore.\n", vm.SelectedDocument!.RecoveryText); // thrown away
     }
+
+    private static void PressChip(Window window, string name)
+    {
+        var button = Preview(window).GetVisualDescendants().OfType<Button>()
+            .Single(b => AutomationProperties.GetName(b)?.EndsWith(name) == true);
+        button.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Pump(window);
+    }
+
+    [AvaloniaFact]
+    public void ApplyChipOnTheOpenBlock_CommitsTheTypedText()
+    {
+        var (window, vm) = Open("Hello world", EditorMode.Wysiwyg);
+        var editor = OpenInlineEditor(window);
+
+        editor.Document.Insert(editor.Document.TextLength, " again");
+        PressChip(window, "Apply");
+
+        Assert.Empty(Preview(window).GetVisualDescendants().OfType<TextEditor>());
+        Assert.Contains("Hello world again", vm.SelectedDocument!.SourceText);
+    }
+
+    [AvaloniaFact]
+    public void CancelChipOnTheOpenBlock_DropsTheTypedText()
+    {
+        var (window, vm) = Open("Hello world", EditorMode.Wysiwyg);
+        var editor = OpenInlineEditor(window);
+
+        editor.Document.Insert(editor.Document.TextLength, " again");
+        PressChip(window, "Cancel");
+
+        Assert.Empty(Preview(window).GetVisualDescendants().OfType<TextEditor>());
+        Assert.DoesNotContain("again", vm.SelectedDocument!.SourceText);
+        Assert.False(vm.SelectedDocument.IsDirty);
+    }
+
+    [AvaloniaFact]
+    public void SourceEditor_WrapsLongLinesFromTheFirstStart() =>
+        Assert.True(Open("x", EditorMode.Source).Vm.EditorWordWrap);
 
     [AvaloniaFact]
     public void CancelledInlineEdit_LeavesDocumentClean()

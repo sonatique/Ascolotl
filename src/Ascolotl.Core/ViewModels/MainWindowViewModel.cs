@@ -145,7 +145,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private bool _hamburgerMenu = true;
 
     [ObservableProperty]
-    private bool _editorWordWrap = false;
+    private bool _editorWordWrap = true;
 
     /// <summary>Print-like page preview: the preview pane flows content into
     /// fixed A4 pages (matching the PDF export's geometry) instead of a

@@ -64,7 +64,9 @@ public sealed class ScrollSyncTests
         // jumps back on the way, and the preview arrives at its end with it.
         // Ends with one long source line that takes screens in the preview, so
         // the preview can only reach its end by easing there.
-        var (window, _) = Open(Text + string.Join(' ', Enumerable.Repeat("word", 4000)) + "\n", EditorMode.Split);
+        var (window, vm) = Open(Text + string.Join(' ', Enumerable.Repeat("word", 4000)) + "\n", EditorMode.Split);
+        vm.EditorWordWrap = false; // one source line stays one row, so the last row's bottom is measurable
+        Pump(window);
         var editor = window.GetVisualDescendants().OfType<TextEditor>().First(e => e.IsEffectivelyVisible);
         var source = editor.GetVisualDescendants().OfType<ScrollViewer>().First();
         var preview = Preview(window).FindControl<ScrollViewer>("PreviewScroll")!;

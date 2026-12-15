@@ -30,14 +30,14 @@
                    Margin="{Binding $parent[Window].OffScreenMargin}">
             <!-- Segmented status bar -->
             <Border DockPanel.Dock="Bottom"
-                    Height="20"
+                    Height="22"
                     Background="{DynamicResource ForgeBgDeepBrush}"
                     BorderBrush="{DynamicResource ForgeBorderBrush}"
                     BorderThickness="0,1,0,0">
                 <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,0">
                     <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                         <TextBlock Text="{Binding StatusLine}"
-                                   FontSize="11"
+                                   FontSize="12"
                                    Foreground="{DynamicResource ForgeTextMutedBrush}"
                                    VerticalAlignment="Center" />
                         <!-- Authoring-assist syntax hint for the caret context, while
@@ -46,7 +46,7 @@
                             <TextBlock Name="SyntaxHintText"
                                        Text="{Binding SelectedDocument.SyntaxHint}"
                                        IsVisible="{Binding SelectedDocument.HasSyntaxHint}"
-                                       FontSize="11"
+                                       FontSize="12"
                                        FontStyle="Italic"
                                        Foreground="{DynamicResource ForgeTextMutedBrush}"
                                        VerticalAlignment="Center" />
@@ -54,7 +54,7 @@
                         <TextBlock Name="PageKeysText"
                                    Text="{x:Static res:Strings.StatusPageKeys}"
                                    IsVisible="{Binding PageHasKeyboard}"
-                                   FontSize="11"
+                                   FontSize="12"
                                    FontStyle="Italic"
                                    Foreground="{DynamicResource ForgeTextMutedBrush}"
                                    VerticalAlignment="Center" />
@@ -62,7 +62,7 @@
                         <TextBlock Name="ReadKeysText"
                                    Text="{Binding Source={x:Static res:Strings.StatusReadKeys}, Converter={x:Static views:CommandKey.TextConverter}}"
                                    IsVisible="{Binding IsReadMode}"
-                                   FontSize="11"
+                                   FontSize="12"
                                    FontStyle="Italic"
                                    Foreground="{DynamicResource ForgeTextMutedBrush}"
                                    VerticalAlignment="Center" />
@@ -75,7 +75,7 @@
                             <Path Classes="icon" Data="{StaticResource IconErrorGeometry}"
                                   Width="13" Height="13" Stroke="{DynamicResource ForgeErrorBrush}" />
                             <TextBlock Text="{Binding SelectedDocument.ErrorCount}"
-                                       FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource ForgeErrorBrush}"
+                                       FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ForgeErrorBrush}"
                                        VerticalAlignment="Center" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="4"
@@ -85,7 +85,7 @@
                             <Path Classes="icon" Data="{StaticResource IconWarningGeometry}"
                                   Width="13" Height="13" Stroke="{DynamicResource ForgeWarningBrush}" />
                             <TextBlock Text="{Binding SelectedDocument.WarningCount}"
-                                       FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource ForgeWarningBrush}"
+                                       FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ForgeWarningBrush}"
                                        VerticalAlignment="Center" />
                         </StackPanel>
                     </StackPanel>
@@ -97,7 +97,7 @@
                                Text="{Binding SelectedDocument.FilePath, FallbackValue=''}"
                                ToolTip.Tip="{Binding SelectedDocument.FilePath, FallbackValue=''}"
                                TextTrimming="PrefixCharacterEllipsis"
-                               FontSize="11"
+                               FontSize="12"
                                Margin="16,0,16,0"
                                Foreground="{DynamicResource ForgeTextMutedBrush}"
                                VerticalAlignment="Center" />
@@ -106,23 +106,23 @@
                              (tooltip keeps the bar quiet — screen estate). -->
                         <TextBlock Text="{Binding SelectedDocument.WordCountText}"
                                    ToolTip.Tip="{Binding SelectedDocument.StatsTooltip}"
-                                   FontSize="11"
+                                   FontSize="12"
                                    FontFeatures="tnum=1"
                                    Foreground="{DynamicResource ForgeTextMutedBrush}"
                                    VerticalAlignment="Center" />
                         <TextBlock Name="CursorPositionText"
                                    Text="{x:Static res:Strings.Ln1Col1}"
-                                   FontSize="11"
+                                   FontSize="12"
                                    FontFeatures="tnum=1"
                                    Foreground="{DynamicResource ForgeTextMutedBrush}"
                                    VerticalAlignment="Center" />
                         <TextBlock Text="{x:Static res:Strings.UTF8}"
-                                   FontSize="11"
+                                   FontSize="12"
                                    Foreground="{DynamicResource ForgeTextMutedBrush}"
                                    VerticalAlignment="Center" />
                         <TextBlock Name="ZoomText"
                                    Text="100%"
-                                   FontSize="11"
+                                   FontSize="12"
                                    FontFeatures="tnum=1"
                                    Foreground="{DynamicResource ForgeTextMutedBrush}"
                                    VerticalAlignment="Center" />

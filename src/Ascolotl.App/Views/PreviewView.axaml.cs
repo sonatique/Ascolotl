@@ -2252,7 +2252,7 @@ public partial class PreviewView : UserControl
             ShowLineNumbers = false,
             WordWrap = true,
             Background = Brushes.Transparent,
-            Padding = compact ? new Thickness(4, 2) : new Thickness(8, 6),
+            Padding = compact ? new Thickness(4, 2) : new Thickness(8, 6, 52, 6),
         };
 
         var host = new Border
@@ -2262,9 +2262,38 @@ public partial class PreviewView : UserControl
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(3),
             Margin = new Thickness(0, 2),
-            Child = editor,
+            Child = compact ? editor : null,
         };
+        if (!compact) host.Child = new Grid { Children = { editor, EditChip() } };
         return (editor, host);
+    }
+
+    /// <summary>Apply and Cancel at the open block's corner. They never take the keyboard, so pressing one does not commit first (see <see cref="OnBlockEditLostFocus"/>).</summary>
+    private StackPanel EditChip()
+    {
+        Button Tool(string glyph, string tip, string name, Action act, bool apply)
+        {
+            var button = new Button { Content = glyph, Focusable = false, Width = 22, Height = 22, Padding = new Thickness(0), FontSize = 12 };
+            button.Background = Brushes.Transparent;
+            button.BorderThickness = new Thickness(0);
+            if (apply && this.TryFindResource("ForgeAccentTextBrush", ActualThemeVariant, out var accent) && accent is IBrush brush) button.Foreground = brush;
+            ToolTip.SetTip(button, tip);
+            AutomationProperties.SetName(button, name);
+            button.Click += (_, _) => act();
+            return button;
+        }
+        return new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, 3, 4, 0),
+            Children =
+            {
+                Tool("✓", CommandKey.Text(Strings.InlineApplyTip)!, Strings.InlineApply, () => { CommitBlockEdit(); FocusBlock(_current); }, apply: true),
+                Tool("✕", Strings.InlineCancelTip, Strings.InlineCancel, () => { CancelBlockEdit(); FocusBlock(_current); }, apply: false),
+            },
+        };
     }
 
     private void OnBlockEditKeyDown(object? sender, KeyEventArgs e)

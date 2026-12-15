@@ -24,7 +24,7 @@
                     <SolidColorBrush x:Key="ForgeAccentSubtleBrush" Color="#26E8608A" />
                     <SolidColorBrush x:Key="ForgeAccentTextBrush" Color="#F0889E" />
                     <SolidColorBrush x:Key="ForgeAccentDeepBrush" Color="#A03355" />
-                    <SolidColorBrush x:Key="ForgeErrorBrush" Color="#CF5955" />
+                    <SolidColorBrush x:Key="ForgeErrorBrush" Color="#DE6A66" />
                     <SolidColorBrush x:Key="ForgeWarningBrush" Color="#C6943A" />
                     <SolidColorBrush x:Key="ForgeBgDeepBrush" Color="#161413" />
                     <SolidColorBrush x:Key="ForgeBgBrush" Color="#1F1D1B" />
@@ -78,7 +78,7 @@
                     <SolidColorBrush x:Key="ForgeAccentDarkBrush" Color="#B03A5E" />
                     <SolidColorBrush x:Key="ForgeAccentLightBrush" Color="#F7DCE5" />
                     <SolidColorBrush x:Key="ForgeAccentSubtleBrush" Color="#1FD94F7A" />
-                    <SolidColorBrush x:Key="ForgeAccentTextBrush" Color="#C2416C" />
+                    <SolidColorBrush x:Key="ForgeAccentTextBrush" Color="#AE3760" />
                     <SolidColorBrush x:Key="ForgeAccentDeepBrush" Color="#8C2D4A" />
                     <SolidColorBrush x:Key="ForgeErrorBrush" Color="#C0241F" />
                     <SolidColorBrush x:Key="ForgeWarningBrush" Color="#9A5200" />
