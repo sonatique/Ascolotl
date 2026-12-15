@@ -43,9 +43,6 @@ public sealed class AdocRenderService : IRenderService
                     }
                 }
 
-                if (markdown && FrontMatter.Block(source) is { } frontMatter)
-                    parsed.Document.InsertChild(0, frontMatter);
-
                 // Diagrams already drawn become images; the caller has the others drawn.
                 var pending = Diagrams.Pass?.Apply(parsed.Document) ?? 0;
 

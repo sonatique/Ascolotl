@@ -1103,6 +1103,10 @@ public partial class PreviewView : UserControl
                 return;
             }
 
+            // Not on the pages above: the PDF doesn't print it.
+            if (doc.IsMarkdown && FrontMatterLayout.Of(doc.RenderedSource ?? "") is { } frontMatter)
+                layout = new DocumentLayout(layout.Title, [frontMatter, .. layout.Children]);
+
             var frame = new PreviewFrame(doc, doc.BaseDirectory, _avaloniaRenderer.Theme, style, (_mainVm?.ShowTitleAndToc ?? true) || doc.IsShipped,
                 HeaderKey(doc.RenderedDocument),
                 _mainVm?.PreviewFitWidth == true ? Math.Round(PreviewScroll.Viewport.Width) : 0);
@@ -1158,9 +1162,10 @@ public partial class PreviewView : UserControl
 
             foreach (var block in layout.Children)
             {
-                var vis = _avaloniaRenderer.Render(block);
+                var vis = RenderBlock(block);
                 if (vis is null) continue;
-                panel.Children.Add(vis);
+                if (block is FrontMatterLayout) panel.Children.Insert(0, vis); // above the title, as in the file
+                else panel.Children.Add(vis);
                 blockMap.Add((vis, block));
             }
             _blockMap = blockMap;
@@ -1323,9 +1328,13 @@ public partial class PreviewView : UserControl
         var lead = panel.Children.Count - old.Count - 1;
         if (lead < 0)
             return false;
+        // Front matter sits above the title line: added, changed or removed, the page is built again.
+        var onTop = old[0].Block is FrontMatterLayout;
+        if (onTop ? blocks.Count == 0 || !LayoutEquality.Same(old[0].Block, blocks[0]) : blocks is [FrontMatterLayout, ..])
+            return false;
         var frozen = _frozenEditSlot is { } slot ? panel.Children.IndexOf(slot) - lead : -1;
         for (var i = 0; i < old.Count; i++)
-            if (i != frozen && panel.Children[lead + i] != old[i].Vis)
+            if (i != frozen && panel.Children[onTop && i == 0 ? 0 : lead + i] != old[i].Vis)
                 return false;
 
         var same = 0;
@@ -1344,7 +1353,7 @@ public partial class PreviewView : UserControl
         var fresh = new List<Control>();
         for (var i = same; i < blocks.Count - sameAfter; i++)
         {
-            if (_avaloniaRenderer.Render(blocks[i]) is not { } vis) continue;
+            if (RenderBlock(blocks[i]) is not { } vis) continue;
             fresh.Add(vis);
             map.Add((vis, blocks[i]));
         }
@@ -1366,6 +1375,12 @@ public partial class PreviewView : UserControl
         panel.InvalidateMeasure();
         return true;
     }
+
+    private static Control? RenderBlock(BlockLayout block) =>
+        block is FrontMatterLayout frontMatter ? frontMatter.Render(_avaloniaRenderer.Theme, IsDarkTheme) : _avaloniaRenderer.Render(block);
+
+    /// <summary>True for blocks from <paramref name="first"/> on that take in the front matter, which only works as the file's first lines.</summary>
+    private bool HoldsFrontMatter(int first) => first == 0 && _blockMap.Count > 0 && _blockMap[0].Block is FrontMatterLayout;
 
     /// <summary>A kept visual now standing for <paramref name="block"/>, which
     /// may sit lower or higher in the source than when the visual was rendered.</summary>
@@ -2832,7 +2847,7 @@ public partial class PreviewView : UserControl
     {
         var (first, last) = BlocksAt(i);
         var other = step < 0 ? first - 1 : last + 1;
-        if (_doc is null || other < 0 || other >= _blockMap.Count
+        if (_doc is null || other < 0 || other >= _blockMap.Count || HoldsFrontMatter(Math.Min(first, other))
             || Blocks(first, last) is not { } moved || WholeBlock(other) is not { } passed)
             return false;
         var (a, b) = step < 0 ? (passed, moved) : (moved, passed);
@@ -2846,7 +2861,7 @@ public partial class PreviewView : UserControl
     private bool DuplicateBlock(int i)
     {
         var (first, last) = BlocksAt(i);
-        if (_doc is null || Blocks(first, last) is not { } range) return false;
+        if (_doc is null || HoldsFrontMatter(first) || Blocks(first, last) is not { } range) return false;
         var text = _doc.SourceText;
         // Each block of the copy without its ID: the document mustn't hold one twice.
         var copy = _doc.IsMarkdown ? text.Substring(range.Start, range.Length)
@@ -3049,8 +3064,9 @@ public partial class PreviewView : UserControl
         items.Add(new Separator());
         var markdown = _doc.IsMarkdown;
         var top = WholeBlock(Index())?.Start ?? start; // above its title and attribute lines too
-        items.Add(BuildInsertSubmenu(Strings.MenuInsertAbove, markdown,
-            snippet => { if (_doc is not null) _doc.SourceText = BlockInsertion.InsertBefore(_doc.SourceText, top, snippet); }));
+        if (block is not FrontMatterLayout)
+            items.Add(BuildInsertSubmenu(Strings.MenuInsertAbove, markdown,
+                snippet => { if (_doc is not null) _doc.SourceText = BlockInsertion.InsertBefore(_doc.SourceText, top, snippet); }));
         items.Add(BuildInsertSubmenu(Strings.MenuInsertBelow, markdown,
             snippet => { if (_doc is not null) _doc.SourceText = BlockInsertion.InsertAfter(_doc.SourceText, start + length, snippet); }));
 
@@ -3092,6 +3108,8 @@ public partial class PreviewView : UserControl
             if (top < firstTop) { firstTop = top; first = block; }
             if (top <= contentY && top > aboveTop) { aboveTop = top; above = block; }
         }
+
+        if (first is FrontMatterLayout) above ??= first; // nothing goes above it
 
         // Pick the splice action by location, preferring "after the block
         // above the click". Falls back through "before the first block" to

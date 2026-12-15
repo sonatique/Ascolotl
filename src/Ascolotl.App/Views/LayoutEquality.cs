@@ -27,6 +27,7 @@ public sealed class LayoutEquality
             (ParagraphLayout x, ParagraphLayout y) => Inlines(x.Inlines, y.Inlines),
             (HeadingLayout x, HeadingLayout y) => x.Level == y.Level && Inlines(x.Inlines, y.Inlines),
             (CodeBlockLayout x, CodeBlockLayout y) => x.Text == y.Text && x.Language == y.Language && All(x.Callouts, y.Callouts, Callout),
+            (FrontMatterLayout x, FrontMatterLayout y) => x.Text == y.Text,
             (AdmonitionLayout x, AdmonitionLayout y) => x.Kind == y.Kind && x.Caption == y.Caption && Blocks(x.Blocks, y.Blocks),
             (ListLayout x, ListLayout y) => x.Ordered == y.Ordered && All(x.Items, y.Items, Block),
             (ListItemLayout x, ListItemLayout y) => x.Checked == y.Checked && Inlines(x.Inlines, y.Inlines) && Blocks(x.Blocks, y.Blocks),
