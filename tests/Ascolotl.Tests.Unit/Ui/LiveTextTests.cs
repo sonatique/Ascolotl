@@ -1,3 +1,4 @@
+using AdocNet.Layout;
 using Ascolotl.App.Views;
 using Ascolotl.App.Views.Assist;
 using Ascolotl.Core.Editing;
@@ -8,6 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Media.TextFormatting;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
 using AvaloniaEdit.Rendering;
@@ -71,6 +73,43 @@ public sealed class LiveTextTests
     [InlineData("a{x} \\*no* snake_case_name *a*", "a{x} \\*no* snake_case_name ‹*›a‹*›")]
     public void Markdown(string text, string expected) => Assert.Equal(expected, Marked(text, markdown: true));
 
+    /// <summary>The text as the page has it, › ‹ around what stands for something else and ▣ for a picture or a formula.</summary>
+    private static string Shown(string text, bool markdown, string definitions = "", IReadOnlyDictionary<string, InlineLayout>? page = null)
+    {
+        var found = LiveMarks.Find(text, markdown, new Dictionary<string, string> { ["app"] = "Ascolotl", ["bold"] = "*b* and", ["url"] = "https://a.org", ["no"] = "", ["experimental"] = "", ["half"] = "x *y" },
+            definitions: definitions, page: page);
+        var pieces = found.Runs.SelectMany(r => new[] { (r.Start, End: r.TextStart), (Start: r.TextEnd, r.End) }).Where(m => m.End > m.Start).Select(m => (m.Start, m.End, Text: ""))
+            .Concat(found.Swaps.Select(s => (s.Start, s.End, Text: $"›{string.Concat(s.Pieces.Select(p => p.Object is null ? p.Text : "▣"))}‹")))
+            .Concat(found.Joined.Select(j => (Start: j, End: text.IndexOf('\n', j) + 1, Text: " ")));
+        foreach (var (start, end, shown) in pieces.OrderByDescending(p => p.Start).ToList())
+            text = text[..start] + shown + text[end..];
+        return text.Replace("\u2009", "_").Replace("\u200B", "").Replace("\u00A0", " ");
+    }
+
+    [Theory]
+    [InlineData("It's -- well... (C) -> *end*", "It›’‹s›_—_‹well›…‹ ›©‹ ›→‹ end")]
+    [InlineData("a \"`quoted`\" '`so`' or \\*no*", "a ›“‹quoted›”‹ ›‘‹so›’‹ or ›‹*no*")]
+    [InlineData("{app} is *{app}* `{app}` {unknown} {app", "›Ascolotl‹ is ›Ascolotl‹ ›Ascolotl‹ {unknown} {app")]
+    [InlineData("x {no}y \\{app} {bold} c", "x ›‹y ›{‹app} ›b and‹ c")]
+    [InlineData("{url}[the *site*] and link:{url}/x[it] z", "the *site* and it z")] // as the page has a link's words
+    [InlineData("[[here]]There (((hidden)))and indexterm:[a]((shown)).", "›‹There ›‹and ›‹›‹shown›‹.")]
+    [InlineData("kbd:[Ctrl+S] btn:[OK] menu:File[Save] z", "›_Ctrl_+_S_‹ ›[OK]‹ ›File › Save‹ z")]
+    [InlineData("image:x.png[A] b stem:[x^2] c", "›▣‹ b ›▣‹ c")]
+    [InlineData("a footnote:[n *b*] <<id>> c", "a footnote:[n *b*] <<id>> c")] // only the page knows these
+    [InlineData("a &amp; b &#167; c", "a &›‹ b ›§‹ c")]
+    [InlineData("One +\ntwo -- it\nthree", "One›‹\ntwo›_—_‹it three")]
+    [InlineData("a {half} b* c", "a ›x *y‹ b* c")] // bold from within the value to past it
+    public void AsciiDoc_InPlaceOfWhatIsWritten(string text, string expected) => Assert.Equal(expected, Shown(text, markdown: false));
+
+    [Theory]
+    [InlineData("It's -- well... (C) -> **end**", "It's -- well... (C) -> end")]
+    [InlineData("a \\*no* &amp; b", "a ›‹*no* &›‹ b")]
+    [InlineData("![A](x.png) b [![i](x.png)](y) c", "›▣‹ b ›i‹ c")]
+    [InlineData("One\\\ntwo  \nthree", "One›‹\ntwo  \nthree")]
+    [InlineData("[the *site*][r] [r] [R][] n[^1].", "the ›‹site›‹ r R n[^1].")]
+    public void Markdown_InPlaceOfWhatIsWritten(string text, string expected) =>
+        Assert.Equal(expected, Shown(text, markdown: true, definitions: "[r]: https://a.org\n[^1]: A note."));
+
     [Fact]
     public void LinesThatBreakOnThePage_StayApart()
     {
@@ -124,17 +163,12 @@ public sealed class LiveTextTests
     {
         var lines = new List<string>();
         foreach (var line in editor.TextArea.TextView.VisualLines)
-        {
-            // One character for each visual column; a hidden mark takes one too.
-            var shown = string.Concat(line.Elements.Select(e => e is VisualLineText
-                ? editor.Document.GetText(line.StartOffset + e.RelativeTextOffset, e.DocumentLength) : e.IsWhitespace(e.VisualColumn) ? " " : "\0"));
-            var at = 0;
-            foreach (var part in line.TextLines)
+            lines.AddRange(line.TextLines.Select(part => string.Concat(part.TextRuns.Select(run => run switch
             {
-                lines.Add(shown.Substring(at, Math.Min(part.Length, shown.Length - at)).Replace("\0", "").TrimEnd());
-                at += part.Length;
-            }
-        }
+                InlineObjectRun => " ", // as in PageSpelling.ShownText
+                DrawableTextRun and not ShapedTextRun => "", // a hidden mark
+                _ => run.Text.ToString(),
+            })).TrimEnd()));
         return lines;
     }
 
@@ -163,6 +197,44 @@ public sealed class LiveTextTests
         }
     }
 
+    /// <summary>As the parser and the page have it, whatever stands for something else.</summary>
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "It's {app} -- *well*... (C) -> \"`quoted`\" '`so`' \\*no*, *{app}* `{app}` {unknown} a &amp; b &#167;, {shout} {none}and.")]
+    [InlineData("doc.adoc", "[[here]]There (((hidden)))and ((shown)) kbd:[Ctrl+S] btn:[OK] menu:File[Save], {url}[the site] link:{url}/x[it].")]
+    [InlineData("doc.adoc", "A notefootnote:[One *note*.] and morefootnote:[Two.], see <<head>> or <<head,it>> and xref:head[], well\nstem:[x^2] -- *end*.")]
+    [InlineData("doc.adoc", "* An {app} item -- well, a notefootnote:[One.] there\n* two")]
+    [InlineData("doc.adoc", "|===\n|An {app} cell -- a notefootnote:[One.] there |two\n|===")]
+    [InlineData("doc.md", "A \\*star* &amp; [the *site*][r], [r] a note[^1] and[^2] ![pic](none.png) end.")]
+    public void ReplacedText_ShowsAsOnThePage_UntilTheCaretIsThere(string file, string source)
+    {
+        for (var width = 330; width < 560; width += 23)
+        {
+            var (window, vm) = OpenPage((file.EndsWith(".md") ? "# Head\n\n" : ":app: Ascolotl\n:shout: *so* loud\n:none:\n:url: https://a.org\n:experimental:\n:stem:\n\n[[head]]\n== The head\n\n")
+                + $"Topfootnote:[Zero.].\n\n{source}\n\nLast.\n\n" + (file.EndsWith(".md") ? "[r]: https://a.org\n[^1]: One.\n[^2]: Two." : ""), file, width);
+            var first = source.TrimStart('*', ' ', '|', '=', '\n', '[', 'h', 'e', 'r', ']')[..2].Trim('\'');
+            var words = Preview(window).GetVisualDescendants().OfType<TextBlock>().First(t => t.TemplatedParent is null && PageSpelling.ShownText(t).Contains(first + (first == "It" ? "’s" : "")));
+            double Y(string text) => Text(window, text).TranslatePoint(default, window)!.Value.Y;
+            var (page, last) = (Lines(words), Y("Last."));
+            if (page[0].StartsWith("• ")) page[0] = page[0][2..];
+            var r = words.TextLayout.HitTestTextPosition(PageSpelling.ShownText(words).StartsWith("• ") ? 2 : 0);
+            Click(window, words, new Point(r.X + 1, r.Center.Y));
+            var editor = Editor(window)!;
+            editor.CaretOffset = 0;
+            PumpRender(window);
+
+            if (!source.StartsWith("[[")) // there the caret is at the anchor
+            {
+                Assert.Equal(page, Lines(editor));
+                Assert.Equal(last, Y("Last."));
+            }
+            editor.SelectAll();
+            PumpRender(window);
+            string Letters(string text) => string.Concat(text.Where(c => !char.IsWhiteSpace(c))).Replace("'", "’"); // one for one, as on the page here too
+            Assert.Equal(Letters(editor.Text), Letters(string.Concat(Lines(editor))));
+            window.Close();
+        }
+    }
+
     [AvaloniaTheory]
     [InlineData("doc.adoc", "Ab *bold* _it_ `co` a (https://a.org/x[link]), H~2~O un**beli**ev [.red]#hi# <<id,lab>>.\nSecond *line*\nthird.")]
     [InlineData("doc.md", "Ab **bold** `co` a ([link](https://a.org/x)), ***both***.\nSecond **line**\nthird.")]
@@ -182,6 +254,137 @@ public sealed class LiveTextTests
             Assert.True(rest.StartsWith(shown[i]), $"character {i} of \"{shown}\" opened before \"{rest}\"");
             Press(window, Key.Escape);
         }
+    }
+
+    /// <summary>What comes before a word is longer or shorter in the source than on the page, or drawn.</summary>
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "Ab {app} {app}, *here* on")]
+    [InlineData("doc.adoc", "* Ab {app} {app}, *here* on")]
+    [InlineData("doc.adoc", "* [ ] Ab {app} {app}, *here* on")]
+    [InlineData("doc.adoc", "1. x\n2. Ab {app} {app}, *here* on")]
+    [InlineData("doc.adoc", "|===\n|one |Ab {app} {app}, *here* on\n|===")]
+    [InlineData("doc.adoc", "Ab -- c... (C)footnote:[A long note.] [[x]]stem:[x^2] kbd:[A] +\nand {app} *here* on")]
+    [InlineData("doc.adoc", "Ab {counter:n} {app} *here* on")] // the count is in no attribute: there the run says where
+    [InlineData("doc.md", "> Ab \\* &amp; n[^1]\n> ![p](none.png) [*l*](u) *here* on\n\n[^1]: A long note.")]
+    public void ClickPastReplacedText_PutsTheCaretWhereClicked(string file, string source)
+    {
+        var (window, _) = OpenPage($"{(file == "doc.md" ? "" : ":app: Ascolotl\n:experimental:\n\n")}Top.\n\n{source}\n", file);
+        foreach (var (word, at) in new[] { ("here", 0), ("here", 2), ("on", 1), ("Ab", 1) })
+        {
+            if (source.Contains("counter") && word != "Ab") continue;
+            var editor = OpenAt(window, "Ab", PageSpelling.ShownText(Text(window, "Ab")).LastIndexOf(word, StringComparison.Ordinal) + at);
+            Assert.Equal(editor.Text.LastIndexOf(word, StringComparison.Ordinal) + at, editor.CaretOffset);
+            Press(window, Key.Escape);
+        }
+    }
+
+    /// <summary>An empty value before a line break: the join is where the line ends in the source.</summary>
+    [Fact]
+    public void AValue_LeavesTheLinesJoinedWhereTheyEnd() =>
+        Assert.Equal("a›‹ ›‹b ›Ascolotl‹ c", Shown("a{no}\n{no}b\r\n{app}\nc", markdown: false));
+
+    [AvaloniaFact]
+    public void ReplacedText_ShowsAsWritten_AtTheCaret_AndInTheSelection()
+    {
+        var (window, _) = OpenPage(":app: Ascolotl\n\nIt's {app} -- {app}footnote:[A *note*.] end.\n");
+        var editor = OpenAt(window, "It’s");
+        string Shown(string before, int past = 0)
+        {
+            editor.CaretOffset = editor.Text.IndexOf(before, StringComparison.Ordinal) + past;
+            PumpRender(window);
+            return Lines(editor).Single().Replace("\u2009", " ").Replace("\u200B", "");
+        }
+        Assert.Equal("It’s Ascolotl — Ascolotl[1] end.", Shown("It's"));
+        Assert.Equal("It’s Ascolotl — Ascolotl[1] end.", Shown("s {", 0)); // one character for one: the words stay still
+        Assert.Equal("It’s {app} — Ascolotl[1] end.", Shown("{app}"));
+        Assert.Equal("It’s {app} — Ascolotl[1] end.", Shown("{app}", 2));
+        Assert.Equal("It’s Ascolotl -- Ascolotl[1] end.", Shown("-- ", 1));
+        Assert.Equal("It’s Ascolotl — {app}footnote:[A *note*.] end.", Shown("footnote"));
+        Assert.Equal("It’s Ascolotl — Ascolotlfootnote:[A *note*.] end.", Shown("note*", 2));
+        Assert.Equal("It’s Ascolotl — Ascolotl[1] end.", Shown("end"));
+        editor.SelectAll();
+        PumpRender(window);
+        Assert.Equal(editor.Text, Lines(editor).Single().Replace("’", "'"));
+    }
+
+    [AvaloniaFact]
+    public void Arrows_StopOnBothSidesOfReplacedText()
+    {
+        var (window, _) = OpenPage(":app: Ascolotl\n\na {app} -- it's [[x]]b (C).\n");
+        var editor = OpenAt(window, "Ascolotl");
+        editor.CaretOffset = 0;
+        PumpRender(window);
+        for (var i = 0; i < editor.Text.Length; i++)
+        {
+            Assert.Equal(i, editor.CaretOffset);
+            Press(window, Key.Right);
+        }
+        for (var i = editor.Text.Length; i > 0; i--)
+        {
+            Assert.Equal(i, editor.CaretOffset);
+            Press(window, Key.Left);
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "Firstfootnote:[One.].\n\nSecondfootnote:[Two.] text.\n", "footnote:[New.]", "Second[2] text.", "xSecond[2][3] text.")]
+    [InlineData("doc.md", "First[^a].\n\nSecond[^b] text.\n\n[^a]: One.\n[^b]: Two.\n", ", [^a]", "Second[2] text.", "xSecond[2], [1] text.")]
+    public void AFootnoteTyped_GetsItsNumber_WhenThePageIsDrawnAgain(string file, string source, string note, string before, string after)
+    {
+        var (window, _) = OpenPage(source, file);
+        var editor = OpenAt(window, "Second");
+        Assert.Equal(before, Lines(editor).Single());
+        editor.Document.Insert(editor.Text.IndexOf(" text", StringComparison.Ordinal), note);
+        editor.Document.Insert(0, "x");
+        editor.CaretOffset = 0;
+        PumpRender(window);
+        Assert.Same(editor, Editor(window));
+        Assert.Equal(after, Lines(editor).Single());
+    }
+
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "A stem:[\\frac{a}{b}] and image:pic.png[Pic,60] end.")]
+    [InlineData("doc.md", "A ![Pic](pic.png) end.")]
+    public void PicturesAndFormulas_AreDrawnInTheOpenText_AndMoveNothing(string file, string source)
+    {
+        var folder = Directory.CreateTempSubdirectory("ascolotl-live-").FullName;
+        try
+        {
+            File.WriteAllBytes(Path.Combine(folder, "pic.png"), Convert.FromBase64String(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="));
+            var (window, vm) = OpenPage($"Top.\n\n{source}\n\nLast.\n", Path.Combine(folder, file));
+            List<Control> On(Visual text) => [.. text.GetVisualDescendants().OfType<Control>().Where(c => c is Image || c.GetType().Name == "StemControl")];
+            for (var i = 0; i < 100 && !On(Text(window, "A ")).Any(c => c is Image); i++) // read on another thread
+            {
+                Thread.Sleep(20);
+                PumpRender(window);
+            }
+            var shown = On(Text(window, "A ")).Count;
+            Assert.Equal(file == "doc.md" ? 1 : 2, shown);
+            double Y(string text) => Text(window, text).TranslatePoint(default, window)!.Value.Y;
+            var last = Y("Last.");
+            var editor = OpenAt(window, "A ");
+            List<Control> Drawn() => On(editor.TextArea.TextView);
+            var pictures = Drawn();
+            Assert.Equal(shown, pictures.Count);
+            Assert.Equal(last, Y("Last."), 1.0);
+
+            // The same ones after typing beside them; as written at the caret, and back.
+            window.KeyTextInput("x");
+            PumpRender(window);
+            Assert.Equal(pictures, Drawn());
+            editor.CaretOffset = editor.Text.IndexOf("pic.png", StringComparison.Ordinal);
+            PumpRender(window);
+            Assert.Equal(shown - 1, Drawn().Count);
+            Assert.Contains("pic.png", Lines(editor).Single());
+            editor.CaretOffset = 0;
+            PumpRender(window);
+            Assert.Equal(pictures, Drawn());
+            Press(window, Key.Escape);
+            Assert.Equal(shown, On(Text(window, "A ")).Count);
+            window.Close();
+        }
+        finally { Directory.Delete(folder, recursive: true); }
     }
 
     [AvaloniaFact]
@@ -749,6 +952,18 @@ public sealed class LiveTextTests
         Assert.Equal("== One two\n", Source(vm));
     }
 
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "= My {app} -- *it's* here\n:app: Ascolotl\n\nOne.\n")]
+    [InlineData("doc.md", "# My &amp; **it's** here\n\nOne.\n")]
+    public void TheTitle_OpensAsThePageShowsIt(string file, string source)
+    {
+        var (window, vm) = OpenPage(source, file);
+        vm.ShowTitleAndToc = true;
+        PumpRender(window);
+        var page = Lines(Text(window, "My "));
+        Assert.Equal(page, Lines(OpenAt(window, "My ")));
+    }
+
     [AvaloniaFact]
     public void TheTitle_IsTypedIn_AndTheBlocksBelowStay()
     {
@@ -846,9 +1061,9 @@ public sealed class LiveTextTests
         var markdown = file.EndsWith(".md");
         var table = markdown ? "| a | b |\n|---|---|\n| c | d |" : "|===\n| a | b\n| c | d\n|===";
         var lists = markdown ? "1. a\n2. b\n   - [ ] c\n     d\n\n   e\n\n> q\n> r\n>\n> - s" : "* a\n* b\n.. [ ] c\nd\n+\ne\n\n[NOTE]\n====\nq\n\n* s\n====\n\nTIP: t";
-        var (window, vm) = OpenPage($"{(markdown ? "#" : "=")} Title\n\nOne *two* three.\n\n{lists}\n\n{table}\n\nLast words.\n".Replace("\n", newLine), file);
+        var (window, vm) = OpenPage($"{(markdown ? "#" : "=")} Title\n{(markdown ? "" : ":app: Ascolotl\n")}\nOne *two* three -- {(markdown ? "n[^1] &amp; [r]" : "{app}'s footnote:[n]")}.\n\n{lists}\n\n{table}\n\nLast words.\n{(markdown ? "\n[r]: u\n[^1]: N.\n" : "")}".Replace("\n", newLine), file);
         var random = new Random(seed);
-        string[] pieces = ["a", "b ", "*", "_", "* ", "== ", "# ", " ", ".", "x y", "`", "NOTE: ", "{", "+"];
+        string[] pieces = ["a", "b ", "*", "_", "* ", "== ", "# ", " ", ".", "x y", "`", "NOTE: ", "{", "+", "{app}", "--", "'", "footnote:[x]", "[^1]", "stem:[x]", "]"];
         (Key, RawInputModifiers)[] keys = [(Key.Enter, 0), (Key.Enter, RawInputModifiers.Shift), (Key.Back, 0), (Key.Delete, 0), (Key.Home, 0), (Key.End, 0),
             (Key.Left, 0), (Key.Right, 0), (Key.Up, 0), (Key.Down, 0), (Key.Tab, 0), (Key.Escape, 0), (Key.Z, Command), (Key.Y, Command), (Key.Enter, 0),
             (Key.Tab, RawInputModifiers.Shift), (Key.Back, 0), (Key.Home, 0), (Key.Enter, 0)];
@@ -885,7 +1100,8 @@ public sealed class LiveTextTests
             if (i % 5 != 4) continue;
             PumpRender(window);
             if (!vm.SourceBoxOpen && Editor(window) is { } open) Assert.Contains(open.Text.Trim().ReplaceLineEndings("\n"), Source(vm).ReplaceLineEndings("\n")); // nothing typed is lost
-            if (newLine == "\r\n" && Source(vm).Contains(newLine)) Assert.DoesNotContain("\n", Source(vm).Replace(newLine, ""));
+            if (newLine == "\r\n" && Source(vm).Contains(newLine))
+                Assert.False(Source(vm).Replace(newLine, "").Contains('\n'), $"after {string.Join(' ', log.TakeLast(12))}:\n{Source(vm).Replace("\r\n", "¶")}");
             Press(window, Key.Escape); // a list of completions first
             Press(window, Key.Escape);
             Press(window, Key.Escape);
@@ -907,8 +1123,8 @@ public sealed class LiveTextTests
     public void RandomEdits_KeepTheTextAndTheLayout(string file, string source)
     {
         var random = new Random(7);
-        string[] pieces = ["*", "_", "`", "**", "\n", "\r\n", "\n\n", " ", "x", "[", "](u)", "link:y[", "]", " +\n", "* ", "== ", "----\n", "|===\n", "// c\n", "include::z[]\n", "<<a,\n", "<<a,\r", ">>", "{", "}", "NOTE: ", "\r", "é😀"];
-        var (window, _) = OpenPage($"Top.\n\n{source}\n\nEnd.\n", file);
+        string[] pieces = ["*", "_", "`", "**", "\n", "\r\n", "\n\n", " ", "x", "[", "](u)", "link:y[", "]", " +\n", "* ", "== ", "----\n", "|===\n", "// c\n", "include::z[]\n", "<<a,\n", "<<a,\r", ">>", "{", "}", "NOTE: ", "\r", "é😀", "{app}", "{app}\n", "{no}", "{no}\n", "--", "'", "...", "(C)", "footnote:[", "[[x]]", "image:y.png[", "stem:[", "&amp;", "\\", "![", "[^1]"];
+        var (window, _) = OpenPage($":app: -x *y\n:no:\n\nTop.\n\n{source}\n\nEnd.\n\n[^1]: Note.\n", file);
         var editor = OpenAt(window, "One");
         var view = editor.TextArea.TextView;
         for (var i = 0; i < 400; i++)

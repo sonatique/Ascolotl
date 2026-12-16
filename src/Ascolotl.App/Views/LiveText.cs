@@ -1,6 +1,8 @@
+using System.Text.RegularExpressions;
 using AdocNet.Avalonia;
 using AdocNet.Layout;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -14,27 +16,34 @@ using TextRun = Avalonia.Media.TextFormatting.TextRun;
 namespace Ascolotl.App.Views;
 
 /// <summary>
-/// Shows the text open on the page as the page shows it: the marks of bold, code, links and the like hidden
-/// but for those at the caret or the selection, and the source lines of a paragraph flowing as one.
+/// Shows the text open on the page as the page shows it: the marks of bold, code, links and the like hidden, and
+/// values, dashes, footnotes, pictures and formulas in place of what is written, but for those at the caret or the
+/// selection, and the source lines of a paragraph flowing as one.
 /// The document keeps it all, so offsets, undo and copying are those of the source.
 /// </summary>
-internal sealed class LiveText : VisualLineElementGenerator
+internal sealed partial class LiveText : VisualLineElementGenerator
 {
     private readonly TextEditor _editor;
-    private readonly Func<string, LiveMarks> _find;
+    private readonly Func<string, IReadOnlyDictionary<string, InlineLayout>, LiveMarks> _find;
+    private readonly Func<InlineLayout, (Control? Control, string Words)> _draw;
     private readonly List<CollapsedLineSection> _collapsed = [];
     private LiveMarks _marks = LiveMarks.None;
+    private Dictionary<string, InlineLayout> _page = []; // what the page makes of the links and footnotes, by how they are written
+    private Dictionary<(int Start, int Nth), (string Written, Control? Control, string Words)> _drawn = []; // the pictures and formulas of the swaps
     private List<(int Start, int Length)> _hidden = []; // in the text's order
+    private List<LiveMarks.Swap> _swapped = []; // those not at the caret, the same
     private readonly HashSet<int> _joined = []; // the ends of the lines that go on in the next one
     private readonly Dictionary<int, int> _prefixes = []; // the marks of a quote or an item's indent, by the start of their line
     private bool _pressed;
 
     /// <param name="find">What the page makes of the text, asked again after every change.</param>
+    /// <param name="draw">A picture or a formula as the page draws it, or the words it shows in its place.</param>
     /// <param name="page">The look of the page.</param>
     /// <param name="markColour">For the marks that show.</param>
-    public LiveText(TextEditor editor, Func<string, LiveMarks> find, AvaloniaRenderTheme page, IBrush markColour)
+    public LiveText(TextEditor editor, Func<string, IReadOnlyDictionary<string, InlineLayout>, LiveMarks> find,
+        Func<InlineLayout, (Control?, string)> draw, AvaloniaRenderTheme page, IBrush markColour)
     {
-        (_editor, _find) = (editor, find);
+        (_editor, _find, _draw) = (editor, find, draw);
         var view = editor.TextArea.TextView;
         view.ElementGenerators.Insert(0, this);
         view.LineTransformers.Add(new Look(this, page, markColour));
@@ -55,26 +64,86 @@ internal sealed class LiveText : VisualLineElementGenerator
         }
     }
 
-    /// <summary>The place in the text of a character of the page, <paramref name="shown"/> characters into what starts at <paramref name="start"/>.</summary>
-    public int OffsetOf(int start, int shown)
+    /// <summary>The place in the text of a character of the page, <paramref name="shown"/> characters into what starts at
+    /// <paramref name="start"/>, or into all there is.</summary>
+    public (int Offset, int Shown) OffsetOf(int start, int shown)
     {
-        foreach (var run in _marks.Runs)
-            if (run.Start == start) start = run.TextStart;
         var text = _editor.Document;
-        start = Math.Max(0, start); // a click on an item's bullet
-        while (shown-- > 0 && start < text.TextLength)
+        var at = Math.Max(0, start); // a click on an item's bullet
+        var passed = 0;
+        while (at < text.TextLength)
         {
-            start += start + 1 < text.TextLength && text.GetCharAt(start) == '\r' && text.GetCharAt(start + 1) == '\n' ? 2 : 1;
-            start += _prefixes.GetValueOrDefault(start);
+            var (end, length) = Next(at);
+            if (passed + length > shown) return (at, passed); // the character, or what stands for several
+            (at, passed) = (end, passed + length);
+            if (passed == shown && !Goes(at)) break; // past the last one: before the marks that close it
         }
-        return Math.Min(start, text.TextLength);
+        return (Math.Min(at, text.TextLength), passed);
+
+        // Whether anything shows from there on.
+        bool Goes(int from)
+        {
+            while (from < text.TextLength)
+            {
+                var (end, length) = Next(from);
+                if (length > 0) return true;
+                from = end;
+            }
+            return false;
+        }
+
+        // Where the next thing in the source ends, and how many characters of the page it is.
+        (int End, int Length) Next(int from)
+        {
+            if (_marks.Breaks.FirstOrDefault(b => b.Start == from) is { End: > 0 } kept) return (kept.End + _prefixes.GetValueOrDefault(kept.End), Environment.NewLine.Length);
+            foreach (var run in _marks.Runs)
+                if (run.Start == from && run.TextStart > from) return (run.TextStart, 0);
+                else if (run.TextEnd == from && run.End > from) return (run.End, 0);
+            if (_marks.Swaps.FirstOrDefault(s => s.Start == from) is { End: > 0 } swap) return (swap.End, Parts(swap).Sum(p => p.Words.Length));
+            var end = from + (from + 1 < text.TextLength && text.GetCharAt(from) == '\r' && text.GetCharAt(from + 1) == '\n' ? 2 : 1);
+            return (end + _prefixes.GetValueOrDefault(end), 1);
+        }
     }
+
+    /// <summary>The text is on the page now, which has <paramref name="inlines"/> for it: the numbers of its footnotes, the titles its links lead to.</summary>
+    public void Know(IEnumerable<InlineLayout> inlines)
+    {
+        var known = LiveMarks.LinksIn(inlines).ToList();
+        if (known.Count != _marks.Links.Count) return;
+        var page = new Dictionary<string, InlineLayout>();
+        foreach (var (written, link) in _marks.Links.Zip(known)) page[written] = link;
+        _page = page;
+        if (page.Count > 0) Read();
+    }
+
+    /// <summary>What a swap is drawn as: words, or a control that counts as one character.</summary>
+    private List<(LiveMarks.Piece Piece, Control? Control, string Words)> Parts(LiveMarks.Swap swap) =>
+        [.. swap.Pieces.Select((p, i) => p.Object is not null && _drawn.TryGetValue((swap.Start, i), out var drawn) ? (p, drawn.Control, drawn.Words) : (p, null, p.Text))];
 
     private void Read()
     {
         var text = _editor.Document;
         var view = _editor.TextArea.TextView;
-        _marks = _find(text.Text);
+        _marks = _find(text.Text, _page);
+        // A picture or a formula already there is taken again, each in one place.
+        var before = _drawn.Values.ToList();
+        _drawn = [];
+        foreach (var swap in _marks.Swaps)
+            for (var i = 0; i < swap.Pieces.Count; i++)
+            {
+                if (swap.Pieces[i].Object is not { } inline) continue;
+                var written = $"{i} {text.GetText(swap.Start, swap.End - swap.Start)}";
+                if (before.FindIndex(d => d.Written == written) is >= 0 and var same)
+                {
+                    _drawn[(swap.Start, i)] = before[same];
+                    before.RemoveAt(same);
+                }
+                else
+                {
+                    var (control, words) = _draw(inline);
+                    _drawn[(swap.Start, i)] = (written, control, control is null ? words : "\uFFFC");
+                }
+            }
         _prefixes.Clear();
         foreach (var (at, length) in _marks.Prefixes) _prefixes[at] = length;
 
@@ -98,31 +167,34 @@ internal sealed class LiveText : VisualLineElementGenerator
             _collapsed.Add(view.CollapseLines(line.NextLine, last));
             line = last;
         }
-        _hidden = Hidden();
+        (_hidden, _swapped) = Hidden();
         view.Redraw(); // a mark typed on one line can change the look of others
     }
 
     private void HideMarks()
     {
         if (_pressed) return;
-        var hidden = Hidden();
-        if (hidden.SequenceEqual(_hidden)) return;
-        _hidden = hidden;
+        var (hidden, swapped) = Hidden();
+        if (hidden.SequenceEqual(_hidden) && swapped.SequenceEqual(_swapped)) return;
+        (_hidden, _swapped) = (hidden, swapped);
         _editor.TextArea.TextView.Redraw();
     }
 
-    private List<(int Start, int Length)> Hidden()
+    private (List<(int Start, int Length)> Hidden, List<LiveMarks.Swap> Swapped) Hidden()
     {
         var (from, to) = _editor.SelectionLength > 0
             ? (_editor.SelectionStart, _editor.SelectionStart + _editor.SelectionLength) : (_editor.CaretOffset, _editor.CaretOffset);
-        return [.. _marks.Runs.Where(r => to < r.Start || from > r.End)
-            .SelectMany(r => new[] { (Start: r.Start, Length: r.TextStart - r.Start), (Start: r.TextEnd, Length: r.End - r.TextEnd) })
-            .Where(m => m.Length > 0).Order()];
+        return ([.. _marks.Runs.Where(r => to < r.Start || from > r.End)
+                .SelectMany(r => new[] { (Start: r.Start, Length: r.TextStart - r.Start), (Start: r.TextEnd, Length: r.End - r.TextEnd) })
+                .Where(m => m.Length > 0).Order()],
+            // One character for one, as in it’s, stays: the words would stir at each.
+            [.. _marks.Swaps.Where(s => to < s.Start || from > s.End || s.End - s.Start == 1 && s.Pieces is [{ Text.Length: 1 }])]);
     }
 
     public override int GetFirstInterestedOffset(int startOffset)
     {
         var next = _hidden.Find(m => m.Start >= startOffset) is { Length: > 0 } mark ? mark.Start : int.MaxValue;
+        if (_swapped.Find(s => s.Start >= startOffset) is { End: > 0 } swap) next = Math.Min(next, swap.Start);
         foreach (var end in _joined)
             if (end >= startOffset) next = Math.Min(next, end);
         foreach (var start in _prefixes.Keys)
@@ -132,6 +204,8 @@ internal sealed class LiveText : VisualLineElementGenerator
 
     public override VisualLineElement? ConstructElement(int offset) =>
         _hidden.Find(m => m.Start == offset) is { Length: > 0 } mark ? new HiddenMark(mark.Length)
+        : _swapped.Find(s => s.Start == offset) is { End: > 0 } swap ? Parts(swap) is var parts && parts.Sum(p => p.Words.Length) is > 0 and var columns
+            ? new Swapped(parts, columns, swap.End - swap.Start) : new HiddenMark(swap.End - swap.Start)
         : _joined.Contains(offset) && CurrentContext.Document.GetLineByOffset(offset) is var line
             ? new JoinedLine(line.DelimiterLength + _prefixes.GetValueOrDefault(line.EndOffset + line.DelimiterLength))
         : _prefixes.TryGetValue(offset, out var length) ? new HiddenPrefix(length)
@@ -164,12 +238,41 @@ internal sealed class LiveText : VisualLineElementGenerator
         }
     }
 
+    /// <summary>What the page shows in place of what is written, with a stop for the caret on each side.</summary>
+    private sealed class Swapped(List<(LiveMarks.Piece Piece, Control? Control, string Words)> parts, int columns, int length) : VisualLineElement(columns, length)
+    {
+        public List<(LiveMarks.Piece Piece, Control? Control, string Words)> Parts => parts;
+
+        /// <summary>The look of each part, on top of what the words around give it.</summary>
+        public Action<VisualLineElementTextRunProperties, InlineLayout>? Give { get; set; }
+
+        public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context)
+        {
+            var at = startVisualColumn - VisualColumn;
+            foreach (var (piece, control, words) in parts)
+            {
+                if (at >= words.Length)
+                {
+                    at -= words.Length;
+                    continue;
+                }
+                var look = TextRunProperties.Clone();
+                foreach (var inline in piece.Looks) Give?.Invoke(look, inline);
+                return control is not null ? new InlineObjectRun(1, look, control) : new TextCharacters(words.AsMemory(at), look);
+            }
+            return new TextEndOfLine(); // past its columns: never asked for
+        }
+    }
+
     /// <summary>A line break shown as a space.</summary>
     private sealed class JoinedLine(int length) : VisualLineElement(1, length)
     {
         public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context) => new TextCharacters(" ", TextRunProperties);
         public override bool IsWhitespace(int visualColumn) => true;
     }
+
+    [GeneratedRegex(@"^\w+:[^\s\[]*\[(?<words>.+)\]$", RegexOptions.Singleline)]
+    private static partial Regex Macro();
 
     /// <summary>The words as the page draws them, their marks in a colour of their own.</summary>
     private sealed class Look(LiveText live, AvaloniaRenderTheme page, IBrush marks) : ColorizingTransformer
@@ -183,6 +286,16 @@ internal sealed class LiveText : VisualLineElementGenerator
                 Change(run.TextStart, run.TextEnd, words => Give(words, run.Look));
                 Change(run.Start, run.TextStart, mark => mark.SetForegroundBrush(marks));
                 Change(run.TextEnd, run.End, mark => mark.SetForegroundBrush(marks));
+            }
+            foreach (var element in line.Elements.OfType<Swapped>()) element.Give = Give;
+            foreach (var swap in live._marks.Swaps)
+            {
+                if (swap.End - swap.Start < 2 || live._swapped.Contains(swap)) continue;
+                // The words of a footnote are words.
+                var words = Macro().Match(live._editor.Document.GetText(swap.Start, swap.End - swap.Start)) is { Success: true } macro ? macro.Groups["words"] : null;
+                var (open, close) = words is null ? (swap.End, swap.End) : (swap.Start + words.Index, swap.Start + words.Index + words.Length);
+                Change(swap.Start, open, mark => mark.SetForegroundBrush(marks));
+                Change(close, swap.End, mark => mark.SetForegroundBrush(marks));
             }
 
             void Change(int start, int end, Action<VisualLineElementTextRunProperties> change)
@@ -216,6 +329,10 @@ internal sealed class LiveText : VisualLineElementGenerator
                     break;
                 case StrikethroughRun:
                     words.SetTextDecorations(TextDecorations.Strikethrough);
+                    break;
+                case KeyboardRun or StemRun:
+                    words.SetTypeface(new Typeface(page.MonospaceFont, face.Style, face.Weight));
+                    if (look is KeyboardRun) words.SetBackgroundBrush(page.CodeBlockBackground);
                     break;
                 case HighlightRun:
                     words.SetBackgroundBrush(page.HighlightBackground);

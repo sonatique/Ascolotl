@@ -4,9 +4,8 @@ Type in the page itself. The text you edit looks like the finished page, and
 the marks of the markup (`*`, `_`, `link:…[`) show only around the caret. This
 replaces the block editor for text; code, tables' source and the like keep it.
 
-Status: stages 1 to 5 are built (`LiveMarks`, `LiveText`, `PageText` and
-`PageTextEditing`, and `PreviewView` for the typing); stage 6 is a proposal. Each
-stage can ship alone.
+Status: built, all six stages (`LiveMarks`, `LiveText`, `PageText` and
+`PageTextEditing`, and `PreviewView` for the typing).
 
 ## What changes for the writer
 
@@ -50,9 +49,11 @@ mouse button is down nothing changes, so a click lands where it was aimed and a
 drag doesn't jitter.
 
 With every mark hidden, the editor breaks the lines where the page does. A
-click is placed by the page: the position it gives to the run under the pointer,
-then as many characters into the run's words, its opening mark skipped. That is
-exact in styled words too, and needs no editor laid out first.
+click is placed by the page: it gives how many characters into the text the
+pointer is, and the editor counts as many of what it shows, marks left out. That
+is exact in styled words too, and needs no editor laid out first. Where the two
+don't show the same (a `{counter:x}`), the place of the run under the pointer is
+the start to count from.
 
 The marks of a block (`==`, `*`, `NOTE:`) never show: the editor holds only the
 text. *Turn into*, `Ctrl+Shift+1` to `6`, `Tab`, and `Backspace` at the start
@@ -67,10 +68,11 @@ the open text alone. Rules that make its positions usable:
 - **Parse the text alone,** not the document, so positions count from its start
   everywhere. In the whole document they do for items and cells, and for a
   paragraph with an attribute in it, but not for other paragraphs.
-- **Swap `{` for a private character first.** The parser replaces attributes
+- **Replace the attributes first** (`LiveMarks.Expanded`). The parser does so
   before it looks for marks, and counts in the replaced text: in
-  `{nbsp}x *b*` the bold word is reported five columns too early. With the
-  brace swapped every position in the samples was right.
+  `{nbsp}x *b*` the bold word is reported five columns too early. Replaced here,
+  each place can be brought back to the text as written. A `{` that is left
+  (an unknown name, a counter, a condition) is swapped for a private character.
 - **Swap whole lines that are comments or directives** for the same character.
   The parser drops them and counts on without them.
 - **Put a paragraph in front.** The first lines of a document are read as its
@@ -82,8 +84,25 @@ the open text alone. Rules that make its positions usable:
 Attributes that switch syntax on (`:experimental:` for `kbd:[…]`) are passed to
 that parse.
 
-Still shown as written: the marks of a visible line break (` +`, `\`), a Markdown
-reference link (`[text][ref]`), and `<<id>>` without a text of its own.
+### What the page shows in place of the source
+
+An attribute, a dash, a curly quote, an entity, an escaped mark, an anchor, a
+footnote, a picture, a formula, a key: the page shows something else than is
+written. The parser's words are compared with the source they come from, and
+where they differ the page's go in its place (`LiveMarks.Swap`), drawn by one
+element with a stop for the caret on each side. Pictures and formulas are the
+page's own controls (`PreviewView.DrawInline`), kept while one types beside them.
+
+At the caret, and in the selection, the source shows. One character for another,
+as the `’` of *it’s*, always shows as on the page, or words would stir at each.
+
+Only the page knows the number of a footnote and the title `<<id>>` leads to.
+The open text takes them from it when it opens and after each render
+(`LiveText.Know`); a new one shows as written until then.
+
+Still shown as written: counters and conditions (`{counter:x}`, `{x?y}`), and a
+value with a mark in it that closes outside it. An attribute set twice in the
+document shows its last value.
 
 ### Source lines flow together
 
@@ -161,7 +180,9 @@ Found while building:
 - It also needs the baseline of the font around it, or it makes the line taller.
 - At 82 widths from 330 to 900 px, four paragraphs broke their lines as on the page
   and left the block below in place, in Inter and in the tests' stand-in fonts.
-  The exception: the visible `\` of a Markdown line break can wrap a line.
+- Of 60,000 texts put together at random from the syntax of both formats, the open
+  text has the words of the page in 99.8 %. The others looked at were slips of the
+  parser: a text given twice, or lost where a line starts with `...`.
 
 Not tried: input methods (Chinese, Japanese, Korean) beside a hidden mark,
 screen readers, the fonts of macOS and Linux, and a paragraph of many pages.
@@ -177,7 +198,7 @@ screen readers, the fonts of macOS and Linux, and a paragraph of many pages.
 | 5 | **Lists, quotes, admonitions,** one text at a time | M | `Enter`, `Backspace` and `Tab` work through a nested list without the mouse |
 | 6 | **Replaced text and objects:** attributes, dashes and quotes, pictures, footnotes, formulas show as on the page until the caret is there | M | A paragraph with each of them opens without moving |
 
-Stages 1 to 5 are done.
+All are done.
 
 For stage 5, Adoc.Net after 1.0.56 draws the bullet or number in a column of its
 own, so that wrapped lines start under the text. With 1.0.56 the marker is part
@@ -186,7 +207,7 @@ of the item's text: `PageText.Replace` sets it beside the editor while one types
 ## Tests
 
 - **Marks:** for each kind of inline in both formats, what is hidden and what is
-  joined (`LiveTextTests`).
+  joined (`LiveTextTests`), and what shows in place of the source.
 - **Place:** for a set of paragraphs and widths, the line breaks and the place of
   the block below are the same before and after opening. The tests draw with
   stand-in fonts; real ones were checked by hand.

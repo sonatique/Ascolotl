@@ -96,6 +96,9 @@ internal sealed partial record PageText(BlockLayout Layout, Control? Shown, IRea
         return Drawn(bullet) && inlines[bullet] is InlineUIContainer { Child: Viewbox } && Drawn(bullet + 1) && inlines[bullet + 1] is Run { Text: " " } ? bullet + 2 : bullet;
     }
 
+    /// <summary>How many characters of the text block they are.</summary>
+    public static int MarkerLength(InlineCollection inlines) => inlines.Take(Marker(inlines)).Sum(i => i is Run { Text: { } text } ? text.Length : 1);
+
     [GeneratedRegex(@"^(?:•|\d+\.) $")]
     private static partial Regex ItemMarker();
 

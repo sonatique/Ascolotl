@@ -52,7 +52,8 @@ its source beside the page.
   Edit block in the right-click menu, edits a block. Click a text on the page and type (in
   Split, the source pane jumps there too): the words go into the document as you
   go, the page follows, and `Ctrl+Z` takes them back. The text keeps the look of the page:
-  the marks of bold, code, links and the like show only around the caret, and
+  the marks of bold, code, links and the like show only around the caret,
+  attributes, footnotes, pictures and formulas as on the page until the caret is there, and
   lines broken in the source alone run on; a bar over selected words makes them
   bold, italic, code or a link; `/` on an empty line lists the blocks to insert; a click on a
   task's checkbox ticks it. Code, diagrams and the like open as source in a box:
