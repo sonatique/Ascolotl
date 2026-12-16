@@ -37,18 +37,16 @@ Ascolotl est un logiciel libre et open source, sous licence GNU General Public L
 
 ## What's new in this version
 
-Version 1.0.4. Leave the field empty if this is the app's first submission.
+Version 1.0.5. Leave the field empty if this is the app's first submission.
 
-- Imprimer : Ctrl+Alt+P crée un PDF du document et l'ouvre dans votre lecteur PDF.
-- Les Préférences (Ctrl+,) réunissent les réglages courants, dont l'enregistrement automatique : les fichiers modifiés sont enregistrés sur le disque à intervalle régulier, en arrière-plan.
-- Rechercher dans les fichiers (Ctrl+Shift+F), Ouverture rapide (Ctrl+P) et Atteindre la ligne (Ctrl+G).
-- L'arborescence des fichiers suit le disque et ignore les dossiers cachés et de génération.
-- La liste des problèmes vérifie aussi le document AsciiDoc lui-même : une ancre définie deux fois, un renvoi vers un élément absent et une image introuvable.
-- Les mots ajoutés et ignorés sont conservés pour chaque langue de correction.
-- Export vers Word (.docx), aussi depuis les profils d'export.
-- Un outil en ligne de commande, ascolotl, exporte, vérifie, surveille et sert des documents sans fenêtre.
-- Aperçu des pages : double-cliquez sur la page, appuyez sur Entrée ou tapez pour revenir à l'édition ; il n'est plus mémorisé d'une session à l'autre.
-- La frappe demande moins de travail dans les gros documents.
+- Modifiez la page telle qu'elle est : un paragraphe, un titre, une liste ou une cellule de tableau s'ouvre à sa place, dans la police de la page, et les marques du gras, du code et des liens n'apparaissent qu'autour du curseur.
+- Le titre du document s'ouvre comme tout autre bloc, et un clic sur la case d'une tâche la coche.
+- Sélectionnez des mots dans un bloc ouvert, et une petite barre propose gras, italique, code et lien. Sur une ligne vide, / liste les blocs à insérer.
+- Un texte copié depuis une page web, Word, Google Docs ou un tableur garde ses titres, listes, tableaux et liens quand vous le collez dans un document AsciiDoc. Ctrl+Shift+V colle le texte brut.
+- Tab et Shift+Tab descendent un élément de liste d'un niveau et le remontent, avec tout ce qu'il contient.
+- La page affiche l'en-tête YAML d'un fichier Markdown au-dessus du titre, où un clic permet de le modifier.
+- Un bloc ouvert a dans son coin une coche et une croix pour appliquer ou annuler la modification.
+- La source renvoie les longues lignes à la ligne dès le premier démarrage, et les petits textes se lisent mieux.
 
 ## Product features
 

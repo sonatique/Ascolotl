@@ -37,18 +37,16 @@ Ascolotl ist freie Open-Source-Software unter der GNU General Public License v3.
 
 ## What's new in this version
 
-Version 1.0.4. Leave the field empty if this is the app's first submission.
+Version 1.0.5. Leave the field empty if this is the app's first submission.
 
-- Drucken: Ctrl+Alt+P erzeugt ein PDF des Dokuments und öffnet es in Ihrem PDF-Betrachter.
-- Die Einstellungen (Ctrl+,) enthalten die alltäglichen Optionen, auch das automatische Speichern: geänderte Dateien werden in Abständen im Hintergrund auf der Festplatte gespeichert.
-- In Dateien suchen (Ctrl+Shift+F), Schnell öffnen (Ctrl+P) und Zu Zeile gehen (Ctrl+G).
-- Der Dateibaum folgt der Festplatte und lässt versteckte und Build-Ordner weg.
-- Die Problemliste prüft auch das AsciiDoc-Dokument selbst: einen doppelt definierten Anker, einen Verweis auf etwas Fehlendes und ein nicht gefundenes Bild.
-- Hinzugefügte und ignorierte Wörter werden für jede Sprache der Rechtschreibprüfung gespeichert.
-- Export nach Word (.docx), auch aus Exportprofilen.
-- Ein Kommandozeilenwerkzeug, ascolotl, exportiert, prüft, überwacht und stellt Dokumente ohne Fenster bereit.
-- Seitenvorschau: Doppelklicken Sie auf die Seite, drücken Sie Enter oder tippen Sie, um zum Bearbeiten zurückzukehren; sie wird nicht mehr von Start zu Start gemerkt.
-- Das Tippen in großen Dokumenten braucht weniger Arbeit.
+- Bearbeiten Sie die Seite so, wie sie aussieht: Ein Absatz, eine Überschrift, eine Liste oder eine Tabellenzelle öffnet sich an Ort und Stelle, in der Schrift der Seite, und die Zeichen für fett, Code und Links erscheinen nur um die Einfügemarke.
+- Der Titel des Dokuments öffnet sich wie jeder andere Block, und ein Klick auf das Kästchen einer Aufgabe hakt sie ab.
+- Wählen Sie in einem offenen Block Wörter aus, bietet eine kleine Leiste fett, kursiv, Code und Link an. In einer leeren Zeile listet / die Blöcke auf, die Sie einfügen können.
+- Text aus einer Webseite, Word, Google Docs oder einer Tabellenkalkulation behält beim Einfügen in ein AsciiDoc-Dokument seine Überschriften, Listen, Tabellen und Links. Ctrl+Shift+V fügt den reinen Text ein.
+- Tab und Shift+Tab rücken einen Listeneintrag eine Ebene ein und wieder aus, mit allem, was darin steht.
+- Die Seite zeigt das Front Matter einer Markdown-Datei über dem Titel, wo ein Klick es bearbeitet.
+- Ein offener Block hat in der Ecke ein Häkchen und ein Kreuz, um die Änderung zu übernehmen oder zu verwerfen.
+- Der Quelltext bricht lange Zeilen vom ersten Start an um, und kleine Texte sind besser lesbar.
 
 ## Product features
 

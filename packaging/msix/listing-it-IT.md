@@ -37,18 +37,16 @@ Ascolotl è software libero e open source, con licenza GNU General Public Licens
 
 ## What's new in this version
 
-Version 1.0.4. Leave the field empty if this is the app's first submission.
+Version 1.0.5. Leave the field empty if this is the app's first submission.
 
-- Stampa: Ctrl+Alt+P crea un PDF del documento e lo apre nel tuo visualizzatore PDF.
-- Le Preferenze (Ctrl+,) raccolgono le impostazioni di uso comune, compreso il salvataggio automatico: i file modificati vengono salvati su disco a intervalli, in background.
-- Cerca nei file (Ctrl+Shift+F), Apertura rapida (Ctrl+P) e Vai alla riga (Ctrl+G).
-- L'albero dei file segue il disco e salta le cartelle nascoste e di compilazione.
-- L'elenco dei problemi controlla anche il documento AsciiDoc stesso: un'ancora definita due volte, un riferimento incrociato a qualcosa che manca e un'immagine non trovata.
-- Le parole aggiunte e ignorate vengono conservate per ogni lingua del controllo ortografico.
-- Esportazione in Word (.docx), anche dai profili di esportazione.
-- Uno strumento a riga di comando, ascolotl, esporta, controlla, sorveglia e serve i documenti senza finestra.
-- Anteprima pagine: fai doppio clic sulla pagina, premi Invio o digita per tornare a modificare; non viene più ricordata da un avvio all'altro.
-- Scrivere nei documenti grandi richiede meno lavoro.
+- Modifica la pagina così come appare: un paragrafo, un titolo, un elenco o una cella di tabella si apre al suo posto, con il carattere della pagina, e i segni di grassetto, codice e link compaiono solo intorno al cursore.
+- Il titolo del documento si apre come ogni altro blocco, e un clic sulla casella di un'attività la spunta.
+- Seleziona delle parole in un blocco aperto, e una piccola barra offre grassetto, corsivo, codice e link. Su una riga vuota, / elenca i blocchi che puoi inserire.
+- Il testo copiato da una pagina web, da Word, da Google Docs o da un foglio di calcolo conserva titoli, elenchi, tabelle e link quando lo incolli in un documento AsciiDoc. Ctrl+Shift+V incolla il testo semplice.
+- Tab e Shift+Tab spostano una voce di elenco un livello più in basso e la riportano indietro, con tutto ciò che contiene.
+- La pagina mostra il front matter di un file Markdown sopra il titolo, dove un clic lo modifica.
+- Un blocco aperto ha nell'angolo un segno di spunta e una croce per applicare o annullare la modifica.
+- Il sorgente manda a capo le righe lunghe fin dal primo avvio, e i testi piccoli si leggono meglio.
 
 ## Product features
 

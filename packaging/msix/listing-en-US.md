@@ -36,18 +36,16 @@ Ascolotl is free and open source under the GNU General Public License v3.0: http
 
 ## What's new in this version
 
-Version 1.0.4. Leave the field empty if this is the app's first submission.
+Version 1.0.5. Leave the field empty if this is the app's first submission.
 
-- Print: Ctrl+Alt+P makes a PDF of the document and opens it in your PDF viewer.
-- Preferences (Ctrl+,) holds the everyday settings, including autosave: changed files are saved to disk on a timer, in the background.
-- Find in Files (Ctrl+Shift+F), Quick Open (Ctrl+P) and Go to Line (Ctrl+G).
-- The Files tree follows the disk and leaves out hidden and build folders.
-- The problems list also checks an AsciiDoc document itself: an anchor defined twice, a cross-reference to something missing and an image that is not found.
-- Added and ignored words are kept for each spelling language.
-- Export to Word (.docx), also from export profiles.
-- A command-line tool, ascolotl, exports, checks, watches and serves documents without a window.
-- Page Preview: double-click the page, press Enter or type to go back to editing; it is no longer remembered between runs.
-- Typing in large documents takes less work.
+- Edit the page as it looks: a paragraph, heading, list or table cell opens in its place, in the page's own font, and the marks of bold, code and links show only around the caret.
+- The document's title opens like any other block, and a click on a task's checkbox ticks it.
+- Select words in an open block for a small bar with bold, italic, code and link. On an empty line, / lists the blocks you can insert.
+- Text copied from a web page, Word, Google Docs or a spreadsheet keeps its headings, lists, tables and links when pasted into an AsciiDoc document. Ctrl+Shift+V pastes the plain text.
+- Tab and Shift+Tab move a list item a level in and back, with everything nested in it.
+- The page shows the front matter of a Markdown file above its title, where a click edits it.
+- An open block has a check and a cross in its corner to apply or cancel the edit.
+- The source wraps long lines from the first start, and small texts are easier to read.
 
 ## Product features
 

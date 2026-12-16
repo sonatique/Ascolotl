@@ -190,7 +190,7 @@ build is not signed or notarized, so clear the quarantine flag once before the
 first start:
 
 ```bash
-tar -xzf Ascolotl-1.0.4-osx-arm64.tar.gz
+tar -xzf Ascolotl-1.0.5-osx-arm64.tar.gz
 ```
 
 ```bash
@@ -205,7 +205,7 @@ open Ascolotl.app
 distributions include. Unpack the archive and run `./Ascolotl`:
 
 ```bash
-tar -xzf Ascolotl-1.0.4-linux-x64.tar.gz && ./Ascolotl
+tar -xzf Ascolotl-1.0.5-linux-x64.tar.gz && ./Ascolotl
 ```
 
 To add it to your applications menu, with its icon:

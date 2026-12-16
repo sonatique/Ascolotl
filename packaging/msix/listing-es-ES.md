@@ -37,18 +37,16 @@ Ascolotl es software libre y de código abierto, con licencia GNU General Public
 
 ## What's new in this version
 
-Version 1.0.4. Leave the field empty if this is the app's first submission.
+Version 1.0.5. Leave the field empty if this is the app's first submission.
 
-- Imprimir: Ctrl+Alt+P crea un PDF del documento y lo abre en su visor de PDF.
-- Las Preferencias (Ctrl+,) reúnen los ajustes habituales, incluido el guardado automático: los archivos modificados se guardan en el disco a intervalos, en segundo plano.
-- Buscar en archivos (Ctrl+Shift+F), Apertura rápida (Ctrl+P) e Ir a la línea (Ctrl+G).
-- El árbol de archivos sigue al disco y omite las carpetas ocultas y de compilación.
-- La lista de problemas también revisa el propio documento AsciiDoc: un ancla definida dos veces, una referencia cruzada a algo que falta y una imagen que no se encuentra.
-- Las palabras añadidas e ignoradas se guardan para cada idioma de la revisión ortográfica.
-- Exportación a Word (.docx), también desde los perfiles de exportación.
-- Una herramienta de línea de comandos, ascolotl, exporta, revisa, vigila y sirve documentos sin ventana.
-- Vista previa de páginas: haga doble clic en la página, pulse Intro o escriba para volver a editar; ya no se recuerda de una sesión a otra.
-- Escribir en documentos grandes requiere menos trabajo.
+- Edite la página tal como se ve: un párrafo, un título, una lista o una celda de tabla se abre en su sitio, con la letra de la página, y las marcas de negrita, código y enlaces solo aparecen alrededor del cursor.
+- El título del documento se abre como cualquier otro bloque, y un clic en la casilla de una tarea la marca.
+- Seleccione palabras en un bloque abierto, y una pequeña barra ofrece negrita, cursiva, código y enlace. En una línea vacía, / lista los bloques que puede insertar.
+- El texto copiado de una página web, de Word, de Google Docs o de una hoja de cálculo conserva sus títulos, listas, tablas y enlaces al pegarlo en un documento AsciiDoc. Ctrl+Shift+V pega el texto sin formato.
+- Tab y Shift+Tab bajan un elemento de lista un nivel y lo devuelven, con todo lo que contiene.
+- La página muestra el front matter de un archivo Markdown encima del título, donde un clic lo edita.
+- Un bloque abierto tiene en la esquina una marca y una cruz para aplicar o cancelar la edición.
+- El código ajusta las líneas largas desde el primer inicio, y los textos pequeños se leen mejor.
 
 ## Product features
 
