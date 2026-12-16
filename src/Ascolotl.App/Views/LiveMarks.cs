@@ -335,8 +335,10 @@ internal sealed partial record LiveMarks(IReadOnlyList<LiveMarks.Run> Runs, IRea
                 {
                     // Before the words: an anchor, or the mark of a curly quote they start with.
                     var quoted = begun && words.Text is ['“' or '‘', ..] && words.Text[0] != written[0];
-                    if (begun && !quoted) Hide(from, start);
-                    Align(quoted ? from : start, end, words.Text);
+                    // The parser places them one column late for each escaped mark in them.
+                    var late = begun && start > from && words.Text.StartsWith(_text[from]) && _text.IndexOf('\\', from, end - from) >= 0;
+                    if (begun && !quoted && !late) Hide(from, start);
+                    Align(quoted || late ? from : start, end, words.Text);
                 }
                 else
                 {

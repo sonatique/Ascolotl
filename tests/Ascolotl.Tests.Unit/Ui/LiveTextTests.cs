@@ -283,6 +283,11 @@ public sealed class LiveTextTests
     public void AValue_LeavesTheLinesJoinedWhereTheyEnd() =>
         Assert.Equal("a›‹ ›‹b ›Ascolotl‹ c", Shown("a{no}\n{no}b\r\n{app}\nc", markdown: false));
 
+    /// <summary>The words before an escaped mark are words, though the parser places them a column late.</summary>
+    [Fact]
+    public void AnEscapedMark_LeavesTheWordsBeforeItAlone() =>
+        Assert.Equal("Some words ›‹*not bold* here", Shown("Some words \\*not bold* here", markdown: false));
+
     [AvaloniaFact]
     public void ReplacedText_ShowsAsWritten_AtTheCaret_AndInTheSelection()
     {
