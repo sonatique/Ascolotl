@@ -2587,7 +2587,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
             var result = await _renderService.RenderAsync(source, basePath, doc.IsMarkdown, withToc, ct, ProjectFolderPath);
 
-            if (ct.IsCancellationRequested || doc != SelectedDocument)
+            // Asked after each wait: a render may end after a newer one, and must not take its place.
+            bool Replaced() => ct.IsCancellationRequested || doc != SelectedDocument;
+            if (Replaced())
                 return;
 
             // The checks read the parse the preview draws from, so they cannot disagree with it. They look at files, so they run off the UI thread.
@@ -2609,6 +2611,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 {
                     lint = []; // a check that fails must not fail the render
                 }
+                if (Replaced())
+                    return;
             }
 
             // Parser diagnostics: AdocNet 1.0.17 (Adoc.Net#67) reports these in
@@ -2637,6 +2641,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 {
                 }
             }
+            if (Replaced())
+                return;
             if (!SpellCheck.Enabled)
                 spelling = []; // turned off while this render was on its way
             if (!spelling.SequenceEqual(doc.SpellingDiagnostics))

@@ -1058,6 +1058,74 @@ public sealed class MainWindowViewModelTests : IDisposable
         Assert.Null(vm.SelectedDocument.RenderError);
     }
 
+    /// <summary>The UI thread, its steps run one at a time when the test says so.</summary>
+    private sealed class Steps : SynchronizationContext
+    {
+        private readonly System.Collections.Concurrent.BlockingCollection<Action> _steps = [];
+
+        public override void Post(SendOrPostCallback d, object? state) => _steps.Add(() => d(state));
+
+        public Action Next() => _steps.TryTake(out var step, TimeSpan.FromSeconds(30)) ? step : throw new TimeoutException();
+
+        public void RunUntil(Task done)
+        {
+            while (!done.IsCompleted) Next()();
+        }
+    }
+
+    /// <summary>Runs <paramref name="test"/> with the steps after each await in its hands.</summary>
+    private static void InSteps(Action<Steps> test)
+    {
+        var (steps, before) = (new Steps(), SynchronizationContext.Current);
+        SynchronizationContext.SetSynchronizationContext(steps);
+        try { test(steps); }
+        finally { SynchronizationContext.SetSynchronizationContext(before); }
+    }
+
+    [Fact]
+    public void Render_ThatEndsAfterANewerOne_IsDropped() => InSteps(steps =>
+    {
+        var vm = CreateViewModel();
+        vm.NewDocumentCommand.Execute(null);
+        var doc = vm.SelectedDocument!;
+        doc.FilePath = Path.Combine(Path.GetTempPath(), "doc.adoc"); // its checks run on another thread
+        steps.RunUntil(vm.PendingRenderTask);
+
+        doc.SourceText = "== Old\n\n<<nowhere>>";
+        var old = vm.PendingRenderTask;
+        steps.Next()(); // up to the checks
+        var rest = steps.Next(); // they are done, and the UI thread has not gone on yet
+        doc.SourceText = "== New";
+        steps.RunUntil(vm.PendingRenderTask);
+        rest();
+
+        Assert.True(old.IsCompleted);
+        Assert.Equal("== New", doc.RenderedSource);
+        Assert.Empty(doc.Diagnostics);
+        Assert.Equal("New", Assert.Single(vm.OutlineItems).Title);
+    });
+
+    [Fact]
+    public void Render_ReplacedWhileItShowsItsProblems_GoesNoFurther() => InSteps(steps =>
+    {
+        var vm = CreateViewModel();
+        vm.NewDocumentCommand.Execute(null);
+        var doc = vm.SelectedDocument!;
+        steps.RunUntil(vm.PendingRenderTask);
+        var shown = new List<string?>();
+        doc.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(doc.RenderedDocument)) shown.Add(doc.RenderedSource);
+            if (e.PropertyName == nameof(doc.Diagnostics) && doc.Diagnostics.Count > 0) doc.SourceText = "New.";
+        };
+
+        doc.SourceText = "<<nowhere>>";
+        steps.RunUntil(vm.PendingRenderTask);
+        steps.RunUntil(vm.PendingRenderTask);
+
+        Assert.Equal(["New."], shown);
+    });
+
     [Fact]
     public async Task Render_Failure_SetsErrorState()
     {
