@@ -124,7 +124,19 @@ public sealed class ExportService : IExportService
                         }
                     }
 
-                    File.Move(temp, absolute, overwrite: true);
+                    for (var tries = 1; ; tries++)
+                    {
+                        try
+                        {
+                            File.Move(temp, absolute, overwrite: true);
+                            break;
+                        }
+                        catch (Exception ex) when (tries < 20 && (ex is UnauthorizedAccessException || (ex is IOException io && IsInUse(io))))
+                        {
+                            // On Windows a browser or a virus scanner that reads the last export blocks this: wait up to a second.
+                            Task.Delay(50, cancellationToken).GetAwaiter().GetResult();
+                        }
+                    }
                     temp = null;
                     return ExportResult.Success(warnings);
                 }

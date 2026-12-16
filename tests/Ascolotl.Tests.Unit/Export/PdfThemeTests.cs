@@ -232,6 +232,28 @@ public sealed class PdfThemeTests : IDisposable
     }
 
     [Fact]
+    public async Task Export_OutputOpenForAMoment_IsReplacedOnceItIsFree()
+    {
+        if (!OperatingSystem.IsWindows()) // as above
+            return;
+        var output = Path.Combine(_root, "page.html");
+        await File.WriteAllTextAsync(output, "old");
+
+        Task<ExportResult> export;
+        using (new FileStream(output, FileMode.Open, FileAccess.Read, FileShare.Read)) // as a browser reads it
+        {
+            export = new ExportService().ExportAsync(
+                "New text.\n", false, _docDir, output, ExportFormat.Html, ExportTheme.Asciidoctor, null, null, CancellationToken.None);
+            SpinWait.SpinUntil(() => Directory.GetFiles(_root, "*.tmp").Length > 0, 10_000);
+            Thread.Sleep(150); // it is ready by now, and waits
+        }
+
+        Assert.Null((await export).ErrorMessage);
+        Assert.Contains("New text.", await File.ReadAllTextAsync(output));
+        Assert.Empty(Directory.GetFiles(_root, "*.tmp"));
+    }
+
+    [Fact]
     public async Task Export_IncludeOutsideDocumentFolder_WithinItsRepository_IsExpanded()
     {
         Directory.CreateDirectory(Path.Combine(_root, ".git"));

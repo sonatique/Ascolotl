@@ -223,18 +223,27 @@ public sealed class CliTests : IDisposable
         var watch = Task.Run(() => Cli.WatchUntil(
             new Job(input, page, ExportFormat.Html, Theme: null), new Options(text, text), stop.Token));
 
-        for (var i = 0; i < 100 && !File.Exists(page); i++)
-            await Task.Delay(50);
-        Assert.Contains("Some", File.ReadAllText(page));
+        Assert.Contains("Some", await PageWith("Some"));
 
         File.WriteAllText(input, "= Guide\n\nChanged text.\n");
-        for (var i = 0; i < 100 && !File.ReadAllText(page).Contains("Changed text."); i++)
-            await Task.Delay(50);
+        var changed = await PageWith("Changed text.");
 
         stop.Cancel();
         await watch;
 
-        Assert.Contains("Changed text.", File.ReadAllText(page));
+        Assert.True(changed.Contains("Changed text."), "The page was not exported again: " + text);
+
+        async Task<string> PageWith(string words)
+        {
+            var html = "";
+            for (var i = 0; i < 200 && !html.Contains(words); i++)
+            {
+                await Task.Delay(50);
+                try { html = File.ReadAllText(page); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // not there yet, or being replaced
+            }
+            return html;
+        }
     }
 
     /// <summary>
