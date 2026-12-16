@@ -49,7 +49,22 @@ void Settle(int ms = 1500)
     }
 }
 void Key(Key key, RawInputModifiers mods = RawInputModifiers.None) { window.KeyPress(key, mods, PhysicalKey.None, null); Settle(200); }
-void Shot(string name) { Settle(); using var f = window.CaptureRenderedFrame()!; f.Save(Path.Combine(outDir, name)); Console.WriteLine(name); }
+var shownText = typeof(PreviewView).Assembly.GetType("Ascolotl.App.Views.Assist.PageSpelling")!.GetMethod("ShownText", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
+TextBlock Shown(string text) => window.GetVisualDescendants().OfType<TextBlock>().First(t => ((string?)shownText.Invoke(null, [t, null]))?.Contains(text) == true);
+Point At(TextBlock t, int index)
+{
+    var r = t.TextLayout.HitTestTextPosition(index);
+    return t.TranslatePoint(new Point(r.X + t.Padding.Left + 1, r.Y + t.Padding.Top + r.Height / 2), window)!.Value;
+}
+void Shot(string name)
+{
+    Settle();
+    window.CaptureRenderedFrame()?.Dispose(); // the first frame can still lack the last change
+    Settle(200);
+    using var f = window.CaptureRenderedFrame()!;
+    f.Save(Path.Combine(outDir, name));
+    Console.WriteLine(name);
+}
 
 // 1. Split, light, with the outline.
 vm.EditorMode = EditorMode.Split;
@@ -61,14 +76,16 @@ source.CaretOffset = sample.IndexOf(regen) + regen.Length;
 source.TextArea.Focus();
 Shot("1-split-light.png");
 
-// 2. WYSIWYG, light, the Regeneration paragraph open for editing.
+// 2. WYSIWYG, light, typing in the page: the second bold word selected, the format bar over it.
+var bold = lines.First(l => l.Count(c => c == '*') == 4).Split('*')[3];
 vm.EditorMode = EditorMode.Wysiwyg;
 Settle(2000);
-var preview = window.GetVisualDescendants().OfType<PreviewView>().Single();
-preview.FocusPage();
-Settle(300);
-for (var i = 0; i < 6; i++) Key(Avalonia.Input.Key.Down); // intro, heading, paragraph, list, note, heading: the Regeneration paragraph
-Key(Avalonia.Input.Key.Enter);
+var typed = Shown(bold);
+var word = At(typed, ((string)shownText.Invoke(null, [typed, null])!).IndexOf(bold));
+window.MouseDown(word, MouseButton.Left);
+window.MouseUp(word, MouseButton.Left);
+Settle(500);
+foreach (var _ in bold) Key(Avalonia.Input.Key.Right, RawInputModifiers.Shift);
 Shot("2-wysiwyg-edit-light.png");
 Key(Avalonia.Input.Key.Escape);
 
@@ -76,13 +93,6 @@ Key(Avalonia.Input.Key.Escape);
 app.RequestedThemeVariant = ThemeVariant.Dark;
 vm.EditorMode = EditorMode.Read;
 Settle(2000);
-var shownText = typeof(PreviewView).Assembly.GetType("Ascolotl.App.Views.Assist.PageSpelling")!.GetMethod("ShownText", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
-TextBlock Shown(string text) => window.GetVisualDescendants().OfType<TextBlock>().First(t => ((string?)shownText.Invoke(null, [t, null]))?.Contains(text) == true);
-Point At(TextBlock t, int index)
-{
-    var r = t.TextLayout.HitTestTextPosition(index);
-    return t.TranslatePoint(new Point(r.X + t.Padding.Left + 1, r.Y + t.Padding.Top + r.Height / 2), window)!.Value;
-}
 var from = Shown(fromText);
 var to = Shown(toText);
 window.MouseDown(At(from, 0), MouseButton.Left);

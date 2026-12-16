@@ -15,17 +15,17 @@
     <p>
       Ascolotl is a focused editor for AsciiDoc and Markdown documents. Write the source on the
       left and see the page on the right, or edit the rendered page directly, then export it to
-      PDF, HTML, EPUB or DocBook. Everything runs on your computer: no browser engine, no Ruby,
-      no Java, no account and no cloud.
+      PDF, HTML, EPUB, Word or DocBook. Everything runs on your computer: no browser engine, no
+      Ruby, no Java, no account and no cloud.
     </p>
     <ul>
       <li>Four views: Read, WYSIWYG, Split (source and live preview) and Source</li>
-      <li>Click a rendered block to edit it in place; the source stays the single source of truth</li>
+      <li>Click a text on the page and type, in the page's own look; the source stays the single source of truth</li>
       <li>Formatting toolbar, completion, a syntax reference and a command palette</li>
-      <li>Table editing: insert, move, sort, merge and split rows and columns</li>
+      <li>Table editing: insert, move, align and sort rows and columns, merge and split cells</li>
       <li>Spell checking in English, French, German, Italian and Spanish</li>
       <li>Math typeset offline; Mermaid, PlantUML and Graphviz diagrams through a Kroki service</li>
-      <li>Export to PDF, accessible PDF/UA, HTML, EPUB, DocBook or a static website</li>
+      <li>Export to PDF, accessible PDF/UA, HTML, EPUB, Word, DocBook or a static website</li>
       <li>asciidoctor-pdf themes style every export and the live preview</li>
       <li>Paste a screenshot and it is saved beside your document and inserted</li>
       <li>Tabs, project folders, an outline, session restore and crash recovery</li>
@@ -77,18 +77,22 @@
   </branding>
 
   <releases>
-    <release version="1.0.5" date="2026-12-15">
+    <release version="1.0.5" date="2026-12-16">
       <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.5</url>
       <description>
         <ul>
-          <li>Edit the page as it looks: a paragraph, heading, list or table cell opens in its place, in the page's own font, and the marks of bold, code and links show only around the caret.</li>
-          <li>The document's title opens like any other block, and a click on a task's checkbox ticks it.</li>
-          <li>Select words in an open block for a small bar with bold, italic, code and link. On an empty line, / lists the blocks you can insert.</li>
-          <li>Text copied from a web page, Word, Google Docs or a spreadsheet keeps its headings, lists, tables and links when pasted into an AsciiDoc document. Ctrl+Shift+V pastes the plain text.</li>
-          <li>Tab and Shift+Tab move a list item a level in and back, with everything nested in it.</li>
-          <li>The page shows the front matter of a Markdown file above its title, where a click edits it.</li>
-          <li>An open block has a check and a cross in its corner to apply or cancel the edit.</li>
-          <li>The source wraps long lines from the first start, and small texts are easier to read.</li>
+          <li>Type in the page: click a paragraph, heading, list item, note or table cell and write, in the page's own look. The document follows as you go, with one undo for the page and the source.</li>
+          <li>More formats: underline, strikethrough, highlight, superscript, subscript and formulas, in the toolbar, the right-click menu and a bar over the selection.</li>
+          <li>On an empty line, / lists the blocks you can insert. Drag a block by its handle, and fold a section with the arrow after its heading.</li>
+          <li>Tab and Shift+Tab move a list item a level in and back, and a click ticks a checkbox.</li>
+          <li>Tables: choose the size, align columns, and drag rows and columns.</li>
+          <li>Images: drop or pick image files, and drag a corner to resize them.</li>
+          <li>Text pasted from a web page, Word, Google Docs or a spreadsheet keeps its formatting in an AsciiDoc document.</li>
+          <li>Ctrl+H replaces text on the page, with match case and whole words.</li>
+          <li>Focus Mode dims all but the paragraph you are in; Typewriter Mode keeps the line you type in the middle.</li>
+          <li>Type :smile: for an emoji.</li>
+          <li>Markdown notes (&gt; [!NOTE]) show as notes, and the front matter shows above the title.</li>
+          <li>Code blocks show in color on the page and in PDF and HTML exports.</li>
         </ul>
       </description>
     </release>
