@@ -661,6 +661,165 @@ public sealed class LiveTextTests
         Assert.Equal(["One two.", "End."], Page(window));
     }
 
+    // ── The caret's place, for the outline and the status bar ──
+
+    private const string Sections = "= Doc\n\n== One\n\nFirst *words*.\n\n== Two\n\nMore.\nAnd more.\n\n|===\n| a | b\n|===\n\n== Three\n\n----\ncode\n----\n\nEnd.\n";
+
+    private static TextEditor SourceOf(Window window) =>
+        window.GetVisualDescendants().OfType<SourceEditorView>().Single().FindControl<TextEditor>("Editor")!;
+
+    /// <summary>The line the document says the caret is in, its text left of the caret, and the section the outline marks.</summary>
+    private static (int Line, string Left, string? Section) CaretPlace(Window window)
+    {
+        var vm = (MainWindowViewModel)window.DataContext!;
+        var doc = vm.SelectedDocument!;
+        Assert.Same(vm.ActiveOutlineItem, window.FindControl<ListBox>("OutlineList")!.SelectedItem);
+        return (doc.CursorLine, doc.SourceText.Split('\n')[doc.CursorLine - 1][..(doc.CursorColumn - 1)], vm.ActiveOutlineItem?.Title);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("\n")]
+    [InlineData("\r\n")]
+    public void TheCaretsPlace_IsWhereOneTypesOnThePage(string newLine)
+    {
+        var (window, _) = OpenPage(Sections.Replace("\n", newLine));
+        OpenAt(window, "More", 2);
+        Assert.Equal((9, "Mo", "Two"), CaretPlace(window));
+        window.KeyTextInput("x"); // before the pause that writes it
+        Assert.Equal(4, ((MainWindowViewModel)window.DataContext!).SelectedDocument!.CursorColumn);
+        Press(window, Key.End);
+        Assert.Equal((10, "And more.", "Two"), CaretPlace(window));
+        OpenAt(window, "First", 8);
+        Assert.Equal((5, "First *wo", "One"), CaretPlace(window));
+        OpenAt(window, "b");
+        Assert.Equal((13, "| a | ", "Two"), CaretPlace(window));
+        OpenAt(window, "code", 2);
+        Assert.Equal("Three", CaretPlace(window).Section);
+    }
+
+    /// <summary>The source's caret moves along with what is written above it: that is not where one types.</summary>
+    [AvaloniaFact]
+    public void TheCaretsPlace_StaysOnThePage_WhenTheSourcesCaretMovesAlong()
+    {
+        var plain = Sections.Replace("*words*", "words");
+        var (window, vm) = OpenPage(plain);
+        SourceOf(window).CaretOffset = plain.Length;
+        PumpRender(window);
+        Assert.Equal("Three", CaretPlace(window).Section);
+
+        OpenAt(window, "First", 5);
+        Press(window, Key.Enter);
+        Assert.Equal((7, "", "One"), CaretPlace(window));
+        Type(window, "y");
+        Assert.Equal((7, "y", "One"), CaretPlace(window));
+        Press(window, Key.Z, Command);
+        Assert.Equal((7, "", "One"), CaretPlace(window));
+        Press(window, Key.Z, Command);
+        Assert.Equal(plain, Source(vm));
+        Assert.Equal((5, "First ", "One"), CaretPlace(window));
+
+        Press(window, Key.Enter, RawInputModifiers.Shift); // a line more, the text still open
+        Assert.Equal((6, "", "One"), CaretPlace(window));
+        Press(window, Key.Escape);
+        Assert.Null(Editor(window));
+        Press(window, Key.Z, Command);
+        Assert.Equal(plain, Source(vm));
+        Assert.Equal("One", CaretPlace(window).Section);
+    }
+
+    [AvaloniaFact]
+    public void TheCaretsPlace_IsTheSourcesAgain_InATabShownAnew()
+    {
+        var (window, vm) = OpenPage(Sections);
+        var first = vm.SelectedDocument!;
+        OpenAt(window, "More", 2);
+        vm.NewDocumentCommand.Execute(null);
+        PumpRender(window);
+        vm.SelectedDocument = first;
+        PumpRender(window);
+        Assert.Equal(SourceOf(window).TextArea.Caret.Line, CaretPlace(window).Line);
+    }
+
+    [AvaloniaFact]
+    public void TheCaretsPlace_InSplit_IsThatOfTheSideWithTheKeyboard()
+    {
+        var (window, vm) = OpenPage(Sections);
+        OpenAt(window, "First", 5);
+        vm.EditorMode = EditorMode.Split; // the text stays open
+        PumpRender(window);
+        Assert.Equal((5, "First", "One"), CaretPlace(window));
+        Type(window, "y");
+        Assert.Equal((5, "Firsty", "One"), CaretPlace(window));
+
+        var source = SourceOf(window);
+        source.CaretOffset = Source(vm).IndexOf("End.", StringComparison.Ordinal);
+        source.TextArea.Focus();
+        PumpRender(window);
+        Assert.Equal((22, "", "Three"), CaretPlace(window));
+        OpenAt(window, "More", 1);
+        Assert.Equal((9, "M", "Two"), CaretPlace(window));
+        source.TextArea.Focus();
+        PumpRender(window);
+        Assert.Equal((22, "", "Three"), CaretPlace(window));
+
+        OpenAt(window, "More", 1);
+        vm.EditorMode = EditorMode.Source;
+        PumpRender(window);
+        Assert.Equal(source.TextArea.Caret.Line, CaretPlace(window).Line);
+    }
+
+    [AvaloniaFact]
+    public void TheCaretsPlace_GoesDown_WithLinesAddedAboveTheOpenText()
+    {
+        var (window, vm) = OpenPage(Sections);
+        OpenAt(window, "More", 2);
+        vm.SelectedDocument!.SourceText = Sections.Replace("First", "New.\n\nFirst");
+        PumpRender(window);
+        Assert.Equal((11, "Mo", "Two"), CaretPlace(window));
+
+        vm.GoToLineCommand.Execute(null); // +10 counts from there
+        PumpRender(window);
+        var dialog = Assert.Single(window.OwnedWindows.OfType<GoToLineDialog>());
+        Assert.Equal("11", dialog.FindControl<TextBox>("LineBox")!.Text);
+        dialog.Close();
+    }
+
+    /// <summary>In Split a click that opens nothing takes the source there, and the document's cursor with it.</summary>
+    [AvaloniaFact]
+    public void TheCaretsPlace_FollowsAClickBesideTheTexts_InSplit()
+    {
+        var (window, vm) = OpenPage(Sections + string.Concat(Enumerable.Repeat("\nSome words.\n", 60)));
+        vm.EditorMode = EditorMode.Split;
+        PumpRender(window);
+        var source = SourceOf(window);
+        var scroll = source.GetVisualDescendants().OfType<ScrollViewer>().First();
+        foreach (var y in new[] { 100, 0 }) // the page goes along, and knows the source's lines from then on
+        {
+            scroll.Offset = new(0, y);
+            PumpRender(window);
+        }
+        OpenAt(window, "First", 5);
+        Press(window, Key.Escape);
+        Assert.Equal((5, "First", "One"), CaretPlace(window));
+
+        Click(window, Text(window, "Three"), new Point(5, -4));
+        Assert.Null(Editor(window));
+        Assert.Equal(source.TextArea.Caret.Line, vm.SelectedDocument!.CursorLine);
+        Assert.NotEqual("One", CaretPlace(window).Section);
+    }
+
+    [AvaloniaFact]
+    public void TheCaretsPlace_GoesWithTheOutline_AndComesBackWithAClick()
+    {
+        var (window, vm) = OpenPage(Sections);
+        OpenAt(window, "First", 5);
+        vm.NavigateToOutlineItemCommand.Execute(vm.OutlineItems.Single(i => i.Title == "Three"));
+        PumpRender(window);
+        Assert.Equal((16, "", "Three"), CaretPlace(window));
+        OpenAt(window, "First", 5);
+        Assert.Equal((5, "First", "One"), CaretPlace(window));
+    }
+
     /// <summary>What is typed makes the text another kind of block: it looks so at the next pause, the caret where it was.</summary>
     [AvaloniaTheory]
     [InlineData("doc.adoc", "== ")]

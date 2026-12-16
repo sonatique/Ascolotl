@@ -74,7 +74,9 @@ public partial class SourceEditorView : UserControl
             MainVm is { FocusMode: true } vm && (vm.EditorMode == EditorMode.Source || Editor.TextArea.IsKeyboardFocusWithin)));
         Editor.TextArea.PropertyChanged += (_, e) =>
         {
-            if (e.Property == IsKeyboardFocusWithinProperty) ShowWriting();
+            if (e.Property != IsKeyboardFocusWithinProperty) return;
+            ShowWriting();
+            if (Editor.TextArea.IsKeyboardFocusWithin) TakeCursor();
         };
         Editor.TextArea.Caret.PositionChanged += (_, _) => ShowWriting();
 
@@ -165,6 +167,7 @@ public partial class SourceEditorView : UserControl
             var line = Math.Clamp(doc.TopLine + 1, 1, Editor.Document.LineCount);
             // The caret comes too: typing and the status-bar hint follow what you see.
             Editor.CaretOffset = Editor.Document.GetLineByNumber(line).Offset;
+            if (MainVm?.InPlaceEditOpen != true) TakeCursor(); // else one goes on typing on the page
             if (Editor.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault() is { } scroll)
                 scroll.Offset = new Vector(scroll.Offset.X, Editor.TextArea.TextView.GetVisualTopByDocumentLine(line));
         }, DispatcherPriority.Loaded);
@@ -351,9 +354,16 @@ public partial class SourceEditorView : UserControl
 
     private void OnCaretPositionChanged(object? sender, EventArgs e)
     {
+        if (_currentDocument is { CursorOnPage: false }) TakeCursor();
+    }
+
+    /// <summary>The document's cursor is this caret, no longer a place on the page.</summary>
+    public void TakeCursor()
+    {
         if (_currentDocument is null)
             return;
 
+        _currentDocument.CursorOnPage = false;
         _currentDocument.CursorLine = Editor.TextArea.Caret.Line;
         _currentDocument.CursorColumn = Editor.TextArea.Caret.Column;
     }

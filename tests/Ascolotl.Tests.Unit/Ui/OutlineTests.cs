@@ -61,6 +61,22 @@ public sealed class OutlineTests
         Assert.Equal(two, window.FindControl<ListBox>("OutlineList")!.SelectedItem);
     }
 
+    /// <summary>A line more in a section moves the ones below it: new rows, the same one marked.</summary>
+    [AvaloniaFact]
+    public void TheOutline_KeepsItsMark_WhenTheSectionsBelowMove()
+    {
+        var (window, vm) = OpenWithOutline(EditorMode.Split);
+        var one = vm.OutlineItems.Single(i => i.Title == "One");
+        vm.SelectedDocument!.CursorLine = one.LineNumber + 1;
+        Pump(window);
+
+        vm.SelectedDocument.SourceText = Text.Replace("== Two", "More.\n\n== Two");
+        vm.RequestRender(immediate: true);
+        PumpRender(window);
+
+        Assert.Equal(one, window.FindControl<ListBox>("OutlineList")!.SelectedItem);
+    }
+
     [AvaloniaFact]
     public void Sidebar_SitsUnderTheToolbar_OnTheRight_AndTheTitleRowSpansTheWindow()
     {

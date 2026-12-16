@@ -182,13 +182,24 @@ public partial class DocumentViewModel : ObservableObject
     [ObservableProperty]
     private string? _renderError;
 
-    // --- Cursor position (updated by SourceEditorView) ---
+    // --- Cursor position (updated by SourceEditorView, and by PreviewView for a text open on the page) ---
 
     [ObservableProperty]
     private int _cursorLine = 1;
 
     [ObservableProperty]
     private int _cursorColumn = 1;
+
+    /// <summary>The cursor was last on the page: the source's caret, which changes move along, doesn't count until it is used again.</summary>
+    public bool CursorOnPage { get; set; }
+
+    /// <summary>The cursor is on the page, at this 1-based place in the source.</summary>
+    public void PutCursorOnPage(int line, int column)
+    {
+        CursorOnPage = true;
+        CursorLine = line;
+        CursorColumn = column;
+    }
 
     public const int ZoomMin = 50;
     public const int ZoomMax = 300;

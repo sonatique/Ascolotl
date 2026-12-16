@@ -1426,6 +1426,7 @@ public partial class MainWindow : Window
             if (_viewModel.EditorMode is EditorMode.Wysiwyg or EditorMode.Read && FindDescendant<PreviewView>(PreviewPane) is { } page)
             {
                 page.ScrollToSourceLine(lineNumber, (_viewModel.SelectedDocument?.SourceText ?? "").AsSpan().Count('\n') + 1);
+                _viewModel.SelectedDocument?.PutCursorOnPage(lineNumber + 1, column);
                 // The keyboard follows, as it does to the source: onto the section's first block.
                 Dispatcher.UIThread.Post(page.FocusPage, DispatcherPriority.Background);
             }
@@ -1525,11 +1526,11 @@ public partial class MainWindow : Window
 
     private void OnGoToLineRequested()
     {
-        if (_viewModel?.SelectedDocument is null) return;
+        if (_viewModel?.SelectedDocument is not { } doc) return;
         var source = FindDescendant<SourceEditorView>(EditorPane);
         // WYSIWYG and Read show no source pane: the document itself gives the line count.
-        var lineCount = source?.Editor.Document.LineCount ?? CountLines(_viewModel.SelectedDocument?.SourceText);
-        var dialog = new GoToLineDialog(source?.Editor.TextArea.Caret.Line ?? 1, lineCount);
+        var lineCount = source?.Editor.Document.LineCount ?? CountLines(doc.SourceText);
+        var dialog = new GoToLineDialog(doc.CursorLine, lineCount);
         dialog.Closed += (_, _) =>
         {
             if (dialog.Result is { } place) ScrollTo(place.Line - 1, place.Column);
@@ -1685,6 +1686,7 @@ public partial class MainWindow : Window
             var docLine = doc.GetLineByNumber(clampedLine + 1);
             var caretOffset = docLine.Offset + Math.Clamp(column, 0, docLine.Length);
             _cachedTextEditor.CaretOffset = caretOffset;
+            FindDescendant<SourceEditorView>(EditorPane)?.TakeCursor();
         }
         finally
         {

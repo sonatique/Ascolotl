@@ -1290,7 +1290,11 @@ public partial class PreviewView : UserControl
         }
         else if (e.PropertyName == nameof(DocumentViewModel.SourceText))
         {
-            if (_activeEdit is { Live: true } open && open.Source != _doc.SourceText) TakeOutsideChange(open);
+            if (_activeEdit is { Live: true } open && open.Source != _doc.SourceText)
+            {
+                TakeOutsideChange(open);
+                TakeCursor();
+            }
         }
         else if (e.PropertyName == nameof(DocumentViewModel.ZoomLevel))
         {
@@ -2737,8 +2741,22 @@ public partial class PreviewView : UserControl
         if (_mainVm is not null)
             _mainVm.StatusText = edit.NewParagraph is null ? statusHint : CommandKey.Text(Strings.StatusNewParagraph)!;
         editor.TextArea.SelectionChanged += (_, _) => PlaceFormatBar();
-        editor.TextArea.Caret.PositionChanged += (_, _) => CentreCaret();
+        editor.TextArea.Caret.PositionChanged += (_, _) =>
+        {
+            CentreCaret();
+            TakeCursor();
+        };
         CentreCaret();
+        TakeCursor();
+    }
+
+    /// <summary>The document's cursor is the caret of the open text: the outline and the status bar follow it.</summary>
+    private void TakeCursor()
+    {
+        if (_activeEdit is not { Editor.TextArea.Caret: { } caret } edit || _doc is null) return;
+        var before = edit.Source.AsSpan(0, edit.Start);
+        _doc.PutCursorOnPage(before.Count('\n') + caret.Line,
+            caret.Line == 1 ? before.Length - (before.LastIndexOf('\n') + 1) + caret.Column : caret.Column);
     }
 
     /// <summary>A picture or a formula as the page draws it in a line; the words it has in its place when it can't.</summary>

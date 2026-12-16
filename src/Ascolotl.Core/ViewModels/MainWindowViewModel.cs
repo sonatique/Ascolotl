@@ -2646,6 +2646,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             var outline = OutlineBuilder.Build(result.Document, result.LineOrigins).ToList();
             if (!outline.SequenceEqual(OutlineItems))
             {
+                ActiveOutlineItem = null; // the list loses its mark with its rows: an equal one is marked anew
                 OutlineItems.Clear();
                 foreach (var item in outline)
                     OutlineItems.Add(item);
