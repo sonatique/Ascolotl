@@ -2944,8 +2944,8 @@ public partial class PreviewView : UserControl
         var text = _doc.SourceText;
         end = Math.Clamp(end, 0, text.Length);
         // Where BlockInsertion.Join puts it: one blank line after the text before.
-        var before = text.AsSpan(0, end).TrimEnd('\n').Length;
-        var at = before == 0 ? 0 : before + 2;
+        var before = text.AsSpan(0, end).TrimEnd("\r\n").Length;
+        var at = before == 0 ? 0 : before + AsInDocument("\n\n").Length;
         var after = BlockInsertion.InsertAfter(text, end, BlockSnippets.Paragraph);
         _selectAllOnNextEdit = true;
         _pendingReentry = new(at);

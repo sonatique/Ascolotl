@@ -73,6 +73,17 @@ public class BlockInsertionTests
         Assert.Equal("Intro.\n\n* a\n* b", result);
     }
 
+    [Theory]
+    [InlineData("One.\r\n\r\nTwo.", 4)]
+    [InlineData("One.\r\n\r\nTwo.", 5)] // after the \r
+    public void InWindowsLineEnds_OneBlankLine_AndNoOther(string source, int end)
+    {
+        Assert.Equal("One.\r\n\r\n* a\r\n* b\r\n\r\nTwo.", BlockInsertion.InsertAfter(source, end, "* a\n* b"));
+        Assert.Equal("One.\r\n\r\n* a\r\n* b\r\n\r\nTwo.", BlockInsertion.InsertBefore(source, 8, "* a\n* b"));
+        Assert.Equal("One.\r\n\r\nTwo.\r\n\r\n* a\r\n* b", BlockInsertion.Append(source, "* a\n* b"));
+        Assert.Equal(("", ""), BlockInsertion.LinesAround("One.\r\n\r\n", "\r\n\r\nTwo."));
+    }
+
     [Fact]
     public void Snippets_HeadingLevels()
     {

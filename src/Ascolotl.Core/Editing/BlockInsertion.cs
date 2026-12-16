@@ -15,20 +15,31 @@ public static class BlockInsertion
     /// so structure elsewhere — including inside verbatim blocks — is left
     /// alone.
     /// </summary>
-    public static string Join(string left, string right)
+    public static string Join(string left, string right) => Join(left, right, NewLine(left + right));
+
+    private static string Join(string left, string right, string newLine)
     {
-        var l = left.TrimEnd('\n');
-        var r = right.TrimStart('\n');
+        var l = left.TrimEnd('\r', '\n');
+        var r = right.TrimStart('\r', '\n');
         if (l.Length == 0) return right; // left carries no block content
         if (r.Length == 0) return left;  // right carries no block content
-        return l + "\n\n" + r;
+        return l + newLine + newLine + r;
+    }
+
+    private static string NewLine(string source) => source.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+
+    // Between two parts of a document, with its line ends.
+    private static string Insert(string above, string snippet, string below)
+    {
+        var newLine = NewLine(above + below);
+        return Join(above, Join(snippet.ReplaceLineEndings(newLine), below, newLine), newLine);
     }
 
     /// <summary>The line ends blocks need before and after them, between two pieces of text, to stand on their own.</summary>
     public static (string Before, string After) LinesAround(string left, string right)
     {
-        var above = left.Length - left.TrimEnd('\n').Length;
-        var below = right.Length - right.TrimStart('\n').Length;
+        var above = left.AsSpan(left.TrimEnd('\r', '\n').Length).Count('\n');
+        var below = right.AsSpan(0, right.Length - right.TrimStart('\r', '\n').Length).Count('\n');
         return (string.IsNullOrWhiteSpace(left) ? "" : new string('\n', Math.Max(0, 2 - above)),
             string.IsNullOrWhiteSpace(right) ? "" : new string('\n', Math.Max(0, 2 - below)));
     }
@@ -40,7 +51,7 @@ public static class BlockInsertion
     public static string InsertAfter(string source, int blockEnd, string snippet)
     {
         blockEnd = Math.Clamp(blockEnd, 0, source.Length);
-        return Join(source[..blockEnd], Join(snippet, source[blockEnd..]));
+        return Insert(source[..blockEnd], snippet, source[blockEnd..]);
     }
 
     /// <summary>
@@ -50,12 +61,12 @@ public static class BlockInsertion
     public static string InsertBefore(string source, int blockStart, string snippet)
     {
         blockStart = Math.Clamp(blockStart, 0, source.Length);
-        return Join(source[..blockStart], Join(snippet, source[blockStart..]));
+        return Insert(source[..blockStart], snippet, source[blockStart..]);
     }
 
     /// <summary>Append <paramref name="snippet"/> as a new block at the end of
     /// the document (also the natural path for an empty document).</summary>
-    public static string Append(string source, string snippet) => Join(source, snippet);
+    public static string Append(string source, string snippet) => Insert(source, snippet, "");
 }
 
 /// <summary>
