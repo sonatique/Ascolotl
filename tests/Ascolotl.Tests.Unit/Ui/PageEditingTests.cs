@@ -173,19 +173,18 @@ public sealed class PageEditingTests
     // ── The title ──
 
     [AvaloniaTheory]
-    [InlineData("doc.adoc", "= My doc\nJane Doe <jane@example.org>\n:toc:\n\nText.\n", "= My doc", 5)]
-    [InlineData("doc.adoc", "// note\n\n////\n= Not this\n////\n:x: 1\n= My doc\n\nText.\n", "= My doc", 5)]
-    [InlineData("doc.adoc", "ifdef::none[]\n= Other\nendif::[]\n= My doc\n\nText.\n", "= My doc", 5)]
-    [InlineData("doc.adoc", "= My doc\r\n:toc:\r\n\r\nText.\r\n", "= My doc", 5)]
-    [InlineData("doc.md", "# My doc\n\nText.\n", "# My doc", 5)]
-    [InlineData("doc.md", "---\nname: demo\n---\n\n<!-- note -->\n\n# My doc\n\nText.\n", "# My doc", 5)]
-    [InlineData("doc.md", "My doc\n======\n\nText.\n", "My doc\n======", 3)]
-    public void Title_OpensWhereClicked_AndChanges(string file, string source, string line, int caret)
+    [InlineData("doc.adoc", "= My doc\nJane Doe <jane@example.org>\n:toc:\n\nText.\n")]
+    [InlineData("doc.adoc", "// note\n\n////\n= Not this\n////\n:x: 1\n= My doc\n\nText.\n")]
+    [InlineData("doc.adoc", "ifdef::none[]\n= Other\nendif::[]\n= My doc\n\nText.\n")]
+    [InlineData("doc.adoc", "= My doc\r\n:toc:\r\n\r\nText.\r\n")]
+    [InlineData("doc.md", "# My doc\n\nText.\n")]
+    [InlineData("doc.md", "---\nname: demo\n---\n\n<!-- note -->\n\n# My doc\n\nText.\n")]
+    [InlineData("doc.md", "My doc\n======\n\nText.\n")]
+    public void Title_OpensWhereClicked_AndChanges(string file, string source)
     {
         var (window, vm) = OpenPage(source, file);
         var editor = OpenAt(window, "My doc", 3);
-        Assert.Equal(line, editor.Text);
-        Assert.Equal(caret, editor.CaretOffset);
+        Assert.Equal(("My doc", 3), (editor.Text, editor.CaretOffset));
 
         Type(window, "new ");
         Press(window, Key.Enter, Command);
@@ -266,7 +265,7 @@ public sealed class PageEditingTests
     {
         var item = Preview(window).GetVisualDescendants().OfType<TextBlock>()
             .Last(t => t.IsEffectivelyVisible && PageSpelling.ShownText(t).EndsWith(words, StringComparison.Ordinal));
-        var box = item.Inlines!.OfType<InlineUIContainer>().First().Child;
+        var box = item.GetVisualParent()!.GetVisualDescendants().OfType<Viewbox>().First(); // in the text, or beside it after AdocNet 1.0.56
         return box.TranslatePoint(new Point(box.Bounds.Width / 2, box.Bounds.Height / 2), window)!.Value;
     }
 
@@ -327,6 +326,21 @@ public sealed class PageEditingTests
     }
 
     [AvaloniaFact]
+    public void ClickOnTheBoxOfTheOpenItem_LeavesItOpen()
+    {
+        var (window, vm) = OpenPage("* [ ] one\n* [ ] two\n");
+        OpenAt(window, "one", 3);
+        Type(window, "x");
+        var box = Preview(window).GetVisualDescendants().OfType<Viewbox>().First(b => b.IsEffectivelyVisible);
+        ClickAt(window, box.TranslatePoint(new Point(box.Bounds.Width / 2, box.Bounds.Height / 2), window)!.Value);
+        Type(window, "y");
+        Press(window, Key.Escape);
+        Assert.Contains("[x] ", vm.SelectedDocument!.SourceText.Split('\n')[0]);
+        Assert.Contains("xy", vm.SelectedDocument.SourceText.Split('\n')[0]);
+        Assert.Equal("* [ ] two", vm.SelectedDocument.SourceText.Split('\n')[1]);
+    }
+
+    [AvaloniaFact]
     public void ClickOnABox_LeavesItWhileReading()
     {
         var (window, vm) = OpenPage("* [ ] one\n");
@@ -356,11 +370,11 @@ public sealed class PageEditingTests
     }
 
     [AvaloniaFact]
-    public void ClickBesideABox_OpensTheList()
+    public void ClickBesideABox_OpensTheItem()
     {
         var (window, vm) = OpenPage("* [ ] one\n");
         ClickAt(window, Box(window, "one") + new Vector(25, 0));
-        Assert.Equal("* [ ] one", Editor(window)!.Text.TrimEnd());
+        Assert.Equal("one", Editor(window)!.Text);
         Assert.Equal("* [ ] one\n", vm.SelectedDocument!.SourceText);
     }
 
@@ -512,16 +526,16 @@ public sealed class PageEditingTests
         Preview(window).FocusPage();
         Press(window, Key.Down);
         Press(window, Key.Enter);
-        var editor = Editor(window)!;
-        Assert.Equal("* one\n* two", editor.Text);
-        editor.CaretOffset = editor.Text.Length;
+        Assert.Equal("one", Editor(window)!.Text);
+        Press(window, Key.Down);
+        Press(window, Key.End);
+        Assert.Equal(("two", 3), (Editor(window)!.Text, Editor(window)!.CaretOffset));
         Press(window, Key.Enter);
         Press(window, Key.Tab);
         Type(window, "three");
         Press(window, Key.Enter);
         Press(window, Key.Tab, RawInputModifiers.Shift);
         Type(window, "four");
-        Assert.Same(editor, Editor(window)); // still open: Tab didn't leave it
         Press(window, Key.Enter, Command);
         Assert.Equal("Text.\n\n* one\n* two\n** three\n* four", vm.SelectedDocument!.SourceText.ReplaceLineEndings("\n").TrimEnd());
     }

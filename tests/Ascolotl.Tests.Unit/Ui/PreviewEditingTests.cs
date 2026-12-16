@@ -531,8 +531,8 @@ public sealed class PreviewEditingTests
     public void ClickInAChecklistItem_SkipsItsBox()
     {
         var (window, _) = Open("* [x] Done item", EditorMode.Split);
-        var tb = BlockStarting(window, "");
-        var target = (tb.Inlines!.Text ?? "").IndexOf("Done", StringComparison.Ordinal) + 1; // the box counts as one
+        var tb = Preview(window).GetVisualDescendants().OfType<TextBlock>().Single(t => PageSpelling.ShownText(t).EndsWith("Done item", StringComparison.Ordinal));
+        var target = (tb.Inlines!.Text ?? "").IndexOf("Done", StringComparison.Ordinal) + tb.Inlines!.OfType<Avalonia.Controls.Documents.InlineUIContainer>().Count(); // the box counts as one
 
         var pos = 0;
         Assert.True(PreviewView.TryFindInlineRange(tb.Inlines, ref pos, target, AdocNet.SourceRange.None, out var range));
@@ -586,7 +586,7 @@ public sealed class PreviewEditingTests
 
         // A trailing space lays the list out exactly as before: the re-render
         // must still replace the frozen inline editor.
-        editor.Document.Insert("* one".Length, " ");
+        editor.Document.Insert("one".Length, " ");
         window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
         Pump(window);
 

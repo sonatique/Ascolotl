@@ -352,6 +352,7 @@
   <data name="MenuEditBlock" xml:space="preserve"><value>Block bearbeiten ({0})</value></data>
   <data name="MenuEditCellContent" xml:space="preserve"><value>Zelleninhalt bearbeiten ({0})</value></data>
   <data name="MenuEditTableSource" xml:space="preserve"><value>Tabellenquelltext bearbeiten</value></data>
+  <data name="MenuEditSource" xml:space="preserve"><value>Quelltext bearbeiten</value></data>
   <data name="MenuExportPdf" xml:space="preserve"><value>_PDF...</value></data>
   <data name="MenuImportPdf" xml:space="preserve"><value>P_DF...</value></data>
   <data name="MenuInsertAbove" xml:space="preserve"><value>Darüber einfügen</value></data>

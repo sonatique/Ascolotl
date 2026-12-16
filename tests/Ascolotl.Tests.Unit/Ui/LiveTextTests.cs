@@ -1,5 +1,6 @@
 using Ascolotl.App.Views;
 using Ascolotl.App.Views.Assist;
+using Ascolotl.Core.Editing;
 using Ascolotl.Core.Models;
 using Ascolotl.Core.ViewModels;
 using Avalonia;
@@ -316,11 +317,15 @@ public sealed class LiveTextTests
     [AvaloniaTheory]
     [InlineData("a <<id,\nhere>> b", "a here b")]
     [InlineData("a <<id,\r\nhere>> b", "a here b")]
-    [InlineData("* a\n* *c* <<id,\nhere>>\n* d", "* a|* c <<id,|here>>|* d")]
+    [InlineData("* a\n* *c* <<id,\n  here>> b\n* d", "c here b")]
+    [InlineData("____\n*c* <<id,\nhere>> b\n____", "c here b")]
     public void AMarkOverTwoLines_IsHiddenWhereTheyAreOne(string source, string expected)
     {
         var (window, _) = OpenPage($"Top.\n\n{source}\n");
-        Assert.Equal(expected, string.Join('|', Lines(OpenAt(window, "here"))));
+        var editor = OpenAt(window, "here");
+        editor.CaretOffset = editor.Document.TextLength;
+        window.UpdateLayout();
+        Assert.Equal(expected, string.Join('|', Lines(editor)));
     }
 
     [AvaloniaTheory]
@@ -380,10 +385,12 @@ public sealed class LiveTextTests
     [AvaloniaFact]
     public void AnOpenText_HasNoFrame_AndABlockOfSourceHas()
     {
-        var (window, vm) = OpenPage("One.\n\n----\ncode\n----\n\n====\nAn example.\n====\n");
+        var (window, vm) = OpenPage("One.\n\n----\ncode\n----\n\n====\nAn example.\n\n....\nliteral\n....\n====\n");
         Assert.Equal(Text(window, "One").TranslatePoint(default, window)!.Value.X, OpenAt(window, "One").TextArea.TextView.TranslatePoint(default, window)!.Value.X);
         Assert.Equal((true, false), (vm.InPlaceEditOpen, vm.SourceBoxOpen));
-        foreach (var words in new[] { "code", "An example" })
+        OpenAt(window, "An example");
+        Assert.False(vm.SourceBoxOpen);
+        foreach (var words in new[] { "code", "literal" })
         {
             var editor = OpenAt(window, words);
             Assert.True(vm.SourceBoxOpen);
@@ -446,24 +453,206 @@ public sealed class LiveTextTests
 
     /// <summary>What is typed makes the text another kind of block: it looks so at the next pause, the caret where it was.</summary>
     [AvaloniaTheory]
-    [InlineData("doc.adoc", "== ", "== Words.")]
-    [InlineData("doc.adoc", "* ", "* Words.")]
-    [InlineData("doc.adoc", "NOTE: ", "NOTE: Words.")]
-    [InlineData("doc.md", "## ", "## Words.")]
-    [InlineData("doc.md", "- ", "- Words.")]
-    [InlineData("doc.md", "> ", "> Words.")]
-    public void TypingAMarkerThatChangesTheBlock_GoesOnInTheNewOne(string file, string marker, string expected)
+    [InlineData("doc.adoc", "== ")]
+    [InlineData("doc.adoc", "* ")]
+    [InlineData("doc.adoc", "NOTE: ")]
+    [InlineData("doc.md", "## ")]
+    [InlineData("doc.md", "- ")]
+    [InlineData("doc.md", "> ")]
+    public void TypingAMarkerThatChangesTheBlock_GoesOnInTheNewOne(string file, string marker)
     {
         var (window, vm) = OpenPage("Top.\n\nWords.\n\nEnd.\n", file);
         var size = OpenAt(window, "Words").FontSize;
         Type(window, marker);
-        Assert.Equal($"Top.\n\n{expected}\n\nEnd.\n", Source(vm));
+        Assert.Equal($"Top.\n\n{marker}Words.\n\nEnd.\n", Source(vm));
         var editor = Editor(window)!;
-        Assert.Equal((expected, marker.Length), (editor.Text.Trim(), editor.CaretOffset));
+        Assert.Equal(("Words.", 0), (editor.Text, editor.CaretOffset)); // the marker is on the page, not in the text
         Assert.Equal(marker.StartsWith('=') || marker.StartsWith('#'), editor.FontSize > size);
         Type(window, "a ");
         Assert.Equal($"Top.\n\n{marker}a Words.\n\nEnd.\n", Source(vm));
-        Assert.Equal(["Top.", $"{marker}a Words.", "End."], Page(window));
+        Assert.Equal("a Words.", Editor(window)!.Text);
+        Press(window, Key.Escape);
+        var (fresh, _) = OpenPage(Source(vm), file);
+        Assert.Equal(Page(fresh), Page(window));
+    }
+
+    // ── One text at a time ──
+
+    /// <summary>A click in the text holding <paramref name="words"/>, <paramref name="at"/> characters into them.</summary>
+    private static TextEditor OpenWords(Window window, string words, int at = 0) =>
+        OpenAt(window, words, PageSpelling.ShownText(Text(window, words)).IndexOf(words, StringComparison.Ordinal) + at);
+
+    /// <summary>Opens the text holding <paramref name="words"/> with the caret before its character <paramref name="at"/>, then strikes
+    /// <paramref name="keys"/>: a key's name, S- before it with Shift, or a ' and what is typed. The caret is | in the open text after.</summary>
+    private static (string Source, string? Open) Strike(string file, string source, string words, int at, string keys)
+    {
+        var (window, vm) = OpenPage(source, file);
+        OpenWords(window, words, at);
+        foreach (var key in keys.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            if (key[0] == '\'') Type(window, key[1..].Replace('_', ' '));
+            else Press(window, Enum.Parse<Key>(key.Replace("S-", "")), key.StartsWith("S-") ? RawInputModifiers.Shift : RawInputModifiers.None);
+        var open = Editor(window) is { } editor ? editor.Text.Insert(editor.CaretOffset, "|") : null;
+        // Typed in or not, the page is the one the document opened anew has.
+        Press(window, Key.Escape);
+        var (fresh, _) = OpenPage(Source(vm), file);
+        Assert.Equal(Page(fresh), Page(window));
+        return (Source(vm), open);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "* one two\n* b\n", "one two", "one two")]
+    [InlineData("doc.adoc", "* a\n** [x] one two\n* b\n", "one two", "one two")]
+    [InlineData("doc.adoc", "* a\n+\none two\n", "one two", "one two")]
+    [InlineData("doc.adoc", "NOTE: one two\n", "one two", "one two")]
+    [InlineData("doc.adoc", "[NOTE]\n====\nAbove.\n\none two\n====\n", "one two", "one two")]
+    [InlineData("doc.adoc", "[quote, Someone]\n____\none two\n\nMore.\n____\n", "one two", "one two")]
+    [InlineData("doc.adoc", ".Title\n====\none two\n\n* b\n====\n", "one two", "one two")]
+    [InlineData("doc.adoc", "****\n.Title\none two\n****\n", "one two", "one two")]
+    [InlineData("doc.adoc", "== one two\n\nText.\n", "one two", "one two")]
+    [InlineData("doc.md", "1. a\n2. one two\n   - [ ] b\n", "one two", "one two")]
+    [InlineData("doc.md", "> Above.\n>\n> one two\n", "one two", "one two")]
+    [InlineData("doc.md", "> - a\n> - one two\n>   more\n", "one two", "one two\n>   more")]
+    [InlineData("doc.md", "one two\n===\n\nText.\n", "one two", "one two")]
+    public void OneText_OpensAlone_WithoutItsMarker(string file, string source, string words, string text)
+    {
+        var (window, vm) = OpenPage("Top.\n\n" + source, file);
+        var before = Page(window);
+        var place = Text(window, words).TextLayout.HitTestTextPosition(Text(window, words).TextLayout.TextLines[0].FirstTextSourceIndex);
+        var lines = Lines(Text(window, words));
+        var y = Text(window, words).TranslatePoint(place.Position, window)!.Value.Y;
+        var editor = OpenWords(window, words);
+        Assert.Equal((text, 0), (editor.Text, editor.CaretOffset));
+        Assert.Equal(y, editor.TextArea.TextView.TranslatePoint(default, window)!.Value.Y, 1.0);
+        Assert.Equal(lines.Count, Lines(editor).Count);
+        Type(window, "x");
+        Assert.Equal("Top.\n\n" + source.Replace("one two", "xone two"), Source(vm));
+        Press(window, Key.Escape);
+        Assert.Equal(before.Select(b => b.Replace("one two", "xone two")), Page(window));
+    }
+
+    [AvaloniaTheory]
+    // Enter in an item: two of them; after it a new one; in a new one it leaves the list.
+    [InlineData("doc.adoc", "* one two\n* b\n", "one two", 4, "Enter", "* one\n* two\n* b\n", "|two")]
+    [InlineData("doc.adoc", "* one\n* b\n", "one", 0, "End Enter 'x_y Enter 'z", "* one\n* x y\n* z\n* b\n", "z|")]
+    [InlineData("doc.adoc", "* one\n** two\n", "two", 0, "End Enter Enter 'x", "* one\n** two\n* x\n", "x|")]
+    [InlineData("doc.adoc", "* one\n* b\n", "one", 0, "End Enter Enter 'x", "* one\n\nx\n\n* b\n", "x|")]
+    [InlineData("doc.adoc", "* [x] one\n", "one", 0, "End Enter 'x", "* [x] one\n* [ ] x\n", "x|")]
+    [InlineData("doc.md", "1. one\n2. b\n", "one", 0, "End Enter 'x", "1. one\n2. x\n2. b\n", "x|")]
+    [InlineData("doc.md", "- one\n  - two\n", "two", 0, "End Enter Enter Enter 'x", "- one\n  - two\n\nx\n", "x|")]
+    // Tab and Shift+Tab, the caret where it was.
+    [InlineData("doc.adoc", "* a\n* one\n* b\n", "one", 1, "Tab", "* a\n** one\n* b\n", "o|ne")]
+    [InlineData("doc.adoc", "* a\n** one\n* b\n", "one", 1, "S-Tab 'x", "* a\n* oxne\n* b\n", "ox|ne")]
+    [InlineData("doc.md", "- a\n- one\n", "one", 2, "Tab", "- a\n  - one\n", "on|e")]
+    [InlineData("doc.adoc", "* one\n* b\n", "one", 1, "Tab", "* one\n* b\n", "o|ne")] // nothing to go under
+    [InlineData("doc.adoc", "* one\n", "one", 0, "End Enter Tab 'x Enter S-Tab 'y", "* one\n** x\n* y\n", "y|")]
+    // Backspace at the start: back a level, then out of the list, then onto the text above.
+    [InlineData("doc.adoc", "* a\n** one\n", "one", 0, "Home Back", "* a\n* one\n", "|one")]
+    [InlineData("doc.adoc", "* a\n* one\n* b\n", "one", 0, "Home Back", "* a\n\none\n\n* b\n", "|one")]
+    [InlineData("doc.adoc", "* a\n* one\n* b\n", "one", 0, "Home Back Back", "* aone\n\n* b\n", "a|one")]
+    [InlineData("doc.md", "- a\n- one\n", "one", 0, "Home Back", "- a\n\none\n", "|one")]
+    [InlineData("doc.adoc", "== one\n\nText.\n", "one", 0, "Home Back", "one\n\nText.\n", "|one")]
+    [InlineData("doc.md", "one\n---\n\nText.\n", "one", 0, "Home Back", "one\n\nText.\n", "|one")]
+    // A quote and a note.
+    [InlineData("doc.md", "> a\n>\n> one two\n", "one two", 4, "Enter", "> a\n>\n> one\n>\n> two\n", "|two")]
+    [InlineData("doc.md", "> a\n>\n> one\n", "one", 0, "Home Back", "> aone\n", "a|one")]
+    [InlineData("doc.md", "> one\n", "one", 0, "Home Back", "one\n", "|one")]
+    [InlineData("doc.md", "> one\n\nEnd.\n", "one", 0, "End Enter Enter 'x", "> one\n\nx\n\nEnd.\n", "x|")]
+    [InlineData("doc.adoc", "[NOTE]\n====\none\n====\n\nEnd.\n", "one", 0, "End Enter 'x Enter Enter 'y", "[NOTE]\n====\none\n\nx\n====\n\ny\n\nEnd.\n", "y|")]
+    [InlineData("doc.adoc", "NOTE: one\n", "one", 0, "Home Back", "one\n", "|one")]
+    [InlineData("doc.adoc", "[quote, Someone]\n____\none\n____\n", "one", 0, "Home Back", "one\n", "|one")]
+    [InlineData("doc.adoc", "* a\n+\none two\n", "one two", 4, "Enter", "* a\n+\none\n+\ntwo\n", "|two")]
+    // The arrows go from text to text.
+    [InlineData("doc.adoc", "* one\n** two\n\nEnd.\n", "one", 0, "Down 'x Down 'y", "* one\n** xtwo\n\nyEnd.\n", "y|End.")]
+    [InlineData("doc.md", "> one\n>\n> two\n", "two", 0, "Home Left 'x", "> onex\n>\n> two\n", "onex|")]
+    // Escape after Enter: no item, no paragraph.
+    [InlineData("doc.adoc", "* one\n* b\n", "one", 0, "End Enter Escape", "* one\n* b\n", null)]
+    [InlineData("doc.md", "> one\n", "one", 0, "End Enter Escape", "> one\n", null)]
+    // A heading split, and a closed one.
+    [InlineData("doc.adoc", "== one two\n", "one two", 4, "Enter", "== one\n\ntwo\n", "|two")]
+    [InlineData("doc.md", "## one ##\n\nText.\n", "one", 0, "End Enter 'x", "## one ##\n\nx\n\nText.\n", "x|")]
+    [InlineData("doc.md", "one\n---\n\nText.\n", "one", 0, "End Enter 'x", "one\n---\n\nx\n\nText.\n", "x|")]
+    // An item emptied goes once left.
+    [InlineData("doc.adoc", "* a\n* one\n* b\n", "one", 0, "Home S-End Delete Escape", "* a\n* b\n", null)]
+    public void Keys_InOneText(string file, string source, string words, int at, string keys, string expected, string? open)
+    {
+        foreach (var newLine in new[] { "\n", "\r\n" })
+            Assert.Equal((expected, open), Strike(file, source.Replace("\n", newLine), words, at, keys) is var (made, text) ? (made.Replace("\r\n", "\n"), text) : default);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("doc.md", "> one\n", "> onea\n> b\n")]
+    [InlineData("doc.md", "> - one\n", "> - onea\n>   b\n")]
+    [InlineData("doc.adoc", "* one\n", "* onea\nb\n")]
+    public void PastedLines_StayInTheText(string file, string source, string expected)
+    {
+        foreach (var mods in new[] { Command, Command | RawInputModifiers.Shift })
+        {
+            var (window, vm) = OpenPage(source, file);
+            OpenWords(window, "one");
+            Press(window, Key.End);
+            window.Clipboard!.SetTextAsync("a\r\nb").GetAwaiter().GetResult();
+            Press(window, Key.V, mods);
+            Press(window, Key.Escape);
+            Assert.Equal(expected, Source(vm));
+        }
+    }
+
+    [AvaloniaFact]
+    public void Undo_OfEnterAndTabInAList_GoesBackStepByStep()
+    {
+        var (window, vm) = OpenPage("* one\n* two\n");
+        OpenWords(window, "two");
+        Press(window, Key.End);
+        Press(window, Key.Enter);
+        Type(window, "x");
+        Press(window, Key.Tab);
+        Assert.Equal("* one\n* two\n** x\n", Source(vm));
+        Press(window, Key.Z, Command);
+        Assert.Equal("* one\n* two\n* x\n", Source(vm));
+        Press(window, Key.Z, Command);
+        Assert.Equal("* one\n* two\n", Source(vm));
+        Assert.Equal(["one", "two"], Page(window).Select(t => t.TrimStart('•', ' ')).Where(t => t != ""));
+    }
+
+    [AvaloniaFact]
+    public void TypingInAnItem_LeavesTheOthersToEdit()
+    {
+        var (window, vm) = OpenPage("* one\n** [ ] two\n+\nthree\n* four\n");
+        var editor = OpenWords(window, "one");
+        Type(window, "some more words, ");
+        Assert.Same(editor, Editor(window));
+        foreach (var (words, x) in new[] { ("two", "a"), ("three", "b"), ("four", "c") }) // their places in the source moved
+        {
+            OpenWords(window, words);
+            Type(window, x);
+        }
+        Assert.Equal("* some more words, one\n** [ ] atwo\n+\nbthree\n* cfour\n", Source(vm));
+    }
+
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "* a\n* one\n* b\n", FormatCommand.NumberedList, ". a\n. one\n. b\n")]
+    [InlineData("doc.md", "- a\n- one\n  more\n- b\n", FormatCommand.NumberedList, "1. a\n2. one\n   more\n3. b\n")]
+    [InlineData("doc.adoc", "* a\n* one\n* b\n", FormatCommand.BulletedList, "* a\n\none\n\n* b\n")]
+    [InlineData("doc.adoc", "* a\n* [ ] one\n", FormatCommand.Tick, "* a\n* [x] one\n")]
+    [InlineData("doc.md", "> one\n", FormatCommand.Quote, "one\n")]
+    [InlineData("doc.adoc", "NOTE: one\n", FormatCommand.Note, "one\n")]
+    [InlineData("doc.adoc", "== one\n", FormatCommand.Heading2, "one\n")]
+    [InlineData("doc.adoc", "== one\n", FormatCommand.Heading3, "=== one\n")]
+    [InlineData("doc.adoc", "== one\n", FormatCommand.BulletedList, "* one\n")]
+    [InlineData("doc.md", "> a\n>\n> one\n", FormatCommand.BulletedList, "> a\n>\n> - one\n")]
+    [InlineData("doc.adoc", "* one\n", FormatCommand.Bold, "* *one*\n")]
+    public void AFormat_ChangesTheMarkerOnThePage(string file, string source, FormatCommand command, string expected)
+    {
+        var (window, vm) = OpenPage(source, file);
+        var editor = OpenWords(window, "one", 1);
+        if (command == FormatCommand.Bold) editor.Select(0, 3);
+        CompletionController.For(editor)!.Format(command);
+        PumpRender(window);
+        Assert.Equal(expected, Source(vm));
+        Assert.StartsWith("one", Editor(window)!.Text.Trim('*'));
+        Press(window, Key.Escape);
+        var (fresh, _) = OpenPage(Source(vm), file);
+        Assert.Equal(Page(fresh), Page(window));
     }
 
     [AvaloniaTheory]
@@ -656,11 +845,13 @@ public sealed class LiveTextTests
     {
         var markdown = file.EndsWith(".md");
         var table = markdown ? "| a | b |\n|---|---|\n| c | d |" : "|===\n| a | b\n| c | d\n|===";
-        var (window, vm) = OpenPage($"{(markdown ? "#" : "=")} Title\n\nOne *two* three.\n\n* a\n* b\n\n{table}\n\nLast words.\n".Replace("\n", newLine), file);
+        var lists = markdown ? "1. a\n2. b\n   - [ ] c\n     d\n\n   e\n\n> q\n> r\n>\n> - s" : "* a\n* b\n.. [ ] c\nd\n+\ne\n\n[NOTE]\n====\nq\n\n* s\n====\n\nTIP: t";
+        var (window, vm) = OpenPage($"{(markdown ? "#" : "=")} Title\n\nOne *two* three.\n\n{lists}\n\n{table}\n\nLast words.\n".Replace("\n", newLine), file);
         var random = new Random(seed);
         string[] pieces = ["a", "b ", "*", "_", "* ", "== ", "# ", " ", ".", "x y", "`", "NOTE: ", "{", "+"];
         (Key, RawInputModifiers)[] keys = [(Key.Enter, 0), (Key.Enter, RawInputModifiers.Shift), (Key.Back, 0), (Key.Delete, 0), (Key.Home, 0), (Key.End, 0),
-            (Key.Left, 0), (Key.Right, 0), (Key.Up, 0), (Key.Down, 0), (Key.Tab, 0), (Key.Escape, 0), (Key.Z, Command), (Key.Y, Command), (Key.Enter, 0)];
+            (Key.Left, 0), (Key.Right, 0), (Key.Up, 0), (Key.Down, 0), (Key.Tab, 0), (Key.Escape, 0), (Key.Z, Command), (Key.Y, Command), (Key.Enter, 0),
+            (Key.Tab, RawInputModifiers.Shift), (Key.Back, 0), (Key.Home, 0), (Key.Enter, 0)];
         OpenAt(window, "One");
         var log = new List<string>();
         for (var i = 0; i < 250; i++)
@@ -670,7 +861,13 @@ public sealed class LiveTextTests
                 log.Add("open");
                 Press(window, Key.Enter);
             }
-            if (random.Next(3) == 0)
+            if (random.Next(12) == 0 && Editor(window) is { } formatted)
+            {
+                var format = (FormatCommand)random.Next(Enum.GetValues<FormatCommand>().Length);
+                log.Add(format.ToString());
+                CompletionController.For(formatted)!.Format(format);
+            }
+            else if (random.Next(3) == 0)
             {
                 var (key, mods) = keys[random.Next(keys.Length)];
                 if (Editor(window) is null && key == Key.Tab) continue; // out of the page
@@ -687,7 +884,8 @@ public sealed class LiveTextTests
             }
             if (i % 5 != 4) continue;
             PumpRender(window);
-            if (!vm.SourceBoxOpen && Editor(window) is { } open) Assert.Contains(open.Text.Trim().ReplaceLineEndings(newLine), Source(vm)); // nothing typed is lost
+            if (!vm.SourceBoxOpen && Editor(window) is { } open) Assert.Contains(open.Text.Trim().ReplaceLineEndings("\n"), Source(vm).ReplaceLineEndings("\n")); // nothing typed is lost
+            if (newLine == "\r\n" && Source(vm).Contains(newLine)) Assert.DoesNotContain("\n", Source(vm).Replace(newLine, ""));
             Press(window, Key.Escape); // a list of completions first
             Press(window, Key.Escape);
             Press(window, Key.Escape);

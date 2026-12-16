@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using AdocNet;
 using AdocNet.Layout;
 using AdocNet.Layout.Builders;
+using Ascolotl.Core.Editing;
 using Ascolotl.Core.Services;
 
 namespace Ascolotl.App.Views;
@@ -10,13 +11,14 @@ namespace Ascolotl.App.Views;
 /// with their marks, and the line breaks it shows as spaces.</summary>
 /// <param name="Runs">In the text's order, a run before those inside it.</param>
 /// <param name="Joined">Where each line that goes on in the next one ends.</param>
-internal sealed partial record LiveMarks(IReadOnlyList<LiveMarks.Run> Runs, IReadOnlyList<int> Joined)
+/// <param name="Prefixes">What lines start with that the page leaves out: the <c>&gt;</c> of a quote, an item's indent.</param>
+internal sealed partial record LiveMarks(IReadOnlyList<LiveMarks.Run> Runs, IReadOnlyList<int> Joined, IReadOnlyList<(int Start, int Length)> Prefixes)
 {
     /// <summary>A run from <paramref name="Start"/> to <paramref name="End"/>: its words, between
     /// <paramref name="TextStart"/> and <paramref name="TextEnd"/>, and a mark on each side of them.</summary>
     public readonly record struct Run(int Start, int TextStart, int TextEnd, int End, InlineLayout Look);
 
-    public static readonly LiveMarks None = new([], []);
+    public static readonly LiveMarks None = new([], [], []);
 
     // Parsed in front of the text: the first lines of a document are read another way (title, author, attributes).
     private const string Lead = "x\n\n";
@@ -29,8 +31,13 @@ internal sealed partial record LiveMarks(IReadOnlyList<LiveMarks.Run> Runs, IRea
 
     /// <param name="attributes">The document's AsciiDoc attributes: some switch syntax on.</param>
     /// <param name="keepLines">Every line break shows on the page (<c>%hardbreaks</c>).</param>
-    public static LiveMarks Find(string text, bool markdown, IReadOnlyDictionary<string, string>? attributes = null, bool keepLines = false)
+    /// <param name="quotes">For a text in a list or a quote, in how many quotes: its further lines have their marks, or an indent.</param>
+    public static LiveMarks Find(string text, bool markdown, IReadOnlyDictionary<string, string>? attributes = null, bool keepLines = false, int? quotes = null)
     {
+        IReadOnlyList<(int Start, int Length)> prefixes = quotes is { } depth
+            ? [.. PageTextEditing.FurtherPrefix(depth).Matches(text).Where(m => m.Length > 0).Select(m => (m.Index, m.Length))] : [];
+        if (markdown && quotes > 0) // a > would start a quote
+            foreach (var (at, length) in prefixes) text = text.Remove(at, length).Insert(at, new string(' ', length));
         var parsed = markdown ? text : UnplacedLine().Replace(text, m => new string(Blank, m.Length)).Replace('{', Blank);
         IReadOnlyList<BlockLayout> blocks;
         try
@@ -39,7 +46,7 @@ internal sealed partial record LiveMarks(IReadOnlyList<LiveMarks.Run> Runs, IRea
         }
         catch (Exception)
         {
-            return None; // shown as written, never the app down
+            return None with { Prefixes = prefixes }; // shown as written, never the app down
         }
 
         var finder = new Finder(text, markdown);
@@ -51,7 +58,7 @@ internal sealed partial record LiveMarks(IReadOnlyList<LiveMarks.Run> Runs, IRea
                 finder.Join(paragraph.Source, finder.Breaks.Skip(breaks), parsed);
         }
         // A mark is hidden with the line break in it, so only where the lines are one.
-        return new([.. finder.Runs.Where(r => Flows(r.Start, r.TextStart) && Flows(r.TextEnd, r.End))], finder.Joined);
+        return new([.. finder.Runs.Where(r => Flows(r.Start, r.TextStart) && Flows(r.TextEnd, r.End))], finder.Joined, prefixes);
 
         bool Flows(int start, int end)
         {

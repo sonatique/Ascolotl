@@ -78,6 +78,9 @@ public static class BlockSnippets
 {
     public const string Paragraph = "New paragraph.";
 
+    /// <summary>The words of an item just begun.</summary>
+    public const string ListItem = "New item.";
+
     /// <summary>Section heading at the given level (1 → <c>==</c>, the first
     /// real section under the document title).</summary>
     public static string Heading(int level) =>

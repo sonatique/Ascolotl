@@ -81,12 +81,22 @@ internal sealed class CompletionController
     /// <summary>Apply <paramref name="command"/> to the selection, leaving the
     /// keyboard in the editor with the result selected (or its first field, when
     /// Tab moves through several).</summary>
-    public void Format(FormatCommand command) => Apply(TextFormatting.Apply(command, _markdown, _editor.Document.Text,
-        _editor.SelectionStart, _editor.SelectionLength));
+    public void Format(FormatCommand command)
+    {
+        if (OnPage?.Invoke(command, 0) != true)
+            Apply(TextFormatting.Apply(command, _markdown, _editor.Document.Text, _editor.SelectionStart, _editor.SelectionLength));
+    }
 
     /// <summary>The caret's lines as headings of <paramref name="level"/>, or plain lines for 0.</summary>
-    public void Heading(int level) => Apply(TextFormatting.Heading(_markdown, _editor.Document.Text,
-        _editor.SelectionStart, _editor.SelectionLength, level));
+    public void Heading(int level)
+    {
+        if (OnPage?.Invoke(null, level) != true)
+            Apply(TextFormatting.Heading(_markdown, _editor.Document.Text, _editor.SelectionStart, _editor.SelectionLength, level));
+    }
+
+    /// <summary>For a text open on the page, whose marker is not in the editor: true for a command, or a heading of a level,
+    /// that the page carried out on the document.</summary>
+    public Func<FormatCommand?, int, bool>? OnPage { get; set; }
 
     private void Apply(FormatEdit edit)
     {
@@ -118,6 +128,12 @@ internal sealed class CompletionController
 
     /// <summary>For a block open on the page: a / on an empty line lists every block there is to insert.</summary>
     public bool BlockMenu { get; set; }
+
+    /// <summary>For a text open on the page whose marker is not in the editor, as a list item's: no block starts in it.</summary>
+    public bool InBlock { get; set; }
+
+    /// <summary>What each further line of a Markdown text open on the page starts with, as a quote's: pasted lines get it too.</summary>
+    public string LinePrefix { get; set; } = "";
 
     /// <summary>The caret is on a table row (or in a table cell's editor).</summary>
     public bool InTable
@@ -206,7 +222,25 @@ internal sealed class CompletionController
             if (_editor.Document == document && !_editor.IsReadOnly) PasteFormatted(pasted); // else another tab's by now
             return;
         }
-        _editor.Paste();
+        PasteText(clipboard);
+    }
+
+    private async void PasteText(IClipboard clipboard)
+    {
+        if (LinePrefix.Length == 0)
+        {
+            _editor.Paste();
+            return;
+        }
+        var document = _editor.Document;
+        string? text = null;
+        try { text = await clipboard.TryGetTextAsync(); }
+        catch (Exception ex) { Status(string.Format(Strings.StatusImagePasteFailed, ex.Message)); } // a clipboard that failed: never the app
+        if (string.IsNullOrEmpty(text) || _editor.Document != document || _editor.IsReadOnly) return;
+        var (start, lines) = (_editor.SelectionStart, text.ReplaceLineEndings("\n").Replace("\n", "\n" + LinePrefix));
+        document.Replace(start, _editor.SelectionLength, lines);
+        _editor.CaretOffset = start + lines.Length;
+        _editor.TextArea.Caret.BringCaretToView();
     }
 
     /// <summary>The caret is in text: not in code, a table, a macro's target or the like, where formats have no place.</summary>
@@ -347,8 +381,8 @@ internal sealed class CompletionController
     {
         if (ApplicationCommands.Paste.Gesture.Matches(e) || PastedFormats.TextOnly.Matches(e))
         {
-            if (PastedFormats.TextOnly.Matches(e)) _editor.Paste();
-            else Paste();
+            if (!PastedFormats.TextOnly.Matches(e)) Paste();
+            else if (TopLevel.GetTopLevel(_editor)?.Clipboard is { } clipboard) PasteText(clipboard);
             e.Handled = true;
             return;
         }
@@ -479,7 +513,11 @@ internal sealed class CompletionController
     private AssistQuery Analyze() => Analyze(_editor.Document.Text, _editor.CaretOffset);
 
     private AssistQuery Analyze(string text, int caret)
-        => _markdown ? MarkdownAssist.Analyze(text, caret) : AsciiDocContextAnalyzer.Analyze(text, caret);
+    {
+        var query = _markdown ? MarkdownAssist.Analyze(text, caret) : AsciiDocContextAnalyzer.Analyze(text, caret);
+        return InBlock && query.Kind is AssistContextKind.BlockStart or AssistContextKind.AttributeList
+            ? query with { Kind = AssistContextKind.Inline } : query;
+    }
 
     private bool TryTriggerWithTab()
     {

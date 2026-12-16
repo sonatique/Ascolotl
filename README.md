@@ -280,7 +280,9 @@ opens the block above or below; below the last block, a new paragraph. `Esc` lea
 text and goes back to moving between blocks; what you typed stays, and a new paragraph
 not typed in goes away again. In a paragraph or heading, `Enter` splits it in two at the caret (at its
 start or end: a new paragraph above or below); in a paragraph, `Shift+Enter` breaks the line.
-`Backspace` at the start of a paragraph joins it to the paragraph or heading above.
+`Backspace` at the start of a paragraph joins it to the paragraph or heading above, and makes a heading a paragraph.
+In a list, `Enter` starts the next item, and on an empty one leaves the list; `Tab` and `Shift+Tab` move the item
+a level in or back, and `Backspace` at its start moves it back, then out of the list.
 `Ctrl+A` selects the open block's text, then (in a table cell) its table, then every block.
 
 In a table cell, `Tab` and `Shift+Tab` go to the next and previous cell, and the arrows

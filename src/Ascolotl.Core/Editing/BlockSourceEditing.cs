@@ -26,8 +26,9 @@ public static class BlockSourceEditing
     /// from an included file, the mapped lines aren't contiguous, or the
     /// range falls outside the buffer.
     /// </summary>
+    /// <param name="starts"><see cref="LineStarts"/> of the text, when many ranges are asked for.</param>
     public static (int Start, int Length)? ResolveEditorSlice(
-        string editorText, SourceRange range, int[] astToEditor)
+        string editorText, SourceRange range, int[] astToEditor, List<int>? starts = null)
     {
         if (string.IsNullOrEmpty(editorText)) return null;
         if (range.IsNone) return null;
@@ -45,7 +46,7 @@ public static class BlockSourceEditing
         // misalign everything after it.
         if (editorEnd - editorStart != astEnd - astStart) return null;
 
-        var lineStarts = ComputeLineStarts(editorText);
+        var lineStarts = starts ?? LineStarts(editorText);
         if (editorStart >= lineStarts.Count || editorEnd >= lineStarts.Count) return null;
 
         var start = lineStarts[editorStart] + (range.Start.Column - 1);
@@ -74,7 +75,7 @@ public static class BlockSourceEditing
     {
         if (range.IsNone || range.Start != range.End) return ResolveEditorSlice(editorText, range, astToEditor);
         var line = Services.IncludeExpansionMap.AstLineToEditor(astToEditor, range.Start.Line - 1, fallback: -1);
-        var lineStarts = ComputeLineStarts(editorText);
+        var lineStarts = LineStarts(editorText);
         if (line < 0 || line >= lineStarts.Count) return null;
         var lineEnd = line + 1 < lineStarts.Count ? lineStarts[line + 1] - 1 : editorText.Length;
         var at = lineStarts[line] + range.Start.Column - 1;
@@ -94,7 +95,7 @@ public static class BlockSourceEditing
         if (table.IsNone || row < 0 || cell < 0) return null;
         var astLine = table.Start.Line + (row == 0 ? 0 : row + 1);
         var line = Services.IncludeExpansionMap.AstLineToEditor(astToEditor, astLine - 1, fallback: -1);
-        var lineStarts = ComputeLineStarts(editorText);
+        var lineStarts = LineStarts(editorText);
         if (line < 0 || line >= lineStarts.Count) return null;
         var start = lineStarts[line];
         var end = line + 1 < lineStarts.Count ? lineStarts[line + 1] - 1 : editorText.Length;
@@ -260,7 +261,8 @@ public static class BlockSourceEditing
             + sourceText.Substring(a.Start, a.Length) + sourceText[(b.Start + b.Length)..];
     }
 
-    private static List<int> ComputeLineStarts(string text)
+    /// <summary>Where each line of <paramref name="text"/> starts.</summary>
+    public static List<int> LineStarts(string text)
     {
         var starts = new List<int> { 0 };
         for (var i = 0; i < text.Length; i++)

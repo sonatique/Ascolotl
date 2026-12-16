@@ -8,6 +8,7 @@ using Avalonia.Media.TextFormatting;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
+using LogicalDirection = AvaloniaEdit.Document.LogicalDirection;
 using TextRun = Avalonia.Media.TextFormatting.TextRun;
 
 namespace Ascolotl.App.Views;
@@ -25,6 +26,7 @@ internal sealed class LiveText : VisualLineElementGenerator
     private LiveMarks _marks = LiveMarks.None;
     private List<(int Start, int Length)> _hidden = []; // in the text's order
     private readonly HashSet<int> _joined = []; // the ends of the lines that go on in the next one
+    private readonly Dictionary<int, int> _prefixes = []; // the marks of a quote or an item's indent, by the start of their line
     private bool _pressed;
 
     /// <param name="find">What the page makes of the text, asked again after every change.</param>
@@ -61,7 +63,10 @@ internal sealed class LiveText : VisualLineElementGenerator
         var text = _editor.Document;
         start = Math.Max(0, start); // a click on an item's bullet
         while (shown-- > 0 && start < text.TextLength)
+        {
             start += start + 1 < text.TextLength && text.GetCharAt(start) == '\r' && text.GetCharAt(start + 1) == '\n' ? 2 : 1;
+            start += _prefixes.GetValueOrDefault(start);
+        }
         return Math.Min(start, text.TextLength);
     }
 
@@ -70,6 +75,8 @@ internal sealed class LiveText : VisualLineElementGenerator
         var text = _editor.Document;
         var view = _editor.TextArea.TextView;
         _marks = _find(text.Text);
+        _prefixes.Clear();
+        foreach (var (at, length) in _marks.Prefixes) _prefixes[at] = length;
 
         // Lines drawn as part of the one above take no place of their own. Renewed on every change:
         // a line joined and not collapsed, or the other way round, can't be laid out.
@@ -118,16 +125,20 @@ internal sealed class LiveText : VisualLineElementGenerator
         var next = _hidden.Find(m => m.Start >= startOffset) is { Length: > 0 } mark ? mark.Start : int.MaxValue;
         foreach (var end in _joined)
             if (end >= startOffset) next = Math.Min(next, end);
+        foreach (var start in _prefixes.Keys)
+            if (start >= startOffset) next = Math.Min(next, start);
         return next == int.MaxValue ? -1 : next;
     }
 
     public override VisualLineElement? ConstructElement(int offset) =>
         _hidden.Find(m => m.Start == offset) is { Length: > 0 } mark ? new HiddenMark(mark.Length)
-        : _joined.Contains(offset) ? new JoinedLine(CurrentContext.Document.GetLineByOffset(offset).DelimiterLength)
+        : _joined.Contains(offset) && CurrentContext.Document.GetLineByOffset(offset) is var line
+            ? new JoinedLine(line.DelimiterLength + _prefixes.GetValueOrDefault(line.EndOffset + line.DelimiterLength))
+        : _prefixes.TryGetValue(offset, out var length) ? new HiddenPrefix(length)
         : null;
 
     /// <summary>A mark that takes no room, with a stop for the caret on each side.</summary>
-    private sealed class HiddenMark(int length) : VisualLineElement(1, length)
+    private class HiddenMark(int length) : VisualLineElement(1, length)
     {
         public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context) => new Nothing(TextRunProperties);
 
@@ -140,6 +151,16 @@ internal sealed class LiveText : VisualLineElementGenerator
             public override int Length => 1;
             public override TextRunProperties Properties => properties;
             public override void Draw(DrawingContext drawingContext, Point origin) { }
+        }
+    }
+
+    /// <summary>What a line starts with that the page leaves out: the caret never stands before it.</summary>
+    private sealed class HiddenPrefix(int length) : HiddenMark(length)
+    {
+        public override int GetNextCaretPosition(int visualColumn, LogicalDirection direction, CaretPositioningMode mode)
+        {
+            var after = VisualColumn + VisualLength;
+            return (direction == LogicalDirection.Forward ? visualColumn < after : visualColumn > after) ? after : -1;
         }
     }
 

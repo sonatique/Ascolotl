@@ -4,8 +4,9 @@ Type in the page itself. The text you edit looks like the finished page, and
 the marks of the markup (`*`, `_`, `link:…[`) show only around the caret. This
 replaces the block editor for text; code, tables' source and the like keep it.
 
-Status: stages 1 to 4 are built (`LiveMarks`, `LiveText`, and `PreviewView` for
-the typing); stages 5 and 6 are a proposal. Each stage can ship alone.
+Status: stages 1 to 5 are built (`LiveMarks`, `LiveText`, `PageText` and
+`PageTextEditing`, and `PreviewView` for the typing); stage 6 is a proposal. Each
+stage can ship alone.
 
 ## What changes for the writer
 
@@ -133,10 +134,11 @@ line isn't joined to the next.
 ### What stays a box of source
 
 Code, diagrams, formulas, raw blocks, comments, front matter, a table opened as
-source, and any block between two delimiter lines (`====`, `____`), since one of
-them half typed would take the rest of the document with it. Their source is what
-one edits, and the box with its check and cross says so. Read view and Page
-Preview don't change.
+source, and a list, a quote or a note opened with *Edit source*. A block between two delimiter
+lines (`====`, `____`) opens text by text, its lines out of reach; as source it
+gets the box, since one of them half typed would take the rest of the document
+with it. The box with its check and cross says that one edits the source. Read
+view and Page Preview don't change.
 
 ## What was tried
 
@@ -175,11 +177,11 @@ screen readers, the fonts of macOS and Linux, and a paragraph of many pages.
 | 5 | **Lists, quotes, admonitions,** one text at a time | M | `Enter`, `Backspace` and `Tab` work through a nested list without the mouse |
 | 6 | **Replaced text and objects:** attributes, dashes and quotes, pictures, footnotes, formulas show as on the page until the caret is there | M | A paragraph with each of them opens without moving |
 
-Stages 1 to 4 are done.
+Stages 1 to 5 are done.
 
-Stage 5 needs a change in Adoc.Net: the bullet or number is now part of the
-item's text control, and would need a column of its own. Wrapped lines would
-then start under the text, not under the bullet, on the page as well.
+For stage 5, Adoc.Net after 1.0.56 draws the bullet or number in a column of its
+own, so that wrapped lines start under the text. With 1.0.56 the marker is part
+of the item's text: `PageText.Replace` sets it beside the editor while one types.
 
 ## Tests
 

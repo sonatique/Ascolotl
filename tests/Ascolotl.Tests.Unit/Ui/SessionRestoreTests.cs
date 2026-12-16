@@ -166,7 +166,7 @@ public sealed class SessionRestoreTests : IDisposable
         Preview(window).FocusPage();
         window.KeyPress(Avalonia.Input.Key.Enter, Avalonia.Input.RawInputModifiers.None, Avalonia.Input.PhysicalKey.Enter, "\r");
         Pump(window);
-        Assert.Equal("== Section 1", Preview(window).GetVisualDescendants().OfType<TextEditor>().Single().Text.TrimEnd());
+        Assert.Equal("Section 1", Preview(window).GetVisualDescendants().OfType<TextEditor>().Single().Text.TrimEnd());
     }
 
     [AvaloniaFact]

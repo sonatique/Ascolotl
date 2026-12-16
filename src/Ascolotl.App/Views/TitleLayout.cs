@@ -19,7 +19,7 @@ public sealed partial class TitleLayout(string title) : BlockLayout
     public string Title { get; } = title;
 
     /// <summary>How far into its line the words start: past the <c>= </c> or <c># </c>.</summary>
-    private int Marker { get; init; }
+    internal int Marker { get; private init; }
 
     /// <summary>The title of <paramref name="layout"/> with its place in <paramref name="source"/>; null when it isn't
     /// written there as a line of its own: it comes from an included file or a front matter key.</summary>
