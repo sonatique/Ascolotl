@@ -86,7 +86,7 @@ In a cell, `Tab` and `Shift+Tab` go to the next and previous cell, and `Ctrl+Ent
 
 === Images
 
-Paste an image (a screenshot, a picture copied from another program) into a saved document: Ascolotl saves it as a PNG beside the document, in its `:imagesdir:` or in `images/`, and inserts it.
+Paste an image (a screenshot, a picture copied from another program) into a saved document: Ascolotl saves it as a PNG beside the document, in its `:imagesdir:` or in `images/`, and inserts it. You can also drop image files on the text or on the page, or right-click and choose *Image from file…* among what there is to insert. A file the document can already refer to stays where it is; any other is copied beside the document in the same way.
 
 Give each image a short description, as in `image::chart.png[Sales by month]`. Screen readers read it, and an accessible PDF needs it.
 

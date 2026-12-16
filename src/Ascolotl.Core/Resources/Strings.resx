@@ -550,6 +550,7 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="FormatHeadingMenu" xml:space="preserve"><value>Heading</value></data>
   <data name="FormatQuote" xml:space="preserve"><value>Quote</value></data>
   <data name="FormatImage" xml:space="preserve"><value>Image</value></data>
+  <data name="InsertImageFile" xml:space="preserve"><value>Image from file…</value></data>
   <data name="FormatInsertMenu" xml:space="preserve"><value>Insert</value></data>
   <data name="Toolbar" xml:space="preserve"><value>Toolbar</value></data>
   <data name="ToolbarMore" xml:space="preserve"><value>More tools</value></data>
@@ -611,7 +612,7 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="StatusNoDictionary" xml:space="preserve"><value>No spelling dictionary for {0}: put its .aff and .dic files in {1}</value></data>
   <data name="StatusRowMoved" xml:space="preserve"><value>Row moved</value></data>
   <data name="StatusRowsSorted" xml:space="preserve"><value>Rows sorted</value></data>
-  <data name="StatusSaveBeforePastingImage" xml:space="preserve"><value>Save the document first: a pasted image is saved beside it</value></data>
+  <data name="StatusSaveBeforePastingImage" xml:space="preserve"><value>Save the document first: its images are kept beside it</value></data>
   <data name="StatusTableCannotMoveOrSort" xml:space="preserve"><value>This table has merged cells or a header in the way: edit its source to rearrange it</value></data>
   <data name="TableRowAbove" xml:space="preserve"><value>Insert row above</value></data>
   <data name="TableRowBelow" xml:space="preserve"><value>Insert row below</value></data>

@@ -87,7 +87,7 @@ Dans une cellule, `Tab` et `Shift+Tab` passent à la cellule suivante et précé
 
 === Images
 
-Collez une image (une capture d'écran, une image copiée depuis un autre programme) dans un document enregistré : Ascolotl l'enregistre en PNG à côté du document, dans son `:imagesdir:` ou dans `images/`, et l'insère.
+Collez une image (une capture d'écran, une image copiée depuis un autre programme) dans un document enregistré : Ascolotl l'enregistre en PNG à côté du document, dans son `:imagesdir:` ou dans `images/`, et l'insère. Vous pouvez aussi déposer des fichiers d'image sur le texte ou sur la page, ou faire un clic droit et choisir *Image depuis un fichier…* parmi ce qui peut être inséré. Un fichier auquel le document peut déjà faire référence reste où il est ; tout autre est copié de la même façon à côté du document.
 
 Donnez à chaque image une courte description, comme dans `image::ventes.png[Ventes par mois]`. Les lecteurs d'écran la lisent, et un PDF accessible en a besoin.
 

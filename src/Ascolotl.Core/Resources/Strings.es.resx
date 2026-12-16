@@ -550,6 +550,7 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="FormatHeadingMenu" xml:space="preserve"><value>Encabezado</value></data>
   <data name="FormatQuote" xml:space="preserve"><value>Cita</value></data>
   <data name="FormatImage" xml:space="preserve"><value>Imagen</value></data>
+  <data name="InsertImageFile" xml:space="preserve"><value>Imagen desde un archivo…</value></data>
   <data name="FormatInsertMenu" xml:space="preserve"><value>Insertar</value></data>
   <data name="Toolbar" xml:space="preserve"><value>Barra de herramientas</value></data>
   <data name="ToolbarMore" xml:space="preserve"><value>Más herramientas</value></data>
@@ -611,7 +612,7 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="StatusNoDictionary" xml:space="preserve"><value>No hay diccionario ortográfico para {0}: coloque sus archivos .aff y .dic en {1}</value></data>
   <data name="StatusRowMoved" xml:space="preserve"><value>Fila movida</value></data>
   <data name="StatusRowsSorted" xml:space="preserve"><value>Filas ordenadas</value></data>
-  <data name="StatusSaveBeforePastingImage" xml:space="preserve"><value>Guarde primero el documento: la imagen pegada se guarda a su lado</value></data>
+  <data name="StatusSaveBeforePastingImage" xml:space="preserve"><value>Guarde primero el documento: sus imágenes se guardan a su lado</value></data>
   <data name="StatusTableCannotMoveOrSort" xml:space="preserve"><value>Hay celdas combinadas o un encabezado en medio: edite el código de la tabla para reordenarla</value></data>
   <data name="TableRowAbove" xml:space="preserve"><value>Insertar fila arriba</value></data>
   <data name="TableRowBelow" xml:space="preserve"><value>Insertar fila abajo</value></data>

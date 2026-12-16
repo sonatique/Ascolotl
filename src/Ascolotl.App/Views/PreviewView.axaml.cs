@@ -3577,6 +3577,12 @@ public partial class PreviewView : UserControl
     private void ShowInsertMenuAt(Point pointInScroll)
     {
         if (_doc is null || !PanelIsCurrent()) return;
+        new ContextMenu { ItemsSource = BuildInsertLeaves(InsertAt(pointInScroll), _doc.IsMarkdown) }.Open(this);
+    }
+
+    /// <summary>Puts new blocks after the nearest block above <paramref name="pointInScroll"/>.</summary>
+    private Action<string> InsertAt(Point pointInScroll)
+    {
         var contentY = pointInScroll.Y + PreviewScroll.Offset.Y;
 
         BlockLayout? above = null;
@@ -3623,8 +3629,38 @@ public partial class PreviewView : UserControl
             };
         }
 
-        var menu = new ContextMenu { ItemsSource = BuildInsertLeaves(insert, _doc.IsMarkdown) };
-        menu.Open(this);
+        return insert;
+    }
+
+    /// <summary>The image <paramref name="files"/> as blocks, saved beside the document; null when there is none,
+    /// or when the document changed meanwhile.</summary>
+    private async Task<string?> ImageBlocks(IReadOnlyList<string> files)
+    {
+        if (_doc is not { } doc) return null;
+        var before = doc.SourceText;
+        var blocks = await PastedImage.ReferencesAsync(files, doc.BaseDirectory, before, doc.IsMarkdown, ownLine: true,
+            text => { if (_mainVm is not null) _mainVm.StatusText = text; });
+        return doc == _doc && doc.SourceText == before ? blocks : null;
+    }
+
+    private async void PickImages(Action<string> insert)
+    {
+        if (TopLevel.GetTopLevel(this) is not { } window || _doc is not { } doc) return;
+        var before = doc.SourceText;
+        var files = await PastedImage.PickAsync(window);
+        if (doc == _doc && doc.SourceText == before && await ImageBlocks(files) is { } blocks) insert(blocks);
+    }
+
+    /// <summary>Image files dropped on the page: blocks after the one above the pointer.</summary>
+    public async Task DropImages(IReadOnlyList<string> files, DragEventArgs e)
+    {
+        if (Reading || _mainVm?.PagePreview == true) return;
+        var (doc, at) = (_doc, e.GetPosition(PreviewScroll));
+        CommitBlockEdit();
+        if (await ImageBlocks(files) is not { } blocks) return;
+        // What was typed in the text just closed has to be on the page first: places are found there.
+        for (var wait = 0; wait < 40 && _doc?.SourceText != _panelSource; wait++) await Task.Delay(50);
+        if (doc == _doc && PanelIsCurrent()) InsertAt(at)(blocks); // else another tab's by now
     }
 
     /// <summary>A menu item that runs <paramref name="action"/> on click.</summary>
@@ -3655,11 +3691,11 @@ public partial class PreviewView : UserControl
 
     /// <summary>An "Insert …" submenu whose leaves splice a block snippet via
     /// <paramref name="insert"/>.</summary>
-    private static MenuItem BuildInsertSubmenu(string header, bool markdown, Action<string> insert) =>
+    private MenuItem BuildInsertSubmenu(string header, bool markdown, Action<string> insert) =>
         new() { Header = header, ItemsSource = BuildInsertLeaves(insert, markdown) };
 
     /// <summary>The shared list of block-type leaf items.</summary>
-    private static List<Control> BuildInsertLeaves(Action<string> insert, bool markdown)
+    private List<Control> BuildInsertLeaves(Action<string> insert, bool markdown)
     {
         MenuItem Leaf(string label, string snippet)
         {
@@ -3677,6 +3713,7 @@ public partial class PreviewView : UserControl
                 Leaf(Strings.InsertBulletedList, MarkdownBlockSnippets.BulletList),
                 Leaf(Strings.InsertNumberedList, MarkdownBlockSnippets.NumberedList),
                 new Separator(),
+                Cmd(Strings.InsertImageFile, () => PickImages(insert)),
                 Leaf(Strings.InsertTable, MarkdownBlockSnippets.Table),
                 Leaf(Strings.InsertCodeBlock, MarkdownBlockSnippets.CodeBlock),
                 Leaf(Strings.InsertHorizontalRule, MarkdownBlockSnippets.ThematicBreak),
@@ -3689,6 +3726,7 @@ public partial class PreviewView : UserControl
             Leaf(Strings.InsertBulletedList, BlockSnippets.BulletList),
             Leaf(Strings.InsertNumberedList, BlockSnippets.NumberedList),
             new Separator(),
+            Cmd(Strings.InsertImageFile, () => PickImages(insert)),
             Leaf(Strings.InsertTable, BlockSnippets.Table),
             Leaf(Strings.InsertCodeBlock, BlockSnippets.CodeBlock),
             Leaf(Strings.InsertNote, BlockSnippets.Note),

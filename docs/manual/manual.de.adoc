@@ -87,7 +87,7 @@ In einer Zelle gehen `Tab` und `Shift+Tab` zur nächsten und vorigen Zelle, und 
 
 === Bilder
 
-Fügen Sie ein Bild (einen Screenshot, ein aus einem anderen Programm kopiertes Bild) in ein gespeichertes Dokument ein: Ascolotl speichert es als PNG neben dem Dokument, in dessen `:imagesdir:` oder in `images/`, und fügt es ein.
+Fügen Sie ein Bild (einen Screenshot, ein aus einem anderen Programm kopiertes Bild) in ein gespeichertes Dokument ein: Ascolotl speichert es als PNG neben dem Dokument, in dessen `:imagesdir:` oder in `images/`, und fügt es ein. Sie können auch Bilddateien auf dem Text oder der Seite ablegen oder mit der rechten Maustaste klicken und unter dem, was sich einfügen lässt, *Bild aus Datei…* wählen. Eine Datei, auf die das Dokument bereits verweisen kann, bleibt, wo sie ist; jede andere wird ebenso neben das Dokument kopiert.
 
 Geben Sie jedem Bild eine kurze Beschreibung, wie in `image::umsatz.png[Umsatz pro Monat]`. Screenreader lesen sie vor, und ein barrierefreies PDF braucht sie.
 

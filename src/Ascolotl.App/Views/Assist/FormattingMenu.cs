@@ -99,8 +99,8 @@ internal static class FormattingMenu
         else
         {
             items.Add(new Separator());
-            var insert = new List<Control> { Format(FormatCommand.Image, Strings.FormatImage), Format(Table, Strings.InsertTable),
-                Format(CodeBlock, Strings.InsertCodeBlock) };
+            var insert = new List<Control> { Format(FormatCommand.Image, Strings.FormatImage),
+                Do(Strings.InsertImageFile, assist.PickImages), Format(Table, Strings.InsertTable), Format(CodeBlock, Strings.InsertCodeBlock) };
             if (TextFormatting.Supports(Note, assist.Markdown))
                 insert.Add(Format(Note, Strings.InsertNote));
             insert.Add(Format(HorizontalRule, Strings.InsertHorizontalRule));

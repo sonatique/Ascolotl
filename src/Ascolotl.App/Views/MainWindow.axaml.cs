@@ -3,6 +3,8 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Platform.Storage;
+using Ascolotl.App.Services;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
@@ -51,6 +53,8 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
         AddHandler(DragDrop.DropEvent, OnDrop);
+        // The text editors take dropped text only, and refuse files.
+        AddHandler(DragDrop.DragOverEvent, OnDragOver, handledEventsToo: true);
 
         // A word added to the dictionary or ignored loses its row here too.
         Action wordsChanged = () => Dispatcher.UIThread.Post(() => _viewModel?.RequestRender());
@@ -1269,26 +1273,42 @@ public partial class MainWindow : Window
 
     // --- DragDrop ---
 
+    private static void OnDragOver(object? sender, DragEventArgs e)
+    {
+        if (e.DataTransfer.Contains(DataFormat.File)) e.DragEffects = DragDropEffects.Copy;
+    }
+
     private async void OnDrop(object? sender, DragEventArgs e)
     {
-        if (_viewModel is null) return;
+        if (_viewModel is null || e.DataTransfer.TryGetFiles() is not { } files) return;
 
-#pragma warning disable CS0618 // Data is obsolete, but DataTransfer API differs
-        var files = e.Data.GetFiles();
-#pragma warning restore CS0618
-        if (files is null) return;
+        var paths = files.Select(file => file.TryGetLocalPath()).OfType<string>().ToList();
+        if (paths.Where(PastedImage.IsImage).ToList() is { Count: > 0 } images)
+            await DropImages(images, e);
 
-        foreach (var item in files)
+        foreach (var path in paths)
         {
-            var path = item.Path?.LocalPath;
-            if (path is null) continue;
-
             var ext = System.IO.Path.GetExtension(path).ToLowerInvariant();
             if (ext is ".adoc" or ".asciidoc" or ".txt" or ".asc" || MarkdownFile.Is(path))
             {
                 await _viewModel.OpenFileByPathAsync(path);
             }
         }
+    }
+
+    /// <summary>Images dropped on a text go where they were dropped; on the page, after the block above.</summary>
+    private async Task DropImages(IReadOnlyList<string> images, DragEventArgs e)
+    {
+        var over = this.InputHitTest(e.GetPosition(this)) as Visual;
+        if (over?.FindAncestorOfType<TextEditor>(includeSelf: true) is { } editor)
+        {
+            if (CompletionController.For(editor) is not { } assist) return;
+            var at = editor.GetPositionFromPoint(e.GetPosition(editor)) is { } place
+                ? editor.Document.GetOffset(place.Location) : editor.Document.TextLength; // below the last line
+            await assist.InsertImages(images, at);
+        }
+        else if (over?.FindAncestorOfType<PreviewView>(includeSelf: true) is { } page)
+            await page.DropImages(images, e);
     }
 
     // --- Tab middle-click ---

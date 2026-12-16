@@ -135,7 +135,7 @@ public static partial class MarkdownAssist
         return open > 0 && lead[open - 1] == '!';
     }
 
-    private static readonly string[] ImageExtensions = [".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".bmp"];
+    public static readonly string[] ImageExtensions = [".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".bmp"];
 
     /// <summary>Entries of the folder the typed path points into: folders first, then files.</summary>
     private static List<AssistItem> Files(string? folder, string typed, bool images, bool closed)

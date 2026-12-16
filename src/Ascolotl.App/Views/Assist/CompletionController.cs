@@ -244,9 +244,7 @@ internal sealed class CompletionController
             }
             if (await PastedImage.SaveAsync(clipboard, folder, DocumentSource(), _markdown, Status) is not { } target) return true;
             var caret = _editor.CaretOffset;
-            var reference = PastedImage.Reference(target, _markdown, _editor.Document.GetText(_editor.Document.GetLineByOffset(caret)).Trim().Length == 0);
-            _editor.Document.Insert(caret, reference);
-            _editor.CaretOffset = caret + reference.Length;
+            Put(PastedImage.Reference(target, _markdown, OnOwnLine(caret)), caret);
             Status(string.Format(Strings.StatusImagePasted, target));
         }
         catch (Exception ex)
@@ -255,6 +253,33 @@ internal sealed class CompletionController
             return false; // its text may still paste
         }
         return true;
+    }
+
+    // An image is a block on an empty line; a table cell takes none.
+    private bool OnOwnLine(int at) => CellTableEdit is null
+        && _editor.Document.GetText(_editor.Document.GetLineByOffset(at)).Trim().Length == 0;
+
+    private void Put(string reference, int at)
+    {
+        _editor.Document.Insert(at, reference);
+        _editor.CaretOffset = at + reference.Length;
+    }
+
+    /// <summary>The image <paramref name="files"/>, saved beside the document, put at <paramref name="at"/>.</summary>
+    public async Task InsertImages(IReadOnlyList<string> files, int at)
+    {
+        var version = _editor.Document.Version;
+        if (await PastedImage.ReferencesAsync(files, DocumentFolder?.Invoke(), DocumentSource(), _markdown, OnOwnLine(at), Status) is not { } references
+            || _editor.Document.Version != version || _editor.IsReadOnly) return; // changed meanwhile, or another tab
+        Put(references, at);
+        _editor.TextArea.Focus();
+    }
+
+    /// <summary>The image files the user picks, put at the caret.</summary>
+    public async void PickImages()
+    {
+        if (TopLevel.GetTopLevel(_editor) is { } window)
+            await InsertImages(await PastedImage.PickAsync(window), _editor.CaretOffset);
     }
 
     /// <summary>What Enter does when typing: closes a fence, continues a list or a table row. False when none applies.</summary>

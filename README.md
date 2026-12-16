@@ -78,9 +78,11 @@ its source beside the page.
   `words.<lang>.txt` or `ignored.<lang>.txt` beside the settings, where `<lang>`
   leaves out the region (`fr` for `fr-CH`); a `words.txt` or `ignored.txt` there
   counts for every language.
-- **Pasting an image** (a screenshot, an image copied from another app) saves it
-  as a PNG beside the saved document, in its `:imagesdir:` or `images/`, and
-  inserts the image there.
+- **Adding an image**: paste one (a screenshot, an image copied from another
+  app), drop image files on the text or the page, or pick them with **Image from
+  file…** in the right-click menu. It is saved beside the saved document, in its
+  `:imagesdir:` or `images/`; a file the document can already refer to stays
+  where it is.
 - **Table editing:** insert and delete rows and columns from the toolbar or a
   right-click, in the source, in the preview or while editing a cell; move rows
   and columns, and sort the rows by a column, from the right-click. AsciiDoc
