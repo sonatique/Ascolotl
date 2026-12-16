@@ -40,7 +40,7 @@ public sealed class ReplaceOnPageTests
     private static void Find(Window window, string words, string replacement)
     {
         Preview(window).FocusPage();
-        Press(window, Key.H, RawInputModifiers.Control);
+        Press(window, Key.H, Command);
         Named<TextBox>(window, "FindBox").Text = words;
         Named<TextBox>(window, "ReplaceBox").Text = replacement;
         PumpRender(window);
@@ -137,7 +137,7 @@ public sealed class ReplaceOnPageTests
         vm.PagePreview = mode == EditorMode.Split;
         PumpRender(window);
         Preview(window).FindControl<ScrollViewer>("PreviewScroll")!.Focus();
-        Press(window, Key.H, RawInputModifiers.Control);
+        Press(window, Key.H, Command);
         Assert.True(Named<Border>(window, "FindBar").IsVisible);
         Assert.False(Named<TextBox>(window, "ReplaceBox").IsEffectivelyVisible);
         Named<TextBox>(window, "FindBox").Text = "cat";

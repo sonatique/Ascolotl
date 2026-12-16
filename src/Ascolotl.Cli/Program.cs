@@ -140,7 +140,6 @@ internal static class Cli
 
     internal static int WatchUntil(Job job, Options options, CancellationToken stop)
     {
-        WriteOnce(job, options);
         using var watcher = new FileSystemWatcher(
             Path.GetDirectoryName(Path.GetFullPath(job.Input)) ?? ".", Path.GetFileName(job.Input))
         {
@@ -151,6 +150,7 @@ internal static class Cli
         watcher.Created += (_, _) => changed.Set();
         watcher.Renamed += (_, _) => changed.Set();
         watcher.EnableRaisingEvents = true;
+        WriteOnce(job, options); // watched already: a save while it writes is not missed
 
         while (!stop.IsCancellationRequested)
         {

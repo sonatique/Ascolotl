@@ -53,7 +53,7 @@ public sealed class WritingModesTests
     {
         var (window, vm) = OpenIn(EditorMode.Wysiwyg);
         Assert.Equal(60, Lit(window).Count);
-        Press(window, Key.J, RawInputModifiers.Control | RawInputModifiers.Shift);
+        Press(window, Key.J, Command | RawInputModifiers.Shift);
         Assert.True(vm.FocusMode);
         Preview(window).FocusPage();
         Press(window, Key.Down);
@@ -98,7 +98,7 @@ public sealed class WritingModesTests
     public void TypewriterMode_OnThePage_KeepsTheCaretInTheMiddle()
     {
         var (window, vm) = OpenIn(EditorMode.Wysiwyg);
-        Press(window, Key.G, RawInputModifiers.Control | RawInputModifiers.Shift);
+        Press(window, Key.G, Command | RawInputModifiers.Shift);
         Assert.True(vm.TypewriterMode);
         Preview(window).FocusPage();
         Press(window, Key.End);

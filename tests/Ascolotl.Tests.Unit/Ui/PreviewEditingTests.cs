@@ -34,6 +34,9 @@ public sealed class PreviewEditingTests
         return (window, vm);
     }
 
+    /// <summary>The key the app's shortcuts are pressed with: Cmd on a Mac, Ctrl elsewhere.</summary>
+    internal static readonly RawInputModifiers Command = OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control;
+
     internal static void Pump(Window window)
     {
         for (var i = 0; i < 5; i++)

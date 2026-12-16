@@ -142,16 +142,16 @@ public sealed class FoldingTests
     }
 
     [AvaloniaTheory]
-    [InlineData(Avalonia.Input.Key.Down, RawInputModifiers.Control | RawInputModifiers.Shift, "Before.\n\n== Two\n\nIn two.\n\n== One\n\nIn one.\n\n=== Deep\n\nIn deep.\n\n== Three\n\nIn three.\n", "Before. | Two | One | Three | In three.")]
-    [InlineData(Avalonia.Input.Key.Up, RawInputModifiers.Control | RawInputModifiers.Shift, Doc, "Before. | One | Two | Three | In three.")] // the text above would become a part of it
-    [InlineData(Avalonia.Input.Key.Delete, RawInputModifiers.None, "Before.\n\n== Two\n\nIn two.\n\n== Three\n\nIn three.\n", "Before. | Two | Three | In three.")]
-    public void FoldedSection_GoesAsOneBlock(Key key, RawInputModifiers mods, string source, string shown)
+    [InlineData(Avalonia.Input.Key.Down, true, "Before.\n\n== Two\n\nIn two.\n\n== One\n\nIn one.\n\n=== Deep\n\nIn deep.\n\n== Three\n\nIn three.\n", "Before. | Two | One | Three | In three.")]
+    [InlineData(Avalonia.Input.Key.Up, true, Doc, "Before. | One | Two | Three | In three.")] // the text above would become a part of it
+    [InlineData(Avalonia.Input.Key.Delete, false, "Before.\n\n== Two\n\nIn two.\n\n== Three\n\nIn three.\n", "Before. | Two | Three | In three.")]
+    public void FoldedSection_GoesAsOneBlock(Key key, bool command, string source, string shown)
     {
         var (window, vm) = OpenPage();
         PressArrow(window, "Two");
         PressArrow(window, "One");
         GoTo(window, 1);
-        Key(window, key, mods);
+        Key(window, key, command ? Command | RawInputModifiers.Shift : RawInputModifiers.None);
         Assert.Equal(source, vm.SelectedDocument!.SourceText);
         Assert.Equal(shown, Shown(window)); // both still folded
     }
@@ -165,7 +165,7 @@ public sealed class FoldingTests
         var (window, vm) = OpenPage();
         PressArrow(window, folded);
         GoTo(window, downs);
-        Key(window, up ? Avalonia.Input.Key.Up : Avalonia.Input.Key.Down, RawInputModifiers.Control | RawInputModifiers.Shift);
+        Key(window, up ? Avalonia.Input.Key.Up : Avalonia.Input.Key.Down, Command | RawInputModifiers.Shift);
         Assert.Equal(expected, vm.SelectedDocument!.SourceText);
         Assert.DoesNotContain("In " + folded.ToLowerInvariant(), Shown(window));
     }
@@ -215,7 +215,7 @@ public sealed class FoldingTests
         Assert.Equal("Before. | One | In one. | Deep | In deep. | Two | In two. | Three", Shown(window));
 
         GoTo(window, 0);
-        window.KeyPress(Avalonia.Input.Key.F, RawInputModifiers.Control, PhysicalKey.F, "f");
+        window.KeyPress(Avalonia.Input.Key.F, Command, PhysicalKey.F, "f");
         Pump(window);
         window.KeyTextInput("In three");
         PumpRender(window);
@@ -246,7 +246,7 @@ public sealed class FoldingTests
         var (window, vm) = OpenPage();
         PressArrow(window, "One");
         GoTo(window, 1);
-        Key(window, Avalonia.Input.Key.N, RawInputModifiers.Control | RawInputModifiers.Shift);
+        Key(window, Avalonia.Input.Key.N, Command | RawInputModifiers.Shift);
         window.KeyTextInput("In new.");
         PumpRender(window);
         Assert.Contains("In deep.\n\nIn new.\n\n== Two", vm.SelectedDocument!.SourceText); // after all of the section
@@ -262,11 +262,10 @@ public sealed class FoldingTests
     public void RandomKeys_KeepThePageOfTheText(int seed)
     {
         const string doc = "Top.\n\n== A\n\nIn A.\n\n=== A1\n\nIn A1.\n\n== B\n\nIn B.\n\n* item\n\n=== B1\n\nIn B1.\n\n==== B2\n\nIn B2.\n\n== C\n\nIn C.\n";
-        const RawInputModifiers command = RawInputModifiers.Control;
         (Key Key, RawInputModifiers Mods)[] keys = [(Avalonia.Input.Key.Left, 0), (Avalonia.Input.Key.Left, 0), (Avalonia.Input.Key.Right, 0), (Avalonia.Input.Key.Up, 0), (Avalonia.Input.Key.Up, 0),
             (Avalonia.Input.Key.Home, 0), (Avalonia.Input.Key.End, 0), (Avalonia.Input.Key.Up, RawInputModifiers.Shift), (Avalonia.Input.Key.Down, RawInputModifiers.Shift),
-            (Avalonia.Input.Key.Up, command | RawInputModifiers.Shift), (Avalonia.Input.Key.Down, command | RawInputModifiers.Shift), (Avalonia.Input.Key.D, command | RawInputModifiers.Alt),
-            (Avalonia.Input.Key.Delete, 0), (Avalonia.Input.Key.Z, command), (Avalonia.Input.Key.Z, command), (Avalonia.Input.Key.Y, command)];
+            (Avalonia.Input.Key.Up, Command | RawInputModifiers.Shift), (Avalonia.Input.Key.Down, Command | RawInputModifiers.Shift), (Avalonia.Input.Key.D, Command | RawInputModifiers.Alt),
+            (Avalonia.Input.Key.Delete, 0), (Avalonia.Input.Key.Z, Command), (Avalonia.Input.Key.Z, Command), (Avalonia.Input.Key.Y, Command)];
         static List<string> All(Window window) => [.. Texts(window).Select(t => PageSpelling.ShownText(t).Trim())];
         var random = new Random(seed);
         var (window, vm) = OpenPage(doc);
@@ -309,9 +308,9 @@ public sealed class FoldingTests
         PressArrow(window, "Two");
         PressArrow(window, "Three");
         GoTo(window, 5); // Two
-        Key(window, Avalonia.Input.Key.C, RawInputModifiers.Control);
+        Key(window, Avalonia.Input.Key.C, Command);
         Key(window, Avalonia.Input.Key.Down);
-        Key(window, Avalonia.Input.Key.V, RawInputModifiers.Control);
+        Key(window, Avalonia.Input.Key.V, Command);
         for (var i = 0; i < 50 && vm.SelectedDocument!.SourceText == Doc; i++) // converted on another thread
         {
             Thread.Sleep(20);
