@@ -128,6 +128,16 @@ public sealed class TextFormattingTests
     }
 
     [Theory]
+    [InlineData(false, "* [ ] on‸e", "* [x] on‸e")]
+    [InlineData(false, "* [*] on‸e", "* [ ] on‸e")]
+    [InlineData(true, "- [x‸] one\r\n- [x] two", "- [ ‸] one\r\n- [x] two")]
+    [InlineData(true, "- [ ] «one\n  more\n- [x] t»wo", "«- [x] one\n  more\n- [x] two»")] // any not ticked: all ticked
+    [InlineData(true, "- [X] «one\n- [x] t»wo", "«- [ ] one\n- [ ] two»")]
+    [InlineData(false, "Wor‸ds [ ] here", "Wor‸ds [ ] here")]
+    public void Tick_TurnsTheBoxesOfTheLines(bool markdown, string before, string after)
+        => Assert.Equal(after, Run(Tick, markdown, before));
+
+    [Theory]
     [InlineData("Words", 5, false, "===== Words")]
     [InlineData("Words", 6, true, "###### Words")]
     [InlineData("== Words", 0, false, "Words")]  // 0: a plain line

@@ -22,6 +22,7 @@ public enum FormatCommand
     Table,
     Note,
     HorizontalRule,
+    Tick,
 }
 
 /// <summary>Replace <see cref="Length"/> characters at <see cref="Start"/> with the
@@ -77,6 +78,7 @@ public static partial class TextFormatting
             FormatCommand.CodeBlock => Block(ctx, "[source]" + ctx.Nl + "----", "----"),
             FormatCommand.Note => Note(ctx),
             FormatCommand.Table => Insert(ctx, Table(ctx)),
+            FormatCommand.Tick => Tick(ctx),
             FormatCommand.HorizontalRule => Insert(ctx, new Out().Text(markdown ? "---" : "'''").Stop(0)),
             _ => throw new ArgumentOutOfRangeException(nameof(command)),
         };
@@ -228,6 +230,18 @@ public static partial class TextFormatting
         var replaced = string.Join(c.Nl, rewrite(lines));
         var o = c.HasSelection || lines.Length > 1 ? new Out().Stop(1, replaced) : new Out().Text(replaced).Stop(0);
         return new FormatEdit(first, last - first, o.Build());
+    }
+
+    /// <summary>Ticks the boxes of the checklist items, or clears them when all are ticked. The caret stays where it is.</summary>
+    private static FormatEdit Tick(Context c)
+    {
+        var edit = EachLine(c, lines =>
+        {
+            var mark = lines.Any(l => Checkbox.Toggled(l) is (_, 'x')) ? "x" : " ";
+            return [.. lines.Select(l => Checkbox.Toggled(l) is var (at, _) ? l.Remove(at, 1).Insert(at, mark) : l)];
+        });
+        return c.HasSelection ? edit
+            : edit with { Replacement = new(edit.Replacement.Text, [new SnippetStop(0, c.Start - edit.Start, 0, "")]) };
     }
 
     private static FormatEdit Heading(Context c, int level) => EachLine(c, lines =>

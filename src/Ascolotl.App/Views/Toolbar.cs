@@ -402,6 +402,7 @@ public sealed class Toolbar : Border
         Heading1 => new KeyGesture(Key.D1, KeyModifiers.Control | KeyModifiers.Shift),
         Heading2 => new KeyGesture(Key.D2, KeyModifiers.Control | KeyModifiers.Shift),
         Heading3 => new KeyGesture(Key.D3, KeyModifiers.Control | KeyModifiers.Shift),
+        Tick => new KeyGesture(Key.X, KeyModifiers.Control | KeyModifiers.Shift),
         _ => null,
     };
 

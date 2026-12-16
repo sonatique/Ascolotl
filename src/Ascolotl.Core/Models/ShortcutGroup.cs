@@ -31,6 +31,7 @@ public sealed record ShortcutGroup(string Title, IReadOnlyList<Shortcut> Rows)
                 new(Strings.MenuPasteText, "Ctrl+Shift+V"),
                 new(Strings.KeysHeadings, "Ctrl+Shift+1…6 / Ctrl+Shift+0"),
                 new(Strings.KeysListLevel, "Tab / Shift+Tab"),
+                new(Strings.KeysTick, "Ctrl+Shift+X"),
                 new(Strings.KeysCompletion, "Ctrl+Space"),
             ]),
             new(Strings.KeysGroupPage,

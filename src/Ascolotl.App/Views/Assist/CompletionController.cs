@@ -94,7 +94,8 @@ internal sealed class CompletionController
         _session?.Finish();
         _session = null;
 
-        _editor.Document.Replace(edit.Start, edit.Length, edit.Replacement.Text);
+        if (_editor.Document.GetText(edit.Start, edit.Length) != edit.Replacement.Text) // else an empty step to undo
+            _editor.Document.Replace(edit.Start, edit.Length, edit.Replacement.Text);
         var stops = edit.Replacement.Stops;
         if (stops.Count > 1)
         {

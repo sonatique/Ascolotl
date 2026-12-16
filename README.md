@@ -249,6 +249,7 @@ On a Mac, `Cmd` stands for `Ctrl` in these keys, except in `Ctrl+Tab` and `Ctrl+
 | Syntax reference (AsciiDoc or Markdown) | `F1` |
 | Toggle outline | `Ctrl+Shift+L` |
 | Bold / italic / inline code / link (in the source or an open block) | `Ctrl+B` / `Ctrl+I` / `Ctrl+Shift+C` / `Ctrl+K` |
+| Tick or clear the checkbox on the caret's line (in the source or an open block) | `Ctrl+Shift+X` |
 | Paste formatted text (a web page, Word, a spreadsheet) as AsciiDoc / as plain text | `Ctrl+V` / `Ctrl+Shift+V` |
 | Zoom in / out / reset | `Ctrl++` / `Ctrl+-` / `Ctrl+0` |
 | Move between the source, the page and the sidebar (backwards: `Shift+F6`) | `F6` |

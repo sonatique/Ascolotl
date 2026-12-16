@@ -288,6 +288,29 @@ public sealed class PageEditingTests
         Assert.Contains("[x] two", vm.SelectedDocument.SourceText);
     }
 
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "* [ ] one\n* [ ] two\n\nEnd.\n")]
+    [InlineData("doc.md", "- [ ] one\n- [ ] two\n\nEnd.\n")]
+    public void ABox_IsTickedFromTheKeyboardAlone(string file, string source)
+    {
+        var (window, vm) = OpenPage(source, file);
+        Preview(window).FocusPage();
+        Pump(window);
+        Press(window, Key.Enter); // opens the list
+        var editor = Editor(window)!;
+        editor.CaretOffset = 0;
+        Press(window, Key.Down);
+        var caret = editor.CaretOffset;
+        Press(window, Key.X, Command | RawInputModifiers.Shift);
+        Assert.Equal(caret, editor.CaretOffset);
+        Press(window, Key.Escape);
+        PumpRender(window);
+        Assert.Equal(source.Replace("[ ] two", "[x] two"), vm.SelectedDocument!.SourceText);
+
+        vm.UndoCommand.Execute(null);
+        Assert.Equal(source, vm.SelectedDocument.SourceText);
+    }
+
     [AvaloniaFact]
     public void ClickOnABox_AppliesTheOpenBlockFirst()
     {
