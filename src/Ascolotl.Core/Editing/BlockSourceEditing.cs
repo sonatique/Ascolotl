@@ -237,10 +237,11 @@ public static class BlockSourceEditing
     /// </summary>
     public static string DeleteSlice(string sourceText, int start, int length)
     {
-        var extra = 0;
-        if (start + length + extra < sourceText.Length && sourceText[start + length + extra] == '\n') extra++;
-        if (start + length + extra < sourceText.Length && sourceText[start + length + extra] == '\n') extra++;
-        return sourceText.Remove(start, length + extra);
+        var end = start + length;
+        for (var i = 0; i < 2; i++)
+            if (sourceText.AsSpan(end).StartsWith("\r\n")) end += 2;
+            else if (sourceText.AsSpan(end).StartsWith("\n")) end++;
+        return sourceText.Remove(start, end - start);
     }
 
     /// <summary>

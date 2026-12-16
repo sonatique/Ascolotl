@@ -192,6 +192,10 @@ public class BlockSourceEditingTests
         Assert.Equal(block, BlockSourceEditing.WithoutBlockId(block));
 
     [Fact]
+    public void Delete_AbsorbsTrailingBlankLine_WithWindowsLineEnds()
+        => Assert.Equal("one\r\n\r\nthree\r\n", BlockSourceEditing.DeleteSlice("one\r\n\r\ntwo\r\n\r\nthree\r\n", 7, 3));
+
+    [Fact]
     public void Delete_AbsorbsTrailingBlankLine()
     {
         var text = "one\n\ntwo\n\nthree\n";
