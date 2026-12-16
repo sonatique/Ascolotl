@@ -37,7 +37,7 @@ Ascolotl è software libero e open source, con licenza GNU General Public Licens
 
 ## What's new in this version
 
-Version 1.0.5. Leave the field empty if this is the app's first submission.
+Version 1.0.6. Leave the field empty if this is the app's first submission.
 
 - Scrivi nella pagina: fai clic su un paragrafo, un titolo, una voce di elenco, una nota o una cella di tabella e digita, con l'aspetto della pagina. Il documento segue man mano, e l'annullamento vale insieme per la pagina e il sorgente.
 - Più formati: sottolineato, barrato, evidenziato, apice, pedice e formule, nella barra degli strumenti, nel menu del clic destro e in una barra sopra la selezione.

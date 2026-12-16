@@ -42,11 +42,11 @@
   <screenshots>
     <screenshot type="default">
       <caption>Split view: AsciiDoc source, live preview and the outline</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.5/docs/screenshots/split.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.6/docs/screenshots/split.png</image>
     </screenshot>
     <screenshot>
       <caption>WYSIWYG view: edit the rendered page</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.5/docs/screenshots/wysiwyg.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.6/docs/screenshots/wysiwyg.png</image>
     </screenshot>
   </screenshots>
 
@@ -77,6 +77,15 @@
   </branding>
 
   <releases>
+    <release version="1.0.6" date="2026-12-16">
+      <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.6</url>
+      <description>
+        <ul>
+          <li>Enter right after words typed on a new line (Shift+Enter) of the page no longer moves their last letters below the new paragraph.</li>
+          <li>The outline and the line number in the status bar follow the caret while you type in the page.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.5" date="2026-12-16">
       <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.5</url>
       <description>
