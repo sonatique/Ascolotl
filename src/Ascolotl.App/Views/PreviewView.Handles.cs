@@ -118,16 +118,6 @@ public partial class PreviewView
         Show(_blockHandle, block);
         Show(_rowHandle, row);
         Show(_columnHandle, column);
-
-        static void Show(Border handle, Point? place)
-        {
-            if (place is { } p)
-            {
-                Canvas.SetLeft(handle, p.X);
-                Canvas.SetTop(handle, p.Y);
-            }
-            handle.IsVisible = place is not null;
-        }
     }
 
     /// <summary>A press on a handle: what it is for goes with the mouse from here. False for a press elsewhere.</summary>

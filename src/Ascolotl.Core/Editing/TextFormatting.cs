@@ -511,6 +511,9 @@ public static partial class TextFormatting
     [GeneratedRegex(@"^>[ \t]?")]
     private static partial Regex MarkdownQuote();
 
+    /// <summary>Words that are an address: a link by themselves.</summary>
+    public static bool IsAddress(string words) => UrlLike().IsMatch(words);
+
     [GeneratedRegex(@"^(?:[a-z][a-z0-9+.-]*://|mailto:)\S+$", RegexOptions.IgnoreCase)]
     private static partial Regex UrlLike();
 }

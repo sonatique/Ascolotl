@@ -206,6 +206,9 @@ internal sealed class CompletionController
         e.Handled = true;
     }
 
+    /// <summary>What can be done with the link at the caret, each null when it can't; null away from a link.</summary>
+    public Func<(Action? Open, Action? Remove)?>? LinkHere { get; set; }
+
     /// <summary>The last right-click menu opened on this editor.</summary>
     public ContextMenu? Menu { get; private set; }
 

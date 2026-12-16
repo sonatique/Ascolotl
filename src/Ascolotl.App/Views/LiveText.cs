@@ -79,6 +79,9 @@ internal sealed partial class LiveText : VisualLineElementGenerator
         return (passed < shown ? _editor.Document.TextLength : at, passed); // past the last one: before the marks that close it
     }
 
+    /// <summary>The link the caret is in, with nothing selected.</summary>
+    public (int Start, int End, (int Start, int End)? Words, string Href)? Link => _editor.SelectionLength > 0 ? null : _marks.LinkAt(_editor.CaretOffset);
+
     /// <summary>The text is on the page now, which has <paramref name="inlines"/> for it: the numbers of its footnotes, the titles its links lead to.</summary>
     public void Know(IEnumerable<InlineLayout> inlines)
     {

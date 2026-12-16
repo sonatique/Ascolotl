@@ -711,4 +711,6 @@ Ce fichier existe mais n'a pas pu être lu. Il est peut-être verrouillé par un
   <data name="PictureChange" xml:space="preserve"><value>Changer l’image…</value></data>
   <data name="PictureOwnSize" xml:space="preserve"><value>Taille réelle de l’image</value></data>
   <data name="PictureWidth" xml:space="preserve"><value>Largeur</value></data>
+  <data name="LinkOpen" xml:space="preserve"><value>Ouvrir le lien</value></data>
+  <data name="LinkRemove" xml:space="preserve"><value>Retirer le lien</value></data>
 </root>

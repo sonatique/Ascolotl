@@ -55,7 +55,7 @@ its source beside the page.
   the marks of bold, code, links and the like show only around the caret,
   attributes, footnotes, pictures and formulas as on the page until the caret is there, and
   lines broken in the source alone run on; a bar over selected words makes them
-  bold, italic, code or a link; `/` on an empty line lists the blocks to insert; a click on a
+  bold, italic, code or a link, and one over a link opens it or removes it; `/` on an empty line lists the blocks to insert; a click on a
   task's checkbox ticks it. Code, diagrams and the like open as source in a box:
   `Ctrl+Enter` applies it, `Esc` cancels it. The source text stays the single source of truth.
 - **Toolbar:** New, Open (with the recent files) and Save; Undo and Redo; the

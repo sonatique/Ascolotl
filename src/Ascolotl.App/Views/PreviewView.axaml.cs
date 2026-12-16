@@ -191,12 +191,14 @@ public partial class PreviewView : UserControl
         formats.Children.AddRange(Toolbar.TextButtons(command => _activeEdit?.Assist?.Format(command), () => _doc?.IsMarkdown == true));
         _formatBar.Child = formats;
         _pages.Children.Add(new Canvas { ZIndex = 2, Children = { _formatBar } });
+        InitLink();
         InitPicture();
         InitHandles();
         PreviewScroll.LayoutUpdated += (_, _) =>
         {
             PlaceOutline();
             PlaceFormatBar();
+            PlaceLinkBar();
             PlacePicture();
             PlaceHandles();
             _spelling.Place(_renderedRoot, _activeEdit);
@@ -376,10 +378,12 @@ public partial class PreviewView : UserControl
             GoToAnchor(url[1..]);
             return;
         }
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https" or "mailto")) return;
+        if (WebLink(url) is not { } uri) return;
         if (LinkOpener is { } open) open(uri);
         else _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(uri);
     }
+
+    private static Uri? WebLink(string url) => Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" or "mailto" ? uri : null;
 
     /// <summary>Scrolls the section or block with this id (a TOC line's, a cross reference's) to the top of the page.</summary>
     private void GoToAnchor(string id)
@@ -571,22 +575,32 @@ public partial class PreviewView : UserControl
     {
         Point? at = null;
         if (_activeEdit is { Prose: true, Assist.IsActive: false, Editor: { SelectionLength: > 0 } editor } edit
-            && !(edit.NewParagraph is not null && editor.Text == BlockSnippets.Paragraph)
-            && editor.TextArea.TextView is { VisualLinesValid: true } view)
-        {
-            Point? On(int offset, VisualYPosition y) => view.TranslatePoint(
-                view.GetVisualPosition(new TextViewPosition(editor.Document.GetLocation(offset)), y) - view.ScrollOffset, _pages);
-            if (On(editor.SelectionStart, VisualYPosition.LineTop) is { } above
-                && On(editor.SelectionStart + editor.SelectionLength, VisualYPosition.LineBottom) is { } below)
-                at = new Point(Math.Max(0, Math.Min(above.X, _pages.Bounds.Width - _formatBar.Bounds.Width)),
-                    above.Y - _formatBar.Height - 6 is var top && top >= (PreviewScroll.TranslatePoint(default, _pages)?.Y ?? 0) ? top : below.Y + 6);
-        }
+            && !(edit.NewParagraph is not null && editor.Text == BlockSnippets.Paragraph))
+            at = AtText(_formatBar, editor, editor.SelectionStart, editor.SelectionStart + editor.SelectionLength);
+        Show(_formatBar, at);
+    }
+
+    /// <summary>Where <paramref name="bar"/> goes for the text from <paramref name="start"/> to <paramref name="end"/>: above it, or below at the top of the view.</summary>
+    private Point? AtText(Border bar, TextEditor editor, int start, int end)
+    {
+        if (editor.TextArea.TextView is not { VisualLinesValid: true } view) return null;
+        Point? On(int offset, VisualYPosition y) => view.TranslatePoint(
+            view.GetVisualPosition(new TextViewPosition(editor.Document.GetLocation(offset)), y) - view.ScrollOffset, _pages);
+        return On(start, VisualYPosition.LineTop) is { } above && On(end, VisualYPosition.LineBottom) is { } below
+            ? new Point(Math.Max(0, Math.Min(above.X, _pages.Bounds.Width - bar.Bounds.Width)),
+                above.Y - bar.Height - 6 is var top && top >= (PreviewScroll.TranslatePoint(default, _pages)?.Y ?? 0) ? top : below.Y + 6)
+            : null;
+    }
+
+    /// <summary>Puts <paramref name="tool"/> there, or hides it when there is nowhere.</summary>
+    private static void Show(Control tool, Point? at)
+    {
         if (at is { } place)
         {
-            Canvas.SetLeft(_formatBar, place.X);
-            Canvas.SetTop(_formatBar, place.Y);
+            Canvas.SetLeft(tool, place.X);
+            Canvas.SetTop(tool, place.Y);
         }
-        _formatBar.IsVisible = at is not null;
+        tool.IsVisible = at is not null;
     }
 
     // ── Find on the page ──────────────────────────────────────────────────
@@ -2358,7 +2372,7 @@ public partial class PreviewView : UserControl
     private bool HandlePressDuringEdit(Visual? src, bool inScrollBar, PointerPressedEventArgs e)
     {
         if (_activeEdit is null) return false;
-        if (inScrollBar || IsAncestorOrSelf(_activeEdit.Host, src) || IsAncestorOrSelf(_formatBar, src))
+        if (inScrollBar || IsAncestorOrSelf(_activeEdit.Host, src) || IsAncestorOrSelf(_formatBar, src) || IsAncestorOrSelf(_linkBar, src))
         {
             // A press on what takes no keyboard (the bar, Apply, Cancel, the scroll bar) gives it to the page
             // around it: back to the text, or losing it would apply the edit before the button acts.
@@ -2654,6 +2668,7 @@ public partial class PreviewView : UserControl
                 LinePrefix = prose && page is not null ? page.Prefix : "",
             },
         };
+        edit.Assist.LinkHere = () => LinkTools(edit);
         if (page is not null && prose) edit.Assist.OnPage = (command, level, size) => FormatOnPage(edit, command, level, size);
         _newParagraph = null;
 

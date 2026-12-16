@@ -711,4 +711,6 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="PictureChange" xml:space="preserve"><value>Cambiar imagen…</value></data>
   <data name="PictureOwnSize" xml:space="preserve"><value>Tamaño original de la imagen</value></data>
   <data name="PictureWidth" xml:space="preserve"><value>Ancho</value></data>
+  <data name="LinkOpen" xml:space="preserve"><value>Abrir enlace</value></data>
+  <data name="LinkRemove" xml:space="preserve"><value>Quitar enlace</value></data>
 </root>

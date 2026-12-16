@@ -156,6 +156,20 @@ internal sealed partial record LiveMarks(IReadOnlyList<LiveMarks.Run> Runs, IRea
         return (from, to);
     }
 
+    /// <summary>The link at <paramref name="at"/>: where it is written, its words in it, null when they come from elsewhere or
+    /// are the address itself, and where it leads. Not a footnote's number.</summary>
+    public (int Start, int End, (int Start, int End)? Words, string Href)? LinkAt(int at)
+    {
+        foreach (var run in Runs)
+            if (run.Look is LinkRun link && run.Start <= at && at <= run.End)
+                return (run.Start, run.End, run.TextStart > run.Start ? (run.TextStart, run.TextEnd) : null, link.Href);
+        foreach (var swap in Swaps)
+            if (swap.Start <= at && at <= swap.End && swap.Pieces.SelectMany(p => p.Looks).OfType<LinkRun>().FirstOrDefault() is { } link
+                && !swap.Pieces.Any(p => p.Looks.Any(IsFootnote)))
+                return (swap.Start, swap.End, null, link.Href);
+        return null;
+    }
+
     /// <summary>What the page has for each of the <see cref="Links"/>, where it is <paramref name="inlines"/>; null when they aren't as many.</summary>
     public Dictionary<string, InlineLayout>? Known(IEnumerable<InlineLayout> inlines)
     {

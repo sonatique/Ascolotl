@@ -33,6 +33,12 @@ internal static class FormattingMenu
                 items.Add(Format(command, header));
         }
 
+        if (assist.LinkHere?.Invoke() is var (open, remove) && (open ?? remove) is not null)
+        {
+            if (open is not null) items.Add(Do(Strings.LinkOpen, open));
+            if (remove is not null) items.Add(Do(Strings.LinkRemove, remove));
+            items.Add(new Separator());
+        }
         if (selection)
         {
             items.Add(Do(Strings.MenuCut, editor.Cut));
