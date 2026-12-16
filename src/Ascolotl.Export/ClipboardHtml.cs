@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using AdocNet;
 using AdocNet.Converters.Html;
+using Ascolotl.Core.Models;
 using Ascolotl.Core.Services;
 
 namespace Ascolotl.Export;
@@ -17,6 +18,7 @@ public static partial class ClipboardHtml
     public static string Fragment(string source, bool markdown, string? basePath)
     {
         var parsed = DocumentParser.Parse(source, markdown, basePath);
+        ExportService.KeepWords(parsed.Document, ExportFormat.Html);
         var html = new HtmlRenderer().RenderToString(parsed.Document, new HtmlRenderOptions
         {
             BaseDirectory = basePath,

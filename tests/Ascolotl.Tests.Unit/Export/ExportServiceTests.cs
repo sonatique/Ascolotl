@@ -185,6 +185,35 @@ public class ExportServiceTests
         };
     }
 
+    /// <summary>A strike and an underline are tags, which show without a style sheet, in a paste too.</summary>
+    [Theory]
+    [InlineData("a [.line-through]#b *c*# d", false, "a <span class=\"line-through\"><s>b <strong>c</strong></s></span> d")]
+    [InlineData("a [.underline.line-through]#b# #c#", false, "a <span class=\"underline line-through\"><s><u>b</u></s></span> <mark>c</mark>")]
+    [InlineData("a [.red]#b#", false, "a <span class=\"red\">b</span>")]
+    [InlineData("a ~~b **c**~~ d", true, "a <span class=\"line-through\"><s>b <strong>c</strong></s></span> d")]
+    public void KeepWords_StrikesAndUnderlinesInHtml(string source, bool markdown, string expected) =>
+        Assert.Contains($"<p>{expected}</p>", ClipboardHtml.Fragment(source, markdown, null));
+
+    [Fact]
+    public async Task Export_Epub_StrikesWordsAndKeepsIndexTerms()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"ascolotl-export-{Guid.NewGuid():N}.epub");
+        try
+        {
+            var result = await new ExportService().ExportAsync("= Book\n\nA [.line-through]#gone# #mark ((one))# ((term)) end.\n", false, null, path,
+                ExportFormat.Epub, ExportTheme.Asciidoctor, null, null, CancellationToken.None);
+            Assert.True(result.IsSuccess, result.ErrorMessage);
+            using var book = System.IO.Compression.ZipFile.OpenRead(path);
+            var pages = book.Entries.Where(e => e.Name.EndsWith(".xhtml", StringComparison.Ordinal))
+                .Select(e => { using var page = new StreamReader(e.Open()); return page.ReadToEnd(); });
+            Assert.Contains(pages, p => p.Contains("A <s>gone</s> <mark>mark one</mark> term end.", StringComparison.Ordinal));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     /// <summary>Every inline node of <paramref name="node"/>, wherever its block keeps it.</summary>
     private static IEnumerable<AstNode> Inlines(AstNode node)
     {

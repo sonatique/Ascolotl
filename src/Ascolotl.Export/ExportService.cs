@@ -221,13 +221,15 @@ public sealed class ExportService : IExportService
         diagrams.Apply(document, embed);
     }
 
-    /// <summary>Puts a node that is drawn in the place of each that the renderer of <paramref name="format"/> would leave
-    /// out with its words: marked and struck words (bold and italic instead), index terms, links to other documents.</summary>
-    // ponytail: for AdocNet 1.0.56; the version after it draws them itself.
+    /// <summary>Readies the text of <paramref name="node"/> for the renderer of <paramref name="format"/>, so that no word and
+    /// no strike or underline is lost. A PDF gets nodes it draws for those it leaves out: marked words (bold), struck
+    /// ones (italic), links to other documents and index terms (text). HTML and EPUB get tags for a strike and an
+    /// underline, which need no style sheet.</summary>
+    // ponytail: for AdocNet 1.0.56, all but the tags in HTML, which a paste needs; the version after it draws them itself.
     public static void KeepWords(AstNode node, ExportFormat format)
     {
+        if (format is ExportFormat.Docx or ExportFormat.DocBook) return;
         var pdf = format is ExportFormat.Pdf or ExportFormat.PdfLandscape;
-        if (!pdf && format != ExportFormat.Epub) return;
         IReadOnlyList<IReadOnlyList<InlineNode>> texts = node switch
         {
             SectionNode n => [n.TitleInlines],
@@ -241,24 +243,47 @@ public sealed class ExportService : IExportService
             StrongInlineNode n => [n.Children],
             EmphasisInlineNode n => [n.Children],
             MonospaceInlineNode n => [n.Children],
+            HighlightInlineNode n => [n.Children],
             FootnoteInlineNode n => [n.Inlines],
             _ => [],
         };
-        foreach (var text in texts)
-            for (var i = 0; i < text.Count; i++)
+        foreach (var list in texts.OfType<List<InlineNode>>().Distinct()) // a term may be there twice
+            for (var i = 0; i < list.Count; i++)
             {
-                InlineNode? shown = text[i] switch
+                IReadOnlyList<InlineNode>? shown = list[i] switch
                 {
-                    IndexTermNode { Terms.Count: > 0 } term => new TextInlineNode { Value = term.Terms[0] },
-                    InterDocumentXrefNode link when pdf => new TextInlineNode { Value = link.Label ?? link.Path },
-                    HighlightInlineNode { Roles: { } roles } struck when pdf && roles.Contains("line-through") => new EmphasisInlineNode { Children = struck.Children },
-                    HighlightInlineNode marked when pdf => new StrongInlineNode { Children = marked.Children },
+                    IndexTermNode { Terms.Count: > 0 } term when format != ExportFormat.Html => [new TextInlineNode { Value = term.Terms[0] }],
+                    InterDocumentXrefNode link when pdf => [new TextInlineNode { Value = link.Label ?? link.Path }],
+                    HighlightInlineNode { Roles: { } roles } struck when pdf && roles.Contains("line-through") => [new EmphasisInlineNode { Children = struck.Children }],
+                    HighlightInlineNode marked when pdf => [new StrongInlineNode { Children = marked.Children }],
+                    HighlightInlineNode { Roles.Count: > 0 } words when format == ExportFormat.Epub => Tagged(words), // all <mark> there
                     _ => null,
                 };
-                if (shown is not null) ((IList<InlineNode>)text)[i] = shown;
-                KeepWords(text[i], format);
+                if (shown is not null)
+                {
+                    list.RemoveAt(i);
+                    list.InsertRange(i, shown);
+                }
+                else if (list[i] is HighlightInlineNode { Children: List<InlineNode> words } look && Tagged(look) is var tagged && tagged.Count > words.Count)
+                {
+                    words.Clear();
+                    words.AddRange(tagged);
+                }
+                if (i < list.Count) KeepWords(list[i], format);
             }
         foreach (var child in node.Children) KeepWords(child, format);
+
+        static List<InlineNode> Tagged(HighlightInlineNode words)
+        {
+            List<InlineNode> all = [.. words.Children];
+            foreach (var (role, tag) in new[] { ("underline", "u"), ("line-through", "s") })
+                if (words.Roles?.Contains(role) == true)
+                {
+                    all.Insert(0, new PassthroughInlineNode { Content = $"<{tag}>" });
+                    all.Add(new PassthroughInlineNode { Content = $"</{tag}>" });
+                }
+            return all;
+        }
     }
 
     private static HashSet<BlockImageNode> ImageBlocks(AstNode node, HashSet<BlockImageNode> found)
