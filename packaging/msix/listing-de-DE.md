@@ -37,7 +37,7 @@ Ascolotl ist freie Open-Source-Software unter der GNU General Public License v3.
 
 ## What's new in this version
 
-Version 1.0.6. Leave the field empty if this is the app's first submission.
+Version 1.0.7. Leave the field empty if this is the app's first submission.
 
 - Schreiben Sie auf der Seite: Klicken Sie auf einen Absatz, eine Überschrift, einen Listeneintrag, einen Hinweis oder eine Tabellenzelle und tippen Sie, im Aussehen der Seite. Das Dokument folgt laufend, und Rückgängig gilt für Seite und Quelltext.
 - Mehr Formate: unterstrichen, durchgestrichen, hervorgehoben, hoch- und tiefgestellt und Formeln, in der Symbolleiste, im Rechtsklickmenü und in einer Leiste über der Auswahl.

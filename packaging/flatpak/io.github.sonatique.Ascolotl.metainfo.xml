@@ -42,11 +42,11 @@
   <screenshots>
     <screenshot type="default">
       <caption>Split view: AsciiDoc source, live preview and the outline</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.6/docs/screenshots/split.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.7/docs/screenshots/split.png</image>
     </screenshot>
     <screenshot>
       <caption>WYSIWYG view: edit the rendered page</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.6/docs/screenshots/wysiwyg.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.7/docs/screenshots/wysiwyg.png</image>
     </screenshot>
   </screenshots>
 
@@ -77,6 +77,15 @@
   </branding>
 
   <releases>
+    <release version="1.0.7" date="2026-12-16">
+      <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.7</url>
+      <description>
+        <ul>
+          <li>The page no longer goes back to older words of a paragraph, until the next change, when two updates of it overlap.</li>
+          <li>A block dragged by its handle just after typing moves to its new place, and no longer opens its menu.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.6" date="2026-12-16">
       <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.6</url>
       <description>
