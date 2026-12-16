@@ -27,7 +27,7 @@ public sealed class DocxWriter
         var numbering = Numbering();
 
         if (document.Title is { Length: > 0 } title)
-            body.Add(Paragraph([(title, false, false, false)], "Title"));
+            body.Add(Paragraph([new(title)], "Title"));
 
         Blocks(body, document.Children, imageBase, images, numbering);
 
@@ -137,7 +137,7 @@ public sealed class DocxWriter
                     foreach (var item in descriptions.Children.OfType<DescriptionItemNode>())
                     {
                         foreach (var term in item.AllTermInlines ?? [item.TermInlines])
-                            parent.Add(Paragraph(InlineRuns(term, "").Select(run => (run.Text, true, run.Italic, run.Code))));
+                            parent.Add(Paragraph(InlineRuns(term, "").Select(run => run with { Bold = true })));
                         if (InlineRuns(item.DescriptionInlines, item.Description) is { Count: > 0 } description)
                             parent.Add(Paragraph(description));
                         Blocks(parent, item.Children, imageBase, images, numbering, depth);
@@ -154,11 +154,11 @@ public sealed class DocxWriter
                     else
                         Blocks(parent, block.Children, imageBase, images, numbering, depth);
                     if (block.Attribution is { Length: > 0 } attribution)
-                        parent.Add(Paragraph([("— " + attribution, false, true, false)]));
+                        parent.Add(Paragraph([new("— " + attribution, Italic: true)]));
                     break;
 
                 case AdmonitionNode admonition:
-                    parent.Add(Paragraph([(admonition.AdmonitionType.ToUpperInvariant() + (admonition.Text is null ? "" : ": "), true, false, false)],
+                    parent.Add(Paragraph([new(admonition.AdmonitionType.ToUpperInvariant() + (admonition.Text is null ? "" : ": "), Bold: true)],
                         style: "Heading2"));
                     if (admonition.Text is not null)
                         parent.Add(Paragraph(InlineRuns(admonition.Inlines, admonition.Text)));
@@ -173,7 +173,7 @@ public sealed class DocxWriter
                 case BlockImageNode image:
                     AddImage(parent, image.Target, image.Alt, imageBase, images);
                     if (image.Title is { Length: > 0 } caption)
-                        parent.Add(Paragraph([(caption, false, true, false)], "Caption"));
+                        parent.Add(Paragraph([new(caption, Italic: true)], "Caption"));
                     break;
 
                 case PageBreakNode:
@@ -194,7 +194,7 @@ public sealed class DocxWriter
         }
     }
 
-    private static XElement Paragraph(IEnumerable<(string Text, bool Bold, bool Italic, bool Code)> runs,
+    private static XElement Paragraph(IEnumerable<Piece> runs,
         string? style = null, (int Id, int Level)? numbered = null)
     {
         var p = new XElement(W + "p");
@@ -206,30 +206,38 @@ public sealed class DocxWriter
                 new XElement(W + "ilvl", new XAttribute(W + "val", level)),
                 new XElement(W + "numId", new XAttribute(W + "val", numId))));
         if (properties.HasElements) p.Add(properties);
-        foreach (var run in runs) p.Add(Run(run.Text, run.Bold, run.Italic, run.Code));
+        foreach (var run in runs) p.Add(Run(run));
         return p;
     }
 
     private static XElement Code(string text)
     {
         var p = new XElement(W + "p", new XElement(W + "pPr", new XElement(W + "pStyle", new XAttribute(W + "val", "Code"))));
-        p.Add(Run(text.TrimEnd('\r', '\n'), false, false, true));
+        p.Add(Run(new(text.TrimEnd('\r', '\n'), Code: true)));
         return p;
     }
 
-    private static XElement Run(string text, bool bold, bool italic, bool code)
+    /// <summary>Words of one look; <see cref="Raised"/> is Word's name for above or below the line.</summary>
+    private readonly record struct Piece(string Text, bool Bold = false, bool Italic = false, bool Code = false,
+        bool Strike = false, bool Underline = false, bool Mark = false, string? Raised = null);
+
+    private static XElement Run(Piece piece)
     {
         var run = new XElement(W + "r");
         var properties = new XElement(W + "rPr");
-        if (code)
+        if (piece.Code) // the properties in the order Word reads them
         {
             properties.Add(new XElement(W + "rFonts",
                 new XAttribute(W + "ascii", "Consolas"), new XAttribute(W + "hAnsi", "Consolas")));
         }
-        if (bold) properties.Add(new XElement(W + "b"));
-        if (italic) properties.Add(new XElement(W + "i"));
+        if (piece.Bold) properties.Add(new XElement(W + "b"));
+        if (piece.Italic) properties.Add(new XElement(W + "i"));
+        if (piece.Strike) properties.Add(new XElement(W + "strike"));
+        if (piece.Mark) properties.Add(new XElement(W + "highlight", new XAttribute(W + "val", "yellow")));
+        if (piece.Underline) properties.Add(new XElement(W + "u", new XAttribute(W + "val", "single")));
+        if (piece.Raised is { } raised) properties.Add(new XElement(W + "vertAlign", new XAttribute(W + "val", raised)));
         if (properties.HasElements) run.Add(properties);
-        var lines = text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+        var lines = piece.Text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
         for (var i = 0; i < lines.Length; i++)
         {
             if (i > 0) run.Add(new XElement(W + "br"));
@@ -239,88 +247,91 @@ public sealed class DocxWriter
         return run;
     }
 
-    private static List<(string Text, bool Bold, bool Italic, bool Code)> PlainRuns(IReadOnlyList<InlineNode> inlines, string fallback)
-        => inlines.Count == 0 ? [(fallback, false, false, false)] : InlineRuns(inlines, fallback);
+    private static List<Piece> PlainRuns(IReadOnlyList<InlineNode> inlines, string fallback)
+        => inlines.Count == 0 ? [new(fallback)] : InlineRuns(inlines, fallback);
 
-    private static List<(string Text, bool Bold, bool Italic, bool Code)> InlineRuns(IReadOnlyList<InlineNode> inlines, string fallback,
+    private static List<Piece> InlineRuns(IReadOnlyList<InlineNode> inlines, string fallback,
         bool keepBreaks = false)
     {
-        var runs = new List<(string, bool, bool, bool)>();
+        var runs = new List<Piece>();
         if (inlines.Count == 0)
         {
-            if (fallback.Length > 0) runs.Add((fallback, false, false, false));
+            if (fallback.Length > 0) runs.Add(new(fallback));
             return runs;
         }
-        foreach (var inline in inlines) Add(inline, false, false, false);
+        foreach (var inline in inlines) Add(inline, default);
         return runs;
 
-        void Add(InlineNode inline, bool bold, bool italic, bool code)
+        void Add(InlineNode inline, Piece like)
         {
             switch (inline)
             {
                 case StrongInlineNode strong:
-                    foreach (var child in strong.Children) Add(child, true, italic, code);
+                    foreach (var child in strong.Children) Add(child, like with { Bold = true });
                     break;
                 case EmphasisInlineNode emphasis:
-                    foreach (var child in emphasis.Children) Add(child, bold, true, code);
+                    foreach (var child in emphasis.Children) Add(child, like with { Italic = true });
                     break;
                 case MonospaceInlineNode monospace:
-                    foreach (var child in monospace.Children) Add(child, bold, italic, true);
+                    foreach (var child in monospace.Children) Add(child, like with { Code = true });
                     break;
                 case HardBreakInlineNode hardBreak:
-                    runs.Add((hardBreak.Value, bold, italic, code));
+                    runs.Add(like with { Text = hardBreak.Value });
                     break;
                 case TextInlineNode text:
                     // A line break in the source is a space, as in the preview and the PDF.
-                    runs.Add((keepBreaks ? text.Value : text.Value.Replace('\n', ' '), bold, italic, code));
+                    runs.Add(like with { Text = keepBreaks ? text.Value : text.Value.Replace('\n', ' ') });
                     break;
                 case LinkInlineNode link:
-                    runs.Add((link.Url, bold, italic, code));
+                    runs.Add(like with { Text = link.Url });
                     break;
                 case InlineLinkMacroNode link:
-                    runs.Add((link.Label.Length > 0 ? link.Label : link.Url, bold, italic, code));
+                    runs.Add(like with { Text = link.Label.Length > 0 ? link.Label : link.Url });
                     break;
                 case CrossReferenceInlineNode xref:
-                    runs.Add((xref.Label ?? xref.Target, bold, italic, code));
+                    runs.Add(like with { Text = xref.Label ?? xref.Target });
                     break;
                 case InlineImageNode image:
-                    runs.Add((ImageText(image.Alt, image.Target), bold, italic, code));
+                    runs.Add(like with { Text = ImageText(image.Alt, image.Target) });
                     break;
                 case PassthroughInlineNode pass:
-                    runs.Add((pass.Content, bold, italic, code));
+                    runs.Add(like with { Text = pass.Content });
                     break;
                 case HighlightInlineNode highlight:
-                    foreach (var child in highlight.Children) Add(child, bold, italic, code);
+                    var strike = highlight.Roles?.Contains("line-through") == true;
+                    var underline = highlight.Roles?.Contains("underline") == true;
+                    foreach (var child in highlight.Children)
+                        Add(child, like with { Strike = like.Strike || strike, Underline = like.Underline || underline, Mark = like.Mark || highlight.Roles is null or [] });
                     break;
                 case InterDocumentXrefNode xref:
-                    runs.Add((xref.Label ?? xref.Path, bold, italic, code));
+                    runs.Add(like with { Text = xref.Label ?? xref.Path });
                     break;
                 case SubscriptInlineNode subscript:
-                    runs.Add((subscript.Content, bold, italic, code));
+                    runs.Add(like with { Text = subscript.Content, Raised = "subscript" });
                     break;
                 case SuperscriptInlineNode superscript:
-                    runs.Add((superscript.Content, bold, italic, code));
+                    runs.Add(like with { Text = superscript.Content, Raised = "superscript" });
                     break;
                 case StemInlineNode stem:
-                    runs.Add((stem.Content, bold, italic, true));
+                    runs.Add(like with { Text = stem.Content, Code = true });
                     break;
                 case IndexTermNode { Terms.Count: > 0 } term:
-                    runs.Add((term.Terms[0], bold, italic, code));
+                    runs.Add(like with { Text = term.Terms[0] });
                     break;
                 case FootnoteInlineNode { Inlines.Count: > 0 } footnote: // a footnote:id[] reference has no text
-                    runs.Add(("[", bold, italic, code));
-                    foreach (var child in footnote.Inlines) Add(child, bold, italic, code);
-                    runs.Add(("]", bold, italic, code));
+                    runs.Add(like with { Text = "[" });
+                    foreach (var child in footnote.Inlines) Add(child, like);
+                    runs.Add(like with { Text = "]" });
                     break;
                 case InlineMacroNode { Name: "menu" } menu:
-                    runs.Add((string.Join(" › ", [menu.Target, .. menu.Content.Split('>',
-                        StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)]), true, italic, code));
+                    runs.Add(like with { Bold = true, Text = string.Join(" › ", [menu.Target, .. menu.Content.Split('>',
+                        StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)]) });
                     break;
                 case InlineMacroNode macro:
-                    runs.Add((macro.Content, bold, italic, code || macro.Name == "kbd"));
+                    runs.Add(like with { Text = macro.Content, Code = like.Code || macro.Name == "kbd" });
                     break;
                 default: // anchors and hidden index terms show nothing
-                    foreach (var child in inline.Children.OfType<InlineNode>()) Add(child, bold, italic, code);
+                    foreach (var child in inline.Children.OfType<InlineNode>()) Add(child, like);
                     break;
             }
         }
@@ -359,7 +370,7 @@ public sealed class DocxWriter
                 else
                 {
                     cellElement.Add(Paragraph(InlineRuns(cell.Inlines, cell.Text).Select(run =>
-                        (run.Text, run.Bold || header, run.Italic, run.Code))));
+                        run with { Bold = run.Bold || header })));
                 }
                 row.Add(cellElement);
             }
@@ -378,7 +389,7 @@ public sealed class DocxWriter
         var extension = path is null ? null : Extension(path);
         if (extension is null || !TryRead(path!, out var bytes))
         {
-            parent.Add(Paragraph([(ImageText(alt, target), false, true, false)]));
+            parent.Add(Paragraph([new(ImageText(alt, target), Italic: true)]));
             return;
         }
 

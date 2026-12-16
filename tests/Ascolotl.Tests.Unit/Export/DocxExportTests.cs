@@ -147,6 +147,16 @@ public class DocxExportTests
     }
 
     [Fact]
+    public void InlineMarkup_LooksInWordAsOnThePage()
+    {
+        var looks = Document("= Looks\n\nA [.line-through]#gone *now*# [.underline]#under# #mark# H~2~ x^3^ end\n").Descendants(W + "r")
+            .Where(r => r.Element(W + "rPr") is not null)
+            .Select(r => r.Value + ":" + string.Join(",", r.Element(W + "rPr")!.Elements().Select(e => e.Name.LocalName + (e.Attribute(W + "val")?.Value is { } v ? "=" + v : ""))));
+
+        Assert.Equal(["gone :strike", "now:b,strike", "under:u=single", "mark:highlight=yellow", "2:vertAlign=subscript", "3:vertAlign=superscript"], looks);
+    }
+
+    [Fact]
     public void AControlCharacter_IsLeftOut_AndTheRestIsWritten()
     {
         var text = Document("= Codes\n\n----\nint a;\f\nint b; // 😀\n----\n").Root!.Value;

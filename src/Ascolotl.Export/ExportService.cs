@@ -64,6 +64,7 @@ public sealed class ExportService : IExportService
                     List<string> warnings = [];
                     using (var output = new FileStream(temp, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 64 * 1024))
                     {
+                        KeepWords(parsed.Document, format);
                         switch (format)
                         {
                             case ExportFormat.Pdf:
@@ -218,6 +219,46 @@ public sealed class ExportService : IExportService
         if (Diagrams.Pass is not { } diagrams) return;
         await diagrams.GenerateAsync(document, cancellationToken).ConfigureAwait(false);
         diagrams.Apply(document, embed);
+    }
+
+    /// <summary>Puts a node that is drawn in the place of each that the renderer of <paramref name="format"/> would leave
+    /// out with its words: marked and struck words (bold and italic instead), index terms, links to other documents.</summary>
+    // ponytail: for AdocNet 1.0.56; the version after it draws them itself.
+    public static void KeepWords(AstNode node, ExportFormat format)
+    {
+        var pdf = format is ExportFormat.Pdf or ExportFormat.PdfLandscape;
+        if (!pdf && format != ExportFormat.Epub) return;
+        IReadOnlyList<IReadOnlyList<InlineNode>> texts = node switch
+        {
+            SectionNode n => [n.TitleInlines],
+            ParagraphNode n => [n.Inlines],
+            ListItemNode n => [n.Inlines],
+            DescriptionItemNode n => [n.TermInlines, .. n.AllTermInlines ?? [], n.DescriptionInlines],
+            AdmonitionNode n => [n.Inlines],
+            TableCellNode n => [n.Inlines],
+            DelimitedBlockNode n => [.. (n.Callouts ?? []).Select(c => c.Inlines)],
+            BibliographyEntryNode n => [n.Inlines],
+            StrongInlineNode n => [n.Children],
+            EmphasisInlineNode n => [n.Children],
+            MonospaceInlineNode n => [n.Children],
+            FootnoteInlineNode n => [n.Inlines],
+            _ => [],
+        };
+        foreach (var text in texts)
+            for (var i = 0; i < text.Count; i++)
+            {
+                InlineNode? shown = text[i] switch
+                {
+                    IndexTermNode { Terms.Count: > 0 } term => new TextInlineNode { Value = term.Terms[0] },
+                    InterDocumentXrefNode link when pdf => new TextInlineNode { Value = link.Label ?? link.Path },
+                    HighlightInlineNode { Roles: { } roles } struck when pdf && roles.Contains("line-through") => new EmphasisInlineNode { Children = struck.Children },
+                    HighlightInlineNode marked when pdf => new StrongInlineNode { Children = marked.Children },
+                    _ => null,
+                };
+                if (shown is not null) ((IList<InlineNode>)text)[i] = shown;
+                KeepWords(text[i], format);
+            }
+        foreach (var child in node.Children) KeepWords(child, format);
     }
 
     private static HashSet<BlockImageNode> ImageBlocks(AstNode node, HashSet<BlockImageNode> found)
