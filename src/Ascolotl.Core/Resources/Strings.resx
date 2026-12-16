@@ -719,4 +719,5 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="MenuUnfoldAll" xml:space="preserve"><value>Unfold all sections</value></data>
   <data name="StatusSectionFolded" xml:space="preserve"><value>Section folded</value></data>
   <data name="StatusSectionUnfolded" xml:space="preserve"><value>Section unfolded</value></data>
+  <data name="InsertEmoji" xml:space="preserve"><value>Emoji</value></data>
 </root>

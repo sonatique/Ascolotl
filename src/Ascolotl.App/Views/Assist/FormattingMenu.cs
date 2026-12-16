@@ -116,6 +116,7 @@ internal static class FormattingMenu
             if (TextFormatting.Supports(Note, assist.Markdown))
                 insert.Add(Format(Note, Strings.InsertNote));
             insert.Add(Format(HorizontalRule, Strings.InsertHorizontalRule));
+            insert.Add(Do(Strings.InsertEmoji, assist.PickEmoji));
             items.Add(new MenuItem { Header = Strings.FormatInsertMenu, ItemsSource = insert });
         }
 

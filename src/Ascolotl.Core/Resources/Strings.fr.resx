@@ -719,4 +719,5 @@ Ce fichier existe mais n'a pas pu être lu. Il est peut-être verrouillé par un
   <data name="MenuUnfoldAll" xml:space="preserve"><value>Déplier toutes les sections</value></data>
   <data name="StatusSectionFolded" xml:space="preserve"><value>Section repliée</value></data>
   <data name="StatusSectionUnfolded" xml:space="preserve"><value>Section dépliée</value></data>
+  <data name="InsertEmoji" xml:space="preserve"><value>Émoji</value></data>
 </root>

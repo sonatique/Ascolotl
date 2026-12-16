@@ -144,6 +144,9 @@ its source beside the page.
   document's own `:pdf-theme:` still wins.
 - **Page Preview** shows the document as the exported PDF's pages: title page,
   table of contents, headers and footers. It is read-only: double-click the page to edit.
+- **Emoji:** type `:` and the start of a name, as on GitHub (`:smi`), or pick one
+  from *Insert → Emoji* in the right-click menu. The character itself goes into
+  the document.
 - **Completion and smart typing:** in AsciiDoc, macros, attributes and block
   snippets. In Markdown, link targets (files, headings, reference labels), code
   fence languages and block starters. Lists, quotes and code fences continue or
@@ -258,6 +261,7 @@ On a Mac, `Cmd` stands for `Ctrl` in these keys, except in `Ctrl+Tab` and `Ctrl+
 | Print / Preferences | `Ctrl+Alt+P` / `Ctrl+,` |
 | Apply / cancel an edit in a box of source on the page | `Ctrl+Enter` / `Esc` |
 | Completion | `Ctrl+Space` or `Tab` |
+| Emoji | `:` and its name, as `:smile:` |
 | List item one level in / back, with what is nested in it | `Tab` / `Shift+Tab` |
 | Read / WYSIWYG / Split / Source | `Ctrl+1` / `Ctrl+2` / `Ctrl+3` / `Ctrl+4` |
 | Syntax reference (AsciiDoc or Markdown) | `F1` |

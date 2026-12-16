@@ -32,10 +32,12 @@ public enum AssistContextKind
     Anchor,
     /// <summary>Markdown: after <c>][</c>. Offers the document's link labels.</summary>
     ReferenceLabel,
+    /// <summary>After a colon in prose: an emoji's name.</summary>
+    Emoji,
 }
 
 /// <summary>Loose grouping for an item (drives ordering/labelling, not behavior).</summary>
-public enum AssistItemKind { Block, Admonition, Macro, Attribute, Inline, Language }
+public enum AssistItemKind { Block, Admonition, Macro, Attribute, Inline, Language, Emoji }
 
 /// <summary>What to complete and the span of partial text to replace.</summary>
 /// <param name="Kind">The detected context.</param>

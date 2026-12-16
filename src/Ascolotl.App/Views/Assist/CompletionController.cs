@@ -340,6 +340,15 @@ internal sealed class CompletionController
         if (string.IsNullOrEmpty(e.Text)) return;
         if (_window is not null) // already filtering live
         {
+            // An emoji's name with its closing colon: the emoji.
+            if (e.Text == ":" && _windowKind == AssistContextKind.Emoji && Emoji.Find(_editor.Document.GetText(_window.StartOffset, _editor.CaretOffset - 1 - _window.StartOffset)) is { } named)
+            {
+                var start = _window.StartOffset - 1;
+                _window.Hide();
+                _window = null;
+                _editor.Document.Replace(start, _editor.CaretOffset - start, named);
+                return;
+            }
             HideIfEmpty();
             return;
         }
@@ -520,6 +529,8 @@ internal sealed class CompletionController
     private AssistQuery Analyze(string text, int caret)
     {
         var query = _markdown ? MarkdownAssist.Analyze(text, caret) : AsciiDocContextAnalyzer.Analyze(text, caret);
+        if (query is { Kind: AssistContextKind.Emoji, Lead: ":" } && !_markdown && _documentSource is null)
+            return query with { Kind = AssistContextKind.Inline }; // a line of the source: an attribute's
         return InBlock && query.Kind is AssistContextKind.BlockStart or AssistContextKind.AttributeList
             ? query with { Kind = AssistContextKind.Inline } : query;
     }
@@ -558,7 +569,16 @@ internal sealed class CompletionController
         var pool = PoolFor(query);
         if (!force && !ShouldAutoTrigger(query, pool)) return;
         if (pool.Count == 0) return;
-        OpenList(query, pool);
+        OpenList(query, pool, before: query.Kind == AssistContextKind.Emoji ? 1 : 0);
+    }
+
+    /// <summary>The emoji to choose from, at the caret: typing narrows them down.</summary>
+    public void PickEmoji()
+    {
+        _editor.TextArea.Focus();
+        var caret = _editor.CaretOffset;
+        OpenList(new AssistQuery(AssistContextKind.Emoji, "", caret, caret, ""), Emoji.All);
+        if (_window is { CompletionList: var list }) list.SelectedItem = list.CompletionData[0];
     }
 
     private void OpenList(AssistQuery query, IReadOnlyList<AssistItem> pool, int before = 0)
@@ -612,6 +632,7 @@ internal sealed class CompletionController
         AssistContextKind.AttributeList => true,
         AssistContextKind.AttributeReference => true,
         AssistContextKind.CrossReference => true,
+        AssistContextKind.Emoji => query.Word.Length >= 2 && pool.Any(i => i.Trigger.Contains(query.Word, StringComparison.OrdinalIgnoreCase)),
         // Inline prose is noisy — only fire when the typed token actually
         // prefixes a known inline macro/markup (e.g. "xr" → xref).
         AssistContextKind.Inline => query.Word.Length >= 2
@@ -630,6 +651,9 @@ internal sealed class CompletionController
             return MarkdownAssist.PoolFor(query, DocumentSource(), DocumentFolder?.Invoke());
         switch (query.Kind)
         {
+            case AssistContextKind.Emoji:
+                return Emoji.All;
+
             case AssistContextKind.CrossReference:
                 return AsciiDocDocScanner.ScanCached(DocumentSource()).Anchors;
 

@@ -719,4 +719,5 @@ Diese Datei existiert, konnte aber nicht gelesen werden. Vielleicht ist sie durc
   <data name="MenuUnfoldAll" xml:space="preserve"><value>Alle Abschnitte ausklappen</value></data>
   <data name="StatusSectionFolded" xml:space="preserve"><value>Abschnitt eingeklappt</value></data>
   <data name="StatusSectionUnfolded" xml:space="preserve"><value>Abschnitt ausgeklappt</value></data>
+  <data name="InsertEmoji" xml:space="preserve"><value>Emoji</value></data>
 </root>

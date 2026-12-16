@@ -37,6 +37,7 @@ public sealed record ShortcutGroup(string Title, IReadOnlyList<Shortcut> Rows)
                 new(Strings.KeysListLevel, "Tab / Shift+Tab"),
                 new(Strings.KeysTick, "Ctrl+Shift+X"),
                 new(Strings.KeysCompletion, "Ctrl+Space"),
+                new(Strings.InsertEmoji, ":smile:"),
             ]),
             new(Strings.KeysGroupPage,
             [

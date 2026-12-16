@@ -47,6 +47,9 @@ public static partial class MarkdownAssist
         if (label >= 0 && prefix.IndexOf(']', label + 2) < 0)
             return Query(AssistContextKind.ReferenceLabel, prefix, label + 2, lineStart, caret);
 
+        if (Emoji.NameIn(prefix) is { } name)
+            return Query(AssistContextKind.Emoji, prefix, prefix.Length - name.Length, lineStart, caret);
+
         // A word at the start of the line: block starters.
         var w = prefix.Length;
         while (w > 0 && char.IsLetterOrDigit(prefix[w - 1])) w--;
@@ -74,6 +77,7 @@ public static partial class MarkdownAssist
                 new AssistItem(h.Slug, h.Title, h.Slug + (closes == ')' ? "" : ")"), "#" + h.Slug, AssistItemKind.Inline))],
             AssistContextKind.ReferenceLabel => [.. MarkdownBlocks.LinkLabels(text).Select(l =>
                 new AssistItem(l, l, l + (closes == ']' ? "" : "]"), "[" + l + "]", AssistItemKind.Inline))],
+            AssistContextKind.Emoji => Emoji.All,
             AssistContextKind.LinkTarget => Files(folder, query.Word, Image(query.Lead), closes == ')'),
             _ => [],
         };

@@ -53,6 +53,9 @@ public static class AsciiDocContextAnalyzer
         if (open >= 0 && open > close && prefix[..open].Trim().Length == 0)
             return new AssistQuery(AssistContextKind.AttributeList, word, replaceStart, caretOffset, lead);
 
+        if (Emoji.NameIn(prefix) is { } name)
+            return new AssistQuery(AssistContextKind.Emoji, name, caretOffset - name.Length, caretOffset, prefix[..^name.Length]);
+
         // Block level: nothing but whitespace before the word.
         if (lead.Trim().Length == 0)
             return new AssistQuery(AssistContextKind.BlockStart, word, replaceStart, caretOffset, lead);

@@ -719,4 +719,5 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="MenuUnfoldAll" xml:space="preserve"><value>Expandir todas las secciones</value></data>
   <data name="StatusSectionFolded" xml:space="preserve"><value>Sección contraída</value></data>
   <data name="StatusSectionUnfolded" xml:space="preserve"><value>Sección expandida</value></data>
+  <data name="InsertEmoji" xml:space="preserve"><value>Emoji</value></data>
 </root>

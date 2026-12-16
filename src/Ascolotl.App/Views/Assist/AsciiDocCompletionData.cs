@@ -17,7 +17,7 @@ internal sealed class AsciiDocCompletionData : ICompletionData
     private readonly Action<int, ParsedSnippet> _activate;
     private readonly int _before;
 
-    /// <param name="before">How many characters before the typed word go with it: the / of the block menu.</param>
+    /// <param name="before">How many characters before the typed word go with it: the / of the block menu, the : of an emoji.</param>
     public AsciiDocCompletionData(AssistItem item, Action<int, ParsedSnippet> activate, int before = 0)
     {
         _item = item;
@@ -29,7 +29,7 @@ internal sealed class AsciiDocCompletionData : ICompletionData
 
     /// <summary>The text AvaloniaEdit filters on as the user keeps typing. The block menu is read, not known by heart:
     /// the words shown find a block there too.</summary>
-    public string Text => _before > 0 ? $"{_item.Label} {_item.Trigger}" : _item.Trigger;
+    public string Text => _before > 0 && _item.Kind != AssistItemKind.Emoji ? $"{_item.Label} {_item.Trigger}" : _item.Trigger;
 
     public object Content => _item.Label;
 
