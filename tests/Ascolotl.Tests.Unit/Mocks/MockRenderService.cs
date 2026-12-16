@@ -19,7 +19,10 @@ public sealed class MockRenderService : IRenderService
 
     public bool LastMarkdown { get; private set; }
 
-    public Task<RenderResult> RenderAsync(string source, string? basePath, bool markdown, bool standalone, CancellationToken cancellationToken,
+    /// <summary>A render asked for from now on ends only after this.</summary>
+    public Task Held { get; set; } = Task.CompletedTask;
+
+    public async Task<RenderResult> RenderAsync(string source, string? basePath, bool markdown, bool standalone, CancellationToken cancellationToken,
         string? projectFolder = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -27,11 +30,12 @@ public sealed class MockRenderService : IRenderService
         LastSource = source;
         LastStandalone = standalone;
         LastMarkdown = markdown;
+        await Held;
 
         if (NextResult is not null)
-            return Task.FromResult(NextResult);
+            return NextResult;
 
         var parsed = markdown ? DocumentParser.Parse(source, markdown: true, basePath) : AdocParser.Parse(source, new ParseOptions { BaseDirectory = basePath });
-        return Task.FromResult(RenderResult.Success(parsed));
+        return RenderResult.Success(parsed);
     }
 }

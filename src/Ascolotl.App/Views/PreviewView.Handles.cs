@@ -209,6 +209,7 @@ public partial class PreviewView
     private bool DropDrag(PointerReleasedEventArgs e)
     {
         if (_drag is not { } drag) return false;
+        DragOn(e); // the page may have been drawn anew since the mouse last moved
         EndDrag();
         e.Pointer.Capture(null);
         if (drag.Doc != _doc || drag.Block >= _blockMap.Count || !PanelIsCurrent()) return true;

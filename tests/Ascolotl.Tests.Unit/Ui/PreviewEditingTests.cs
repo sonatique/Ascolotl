@@ -19,9 +19,9 @@ namespace Ascolotl.Tests.Unit.Ui;
 public sealed class PreviewEditingTests
 {
     internal static (MainWindow Window, MainWindowViewModel Vm) Open(string text, EditorMode mode, int debounceMs = 0,
-        MockFileService? files = null, MockRecoveryStore? recovery = null)
+        MockFileService? files = null, MockRecoveryStore? recovery = null, MockRenderService? render = null)
     {
-        var vm = new MainWindowViewModel(files ?? new MockFileService(), new MockDialogService(), new MockRenderService(),
+        var vm = new MainWindowViewModel(files ?? new MockFileService(), new MockDialogService(), render ?? new MockRenderService(),
             new MockExportService(), recovery ?? new MockRecoveryStore(), new MockSessionStore(), new MockAppLog(), debounceMs);
         var window = new MainWindow { DataContext = vm, Width = 1000, Height = 700 };
         window.Show();

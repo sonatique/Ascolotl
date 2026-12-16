@@ -3,6 +3,7 @@ using Ascolotl.App.Views.Assist;
 using Ascolotl.Core.Models;
 using Ascolotl.Core.Resources;
 using Ascolotl.Core.ViewModels;
+using Ascolotl.Tests.Unit.Mocks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -52,6 +53,7 @@ public sealed class DragHandleTests
         window.MouseMove(to);
         Pump(window);
         if (!drop) return;
+        PumpRender(window); // the open text was applied at the press: a drag lasts longer than its render
         window.MouseUp(to, MouseButton.Left);
         PumpRender(window);
     }
@@ -160,5 +162,30 @@ public sealed class DragHandleTests
         Drag(window, Handles(window)[0]!.Value, Text(window, "One.").TopLeft);
         Assert.Matches(@"^T.*!.*\n\nOne\.\n$", vm.SelectedDocument!.SourceText);
         Assert.Empty(Preview(window).GetVisualDescendants().OfType<TextEditor>());
+    }
+
+    /// <summary>What was typed is drawn while the mouse waits over the place: the block goes there, and no menu opens.</summary>
+    [AvaloniaFact]
+    public void ThePageDrawnDuringADrag_LeavesItADrag()
+    {
+        var render = new MockRenderService();
+        var (window, vm) = Open("One.\n\nTwo.\n", EditorMode.Wysiwyg, render: render);
+        var p = Text(window, "Two.").Center;
+        window.MouseDown(p, MouseButton.Left);
+        window.MouseUp(p, MouseButton.Left);
+        Pump(window);
+        var drawn = new TaskCompletionSource();
+        render.Held = drawn.Task;
+        window.KeyTextInput("!");
+        Pump(window);
+        window.MouseMove(p + new Point(0, 1));
+        Pump(window);
+        var to = Text(window, "One.").TopLeft;
+        Drag(window, Handles(window)[0]!.Value, to, drop: false);
+        drawn.SetResult();
+        PumpRender(window);
+        window.MouseUp(to, MouseButton.Left);
+        PumpRender(window);
+        Assert.Matches(@"^T.*!.*\n\nOne\.\n$", vm.SelectedDocument!.SourceText);
     }
 }
