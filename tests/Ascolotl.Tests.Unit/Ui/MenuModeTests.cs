@@ -5,6 +5,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -13,7 +15,20 @@ namespace Ascolotl.Tests.Unit.Ui;
 public static class HeadlessApp
 {
     public static AppBuilder BuildAvaloniaApp()
-        => AppBuilder.Configure<Ascolotl.App.App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+        => AppBuilder.Configure<Ascolotl.App.App>().UseHeadless(new AvaloniaHeadlessPlatformOptions()).AfterSetup(_ => KeepFonts());
+
+    /// <summary>At the end of a test Avalonia throws its fonts away, then runs the layouts still waiting. One that met no fonts ended
+    /// the test's app halfway, and every test after it failed: they get new ones.</summary>
+    private static void KeepFonts()
+    {
+        var fonts = FontManager.Current;
+        AvaloniaLocator.CurrentMutable.Bind<FontManager>().ToFunc(() =>
+        {
+            try { _ = fonts.SystemFonts; }
+            catch (KeyNotFoundException) { fonts = new FontManager(AvaloniaLocator.Current.GetRequiredService<IFontManagerImpl>()); }
+            return fonts;
+        });
+    }
 }
 
 /// <summary>

@@ -5,6 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <AvaloniaAccessUnstablePrivateApis>true</AvaloniaAccessUnstablePrivateApis> <!-- for HeadlessApp, which keeps the fonts -->
+    <NoWarn>$(NoWarn);AVA3001</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
