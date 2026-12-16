@@ -325,6 +325,43 @@ public sealed class PageEditingTests
         Assert.Equal("More Text.\n\n* [ ] one\n\nThe End.\n", vm.SelectedDocument.SourceText);
     }
 
+    /// <summary>What was typed is in the text at a pause, and on the page only once that is drawn: a click in between counts.</summary>
+    [AvaloniaTheory]
+    [InlineData("Text.")]
+    [InlineData("two")]
+    [InlineData("End.")]
+    public void ClickOnABox_TicksIt_WhileThePageIsBehindWhatWasTyped(string typedIn)
+    {
+        const string source = "Text.\n\n* [ ] two\n* [ ] one\n\nEnd.\n";
+        var (window, vm) = Open(source, EditorMode.Wysiwyg, debounceMs: 60_000);
+        OpenAt(window, typedIn);
+        Type(window, "More ");
+        vm.WritePageTyping!(); // the pause
+        ClickAt(window, Box(window, "one"));
+        var typed = source.Replace(typedIn, "More " + typedIn);
+        Assert.Equal(typed.Replace("[ ] one", "[x] one"), vm.SelectedDocument!.SourceText);
+
+        vm.UndoCommand.Execute(null);
+        Assert.Equal(typed, vm.SelectedDocument.SourceText);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("New.\n\n* [ ] one\n* [ ] two\n", "New.\n\n* [x] one\n* [ ] two\n")]
+    [InlineData("* [ ] one\n* [ ] two\n\nNew.\n", "* [x] one\n* [ ] two\n\nNew.\n")]
+    [InlineData("* [ ] new\n* [ ] one\n* [ ] two\n", null)] // the page can't tell which of the two it was
+    [InlineData("New.\n", null)]
+    public void ClickOnABox_WhileThePageIsBehindTheSource_NeverTicksAnother(string now, string? ticked)
+    {
+        var (window, vm) = Open("* [ ] one\n* [ ] two\n", EditorMode.Wysiwyg, debounceMs: 60_000);
+        vm.SelectedDocument!.SourceText = now;
+        Pump(window);
+        var box = Box(window, "one");
+        window.MouseDown(box, MouseButton.Left);
+        window.MouseUp(box, MouseButton.Left);
+        Assert.Equal(ticked ?? now, vm.SelectedDocument.SourceText);
+        if (ticked is null) Assert.Equal("The preview is updating — try again", vm.StatusText);
+    }
+
     [AvaloniaFact]
     public void ClickOnTheBoxOfTheOpenItem_LeavesItOpen()
     {

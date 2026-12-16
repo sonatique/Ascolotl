@@ -319,4 +319,19 @@ public class BlockSourceEditingTests
         Assert.Equal("Two.\n\n// note\n\nOne.\n", BlockSourceEditing.SwapSlices(text, (0, 4), (text.IndexOf("Two.", StringComparison.Ordinal), 4)));
         Assert.Equal("Para.\n\n== H\n", BlockSourceEditing.SwapSlices("== H\nPara.\n", (0, 4), (5, 5))); // two blocks still
     }
+
+    [Theory]
+    [InlineData("a\nb\nc", "a\nb\nc", 2, 4)]
+    [InlineData("a\nb\nc", "a\nbx\nc", 0, 0)]
+    [InlineData("a\nb\nc", "a\nbx\nc", 1, null)] // the one that differs
+    [InlineData("a\nb\nc", "a\nbx\nc", 2, 5)]
+    [InlineData("a\nb\nc", "a\nc", 2, 2)]
+    [InlineData("a\nb\nc", "a\nb c", 1, null)] // joined with the one below
+    [InlineData("a\nb\nc", "a\nb c", 2, null)]
+    [InlineData("a\nb\nc", "new\na\nb\nc", 0, 4)]
+    [InlineData("a\nb\nc", "a\nb\nc\nd", 2, 4)]
+    [InlineData("a\nb\nc", "a\nb\ncd", 2, null)]
+    [InlineData("a\nb", "a\nb", 2, null)] // no such line
+    public void LineNow_FollowsALineThatDidNotChange(string old, string now, int line, int? expected) =>
+        Assert.Equal(expected, BlockSourceEditing.LineNow(old, now, line));
 }

@@ -2255,7 +2255,6 @@ public partial class PreviewView : UserControl
         var shown = item.Inlines!.Any(i => !AvaloniaRenderer.GetSourceRange(i).IsNone) || item.GetVisualParent() is not Panel { Children: [_, TextBlock beside, ..] } ? item : beside;
         var words = shown.Inlines!.Select(AvaloniaRenderer.GetSourceRange).FirstOrDefault(r => !r.IsNone);
         if (_doc is null || words.IsNone) return false;
-        if (!PanelIsCurrent()) return true;
         var line = IncludeExpansionMap.AstLineToEditor(_astToEditor, CurrentRange(item, words).Start.Line - 1, fallback: -1);
         if (line < 0)
         {
@@ -2263,17 +2262,21 @@ public partial class PreviewView : UserControl
             return true;
         }
         var text = _doc.SourceText;
-        var start = EditorOffsetFromLineCol(line, 0) ?? 0;
+        // The page may be behind what was just typed, or the last box ticked: not a reason to lose a click on another line.
+        if (_panelSource is null || BlockSourceEditing.LineNow(_panelSource, text, line) is not int start)
+        {
+            PanelIsCurrent(); // says why nothing happens
+            return true;
+        }
         var end = text.IndexOf('\n', start) is var nl and >= 0 ? nl : text.Length;
         if (Checkbox.Toggled(text[start..end]) is not var (at, mark)) return false;
         at += start;
-        var block = _blockMap.FindIndex(b => IsAncestorOrSelf(b.Vis, item));
         if (_activeEdit is { } edit)
         {
             CommitBlockEdit();
             if (at >= edit.Start + edit.Length) at += _doc.SourceText.Length - text.Length; // the applied text moved it
         }
-        if (block >= 0) _current = block;
+        if (_blockMap.FindIndex(b => IsAncestorOrSelf(b.Vis, item)) is var block and >= 0) _current = block;
         _doc.SourceText = _doc.SourceText.Remove(at, 1).Insert(at, mark.ToString());
         _mainVm?.RequestRender(immediate: true); // the box turns at once, ready for the next one
         return true;

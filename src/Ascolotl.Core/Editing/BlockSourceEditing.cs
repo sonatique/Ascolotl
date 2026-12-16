@@ -159,6 +159,21 @@ public static class BlockSourceEditing
         return (start, old.Length - same, now.Length - same);
     }
 
+    /// <summary>Where line <paramref name="line"/> (0-based) of a text starts in what that text is now. Null when the line is in the
+    /// stretch that differs.</summary>
+    public static int? LineNow(string old, string now, int line)
+    {
+        var start = 0;
+        for (; line > 0; line--)
+            if ((start = old.IndexOf('\n', start) + 1) == 0) return null;
+        var end = old.IndexOf('\n', start) is var nl and >= 0 ? nl : old.Length;
+        var (from, oldEnd, newEnd) = Difference(old, now);
+        if (end > from && start < oldEnd) return null;
+        var moved = end > from ? newEnd - oldEnd : 0;
+        (start, end) = (start + moved, end + moved);
+        return (start == 0 || now[start - 1] == '\n') && (end == now.Length || now[end] == '\n') ? start : null; // not joined with another
+    }
+
     /// <summary>Duplicate the slice: insert a copy after it, separated by a
     /// blank line; <paramref name="withoutId"/>: the copy without the block's ID. Returns the new source text.</summary>
     public static string DuplicateSlice(string sourceText, int start, int length, bool withoutId = false)
