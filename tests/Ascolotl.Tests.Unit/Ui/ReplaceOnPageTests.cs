@@ -10,6 +10,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using AvaloniaEdit;
 using static Ascolotl.Tests.Unit.Ui.PreviewEditingTests;
 
 namespace Ascolotl.Tests.Unit.Ui;
@@ -37,10 +38,17 @@ public sealed class ReplaceOnPageTests
         PumpRender(window);
     }
 
+    /// <summary>Ctrl+H, and Cmd+Alt+F on a Mac, where Cmd+H hides the app.</summary>
+    private static void PressReplace(Window window)
+    {
+        var keys = ApplicationCommands.Replace.Gesture;
+        Press(window, keys.Key, (RawInputModifiers)keys.KeyModifiers);
+    }
+
     private static void Find(Window window, string words, string replacement)
     {
         Preview(window).FocusPage();
-        Press(window, Key.H, Command);
+        PressReplace(window);
         Named<TextBox>(window, "FindBox").Text = words;
         Named<TextBox>(window, "ReplaceBox").Text = replacement;
         PumpRender(window);
@@ -137,7 +145,7 @@ public sealed class ReplaceOnPageTests
         vm.PagePreview = mode == EditorMode.Split;
         PumpRender(window);
         Preview(window).FindControl<ScrollViewer>("PreviewScroll")!.Focus();
-        Press(window, Key.H, Command);
+        PressReplace(window);
         Assert.True(Named<Border>(window, "FindBar").IsVisible);
         Assert.False(Named<TextBox>(window, "ReplaceBox").IsEffectivelyVisible);
         Named<TextBox>(window, "FindBox").Text = "cat";
