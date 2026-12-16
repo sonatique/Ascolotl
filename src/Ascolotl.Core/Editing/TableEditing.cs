@@ -14,6 +14,9 @@ public enum TableOp
     MergeRight,
     MergeDown,
     SplitCell,
+    AlignLeft,
+    AlignCenter,
+    AlignRight,
     MoveRowUp,
     MoveRowDown,
     MoveColumnLeft,
@@ -79,6 +82,7 @@ public static class TableEditing
     public static TableEdit? Apply(TableOp op, string text, int caret, bool markdown)
     {
         if (!Supports(op, markdown)) return null;
+        if (markdown && Alignment(op) is { } align) return AlignMarkdown(align, text, caret);
         if (markdown)
             return MarkdownTableEditing.Apply(MarkdownOp(op), text, caret) is { } edit
                 ? new TableEdit(edit.Start, edit.Length, edit.Text, edit.Caret)
@@ -87,6 +91,53 @@ public static class TableEditing
         var line = lines.IndexOf(caret);
         var column = caret - lines.Start(line);
         return ApplyAsciiDoc(op, lines, line, column);
+    }
+
+    /// <summary>The edit made so many times over, as one: a row moved by three, say. Null when it can't be, not even in part.</summary>
+    public static TableEdit? Apply(TableOp op, string text, int caret, bool markdown, int times)
+    {
+        TableEdit? all = null;
+        for (var i = 0; i < times; i++)
+        {
+            if (Apply(op, text, caret, markdown) is not { } edit) return null;
+            // Each writes the same table back, at the same place: the last one is all of them.
+            text = text.Remove(edit.Start, edit.Length).Insert(edit.Start, edit.Text);
+            all = edit with { Length = all?.Length ?? edit.Length };
+            caret = edit.Caret;
+        }
+        return all;
+    }
+
+    /// <summary>AsciiDoc's mark for an alignment; left is what a column without one has.</summary>
+    private static string? Alignment(TableOp op) => op switch
+    {
+        TableOp.AlignLeft => "",
+        TableOp.AlignCenter => "^",
+        TableOp.AlignRight => ">",
+        _ => null,
+    };
+
+    /// <summary>The alignment in the row of dashes under a Markdown table's header, which AdocNet's edits keep but don't change.</summary>
+    private static TableEdit? AlignMarkdown(string align, string text, int caret)
+    {
+        if (!MarkdownTableEditing.IsInTable(text, caret)) return null;
+        var lines = new Lines(text);
+        var line = lines.IndexOf(caret);
+        var dashes = line;
+        while (dashes > 0 && lines[dashes - 1].Contains('|')) dashes--;
+        dashes++; // below the header
+
+        static int Leading(string row) => row.TrimStart().StartsWith('|') ? 1 : 0;
+        var cell = Math.Max(0, Pipes(lines[line]).Count(p => p < caret - lines.Start(line)) - Leading(lines[line]));
+        List<int> edges = [.. Pipes(lines[dashes]), lines[dashes].Length];
+        if (Leading(lines[dashes]) == 0) edges.Insert(0, -1);
+        if (cell + 1 >= edges.Count) return null;
+        var was = lines[dashes][(edges[cell] + 1)..edges[cell + 1]];
+        if (was.Trim().Length == 0) return null; // a click past the last column
+        var (left, right) = (align == "^" ? ":" : "", align.Length > 0 ? ":" : "");
+        var now = left + new string('-', Math.Max(1, was.Trim().Length - left.Length - right.Length)) + right;
+        var start = lines.Start(dashes) + edges[cell] + 1 + was.Length - was.TrimStart().Length;
+        return new TableEdit(start, was.Trim().Length, now, caret > start ? caret + now.Length - was.Trim().Length : caret);
     }
 
     /// <summary>The same edit in AdocNet's vocabulary; the merged-cell ops have no Markdown form.</summary>
@@ -158,6 +209,7 @@ public static class TableEditing
             TableOp.DeleteColumn => (grid.DeleteColumn(row, cell), -1, row, Math.Max(0, cell - 1)),
             TableOp.MergeRight => (grid.MergeRight(row, cell), 0, row, cell),
             TableOp.MergeDown => (grid.MergeDown(row, cell), 0, row, cell),
+            TableOp.AlignLeft or TableOp.AlignCenter or TableOp.AlignRight => (grid.AlignAsColumn(row, cell), 0, row, cell),
             _ => (grid.Split(row, cell), 0, row, cell),
         };
         if (!done) return null;
@@ -168,7 +220,10 @@ public static class TableEditing
             newLines.Add(i != colsLine ? lines[i]
                 : colDelta != 0 ? TableStructure.AdjustColsAttribute(lines[i], grid.EditedColumn, colDelta) ?? lines[i]
                 : op is TableOp.MoveColumnLeft or TableOp.MoveColumnRight ? TableStructure.SwapColsSpecs(lines[i], cell, toCell)
+                : Alignment(op) is { } align ? TableStructure.AlignColsSpec(lines[i], grid.EditedColumn, align)
                 : lines[i]);
+        if (colsLine is null && Alignment(op) is { Length: > 0 } added)
+            newLines.Insert(0, TableStructure.AlignColsSpec($"[cols={grid.ColumnCount}]", grid.EditedColumn, added));
         var bodyAt = newLines.Count;
         newLines.AddRange(grid.ToLines());
         newLines.Add(lines[close]);

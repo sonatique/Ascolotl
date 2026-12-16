@@ -70,6 +70,9 @@ public sealed class Toolbar : Border
 
     public event Action<TableOp>? TableRequested;
 
+    /// <summary>A new table, of so many rows and columns.</summary>
+    public event Action<int, int>? NewTableRequested;
+
     /// <summary>The toolbar's own copy of the application menus: its Style, Import and Export buttons open theirs.</summary>
     public AppMenus Menus { get; } = new();
 
@@ -116,6 +119,9 @@ public sealed class Toolbar : Border
         (TableOp.ColumnRight, "M4.5 3.5 H12.5 V20.5 H4.5 Z M8.5 3.5 V20.5 M17.5 9 V15 M14.5 12 H20.5"),
         (TableOp.DeleteRow, "M3.5 5.5 H20.5 V12.5 H3.5 Z M8.5 17.5 H15.5"),
         (TableOp.DeleteColumn, "M4.5 3.5 H11.5 V20.5 H4.5 Z M15.5 12 H20.5"),
+        (TableOp.AlignLeft, "M4.5 6 H19.5 M4.5 10 H13 M4.5 14 H19.5 M4.5 18 H13"),
+        (TableOp.AlignCenter, "M4.5 6 H19.5 M8 10 H16 M4.5 14 H19.5 M8 18 H16"),
+        (TableOp.AlignRight, "M4.5 6 H19.5 M11 10 H19.5 M4.5 14 H19.5 M11 18 H19.5"),
     ];
 
     private static readonly (FormatCommand Command, string Icon)[][] Groups =
@@ -173,7 +179,7 @@ public sealed class Toolbar : Border
         {
             var buttons = new List<Control>();
             foreach (var (command, icon) in group)
-                buttons.Add(_buttons[command] = FormatButton(command, icon, c => FormatRequested?.Invoke(c)));
+                buttons.Add(_buttons[command] = command == Table ? TableButton(icon) : FormatButton(command, icon, c => FormatRequested?.Invoke(c)));
             if (group == Groups[0]) buttons.Add(MoreButton(c => FormatRequested?.Invoke(c), () => Markdown));
             var formatGroup = Group(true, [.. buttons]);
             _formatGroups.Add(formatGroup);
@@ -313,6 +319,19 @@ public sealed class Toolbar : Border
         return button;
     }
 
+    /// <summary>Asks for the new table's size; from the » menu, where there is nothing to open it under, a small one.</summary>
+    private Button TableButton(string icon)
+    {
+        var sizes = TableSizePicker.Create((rows, columns) => NewTableRequested?.Invoke(rows, columns));
+        var button = IconButton(icon, Tooltip(Table), Tooltip(Table));
+        button.Click += (_, _) =>
+        {
+            if (Folded.Contains(button.Parent)) FormatRequested?.Invoke(Table);
+            else sizes.ShowAt(button);
+        };
+        return button;
+    }
+
     private static Button FormatButton(FormatCommand command, string icon, Action<FormatCommand> apply)
     {
         var button = IconButton(icon, Tooltip(command), Tooltip(command));
@@ -391,6 +410,9 @@ public sealed class Toolbar : Border
         TableOp.ColumnLeft => Strings.TableColumnLeft,
         TableOp.ColumnRight => Strings.TableColumnRight,
         TableOp.DeleteRow => Strings.MenuDeleteRow,
+        TableOp.AlignLeft => Strings.TableAlignLeft,
+        TableOp.AlignCenter => Strings.TableAlignCenter,
+        TableOp.AlignRight => Strings.TableAlignRight,
         _ => Strings.MenuDeleteColumn,
     };
 

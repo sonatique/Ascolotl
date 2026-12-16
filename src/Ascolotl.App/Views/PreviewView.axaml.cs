@@ -192,10 +192,12 @@ public partial class PreviewView : UserControl
         formats.Children.AddRange(Toolbar.TextButtons(command => _activeEdit?.Assist?.Format(command), () => _doc?.IsMarkdown == true));
         _formatBar.Child = formats;
         _pages.Children.Add(new Canvas { ZIndex = 2, Children = { _formatBar } });
+        InitHandles();
         PreviewScroll.LayoutUpdated += (_, _) =>
         {
             PlaceOutline();
             PlaceFormatBar();
+            PlaceHandles();
             _spelling.Place(_renderedRoot, _activeEdit);
             _textSelection.Place();
         };
@@ -278,16 +280,18 @@ public partial class PreviewView : UserControl
         // Read view: the text selection follows the mouse while its button is down, scrolling at the edges.
         PreviewScroll.AddHandler(InputElement.PointerMovedEvent, (_, e) =>
         {
+            if (DragOn(e)) return;
+            var mouse = e.GetCurrentPoint(PreviewScroll);
+            _pointer = mouse.Pointer.Type == PointerType.Touch || mouse.Properties.IsLeftButtonPressed ? null : mouse.Position;
+            PlaceHandles();
             PreviewScroll.Cursor = !Reading && _mainVm?.PagePreview != true && CheckboxAt(e.Source as Visual, e) is not null ? BoxCursor : null;
             if (!_selectingText) return;
             _textSelection.Extend(e.GetPosition(_textSelection));
-            var y = e.GetPosition(PreviewScroll).Y;
-            if (y < 0) PreviewScroll.LineUp();
-            else if (y > PreviewScroll.Viewport.Height) PreviewScroll.LineDown();
+            ScrollAtEdge(e);
         }, RoutingStrategies.Bubble, handledEventsToo: true);
         PreviewScroll.AddHandler(InputElement.PointerReleasedEvent, (_, e) =>
         {
-            if (!_selectingText) return;
+            if (DropDrag(e) || !_selectingText) return;
             _selectingText = false;
             e.Pointer.Capture(null);
         }, RoutingStrategies.Bubble, handledEventsToo: true);
@@ -321,6 +325,14 @@ public partial class PreviewView : UserControl
             PlaceOutline();
             if (e.NewValue is false) RefocusSoon(); // it checks, once settled, that the keyboard went nowhere
         };
+    }
+
+    /// <summary>A drag past the top or bottom of the view goes on there.</summary>
+    private void ScrollAtEdge(PointerEventArgs e)
+    {
+        var y = e.GetPosition(PreviewScroll).Y;
+        if (y < 0) PreviewScroll.LineUp();
+        else if (y > PreviewScroll.Viewport.Height) PreviewScroll.LineDown();
     }
 
     private static readonly Cursor BoxCursor = new(StandardCursorType.Hand);
@@ -498,13 +510,12 @@ public partial class PreviewView : UserControl
     private void PlaceOutline()
     {
         if (!Reading && PreviewScroll.IsKeyboardFocusWithin && FocusedElement is Control vis && vis.Classes.Contains(FocusBlockClass)
-            && vis.TranslatePoint(default, _pages) is { } tl
-            && vis.TranslatePoint(new Point(vis.Bounds.Width, vis.Bounds.Height), _pages) is { } br)
+            && OnPages(vis) is { } box)
         {
-            Canvas.SetLeft(_outline, tl.X - 7);
-            Canvas.SetTop(_outline, tl.Y - 4);
-            _outline.Width = br.X - tl.X + 14;
-            _outline.Height = br.Y - tl.Y + 8;
+            Canvas.SetLeft(_outline, box.X - 7);
+            Canvas.SetTop(_outline, box.Y - 4);
+            _outline.Width = box.Width + 14;
+            _outline.Height = box.Height + 8;
             _outline.IsVisible = true;
         }
         else
@@ -514,17 +525,15 @@ public partial class PreviewView : UserControl
         var selected = false;
         if (Selection is var (first, last) && PreviewScroll.IsKeyboardFocusWithin)
         {
-            var (left, top, right, bottom) = (double.MaxValue, double.MaxValue, double.MinValue, double.MinValue);
+            Rect? all = null;
             for (var i = first; i <= last; i++)
-                if (_blockMap[i].Vis is var v && v.TranslatePoint(default, _pages) is { } a
-                    && v.TranslatePoint(new Point(v.Bounds.Width, v.Bounds.Height), _pages) is { } b)
-                    (left, top, right, bottom) = (Math.Min(left, a.X), Math.Min(top, a.Y), Math.Max(right, b.X), Math.Max(bottom, b.Y));
-            if (right > left)
+                if (OnPages(_blockMap[i].Vis) is { } one) all = all?.Union(one) ?? one;
+            if (all is { Width: > 0 } around)
             {
-                Canvas.SetLeft(_selectionBox, left - 7);
-                Canvas.SetTop(_selectionBox, top - 4);
-                _selectionBox.Width = right - left + 14;
-                _selectionBox.Height = bottom - top + 8;
+                Canvas.SetLeft(_selectionBox, around.X - 7);
+                Canvas.SetTop(_selectionBox, around.Y - 4);
+                _selectionBox.Width = around.Width + 14;
+                _selectionBox.Height = around.Height + 8;
                 selected = true;
             }
         }
@@ -923,6 +932,12 @@ public partial class PreviewView : UserControl
         // The page or one of its blocks: keys typed in the in-place editor are its own.
         var on = _blockMap.FindIndex(b => b.Vis == e.Source);
         if (e.Source != PreviewScroll && on < 0) return;
+        if (_drag is not null && e.Key == Key.Escape)
+        {
+            EndDrag();
+            e.Handled = true;
+            return;
+        }
         var mods = CommandKey.AsWritten(e.KeyModifiers); // Cmd on a Mac reads as the Ctrl the keys are written with
         if (_mainVm?.PagePreview == true && mods == KeyModifiers.None && e.Key is Key.Left or Key.Right)
         {
@@ -2059,6 +2074,7 @@ public partial class PreviewView : UserControl
     private void OnPreviewPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         var src = e.Source as Visual;
+        if (PressHandle(src, e)) return;
         var clickPoint = e.GetPosition(PreviewScroll);
         var right = e.GetCurrentPoint(this).Properties.IsRightButtonPressed;
         var hit = _activeEdit is null && TryHitBlock(src, clickPoint, out var hitVis, out _) ? _blockMap.FindIndex(b => b.Vis == hitVis) : -1;
@@ -2613,7 +2629,7 @@ public partial class PreviewView : UserControl
                 LinePrefix = prose && page is not null ? page.Prefix : "",
             },
         };
-        if (page is not null && prose) edit.Assist.OnPage = (command, level) => FormatOnPage(edit, command, level);
+        if (page is not null && prose) edit.Assist.OnPage = (command, level, size) => FormatOnPage(edit, command, level, size);
         _newParagraph = null;
 
         if (caretInSlice is int c)
@@ -3189,7 +3205,7 @@ public partial class PreviewView : UserControl
 
     /// <summary>A heading, a list, a quote or a block made of the open text, whose marker is on the page and not in the editor.
     /// False for what changes its words alone.</summary>
-    private bool FormatOnPage(BlockEditState edit, FormatCommand? command, int level)
+    private bool FormatOnPage(BlockEditState edit, FormatCommand? command, int level, (int Rows, int Columns)? table = null)
     {
         if (_doc is null || _activeEdit != edit || edit.Page is not { } page || command is { } look && TextFormatting.IsInline(look))
             return false;
@@ -3227,7 +3243,7 @@ public partial class PreviewView : UserControl
             ChangeAround(edit, now, at);
             return true;
         }
-        var (made, to) = PageTextEditing.Format(text, edit.Start, end, (from, length), (page.Layout as HeadingLayout)?.Level + 1 ?? 0, item, _doc.IsMarkdown, command, level);
+        var (made, to) = PageTextEditing.Format(text, edit.Start, end, (from, length), (page.Layout as HeadingLayout)?.Level + 1 ?? 0, item, _doc.IsMarkdown, command, level, table);
         ChangeAround(edit, made, to);
         return true;
 
@@ -3569,10 +3585,10 @@ public partial class PreviewView : UserControl
     }
 
     /// <summary>Edit the table around a source offset. False when the table can't take it.</summary>
-    private bool TableEditAt(int offset, TableOp op)
+    private bool TableEditAt(int offset, TableOp op, int times = 1)
     {
         if (_doc is null) return false;
-        if (TableEditing.Apply(op, _doc.SourceText, offset, _doc.IsMarkdown) is { } e)
+        if (TableEditing.Apply(op, _doc.SourceText, offset, _doc.IsMarkdown, times) is { } e)
         {
             _doc.SourceText = _doc.SourceText.Remove(e.Start, e.Length).Insert(e.Start, e.Text);
             if (_mainVm is not null) _mainVm.StatusText = CompletionController.TableDone(op);
@@ -3721,12 +3737,13 @@ public partial class PreviewView : UserControl
     // Block i, or the selected blocks when i is the one the keyboard is on.
     private (int First, int Last) BlocksAt(int i) => Selection is { } s && i >= s.First && i <= s.Last ? s : (i, i);
 
+    /// <param name="step">How many blocks it goes past, up when negative.</param>
     private bool MoveBlock(int i, int step)
     {
         var (first, last) = BlocksAt(i);
-        var other = step < 0 ? first - 1 : last + 1;
+        var other = step < 0 ? first + step : last + step;
         if (_doc is null || other < 0 || other >= _blockMap.Count || StaysOnTop(Math.Min(first, other))
-            || Blocks(first, last) is not { } moved || WholeBlock(other) is not { } passed)
+            || Blocks(first, last) is not { } moved || (step < 0 ? Blocks(other, first - 1) : Blocks(last + 1, other)) is not { } passed)
             return false;
         var (a, b) = step < 0 ? (passed, moved) : (moved, passed);
         if (a.Start + a.Length > b.Start) return false; // ranges that overlap can't be swapped
@@ -4073,7 +4090,7 @@ public partial class PreviewView : UserControl
     }
 
     /// <summary>A menu item that runs <paramref name="action"/> on click.</summary>
-    // A table's rows and columns rearranged from the cell at source offset `at`.
+    // A table's rows and columns rearranged, and its columns aligned, from the cell at source offset `at`.
     private List<Control> RowMoves(int at) =>
     [
         new Separator(),
@@ -4083,6 +4100,10 @@ public partial class PreviewView : UserControl
 
     private List<Control> ColumnMoves(int at) =>
     [
+        new Separator(),
+        Cmd(Strings.TableAlignLeft, () => TableEditAt(at, TableOp.AlignLeft)),
+        Cmd(Strings.TableAlignCenter, () => TableEditAt(at, TableOp.AlignCenter)),
+        Cmd(Strings.TableAlignRight, () => TableEditAt(at, TableOp.AlignRight)),
         new Separator(),
         Cmd(Strings.MenuMoveLeft, () => TableEditAt(at, TableOp.MoveColumnLeft)),
         Cmd(Strings.MenuMoveRight, () => TableEditAt(at, TableOp.MoveColumnRight)),

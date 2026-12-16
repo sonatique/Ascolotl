@@ -316,6 +316,34 @@
         <Style Selector="ToggleButton.format:checked Path.icon">
             <Setter Property="Stroke" Value="{DynamicResource ForgeAccentTextBrush}" />
         </Style>
+        <!-- A new table's size, a square for each cell. -->
+        <Style Selector="Button.table-size">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ForgeBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="Margin" Value="1" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="2" />
+        </Style>
+        <Style Selector="Button.table-size.in /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ForgeHighlightBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ForgeAccentBrush}" />
+        </Style>
+        <!-- What drags a block, a row or a column: quiet until the pointer is on it. -->
+        <Style Selector="Border.drag-handle">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Border.drag-handle > Path">
+            <Setter Property="Fill" Value="{DynamicResource ForgeTextMutedBrush}" />
+            <Setter Property="Opacity" Value="0.6" />
+        </Style>
+        <Style Selector="Border.drag-handle:pointerover > Path">
+            <Setter Property="Fill" Value="{DynamicResource ForgeAccentBrush}" />
+            <Setter Property="Opacity" Value="1" />
+        </Style>
         <!-- About box links: accent text, no chrome. -->
         <Style Selector="HyperlinkButton.about">
             <Setter Property="Foreground" Value="{DynamicResource ForgeAccentTextBrush}" />

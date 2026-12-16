@@ -702,4 +702,9 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="FormatMath" xml:space="preserve"><value>Fórmula</value></data>
   <data name="FormatClear" xml:space="preserve"><value>Borrar formato</value></data>
   <data name="FormatMore" xml:space="preserve"><value>Más formatos</value></data>
+  <data name="TableAlignLeft" xml:space="preserve"><value>Alinear la columna a la izquierda</value></data>
+  <data name="TableAlignCenter" xml:space="preserve"><value>Centrar la columna</value></data>
+  <data name="TableAlignRight" xml:space="preserve"><value>Alinear la columna a la derecha</value></data>
+  <data name="StatusColumnAligned" xml:space="preserve"><value>Columna alineada</value></data>
+  <data name="DragHandleTip" xml:space="preserve"><value>Arrastrar para mover, hacer clic para el menú</value></data>
 </root>

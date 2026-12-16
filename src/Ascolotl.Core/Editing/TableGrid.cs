@@ -30,7 +30,7 @@ public sealed partial class TableGrid
     /// <summary>Total logical columns.</summary>
     public int ColumnCount { get; private set; }
 
-    /// <summary>The column the last <see cref="InsertColumn"/> added or <see cref="DeleteColumn"/> removed.</summary>
+    /// <summary>The column the last <see cref="InsertColumn"/> added, <see cref="DeleteColumn"/> removed or <see cref="AlignAsColumn"/> was for.</summary>
     public int EditedColumn { get; private set; }
 
     /// <summary>Explicit (anchor) cells per source row, in source order.</summary>
@@ -381,6 +381,20 @@ public sealed partial class TableGrid
         foreach (var r in Rows) DeleteColInRow(r, at);
         ColumnCount -= 1;
         EditedColumn = at;
+        return true;
+    }
+
+    /// <summary>Leaves the alignment of the addressed cell's column (<see cref="EditedColumn"/>) to the table's
+    /// <c>cols</c>: its cells lose their own.</summary>
+    public bool AlignAsColumn(int row, int cell)
+    {
+        if (!Valid(row, cell)) return false;
+        var (logicalCol, _, _) = BuildLayout();
+        EditedColumn = logicalCol[row][cell];
+        for (var r = 0; r < Rows.Count; r++)
+            for (var k = 0; k < Rows[r].Count; k++)
+                if (logicalCol[r][k] == EditedColumn && Rows[r][k].SpecExtra is ['<' or '^' or '>', .. var rest])
+                    Rows[r][k].SpecExtra = rest == "." ? "" : rest;
         return true;
     }
 

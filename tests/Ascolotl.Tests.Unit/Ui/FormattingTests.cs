@@ -7,6 +7,7 @@ using Ascolotl.Core.ViewModels;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -164,6 +165,26 @@ public sealed class FormattingTests
 
         Assert.Equal("Intro.\n\n|===\n| a | b\n| |\n| c | d\n|===\n", vm.SelectedDocument!.SourceText);
         Assert.True(ToolbarButton(window, Strings.TableRowBelow).IsEffectivelyVisible); // the caret is in the new row
+    }
+
+    /// <summary>The table's button asks for its size; the text being written stays open meanwhile.</summary>
+    [AvaloniaTheory]
+    [InlineData("Intro.", "Intro.\n\n[cols=\"1,1,1\"]\n|===\n| Cell | Cell | Cell\n\n| Cell | Cell | Cell\n| Cell | Cell | Cell\n| Cell | Cell | Cell\n|===", "4 × 3")]
+    [InlineData("Intro.", "Intro.\n\n[cols=\"1\"]\n|===\n| Cell\n|===", "1 × 1")]
+    [InlineData("* item", "* item\n+\n[cols=\"1,1\"]\n|===\n| Cell | Cell\n\n| Cell | Cell\n|===", "2 × 2")]
+    public void TableButton_AsksForTheSize(string source, string expected, string size)
+    {
+        var (window, vm) = Open(source, EditorMode.Wysiwyg);
+        OpenInlineEditor(window);
+        var button = ToolbarButton(window, Strings.InsertTable);
+        Click(window, button);
+        Assert.Single(Preview(window).GetVisualDescendants().OfType<TextEditor>());
+
+        var squares = window.GetVisualDescendants().Concat(OverlayLayer.GetOverlayLayer(window)!.GetVisualDescendants()).OfType<Button>()
+            .Where(b => b.Classes.Contains("table-size")).Distinct().ToList();
+        Assert.Equal(64, squares.Count);
+        Click(window, squares.Single(b => AutomationProperties.GetName(b) == size));
+        Assert.Equal(expected, vm.SelectedDocument!.SourceText.TrimEnd());
     }
 
     [AvaloniaFact]

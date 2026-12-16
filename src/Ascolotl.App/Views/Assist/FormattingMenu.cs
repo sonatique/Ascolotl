@@ -58,6 +58,7 @@ internal static class FormattingMenu
                 Header = Strings.MenuColumn,
                 ItemsSource = new Control[] { Table(TableOp.ColumnLeft, Strings.MenuInsertLeft),
                     Table(TableOp.ColumnRight, Strings.MenuInsertRight), Table(TableOp.DeleteColumn, Strings.MenuDeleteColumn),
+                    new Separator(), Table(TableOp.AlignLeft, Strings.TableAlignLeft), Table(TableOp.AlignCenter, Strings.TableAlignCenter), Table(TableOp.AlignRight, Strings.TableAlignRight),
                     new Separator(), Table(TableOp.MoveColumnLeft, Strings.MenuMoveLeft), Table(TableOp.MoveColumnRight, Strings.MenuMoveRight),
                     new Separator(), Table(TableOp.SortAscending, Strings.MenuSortAscending), Table(TableOp.SortDescending, Strings.MenuSortDescending) },
             });

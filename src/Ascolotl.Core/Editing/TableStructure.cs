@@ -33,21 +33,42 @@ public static class TableStructure
             updated = Math.Max(1, count + delta).ToString(System.Globalization.CultureInfo.InvariantCulture);
         else
         {
-            var specs = new List<string>();
-            foreach (var entry in value.Split(','))
-            {
-                var spec = entry.Trim();
-                var star = spec.IndexOf('*');
-                if (star > 0 && int.TryParse(spec[..star], out var times))
-                    specs.AddRange(Enumerable.Repeat(star + 1 < spec.Length ? spec[(star + 1)..] : "1", times));
-                else
-                    specs.Add(entry);
-            }
+            var specs = Specs(value);
             if (delta > 0) specs.Insert(Math.Clamp(column, 0, specs.Count), "1");
             else if (delta < 0 && specs.Count > 1) specs.RemoveAt(Math.Clamp(column, 0, specs.Count - 1));
             updated = string.Join(",", specs);
         }
         return attrLine[..start] + updated + attrLine[(start + length)..];
+    }
+
+    /// <summary>Each column's spec, the <c>N*</c> repeats written out.</summary>
+    private static List<string> Specs(string value)
+    {
+        var specs = new List<string>();
+        foreach (var entry in value.Split(','))
+        {
+            var spec = entry.Trim();
+            var star = spec.IndexOf('*');
+            if (star > 0 && int.TryParse(spec[..star], out var times))
+                specs.AddRange(Enumerable.Repeat(star + 1 < spec.Length ? spec[(star + 1)..] : "1", times));
+            else
+                specs.Add(entry);
+        }
+        return specs;
+    }
+
+    /// <summary>An attribute line with the <c>cols</c> spec of <paramref name="column"/> aligned as <paramref name="align"/>
+    /// says (<c>^</c>, <c>&gt;</c>, or nothing for left), its width, style and vertical alignment kept. A count becomes a spec for each column.</summary>
+    public static string AlignColsSpec(string attrLine, int column, string align)
+    {
+        if (ColsValue(attrLine) is not var (start, length)) return attrLine;
+        var value = attrLine.Substring(start, length);
+        var specs = int.TryParse(value.Trim(), out var count) ? [.. Enumerable.Repeat("1", count)] : Specs(value);
+        if (column < 0 || column >= specs.Count) return attrLine;
+        var spec = specs[column].Trim().TrimStart('<', '^', '>');
+        specs[column] = align + (spec.Length == 0 ? "1" : spec);
+        var quote = attrLine[start - 1] is '"' or '\'' ? "" : "\"";
+        return attrLine[..start] + quote + string.Join(",", specs) + quote + attrLine[(start + length)..];
     }
 
     /// <summary>An attribute line, such as <c>[%header,cols="1,2"]</c>, that has a <c>cols</c> value.</summary>
@@ -77,13 +98,11 @@ public static class TableStructure
     /// <paramref name="b"/> swapped, as their columns are; the line as it was when it has no such specs.</summary>
     public static string SwapColsSpecs(string attrLine, int a, int b)
     {
-        var at = attrLine.IndexOf("cols=\"", StringComparison.OrdinalIgnoreCase);
-        var end = at < 0 ? -1 : attrLine.IndexOf('"', at + 6);
-        if (end < 0) return attrLine;
-        var specs = attrLine[(at + 6)..end].Split(',');
-        if (a < 0 || b < 0 || a >= specs.Length || b >= specs.Length || specs.Any(s => s.Contains('*'))) return attrLine;
+        if (ColsValue(attrLine) is not var (start, length)) return attrLine;
+        var specs = Specs(attrLine.Substring(start, length));
+        if (a < 0 || b < 0 || a >= specs.Count || b >= specs.Count || specs[a] == specs[b]) return attrLine;
         (specs[a], specs[b]) = (specs[b], specs[a]);
-        return attrLine[..(at + 6)] + string.Join(",", specs) + attrLine[end..];
+        return attrLine[..start] + string.Join(",", specs) + attrLine[(start + length)..];
     }
 
     /// <summary>

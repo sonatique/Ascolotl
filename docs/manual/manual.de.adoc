@@ -66,7 +66,7 @@ In einem offenen Absatz teilt `Enter` ihn an der Einfügemarke in zwei, `Shift+E
 
 Ein offener Block sieht aus wie auf der Seite. Die Zeichen für fett, Code, Links und Ähnliches erscheinen nur um die Einfügemarke und in der Auswahl, und Zeilen, die nur im Quelltext umbrochen sind, laufen weiter wie auf der Seite. Auch Attribute, Gedankenstriche, Fußnoten, Bilder und Formeln erscheinen wie auf der Seite; setzen Sie die Einfügemarke darauf, um zu sehen und zu ändern, was dort geschrieben steht. Wählen Sie darin Wörter aus, bietet eine kleine Leiste fett, kursiv, Code, Link und hinter ihrem Pfeil die weiteren Formate an. Der Titel des Dokuments öffnet sich wie jeder andere Block. Ein Klick auf das Kästchen einer Aufgabe hakt sie ab, oder wieder auf, ohne den Eintrag zu öffnen. `Ctrl+Shift+X` tut dasselbe in der Zeile der Einfügemarke, im Quelltext oder in einem geöffneten Eintrag.
 
-Ein geschlossener Block lässt sich verschieben (`Ctrl+Shift+↑` und `Ctrl+Shift+↓`), duplizieren (`Ctrl+Alt+D`), löschen (`Delete`) oder in eine Überschrift, Liste, ein Zitat oder einen Codeblock umwandeln (`Ctrl+/`). `Shift+F10` oder ein Rechtsklick öffnet das Menü des Blocks. `Ctrl+C` kopiert einen Block als Quelltext für Editoren und formatiert für Word, Outlook, Teams oder einen GitHub-Kommentar.
+Ein geschlossener Block lässt sich verschieben (`Ctrl+Shift+↑` und `Ctrl+Shift+↓`), duplizieren (`Ctrl+Alt+D`), löschen (`Delete`) oder in eine Überschrift, Liste, ein Zitat oder einen Codeblock umwandeln (`Ctrl+/`). Mit der Maus ziehen Sie ihn am Griff, der neben ihm erscheint: Eine Linie zeigt, wohin er kommt, und `Esc` lässt ihn, wo er war. `Shift+F10`, ein Rechtsklick oder ein Klick auf den Griff öffnet das Menü des Blocks. `Ctrl+C` kopiert einen Block als Quelltext für Editoren und formatiert für Word, Outlook, Teams oder einen GitHub-Kommentar.
 
 Text auf der Seite wählen Sie mit der Maus aus wie in einer Textverarbeitung, über Absätze und Tabellenzellen hinweg. Links zu Webseiten und Mailadressen öffnen sich in Ihrem Browser oder Mailprogramm.
 
@@ -82,7 +82,7 @@ Ist das Fenster zu schmal für alle Werkzeuge, klappen die letzten in » am Ende
 
 === Tabellen
 
-Fügen Sie eine Tabelle über die Symbolleiste ein. Dann fügen Sie Zeilen und Spalten hinzu oder löschen sie, über die Symbolleiste oder einen Rechtsklick, im Quelltext, auf der Seite oder während Sie eine Zelle bearbeiten. Der Rechtsklick verschiebt auch Zeilen und Spalten und sortiert die Zeilen nach einer Spalte. AsciiDoc-Zellen lassen sich verbinden und teilen; Markdown-Tabellen bleiben beim Tippen ausgerichtet.
+Fügen Sie eine Tabelle über die Symbolleiste ein, in der Größe, die Sie wählen: Die Quadrate sind ihre Zellen, die erste Zeile ist die Kopfzeile. Dann fügen Sie Zeilen und Spalten hinzu, löschen sie oder richten eine Spalte links, zentriert oder rechts aus, über die Symbolleiste oder einen Rechtsklick, im Quelltext, auf der Seite oder während Sie eine Zelle bearbeiten. Der Rechtsklick verschiebt auch Zeilen und Spalten und sortiert die Zeilen nach einer Spalte; auf der Seite ziehen Sie eine Zeile oder Spalte am Griff am Rand der Tabelle. AsciiDoc-Zellen lassen sich verbinden und teilen; Markdown-Tabellen bleiben beim Tippen ausgerichtet.
 
 In einer Zelle gehen `Tab` und `Shift+Tab` zur nächsten und vorigen Zelle, und `Ctrl+Enter` fügt darunter eine Zeile an.
 

@@ -62,7 +62,8 @@ public partial class MainWindow : Window
         Closed += (_, _) => Speller.Personal.Changed -= wordsChanged;
 
         // The toolbar formats the editor that last had the keyboard.
-        Tools.FormatRequested += OnFormatRequested;
+        Tools.FormatRequested += command => OnFormatRequested(command);
+        Tools.NewTableRequested += (rows, columns) => OnFormatRequested(FormatCommand.Table, (rows, columns));
         Tools.TableRequested += op =>
         {
             if (FormatTarget() is { } target && CompletionController.For(target) is { } assist) assist.Table(op);
@@ -510,7 +511,7 @@ public partial class MainWindow : Window
 
     private void OnTargetCaretMoved(object? sender, EventArgs e) => UpdateTableTools();
 
-    private void OnFormatRequested(FormatCommand command)
+    private void OnFormatRequested(FormatCommand command, (int Rows, int Columns)? size = null)
     {
         if (_viewModel is null) return;
         var target = FormatTarget();
@@ -519,7 +520,7 @@ public partial class MainWindow : Window
             _viewModel.StatusText = Strings.StatusClickTextToFormat;
             return;
         }
-        assist.Format(command);
+        assist.Format(command, size);
     }
 
     private GridLength _sidebarWidth = new(220);

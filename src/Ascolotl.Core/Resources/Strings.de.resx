@@ -702,4 +702,9 @@ Diese Datei existiert, konnte aber nicht gelesen werden. Vielleicht ist sie durc
   <data name="FormatMath" xml:space="preserve"><value>Formel</value></data>
   <data name="FormatClear" xml:space="preserve"><value>Formatierung löschen</value></data>
   <data name="FormatMore" xml:space="preserve"><value>Weitere Formate</value></data>
+  <data name="TableAlignLeft" xml:space="preserve"><value>Spalte linksbündig</value></data>
+  <data name="TableAlignCenter" xml:space="preserve"><value>Spalte zentriert</value></data>
+  <data name="TableAlignRight" xml:space="preserve"><value>Spalte rechtsbündig</value></data>
+  <data name="StatusColumnAligned" xml:space="preserve"><value>Spalte ausgerichtet</value></data>
+  <data name="DragHandleTip" xml:space="preserve"><value>Ziehen zum Verschieben, Klick für das Menü</value></data>
 </root>

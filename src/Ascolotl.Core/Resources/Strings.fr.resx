@@ -702,4 +702,9 @@ Ce fichier existe mais n'a pas pu être lu. Il est peut-être verrouillé par un
   <data name="FormatMath" xml:space="preserve"><value>Formule</value></data>
   <data name="FormatClear" xml:space="preserve"><value>Effacer la mise en forme</value></data>
   <data name="FormatMore" xml:space="preserve"><value>Autres formats</value></data>
+  <data name="TableAlignLeft" xml:space="preserve"><value>Aligner la colonne à gauche</value></data>
+  <data name="TableAlignCenter" xml:space="preserve"><value>Centrer la colonne</value></data>
+  <data name="TableAlignRight" xml:space="preserve"><value>Aligner la colonne à droite</value></data>
+  <data name="StatusColumnAligned" xml:space="preserve"><value>Colonne alignée</value></data>
+  <data name="DragHandleTip" xml:space="preserve"><value>Glisser pour déplacer, cliquer pour le menu</value></data>
 </root>

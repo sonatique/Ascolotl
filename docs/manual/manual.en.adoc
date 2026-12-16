@@ -65,7 +65,7 @@ In an open paragraph, `Enter` splits it in two at the caret, `Shift+Enter` break
 
 An open block looks as it does on the page. The marks of bold, code, links and the like show only around the caret and in the selection, and lines broken in the source alone run on as on the page. Attributes, dashes, footnotes, pictures and formulas show as on the page too; put the caret on one to see and change what is written. Select words in it, and a small bar offers bold, italic, code, link and, behind its arrow, the other formats. The document's title opens like any other block. A click on a task's checkbox ticks it, or clears it, without opening the item. `Ctrl+Shift+X` does the same on the caret's line, in the source or in an open item.
 
-A closed block can be moved (`Ctrl+Shift+↑` and `Ctrl+Shift+↓`), duplicated (`Ctrl+Alt+D`), deleted (`Delete`) or turned into a heading, list, quote or code block (`Ctrl+/`). `Shift+F10`, or a right-click, opens the block's menu. `Ctrl+C` copies a block as source for editors and formatted for Word, Outlook, Teams or a GitHub comment.
+A closed block can be moved (`Ctrl+Shift+↑` and `Ctrl+Shift+↓`), duplicated (`Ctrl+Alt+D`), deleted (`Delete`) or turned into a heading, list, quote or code block (`Ctrl+/`). With the mouse, drag it by the handle that shows beside it: a line shows where it goes, and `Esc` leaves it where it was. `Shift+F10`, a right-click or a click on the handle opens the block's menu. `Ctrl+C` copies a block as source for editors and formatted for Word, Outlook, Teams or a GitHub comment.
 
 Text on the page is selected with the mouse as in a word processor, across paragraphs and table cells. Links to web pages and mail addresses open in your browser or mail program.
 
@@ -81,7 +81,7 @@ When the window is too narrow for every tool, the last ones fold into » at the 
 
 === Tables
 
-Insert a table from the toolbar. Then add and delete rows and columns from the toolbar or a right-click, in the source, on the page or while you edit a cell. The right-click also moves rows and columns and sorts the rows by a column. AsciiDoc cells can be merged and split; Markdown tables stay aligned as you type.
+Insert a table from the toolbar, at the size you pick: the squares are its cells, the first row its header. Then add and delete rows and columns, or align a column left, center or right, from the toolbar or a right-click, in the source, on the page or while you edit a cell. The right-click also moves rows and columns and sorts the rows by a column; on the page you can drag a row or a column by the handle at the table's edge. AsciiDoc cells can be merged and split; Markdown tables stay aligned as you type.
 
 In a cell, `Tab` and `Shift+Tab` go to the next and previous cell, and `Ctrl+Enter` adds a row below.
 

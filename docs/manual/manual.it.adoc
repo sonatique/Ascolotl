@@ -66,7 +66,7 @@ In un paragrafo aperto, `Enter` lo divide in due al cursore, `Shift+Enter` va a 
 
 Un blocco aperto mantiene l'aspetto che ha sulla pagina. I segni di grassetto, codice, link e simili compaiono solo intorno al cursore e nella selezione, e le righe interrotte solo nel sorgente proseguono come sulla pagina. Anche attributi, trattini, note a piè di pagina, immagini e formule appaiono come sulla pagina; portaci il cursore per vedere e modificare ciò che è scritto. Selezionaci delle parole, e una piccola barra offre grassetto, corsivo, codice, link e, dietro la sua freccia, gli altri formati. Il titolo del documento si apre come ogni altro blocco. Un clic sulla casella di un'attività la spunta, o toglie la spunta, senza aprire la voce. `Ctrl+Shift+X` fa lo stesso sulla riga del cursore, nel sorgente o in una voce aperta.
 
-Un blocco chiuso si può spostare (`Ctrl+Shift+↑` e `Ctrl+Shift+↓`), duplicare (`Ctrl+Alt+D`), eliminare (`Delete`) o trasformare in titolo, elenco, citazione o blocco di codice (`Ctrl+/`). `Shift+F10`, o un clic destro, apre il menu del blocco. `Ctrl+C` copia un blocco come sorgente per gli editor e formattato per Word, Outlook, Teams o un commento su GitHub.
+Un blocco chiuso si può spostare (`Ctrl+Shift+↑` e `Ctrl+Shift+↓`), duplicare (`Ctrl+Alt+D`), eliminare (`Delete`) o trasformare in titolo, elenco, citazione o blocco di codice (`Ctrl+/`). Con il mouse, trascinalo dalla maniglia che compare accanto: una linea mostra dove andrà, ed `Esc` lo lascia dov'era. `Shift+F10`, un clic destro o un clic sulla maniglia apre il menu del blocco. `Ctrl+C` copia un blocco come sorgente per gli editor e formattato per Word, Outlook, Teams o un commento su GitHub.
 
 Sulla pagina il testo si seleziona con il mouse come in un elaboratore di testi, attraverso paragrafi e celle di tabella. I link a pagine web e indirizzi e-mail si aprono nel browser o nel programma di posta.
 
@@ -82,7 +82,7 @@ Quando la finestra è troppo stretta per tutti gli strumenti, gli ultimi si racc
 
 === Tabelle
 
-Inserisci una tabella dalla barra degli strumenti. Poi aggiungi ed elimina righe e colonne dalla barra o con un clic destro, nel sorgente, sulla pagina o mentre modifichi una cella. Il clic destro sposta anche righe e colonne e ordina le righe secondo una colonna. In AsciiDoc le celle si possono unire e dividere; le tabelle Markdown restano allineate mentre scrivi.
+Inserisci una tabella dalla barra degli strumenti, della dimensione che scegli: i quadrati sono le sue celle, la prima riga è l'intestazione. Poi aggiungi ed elimina righe e colonne, o allinea una colonna a sinistra, al centro o a destra, dalla barra o con un clic destro, nel sorgente, sulla pagina o mentre modifichi una cella. Il clic destro sposta anche righe e colonne e ordina le righe secondo una colonna; sulla pagina puoi trascinare una riga o una colonna dalla maniglia al bordo della tabella. In AsciiDoc le celle si possono unire e dividere; le tabelle Markdown restano allineate mentre scrivi.
 
 In una cella, `Tab` e `Shift+Tab` vanno alla cella successiva e precedente, e `Ctrl+Enter` aggiunge una riga sotto.
 

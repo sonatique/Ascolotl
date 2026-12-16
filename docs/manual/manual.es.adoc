@@ -66,7 +66,7 @@ En un párrafo abierto, `Enter` lo divide en dos en el cursor, `Shift+Enter` sal
 
 Un bloque abierto conserva el aspecto que tiene en la página. Las marcas de negrita, código, enlaces y similares solo aparecen alrededor del cursor y en la selección, y las líneas cortadas solo en el código fuente continúan como en la página. Los atributos, las rayas, las notas al pie, las imágenes y las fórmulas también se ven como en la página; ponga el cursor en uno para ver y cambiar lo que está escrito. Seleccione palabras en él, y una pequeña barra ofrece negrita, cursiva, código, enlace y, tras su flecha, los demás formatos. El título del documento se abre como cualquier otro bloque. Un clic en la casilla de una tarea la marca, o la desmarca, sin abrir el elemento. `Ctrl+Shift+X` hace lo mismo en la línea del cursor, en el código fuente o en un elemento abierto.
 
-Un bloque cerrado se puede mover (`Ctrl+Shift+↑` y `Ctrl+Shift+↓`), duplicar (`Ctrl+Alt+D`), eliminar (`Delete`) o convertir en título, lista, cita o bloque de código (`Ctrl+/`). `Shift+F10`, o un clic derecho, abre el menú del bloque. `Ctrl+C` copia un bloque como código para los editores y con formato para Word, Outlook, Teams o un comentario de GitHub.
+Un bloque cerrado se puede mover (`Ctrl+Shift+↑` y `Ctrl+Shift+↓`), duplicar (`Ctrl+Alt+D`), eliminar (`Delete`) o convertir en título, lista, cita o bloque de código (`Ctrl+/`). Con el ratón, arrástrelo por el tirador que aparece a su lado: una línea muestra adónde irá, y `Esc` lo deja donde estaba. `Shift+F10`, un clic derecho o un clic en el tirador abre el menú del bloque. `Ctrl+C` copia un bloque como código para los editores y con formato para Word, Outlook, Teams o un comentario de GitHub.
 
 El texto de la página se selecciona con el ratón como en un procesador de textos, a través de párrafos y celdas de tabla. Los enlaces a páginas web y direcciones de correo se abren en su navegador o su programa de correo.
 
@@ -82,7 +82,7 @@ Cuando la ventana es demasiado estrecha para todas las herramientas, las última
 
 === Tablas
 
-Inserte una tabla desde la barra de herramientas. Después, añada y elimine filas y columnas desde la barra o con un clic derecho, en el código, en la página o mientras edita una celda. El clic derecho también mueve filas y columnas y ordena las filas según una columna. En AsciiDoc, las celdas se pueden combinar y dividir; las tablas Markdown se mantienen alineadas mientras escribe.
+Inserte una tabla desde la barra de herramientas, del tamaño que elija: los cuadrados son sus celdas, la primera fila es el encabezado. Después, añada y elimine filas y columnas, o alinee una columna a la izquierda, al centro o a la derecha, desde la barra o con un clic derecho, en el código, en la página o mientras edita una celda. El clic derecho también mueve filas y columnas y ordena las filas según una columna; en la página puede arrastrar una fila o una columna por el tirador del borde de la tabla. En AsciiDoc, las celdas se pueden combinar y dividir; las tablas Markdown se mantienen alineadas mientras escribe.
 
 En una celda, `Tab` y `Shift+Tab` van a la celda siguiente y anterior, y `Ctrl+Enter` añade una fila debajo.
 

@@ -85,10 +85,15 @@ its source beside the page.
   file…** in the right-click menu. It is saved beside the saved document, in its
   `:imagesdir:` or `images/`; a file the document can already refer to stays
   where it is.
-- **Table editing:** insert and delete rows and columns from the toolbar or a
-  right-click, in the source, in the preview or while editing a cell; move rows
-  and columns, and sort the rows by a column, from the right-click. AsciiDoc
+- **Table editing:** pick a new table's size on the toolbar; insert and delete
+  rows and columns and align a column left, center or right, from the toolbar or
+  a right-click, in the source, in the preview or while editing a cell; move rows
+  and columns, and sort the rows by a column, from the right-click; on the page,
+  drag a row or a column by the handle at the table's edge. AsciiDoc
   cells can also be merged and split. Markdown tables stay aligned.
+- **Dragging blocks:** on the page, the handle beside the block under the pointer
+  drags it, or the selected blocks, to another place; a click on it opens the
+  block's menu.
 - **Live preview** with images, checklists, quotes and highlighted text. Click
   the preview to jump to the source, and scrolling stays in sync.
 - **Math and diagrams:** formulas (`stem:[]`, `latexmath:[]`, `asciimath:[]`,
@@ -271,7 +276,7 @@ On the WYSIWYG page (and the page in Split), one block at a time has the keyboar
 | Select several blocks / all of them (`Esc`: none; with the mouse: `Shift`+click) | `Shift+↑` / `Shift+↓` / `Ctrl+A` |
 | Copy / cut the block or the selected blocks: as source in editors, formatted in Teams, Outlook, Word or a GitHub comment | `Ctrl+C` / `Ctrl+X` |
 | Paste text or an image as new blocks after the block | `Ctrl+V` |
-| Move the block (or the selected blocks) up / down | `Ctrl+Shift+↑` / `Ctrl+Shift+↓` |
+| Move the block (or the selected blocks) up / down (with the mouse: drag its handle) | `Ctrl+Shift+↑` / `Ctrl+Shift+↓` |
 | Duplicate / delete the block | `Ctrl+Alt+D` / `Delete` |
 | New paragraph after the block | `Ctrl+Shift+N` |
 | Turn the block into a heading, list, quote, code block… | `Ctrl+/` (where `/` is `Shift+7`: `Ctrl+Shift+7`) |

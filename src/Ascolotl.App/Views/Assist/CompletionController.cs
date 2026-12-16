@@ -81,22 +81,23 @@ internal sealed class CompletionController
     /// <summary>Apply <paramref name="command"/> to the selection, leaving the
     /// keyboard in the editor with the result selected (or its first field, when
     /// Tab moves through several).</summary>
-    public void Format(FormatCommand command)
+    /// <param name="size">A new table's rows and columns.</param>
+    public void Format(FormatCommand command, (int Rows, int Columns)? size = null)
     {
-        if (OnPage?.Invoke(command, 0) != true)
-            Apply(TextFormatting.Apply(command, _markdown, _editor.Document.Text, _editor.SelectionStart, _editor.SelectionLength));
+        if (OnPage?.Invoke(command, 0, size) != true)
+            Apply(TextFormatting.Apply(command, _markdown, _editor.Document.Text, _editor.SelectionStart, _editor.SelectionLength, size));
     }
 
     /// <summary>The caret's lines as headings of <paramref name="level"/>, or plain lines for 0.</summary>
     public void Heading(int level)
     {
-        if (OnPage?.Invoke(null, level) != true)
+        if (OnPage?.Invoke(null, level, null) != true)
             Apply(TextFormatting.Heading(_markdown, _editor.Document.Text, _editor.SelectionStart, _editor.SelectionLength, level));
     }
 
-    /// <summary>For a text open on the page, whose marker is not in the editor: true for a command, or a heading of a level,
-    /// that the page carried out on the document.</summary>
-    public Func<FormatCommand?, int, bool>? OnPage { get; set; }
+    /// <summary>For a text open on the page, whose marker is not in the editor: true for a command (a new table's of a size),
+    /// or a heading of a level, that the page carried out on the document.</summary>
+    public Func<FormatCommand?, int, (int Rows, int Columns)?, bool>? OnPage { get; set; }
 
     private void Apply(FormatEdit edit)
     {
@@ -175,6 +176,7 @@ internal sealed class CompletionController
         TableOp.ColumnLeft or TableOp.ColumnRight => Strings.StatusColumnInserted,
         TableOp.DeleteColumn => Strings.StatusColumnDeleted,
         TableOp.MergeRight or TableOp.MergeDown => Strings.StatusCellsMerged,
+        TableOp.AlignLeft or TableOp.AlignCenter or TableOp.AlignRight => Strings.StatusColumnAligned,
         TableOp.MoveRowUp or TableOp.MoveRowDown => Strings.StatusRowMoved,
         TableOp.MoveColumnLeft or TableOp.MoveColumnRight => Strings.StatusColumnMoved,
         TableOp.SortAscending or TableOp.SortDescending => Strings.StatusRowsSorted,

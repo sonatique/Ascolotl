@@ -167,10 +167,45 @@ public sealed class TableEditingTests
             Text(TableOp.SortAscending, true, table.Replace("| 10", "| ‸10")));
     }
 
+    /// <summary>The alignment goes into the column's spec, and a cell's own, which would win over it, goes.</summary>
+    [Theory]
+    [InlineData(TableOp.AlignCenter, "[cols=\"1,3\"]\n|===\n| a | ‸b\n>| c ^.^s| d\n|===", "[cols=\"1,^3\"]\n|===\n| a | ‸b\n>| c .^s| d\n|===")]
+    [InlineData(TableOp.AlignRight, "[%header,cols=\"3*^.>2a\"]\n|===\n| a | ‸b | c\n|===", "[%header,cols=\"^.>2a,>.>2a,^.>2a\"]\n|===\n| a | ‸b | c\n|===")]
+    [InlineData(TableOp.AlignLeft, "[cols=\">1,1\"]\n|===\n| ‸a | b\n|===", "[cols=\"1,1\"]\n|===\n| ‸a | b\n|===")]
+    [InlineData(TableOp.AlignRight, "[cols=2,frame=none]\n|===\n| ‸a | b\n|===", "[cols=\">1,1\",frame=none]\n|===\n| ‸a | b\n|===")]
+    [InlineData(TableOp.AlignCenter, ".Title\n|===\n| a | b\n\n| c | d‸\n|===", ".Title\n[cols=\"1,^1\"]\n|===\n| a | b\n\n| c | ‸d\n|===")]
+    [InlineData(TableOp.AlignLeft, "|===\n^| ‸a | b\n|===", "|===\n| ‸a | b\n|===")]
+    [InlineData(TableOp.AlignCenter, "|===\n.2+| a | b\n| ‸c\n|===", "[cols=\"1,^1\"]\n|===\n.2+| a | b\n| ‸c\n|===")]
+    public void AsciiDoc_Align(TableOp op, string marked, string expected) => Assert.Equal(expected, Run(op, false, marked));
+
+    [Theory]
+    [InlineData(TableOp.AlignCenter, "| Name | Age |\n| ---- | --: |\n| Ada | ‸3 |", "| Name | Age |\n| ---- | :-: |\n| Ada | ‸3 |")]
+    [InlineData(TableOp.AlignRight, "Name | Age\n-|-\nAd‸a | 3", "Name | Age\n-:|-\nAd‸a | 3")]
+    [InlineData(TableOp.AlignLeft, "| ‸Name | Age |\r\n|:---:|---|\r\n| Ada | 3 |", "| ‸Name | Age |\r\n|-----|---|\r\n| Ada | 3 |")]
+    public void Markdown_Align(TableOp op, string marked, string expected) => Assert.Equal(expected, Run(op, true, marked));
+
+    [Fact]
+    public void Markdown_Align_PastTheLastColumn_IsRefused() =>
+        Assert.Null(Run(TableOp.AlignRight, true, "| a |\n| --- |\n| b | ‸x |"));
+
+    [Theory]
+    [InlineData(false, TableOp.MoveRowDown, 2, "[cols=\"1,3\"]\n|===\n| Name | Size\n\n| a | 9\n| C | 100\n| b | 10\n|===\n")]
+    [InlineData(false, TableOp.MoveColumnRight, 1, "[cols=\"3,1\"]\n|===\n| Size | Name\n\n| 10 | b\n| 9 | a\n| 100 | C\n|===\n")]
+    [InlineData(false, TableOp.MoveRowDown, 3, null)]
+    [InlineData(true, TableOp.MoveRowDown, 1, "| Name | Size |\n| ---- | ---- |\n| a    | 9    |\n| b    | 10   |\n")]
+    public void Apply_SoManyTimes(bool markdown, TableOp op, int times, string? expected)
+    {
+        var text = markdown ? "| Name | Size |\n| --- | --- |\n| b | 10 |\n| a | 9 |\n" : Sortable;
+        var edit = TableEditing.Apply(op, text, text.IndexOf("| b", StringComparison.Ordinal) + 2, markdown, times);
+        Assert.Equal(expected, edit is { } e ? text.Remove(e.Start, e.Length).Insert(e.Start, e.Text) : null);
+        if (edit is { } made) Assert.StartsWith("b", expected![made.Caret..]);
+    }
+
     [Theory]
     [InlineData("[cols=\"1,2,3\"]", 0, 2, "[cols=\"3,2,1\"]")]
     [InlineData("[cols=3]", 0, 1, "[cols=3]")]          // all alike: nothing to swap
     [InlineData("[cols=\"3*\"]", 0, 1, "[cols=\"3*\"]")]
+    [InlineData("[cols=\"^1,2*\"]", 0, 2, "[cols=\"1,1,^1\"]")]
     public void SwapColsSpecs(string line, int a, int b, string expected)
         => Assert.Equal(expected, TableStructure.SwapColsSpecs(line, a, b));
 }

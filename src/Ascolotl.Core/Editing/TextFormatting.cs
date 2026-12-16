@@ -68,7 +68,8 @@ public static partial class TextFormatting
         return new Context(text, s, e, markdown, text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n");
     }
 
-    public static FormatEdit Apply(FormatCommand command, bool markdown, string text, int selectionStart, int selectionLength)
+    /// <param name="size">A new table's rows, the header among them, and columns.</param>
+    public static FormatEdit Apply(FormatCommand command, bool markdown, string text, int selectionStart, int selectionLength, (int Rows, int Columns)? size = null)
     {
         var ctx = ContextFor(markdown, text, selectionStart, selectionLength);
         return command switch
@@ -88,7 +89,7 @@ public static partial class TextFormatting
             FormatCommand.CodeBlock when markdown => Block(ctx, "```", "```"),
             FormatCommand.CodeBlock => Block(ctx, "[source]" + ctx.Nl + "----", "----"),
             FormatCommand.Note => Note(ctx),
-            FormatCommand.Table => Insert(ctx, Table(ctx)),
+            FormatCommand.Table => Insert(ctx, Table(ctx, size ?? (2, 2))),
             FormatCommand.Tick => Tick(ctx),
             FormatCommand.Strikethrough => markdown ? Inline(ctx, "~~", "~~", ["~~"]) : Marked(ctx, "line-through"),
             FormatCommand.Highlight => Marked(ctx, null),
@@ -396,13 +397,18 @@ public static partial class TextFormatting
         return EachLine(c, lines => [.. lines.Select(l => l.StartsWith("NOTE: ", StringComparison.Ordinal) ? l[6..] : "NOTE: " + l)]);
     }
 
-    private static Out Table(Context c)
+    private static Out Table(Context c, (int Rows, int Columns) size)
     {
-        if (c.Markdown)
-            return new Out().Text("| ").Stop(1, "Column").Text($" | Column |{c.Nl}| --- | --- |{c.Nl}| Cell | Cell |");
-        var table = BlockSnippets.Table.Replace("\n", c.Nl, StringComparison.Ordinal);
-        var cell = table.IndexOf("Cell", StringComparison.Ordinal);
-        return new Out().Text(table[..cell]).Stop(1, "Cell").Text(table[(cell + 4)..]);
+        string Cells(string text) => string.Join(" ", Enumerable.Repeat("| " + text, size.Columns)) + (c.Markdown ? " |" : "");
+        var first = c.Markdown ? "Column" : "Cell";
+        List<string> lines = c.Markdown ? [Cells(first), Cells("---")]
+            : [$"[cols=\"{string.Join(",", Enumerable.Repeat("1", size.Columns))}\"]", "|===", Cells(first)];
+        if (!c.Markdown && size.Rows > 1) lines.Add(""); // what makes the first row the header
+        lines.AddRange(Enumerable.Repeat(Cells("Cell"), size.Rows - 1));
+        if (!c.Markdown) lines.Add("|===");
+        var table = string.Join(c.Nl, lines);
+        var cell = table.IndexOf(first, StringComparison.Ordinal);
+        return new Out().Text(table[..cell]).Stop(1, first).Text(table[(cell + first.Length)..]);
     }
 
     /// <summary>A new block: on the caret's blank line, else after its paragraph

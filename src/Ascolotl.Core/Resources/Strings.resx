@@ -702,4 +702,9 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="FormatMath" xml:space="preserve"><value>Formula</value></data>
   <data name="FormatClear" xml:space="preserve"><value>Clear formatting</value></data>
   <data name="FormatMore" xml:space="preserve"><value>More formats</value></data>
+  <data name="TableAlignLeft" xml:space="preserve"><value>Align column left</value></data>
+  <data name="TableAlignCenter" xml:space="preserve"><value>Center column</value></data>
+  <data name="TableAlignRight" xml:space="preserve"><value>Align column right</value></data>
+  <data name="StatusColumnAligned" xml:space="preserve"><value>Column aligned</value></data>
+  <data name="DragHandleTip" xml:space="preserve"><value>Drag to move, click for the menu</value></data>
 </root>

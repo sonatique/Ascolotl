@@ -75,7 +75,7 @@ public static partial class PageTextEditing
     /// <param name="level">The heading to make of it; 0 for none.</param>
     /// <returns>The new source and where the caret goes.</returns>
     public static (string Text, int At) Format(string text, int start, int end, (int Start, int Length) selection,
-        int heading, bool item, bool markdown, FormatCommand? command, int level)
+        int heading, bool item, bool markdown, FormatCommand? command, int level, (int Rows, int Columns)? size = null)
     {
         var caret = selection.Start - start;
         var words = text[start..end];
@@ -101,7 +101,7 @@ public static partial class PageTextEditing
             }
         caret = words[..caret].ReplaceLineEndings("\n").Length;
         words = words.ReplaceLineEndings("\n");
-        var change = command is { } asked ? TextFormatting.Apply(asked, markdown, words, caret, Math.Min(selection.Length, words.Length - caret))
+        var change = command is { } asked ? TextFormatting.Apply(asked, markdown, words, caret, Math.Min(selection.Length, words.Length - caret), size)
             : TextFormatting.Heading(markdown, words, caret, 0, level);
         var made = words.Remove(change.Start, change.Length).Insert(change.Start, change.Replacement.Text);
         var tail = words[caret..];

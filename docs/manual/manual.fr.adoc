@@ -66,7 +66,7 @@ Dans un paragraphe ouvert, `Enter` le coupe en deux au curseur, `Shift+Enter` va
 
 Un bloc ouvert garde l'aspect qu'il a sur la page. Les marques du gras, du code, des liens et autres n'apparaissent qu'autour du curseur et dans la sélection, et les lignes coupées seulement dans la source se suivent comme sur la page. Attributs, tirets, notes de bas de page, images et formules y apparaissent aussi comme sur la page ; placez-y le curseur pour voir et modifier ce qui est écrit. Sélectionnez-y des mots, et une petite barre propose gras, italique, code, lien et, derrière sa flèche, les autres formats. Le titre du document s'ouvre comme tout autre bloc. Un clic sur la case d'une tâche la coche, ou la décoche, sans ouvrir l'élément. `Ctrl+Shift+X` fait de même sur la ligne du curseur, dans la source ou dans un élément ouvert.
 
-Un bloc fermé peut être déplacé (`Ctrl+Shift+↑` et `Ctrl+Shift+↓`), dupliqué (`Ctrl+Alt+D`), supprimé (`Delete`) ou transformé en titre, liste, citation ou bloc de code (`Ctrl+/`). `Shift+F10`, ou un clic droit, ouvre le menu du bloc. `Ctrl+C` copie un bloc en source pour les éditeurs, et mis en forme pour Word, Outlook, Teams ou un commentaire GitHub.
+Un bloc fermé peut être déplacé (`Ctrl+Shift+↑` et `Ctrl+Shift+↓`), dupliqué (`Ctrl+Alt+D`), supprimé (`Delete`) ou transformé en titre, liste, citation ou bloc de code (`Ctrl+/`). À la souris, faites-le glisser par la poignée qui apparaît à côté : un trait montre où il ira, et `Esc` le laisse à sa place. `Shift+F10`, un clic droit ou un clic sur la poignée ouvre le menu du bloc. `Ctrl+C` copie un bloc en source pour les éditeurs, et mis en forme pour Word, Outlook, Teams ou un commentaire GitHub.
 
 Sur la page, le texte se sélectionne à la souris comme dans un traitement de texte, à travers paragraphes et cellules de tableau. Les liens vers des pages web et des adresses e-mail s'ouvrent dans votre navigateur ou votre messagerie.
 
@@ -82,7 +82,7 @@ Quand la fenêtre est trop étroite pour tous les outils, les derniers se replie
 
 === Tableaux
 
-Insérez un tableau depuis la barre d'outils. Ajoutez et supprimez ensuite lignes et colonnes depuis la barre d'outils ou un clic droit, dans la source, sur la page ou pendant que vous modifiez une cellule. Le clic droit déplace aussi lignes et colonnes, et trie les lignes selon une colonne. En AsciiDoc, les cellules peuvent être fusionnées et scindées ; les tableaux Markdown restent alignés pendant la saisie.
+Insérez un tableau depuis la barre d'outils, à la taille que vous choisissez : les carrés sont ses cellules, la première ligne son en-tête. Ajoutez et supprimez ensuite lignes et colonnes, ou alignez une colonne à gauche, au centre ou à droite, depuis la barre d'outils ou un clic droit, dans la source, sur la page ou pendant que vous modifiez une cellule. Le clic droit déplace aussi lignes et colonnes, et trie les lignes selon une colonne ; sur la page, une ligne ou une colonne se glisse par la poignée au bord du tableau. En AsciiDoc, les cellules peuvent être fusionnées et scindées ; les tableaux Markdown restent alignés pendant la saisie.
 
 Dans une cellule, `Tab` et `Shift+Tab` passent à la cellule suivante et précédente, et `Ctrl+Enter` ajoute une ligne en dessous.
 
