@@ -49,13 +49,14 @@ its source beside the page.
   processor, across paragraphs and table cells (`Shift`+click extends it, a
   double-click takes a word, `Ctrl+A` all), and copied formatted; web and mail
   links open in the browser or mail program; `Enter`, or
-  Edit block in the right-click menu, edits a block. Click a rendered block to edit its source in
-  place (in Split, the source pane jumps there too), then apply with
-  `Ctrl+Enter` or cancel with `Esc`. An open block keeps the look of the page:
+  Edit block in the right-click menu, edits a block. Click a text on the page and type (in
+  Split, the source pane jumps there too): the words go into the document as you
+  go, the page follows, and `Ctrl+Z` takes them back. The text keeps the look of the page:
   the marks of bold, code, links and the like show only around the caret, and
   lines broken in the source alone run on; a bar over selected words makes them
   bold, italic, code or a link; `/` on an empty line lists the blocks to insert; a click on a
-  task's checkbox ticks it. The source text stays the single source of truth.
+  task's checkbox ticks it. Code, diagrams and the like open as source in a box:
+  `Ctrl+Enter` applies it, `Esc` cancels it. The source text stays the single source of truth.
 - **Toolbar:** New, Open (with the recent files) and Save; Undo and Redo; the
   Style and Import menus, Export as PDF and the Export menu. In Split and
   WYSIWYG, the formatting tools follow: bold, italic, code, links, headings,
@@ -239,7 +240,7 @@ On a Mac, `Cmd` stands for `Ctrl` in these keys, except in `Ctrl+Tab` and `Ctrl+
 | Command palette | `Ctrl+Shift+P` |
 | Find in Files / Quick Open / Go to Line | `Ctrl+Shift+F` / `Ctrl+P` / `Ctrl+G` |
 | Print / Preferences | `Ctrl+Alt+P` / `Ctrl+,` |
-| Apply / cancel an in-place edit (a table cell: add a row) | `Ctrl+Enter` / `Esc` |
+| Apply / cancel an edit in a box of source on the page | `Ctrl+Enter` / `Esc` |
 | Completion | `Ctrl+Space` or `Tab` |
 | List item one level in / back, with what is nested in it | `Tab` / `Shift+Tab` |
 | Read / WYSIWYG / Split / Source | `Ctrl+1` / `Ctrl+2` / `Ctrl+3` / `Ctrl+4` |
@@ -271,18 +272,18 @@ On the WYSIWYG page (and the page in Split), one block at a time has the keyboar
 | Find on the page (next / previous: `Enter` or `F3` / with `Shift`) | `Ctrl+F` |
 | Leave the page | `Tab` / `Shift+Tab` |
 
-While a block is open, an arrow that can't move further inside it applies the edit and
-opens the block above or below; below the last block, a new paragraph. `Esc` cancels
-(a new paragraph goes away again) and `Ctrl+Enter` applies; both go back to moving
-between blocks. In a paragraph or heading, `Enter` splits it in two at the caret (at its
-start or end: a new paragraph above or below) and `Shift+Enter` starts a new line;
+While a block is open, an arrow that can't move further inside it
+opens the block above or below; below the last block, a new paragraph. `Esc` leaves a
+text and goes back to moving between blocks; what you typed stays, and a new paragraph
+not typed in goes away again. In a paragraph or heading, `Enter` splits it in two at the caret (at its
+start or end: a new paragraph above or below); in a paragraph, `Shift+Enter` breaks the line.
 `Backspace` at the start of a paragraph joins it to the paragraph or heading above.
 `Ctrl+A` selects the open block's text, then (in a table cell) its table, then every block.
 
 In a table cell, `Tab` and `Shift+Tab` go to the next and previous cell, and the arrows
 go on to the cell beside, above or below once they can't move further inside the cell,
 `↑` and `↓` keeping to the column across merged cells. Past the
-first or last cell they leave the table. `Ctrl+Enter` applies the cell and adds a row below it.
+first or last cell they leave the table. `Ctrl+Enter` adds a row below the cell.
 
 ## Screen readers
 

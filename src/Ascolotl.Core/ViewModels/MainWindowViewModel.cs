@@ -1557,9 +1557,18 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>Set by the preview: drops an open in-place edit's changes.</summary>
     public Action? CancelPendingEdits { get; set; }
 
-    /// <summary>An in-place edit is open in the preview; the toolbar offers Apply and Cancel.</summary>
+    /// <summary>Set by the preview: puts what was typed in the text open on the page into its document, the text staying open.</summary>
+    public Action? WritePageTyping { get; set; }
+
+    private bool _writingPageTyping;
+
+    /// <summary>An in-place edit is open in the preview.</summary>
     [ObservableProperty]
     private bool _inPlaceEditOpen;
+
+    /// <summary>The in-place edit is a box of source, not live text: the toolbar offers Apply and Cancel.</summary>
+    [ObservableProperty]
+    private bool _sourceBoxOpen;
 
     /// <summary>The page has the keyboard, no block open: the status bar lists its keys.</summary>
     [ObservableProperty]
@@ -2506,7 +2515,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             ActiveOutlineItem = ComputeActiveOutline();
 
         // Saving as .md (or back) changes the parser, not the text.
-        if (e.PropertyName is nameof(DocumentViewModel.SourceText) or nameof(DocumentViewModel.IsMarkdown))
+        if (e.PropertyName is nameof(DocumentViewModel.SourceText) or nameof(DocumentViewModel.IsMarkdown) && !_writingPageTyping)
             RequestRender();
     }
 
@@ -2539,6 +2548,17 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             var doc = SelectedDocument;
             if (doc is null || ct.IsCancellationRequested)
                 return;
+
+            // What was typed on the page goes into the text after the same pause: this is its render.
+            _writingPageTyping = true;
+            try
+            {
+                WritePageTyping?.Invoke();
+            }
+            finally
+            {
+                _writingPageTyping = false;
+            }
 
             var source = doc.SourceText;
             var language = SpellingDiagnostics.Language(source, doc.IsMarkdown);
@@ -2629,9 +2649,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             doc.LastRenderSucceeded = result.IsSuccess;
             doc.RenderError = result.ErrorSummary;
 
-            StatusText = result.IsSuccess
-                ? Strings.StatusRenderComplete
-                : string.Format(Strings.StatusRenderFailed, result.ErrorSummary);
+            if (!result.IsSuccess)
+                StatusText = string.Format(Strings.StatusRenderFailed, result.ErrorSummary);
+            else if (!InPlaceEditOpen) // the keys of the text one types in stay in view
+                StatusText = Strings.StatusRenderComplete;
 
             if (result.PendingDiagrams > 0 && Diagrams.Pass is { } diagrams && result.Document is { } rendered)
                 _ = DrawDiagramsAsync(diagrams, rendered, ct);

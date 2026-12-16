@@ -95,7 +95,7 @@ public sealed class PreviewEditingTests
         var (window, vm) = Open("Hello world\n\nMore.\n", EditorMode.Wysiwyg, recovery: recovery);
         var editor = OpenInlineEditor(window);
 
-        editor.Document.Insert(editor.Document.TextLength, " again"); // not applied yet
+        editor.Document.Insert(editor.Document.TextLength, " again"); // not in the document yet
         vm.RunAutosave();
         Assert.Equal("Hello world again\n\nMore.\n", recovery.LastSavedSourceText);
         vm.EmergencyRecoverySave();
@@ -104,8 +104,12 @@ public sealed class PreviewEditingTests
 
         window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
         Pump(window);
-        Assert.Equal("Hello world\n\nMore.\n", vm.SelectedDocument!.RecoveryText); // thrown away
+        Assert.Equal("Hello world again\n\nMore.\n", vm.SelectedDocument!.RecoveryText); // kept
+        Assert.Equal("Hello world again\n\nMore.\n", vm.SelectedDocument.SourceText);
     }
+
+    /// <summary>Code opens in a box of source: applied or cancelled.</summary>
+    private const string Code = "----\nHello world\n----\n";
 
     private static void PressChip(Window window, string name)
     {
@@ -118,10 +122,12 @@ public sealed class PreviewEditingTests
     [AvaloniaFact]
     public void ApplyChipOnTheOpenBlock_CommitsTheTypedText()
     {
-        var (window, vm) = Open("Hello world", EditorMode.Wysiwyg);
+        var (window, vm) = Open(Code, EditorMode.Wysiwyg);
         var editor = OpenInlineEditor(window);
 
-        editor.Document.Insert(editor.Document.TextLength, " again");
+        editor.Document.Insert("----\nHello world".Length, " again");
+        Pump(window);
+        Assert.Equal(Code, vm.SelectedDocument!.SourceText); // a box waits
         PressChip(window, "Apply");
 
         Assert.Empty(Preview(window).GetVisualDescendants().OfType<TextEditor>());
@@ -131,10 +137,10 @@ public sealed class PreviewEditingTests
     [AvaloniaFact]
     public void CancelChipOnTheOpenBlock_DropsTheTypedText()
     {
-        var (window, vm) = Open("Hello world", EditorMode.Wysiwyg);
+        var (window, vm) = Open(Code, EditorMode.Wysiwyg);
         var editor = OpenInlineEditor(window);
 
-        editor.Document.Insert(editor.Document.TextLength, " again");
+        editor.Document.Insert("----\nHello world".Length, " again");
         PressChip(window, "Cancel");
 
         Assert.Empty(Preview(window).GetVisualDescendants().OfType<TextEditor>());
@@ -149,10 +155,10 @@ public sealed class PreviewEditingTests
     [AvaloniaFact]
     public void CancelledInlineEdit_LeavesDocumentClean()
     {
-        var (window, vm) = Open("Hello world", EditorMode.Wysiwyg);
+        var (window, vm) = Open(Code, EditorMode.Wysiwyg);
         var editor = OpenInlineEditor(window);
 
-        editor.Document.Insert(editor.Document.TextLength, " again");
+        editor.Document.Insert("----\nHello world".Length, " again");
         window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
         Pump(window);
 
@@ -526,7 +532,7 @@ public sealed class PreviewEditingTests
         // A trailing space lays the list out exactly as before: the re-render
         // must still replace the frozen inline editor.
         editor.Document.Insert("* one".Length, " ");
-        vm.FlushPendingEdits!();
+        window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
         Pump(window);
 
         Assert.Empty(Preview(window).GetVisualDescendants().OfType<TextEditor>());

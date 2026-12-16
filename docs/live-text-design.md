@@ -4,8 +4,8 @@ Type in the page itself. The text you edit looks like the finished page, and
 the marks of the markup (`*`, `_`, `link:…[`) show only around the caret. This
 replaces the block editor for text; code, tables' source and the like keep it.
 
-Status: stages 1 to 3 are built (`LiveMarks`, `LiveText`); stages 4 to 6 are a
-proposal. Each stage can ship alone.
+Status: stages 1 to 4 are built (`LiveMarks`, `LiveText`, and `PreviewView` for
+the typing); stages 5 and 6 are a proposal. Each stage can ship alone.
 
 ## What changes for the writer
 
@@ -101,18 +101,21 @@ line isn't joined to the next.
 ### Typing is the edit
 
 - The typed text goes into the document after the pause that already starts a
-  render, and at once when the caret leaves. Until then `UnappliedEdit` holds
-  it, as today, so a save, a close or a crash loses nothing.
-- Typing without a pause is one undo step (`ChangeSource` with
-  `UndoJoin.WithLastStep`). `Ctrl+Z` in the text is the document's undo, with
-  one history for the page and the source.
-- The page renders while you type. `UpdatePreview` now waits for the open block
-  to close; it will instead leave that block in place and reuse or redraw the
-  others. `TryReuseBlocks` already sets one block apart, the one just applied.
+  render, and at once when the caret leaves (`WriteTyping`). Until then
+  `UnappliedEdit` holds it, so a save, a close or a crash loses nothing.
+- Typing without a pause is one undo step, and the first one in a new paragraph
+  goes with the paragraph. `Ctrl+Z` in the text is the document's undo, with one
+  history for the page and the source.
+- The page renders while you type. `TryReuseBlocks` leaves the open text in
+  place and draws again only the blocks that changed around it.
 - When the text becomes another block (`* ` typed at its start), that render
   replaces it and the caret goes on in the new one, through `_pendingReentry`.
-- If the same text changes elsewhere (the source in Split, the file on disk),
-  the editor takes the new text. What was typed is already in the history.
+- What isn't a block yet waits: a fence not closed, which would take the rest of
+  the page with it, a text emptied, an attribute line. The page keeps its last
+  look, and follows with the next pause that makes sense of it.
+- If the document changes elsewhere (an undo, the source in Split, the file on
+  disk), the open text moves with it, or takes its part of the change
+  (`TakeOutsideChange`).
 
 ### Keys
 
@@ -129,9 +132,11 @@ line isn't joined to the next.
 
 ### What stays a box of source
 
-Code, diagrams, formulas, raw blocks, comments, front matter, and a table
-opened as source. Their source is what one edits, and the box with its check and
-cross says so. Read view and Page Preview don't change.
+Code, diagrams, formulas, raw blocks, comments, front matter, a table opened as
+source, and any block between two delimiter lines (`====`, `____`), since one of
+them half typed would take the rest of the document with it. Their source is what
+one edits, and the box with its check and cross says so. Read view and Page
+Preview don't change.
 
 ## What was tried
 
@@ -170,8 +175,7 @@ screen readers, the fonts of macOS and Linux, and a paragraph of many pages.
 | 5 | **Lists, quotes, admonitions,** one text at a time | M | `Enter`, `Backspace` and `Tab` work through a nested list without the mouse |
 | 6 | **Replaced text and objects:** attributes, dashes and quotes, pictures, footnotes, formulas show as on the page until the caret is there | M | A paragraph with each of them opens without moving |
 
-Stages 1 to 3 are done. Stage 4 is the
-change of model: decide again before it, with 1 to 3 in hand.
+Stages 1 to 4 are done.
 
 Stage 5 needs a change in Adoc.Net: the bullet or number is now part of the
 item's text control, and would need a column of its own. Wrapped lines would
@@ -200,15 +204,19 @@ then start under the text, not under the bullet, on the page as well.
   right-aligned cell moves when it opens, as it does now.
 - **Screen readers** hear the source, marks included, as now. Whether they
   should hear the shown text needs someone who uses one.
+- **The gap while a block opens.** Between one text closing and the next opening,
+  what is typed is kept and goes into the new one; other keys are lost.
+- **Input methods.** A word being composed when the text becomes another block is
+  cut short there.
 
-## Questions to settle before stage 4
+## Settled for stage 4
 
-1. `Esc` keeps the text, and `Ctrl+Z` takes it back. *Recommended: yes.* Two
-   ways to drop an edit would need a moment when it isn't yet kept.
+1. `Esc` keeps the text, and `Ctrl+Z` takes it back. Two ways to drop an edit
+   would need a moment when it isn't yet kept.
 2. `Shift+Enter` writes a break that shows (` +` in AsciiDoc, a backslash in
-   Markdown). *Recommended: yes.* A plain line break can't be seen on the page.
-3. No setting to go back to the block editor. *Recommended: none.* The source is
-   one key away in Split and Source, and two editors would double the tests.
+   Markdown). A plain line break can't be seen on the page.
+3. No setting to go back to the block editor. The source is one key away in
+   Split and Source, and two editors would double the tests.
 
 ## Left out
 

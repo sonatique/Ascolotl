@@ -139,7 +139,7 @@ public sealed class PageEditingTests
     [AvaloniaFact]
     public void CancelPressedWithTheMouse_DropsTheTypedText()
     {
-        var (window, vm) = OpenPage("Hello world");
+        var (window, vm) = OpenPage("----\nHello world\n----");
         OpenAt(window, "Hello world");
         Type(window, "typed ");
 
@@ -147,7 +147,7 @@ public sealed class PageEditingTests
             .Single(b => AutomationProperties.GetName(b) == Strings.InlineCancel));
 
         Assert.Null(Editor(window));
-        Assert.Equal("Hello world", vm.SelectedDocument!.SourceText);
+        Assert.Equal("----\nHello world\n----", vm.SelectedDocument!.SourceText);
     }
 
     [AvaloniaFact]
@@ -469,7 +469,7 @@ public sealed class PageEditingTests
         Press(window, Key.Enter, RawInputModifiers.Shift);
         Type(window, "/h3");
         Press(window, Key.Enter);
-        Assert.StartsWith("Text.\n\nword\n/h3", vm.SelectedDocument!.SourceText);
+        Assert.StartsWith("Text.\n\nword +\n/h3", vm.SelectedDocument!.SourceText);
     }
 
     [AvaloniaFact]

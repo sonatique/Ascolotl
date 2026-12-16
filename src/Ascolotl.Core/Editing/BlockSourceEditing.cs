@@ -147,6 +147,16 @@ public static class BlockSourceEditing
     public static int ShiftOffsetForSplice(int offset, int spliceStart, int removedLen, int insertedLen)
         => offset >= spliceStart + removedLen ? offset + (insertedLen - removedLen) : offset;
 
+    /// <summary>The one stretch that differs between two texts: where it starts in both, and where it ends in each.</summary>
+    public static (int Start, int OldEnd, int NewEnd) Difference(string old, string now)
+    {
+        var start = old.AsSpan().CommonPrefixLength(now);
+        var most = Math.Min(old.Length, now.Length) - start;
+        var same = 0;
+        while (same < most && old[^(same + 1)] == now[^(same + 1)]) same++;
+        return (start, old.Length - same, now.Length - same);
+    }
+
     /// <summary>Duplicate the slice: insert a copy after it, separated by a
     /// blank line; <paramref name="withoutId"/>: the copy without the block's ID. Returns the new source text.</summary>
     public static string DuplicateSlice(string sourceText, int start, int length, bool withoutId = false)

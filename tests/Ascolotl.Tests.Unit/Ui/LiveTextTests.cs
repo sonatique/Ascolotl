@@ -336,6 +336,371 @@ public sealed class LiveTextTests
         Assert.Equal(expected, string.Join('|', Lines(editor)));
     }
 
+    // ── Typing is the edit ──
+
+    private static RawInputModifiers Command => OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control;
+
+    private static string Source(MainWindowViewModel vm) => vm.SelectedDocument!.SourceText;
+
+    private static void Type(Window window, string text)
+    {
+        foreach (var c in text) window.KeyTextInput(c.ToString());
+        PumpRender(window);
+    }
+
+    /// <summary>The words of every block on the page, the open one's as its editor has them.</summary>
+    private static List<string> Page(Window window) =>
+        [.. Preview(window).GetVisualDescendants().OfType<Control>().Where(c => c is TextBlock or TextEditor && c.IsEffectivelyVisible
+                && c.FindAncestorOfType<TextEditor>() is null && c.FindAncestorOfType<ScrollViewer>() is { Name: "PreviewScroll" })
+            .Select(c => c is TextEditor e ? e.Text.Trim() : PageSpelling.ShownText((TextBlock)c).Trim()).Where(t => t != "")];
+
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "\n")]
+    [InlineData("doc.adoc", "\r\n")]
+    [InlineData("doc.md", "\n")]
+    public void Typing_GoesIntoTheDocument_AndTheTextStaysOpen(string file, string newLine)
+    {
+        var (window, vm) = OpenPage(string.Join(newLine, "One.", "", "Two.", "", "Three.", ""), file);
+        var (above, below) = (Text(window, "One"), Text(window, "Three"));
+        var editor = OpenAt(window, "Two", 3);
+        Type(window, " and more");
+        Assert.Equal(string.Join(newLine, "One.", "", "Two and more.", "", "Three.", ""), Source(vm));
+        Assert.Same(editor, Editor(window));
+        Assert.True(editor.TextArea.IsKeyboardFocusWithin);
+        Assert.Equal("Two and more".Length, editor.CaretOffset);
+        Assert.Equal((above, below), (Text(window, "One"), Text(window, "Three"))); // the blocks around it are not drawn again
+        Assert.Equal(CommandKey.Text(Ascolotl.Core.Resources.Strings.StatusEditingText), vm.StatusText);
+        Assert.True(vm.SelectedDocument!.IsDirty);
+
+        Press(window, Key.Escape);
+        Assert.Null(Editor(window));
+        Assert.Equal(["One.", "Two and more.", "Three."], Page(window));
+    }
+
+    [AvaloniaFact]
+    public void AnOpenText_HasNoFrame_AndABlockOfSourceHas()
+    {
+        var (window, vm) = OpenPage("One.\n\n----\ncode\n----\n\n====\nAn example.\n====\n");
+        Assert.Equal(Text(window, "One").TranslatePoint(default, window)!.Value.X, OpenAt(window, "One").TextArea.TextView.TranslatePoint(default, window)!.Value.X);
+        Assert.Equal((true, false), (vm.InPlaceEditOpen, vm.SourceBoxOpen));
+        foreach (var words in new[] { "code", "An example" })
+        {
+            var editor = OpenAt(window, words);
+            Assert.True(vm.SourceBoxOpen);
+            var before = Source(vm);
+            editor.Document.Insert(editor.Text.IndexOf(words, StringComparison.Ordinal), "x");
+            PumpRender(window);
+            Assert.Equal(before, Source(vm)); // not before it is applied
+            Press(window, Key.Escape);
+            Assert.Equal(before, Source(vm));
+        }
+    }
+
+    [AvaloniaFact]
+    public void Undo_TakesBackWhatWasTyped_InTheOpenText_AndWhatWasBefore()
+    {
+        var (window, vm) = OpenPage("One.\n\nTwo.\n\nThree.\n");
+        var editor = OpenAt(window, "One", 3);
+        Type(window, "x");
+        editor = OpenAt(window, "Three", 5);
+        Type(window, "y");
+        Assert.Equal("Onex.\n\nTwo.\n\nThreey.\n", Source(vm));
+
+        Press(window, Key.Z, Command);
+        Assert.Equal("Onex.\n\nTwo.\n\nThree.\n", Source(vm));
+        Assert.Equal(("Three.", 5), (Editor(window)!.Text.Trim(), Editor(window)!.CaretOffset));
+        Press(window, Key.Z, Command); // in another block: the open one stays
+        Assert.Equal("One.\n\nTwo.\n\nThree.\n", Source(vm));
+        Assert.Equal("Three.", Editor(window)!.Text.Trim());
+        Assert.Equal(["One.", "Two.", "Three."], Page(window));
+        Assert.False(vm.SelectedDocument!.IsDirty);
+
+        Press(window, Key.Y, Command);
+        Press(window, Key.Z, Command | RawInputModifiers.Shift);
+        Assert.Equal("Onex.\n\nTwo.\n\nThreey.\n", Source(vm));
+        Assert.Equal(("Threey.", 6), (Editor(window)!.Text.Trim(), Editor(window)!.CaretOffset));
+        Type(window, "z"); // and typing goes on where it was
+        Assert.Equal("Onex.\n\nTwo.\n\nThreeyz.\n", Source(vm));
+    }
+
+    [AvaloniaFact]
+    public void Undo_OfASplitAndOfANewParagraph_GoesBackToTheTextBefore()
+    {
+        var (window, vm) = OpenPage("One two.\n\nEnd.\n");
+        OpenAt(window, "One", 4);
+        Press(window, Key.Enter);
+        Assert.Equal("One\n\ntwo.\n\nEnd.\n", Source(vm));
+        Press(window, Key.Z, Command);
+        Assert.Equal("One two.\n\nEnd.\n", Source(vm));
+        Assert.Equal("One two.", Editor(window)!.Text.Trim());
+
+        Press(window, Key.End);
+        Press(window, Key.Enter);
+        Type(window, "N");
+        Assert.Equal("One two.\n\nN\n\nEnd.\n", Source(vm));
+        Press(window, Key.Z, Command);
+        Assert.Equal("One two.\n\nEnd.\n", Source(vm));
+        Assert.Equal(("One two.", 8), (Editor(window)!.Text.Trim(), Editor(window)!.CaretOffset));
+        Assert.Equal(["One two.", "End."], Page(window));
+    }
+
+    /// <summary>What is typed makes the text another kind of block: it looks so at the next pause, the caret where it was.</summary>
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "== ", "== Words.")]
+    [InlineData("doc.adoc", "* ", "* Words.")]
+    [InlineData("doc.adoc", "NOTE: ", "NOTE: Words.")]
+    [InlineData("doc.md", "## ", "## Words.")]
+    [InlineData("doc.md", "- ", "- Words.")]
+    [InlineData("doc.md", "> ", "> Words.")]
+    public void TypingAMarkerThatChangesTheBlock_GoesOnInTheNewOne(string file, string marker, string expected)
+    {
+        var (window, vm) = OpenPage("Top.\n\nWords.\n\nEnd.\n", file);
+        var size = OpenAt(window, "Words").FontSize;
+        Type(window, marker);
+        Assert.Equal($"Top.\n\n{expected}\n\nEnd.\n", Source(vm));
+        var editor = Editor(window)!;
+        Assert.Equal((expected, marker.Length), (editor.Text.Trim(), editor.CaretOffset));
+        Assert.Equal(marker.StartsWith('=') || marker.StartsWith('#'), editor.FontSize > size);
+        Type(window, "a ");
+        Assert.Equal($"Top.\n\n{marker}a Words.\n\nEnd.\n", Source(vm));
+        Assert.Equal(["Top.", $"{marker}a Words.", "End."], Page(window));
+    }
+
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "----")]
+    [InlineData("doc.adoc", "====")]
+    [InlineData("doc.adoc", "|===")]
+    [InlineData("doc.adoc", "////")]
+    [InlineData("doc.md", "```")]
+    public void AFenceNotClosedYet_LeavesTheRestOfThePage(string file, string fence)
+    {
+        var (window, vm) = OpenPage("Top.\n\nWords.\n\nEnd.\n", file);
+        var editor = OpenAt(window, "Words");
+        editor.Document.Insert(0, fence + "\n");
+        PumpRender(window);
+        Assert.Same(editor, Editor(window));
+        Assert.Equal(["Top.", fence + "\nWords.", "End."], Page(window));
+        editor.Document.Insert(editor.Document.TextLength, "\n" + fence);
+        PumpRender(window);
+        Press(window, Key.Escape);
+        Assert.Equal($"Top.\n\n{fence}\nWords.\n{fence}\n\nEnd.\n", Source(vm));
+        Assert.Equal(("Top.", "End."), (Page(window)[0], Page(window)[^1]));
+    }
+
+    [AvaloniaFact]
+    public void TextEmptied_StaysOpen_AndIsGoneOnceLeft()
+    {
+        var (window, vm) = OpenPage("Top.\n\nWords.\n\nEnd.\n");
+        var editor = OpenAt(window, "Words");
+        editor.SelectAll();
+        Press(window, Key.Delete);
+        Assert.Same(editor, Editor(window));
+        Type(window, "New");
+        Assert.Equal("Top.\n\nNew\n\nEnd.\n", Source(vm));
+        Assert.Equal(["Top.", "New", "End."], Page(window));
+        Editor(window)!.SelectAll();
+        Press(window, Key.Delete);
+        Press(window, Key.Escape);
+        Assert.Equal(["Top.", "End."], Page(window));
+        Assert.Equal("Top. End.", string.Join(' ', Source(vm).Split('\n', StringSplitOptions.RemoveEmptyEntries)));
+    }
+
+    /// <summary>All the text undone or deleted: Enter or a click on the empty page starts it again.</summary>
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AnEmptiedPage_CanBeTypedInAgain(bool byKey)
+    {
+        var (window, vm) = OpenPage("Words.\n");
+        OpenAt(window, "Words").SelectAll();
+        Press(window, Key.Delete);
+        Press(window, Key.Escape);
+        Assert.Empty(Page(window));
+        if (byKey) Press(window, Key.Enter);
+        else Click(window, Preview(window), new Point(300, 200));
+        Type(window, "New");
+        Assert.Equal("New", Source(vm).Trim());
+        Assert.Equal(["New"], Page(window));
+    }
+
+    [AvaloniaFact]
+    public void TwoBlocksTyped_AreTwoBlocksOnThePage()
+    {
+        var (window, vm) = OpenPage("Top.\n\nWords.\n\nEnd.\n");
+        var editor = OpenAt(window, "Words", 6);
+        editor.Document.Insert(6, "\n\nMore.");
+        editor.CaretOffset = editor.Document.TextLength;
+        PumpRender(window);
+        Assert.Equal("More.", Editor(window)!.Text.Trim());
+        Assert.Equal(["Top.", "Words.", "More.", "End."], Page(window));
+        Type(window, "x");
+        Assert.Equal("Top.\n\nWords.\n\nMore.x\n\nEnd.\n", Source(vm));
+    }
+
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "One +\nx two.", 4)] // the space there already
+    [InlineData("doc.md", "One \\\nx two.", 4)]
+    public void ShiftEnter_BreaksTheLine_OnThePageToo(string file, string expected, int at)
+    {
+        var (window, vm) = OpenPage("One two.\n", file);
+        OpenAt(window, "One", at);
+        Press(window, Key.Enter, RawInputModifiers.Shift);
+        Type(window, "x ");
+        Assert.Equal(expected + "\n", Source(vm));
+        Press(window, Key.Escape);
+        Assert.Equal(2, Text(window, "One").TextLayout.TextLines.Count);
+    }
+
+    [AvaloniaFact]
+    public void ShiftEnter_InAHeading_DoesNothing()
+    {
+        var (window, vm) = OpenPage("== One two\n");
+        OpenAt(window, "One", 3);
+        Press(window, Key.Enter, RawInputModifiers.Shift);
+        Assert.Equal("== One two\n", Source(vm));
+    }
+
+    [AvaloniaFact]
+    public void TheTitle_IsTypedIn_AndTheBlocksBelowStay()
+    {
+        var (window, vm) = OpenPage("= My title\n:toc:\n\nOne.\n\nTwo.\n");
+        vm.ShowTitleAndToc = true;
+        PumpRender(window);
+        var one = Text(window, "One");
+        var editor = OpenAt(window, "My title", 2);
+        Type(window, " new");
+        Assert.Equal("= My new title\n:toc:\n\nOne.\n\nTwo.\n", Source(vm));
+        Assert.Same(editor, Editor(window));
+        Assert.Same(one, Text(window, "One"));
+    }
+
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "|===\n| one | two\n| three | four\n|===\n")]
+    [InlineData("doc.md", "| one | two |\n|---|---|\n| three | four |\n")]
+    public void ACell_IsTypedIn_AndTheCellsAroundStayToEdit(string file, string table)
+    {
+        var (window, vm) = OpenPage($"Top.\n\n{table}\nEnd.\n", file);
+        var editor = OpenAt(window, "one", 3);
+        Type(window, " more words");
+        Assert.Same(editor, Editor(window));
+        Assert.Contains("| one more words | two", Source(vm));
+        OpenAt(window, "two", 3); // its place in the source moved
+        Type(window, "x");
+        Press(window, Key.Tab);
+        Assert.Equal("three", Editor(window)!.Text.Trim());
+        Type(window, "y");
+        Press(window, Key.Escape);
+        Assert.Equal($"Top.\n\n{table}\nEnd.\n".Replace("one", "one more words").Replace("two", "twox").Replace("three", "y"), Source(vm).Replace("threey", "y").Replace("ythree", "y"));
+        Assert.Contains("one more words", Page(window));
+        Assert.Contains("twox", Page(window));
+    }
+
+    [AvaloniaFact]
+    public void ClickFromOneTextToAnother_PutsTheCaretWhereClicked()
+    {
+        var (window, vm) = OpenPage("One *bold* words.\n\nTwo _slanted_ words.\n");
+        var editor = OpenAt(window, "One", 3);
+        editor.Document.Insert(3, " typed *more*"); // not written yet when the click comes
+        editor = OpenAt(window, "Two", 6);
+        Assert.Equal("Two _slanted_ words.", editor.Text.Trim());
+        Assert.Equal("Two _sl".Length, editor.CaretOffset);
+        Type(window, "x");
+        Assert.Equal("One typed *more* *bold* words.\n\nTwo _slxanted_ words.\n", Source(vm));
+    }
+
+    /// <summary>A key struck after Enter, before the new paragraph is on the page, goes into it.</summary>
+    [AvaloniaFact]
+    public void TypedAhead_GoesIntoTheBlockThatOpens()
+    {
+        foreach (var pause in new[] { false, true })
+        {
+            var (window, vm) = OpenPage("One two.\n\nEnd.\n");
+            OpenAt(window, "One", 3);
+            Type(window, "x");
+            var editor = Editor(window)!;
+            if (!pause) editor.Document.Insert(0, "y");
+            editor.CaretOffset = editor.Text.TrimEnd().Length;
+            editor.TextArea.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
+            foreach (var c in "New")
+                ((InputElement)(window.FocusManager!.GetFocusedElement() ?? window)).RaiseEvent(new TextInputEventArgs { RoutedEvent = InputElement.TextInputEvent, Text = c.ToString() });
+            PumpRender(window);
+            Assert.Equal((pause ? "" : "y") + "Onex two.\n\nNew\n\nEnd.\n", Source(vm));
+            Assert.Equal("New", Editor(window)!.Text.Trim());
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void ChangesFromElsewhere_LeaveTheOpenTextInPlace()
+    {
+        var (window, vm) = OpenPage("One.\n\nTwo.\n\nThree.\n");
+        var editor = OpenAt(window, "Two", 3);
+        vm.SelectedDocument!.SourceText = "Zero.\n\nOne more.\n\nTwo.\n\nThree.\n";
+        PumpRender(window);
+        Assert.Same(editor, Editor(window));
+        Assert.Equal(["Zero.", "One more.", "Two.", "Three."], Page(window));
+        Type(window, "x");
+        vm.SelectedDocument!.SourceText += "\nFour.\n";
+        PumpRender(window);
+        Type(window, "y");
+        Assert.Equal("Zero.\n\nOne more.\n\nTwoxy.\n\nThree.\n\nFour.\n", Source(vm));
+        Assert.Equal(["Zero.", "One more.", "Twoxy.", "Three.", "Four."], Page(window));
+    }
+
+    /// <summary>Typed at random, with the keys that change the blocks: the page is always the one a document opened anew has.</summary>
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "\n", 1)]
+    [InlineData("doc.adoc", "\r\n", 2)]
+    [InlineData("doc.md", "\n", 3)]
+    public void RandomTyping_LeavesThePageOfTheText(string file, string newLine, int seed)
+    {
+        var markdown = file.EndsWith(".md");
+        var table = markdown ? "| a | b |\n|---|---|\n| c | d |" : "|===\n| a | b\n| c | d\n|===";
+        var (window, vm) = OpenPage($"{(markdown ? "#" : "=")} Title\n\nOne *two* three.\n\n* a\n* b\n\n{table}\n\nLast words.\n".Replace("\n", newLine), file);
+        var random = new Random(seed);
+        string[] pieces = ["a", "b ", "*", "_", "* ", "== ", "# ", " ", ".", "x y", "`", "NOTE: ", "{", "+"];
+        (Key, RawInputModifiers)[] keys = [(Key.Enter, 0), (Key.Enter, RawInputModifiers.Shift), (Key.Back, 0), (Key.Delete, 0), (Key.Home, 0), (Key.End, 0),
+            (Key.Left, 0), (Key.Right, 0), (Key.Up, 0), (Key.Down, 0), (Key.Tab, 0), (Key.Escape, 0), (Key.Z, Command), (Key.Y, Command), (Key.Enter, 0)];
+        OpenAt(window, "One");
+        var log = new List<string>();
+        for (var i = 0; i < 250; i++)
+        {
+            if (Editor(window) is null && random.Next(3) > 0)
+            {
+                log.Add("open");
+                Press(window, Key.Enter);
+            }
+            if (random.Next(3) == 0)
+            {
+                var (key, mods) = keys[random.Next(keys.Length)];
+                if (Editor(window) is null && key == Key.Tab) continue; // out of the page
+                log.Add($"{mods}+{key}");
+                if (random.Next(2) == 0) Press(window, key, mods);
+                else window.KeyPress(key, mods, PhysicalKey.None, null);
+            }
+            else
+            {
+                var piece = pieces[random.Next(pieces.Length)];
+                log.Add(piece);
+                if (random.Next(2) == 0) Type(window, piece);
+                else foreach (var c in piece) window.KeyTextInput(c.ToString());
+            }
+            if (i % 5 != 4) continue;
+            PumpRender(window);
+            if (!vm.SourceBoxOpen && Editor(window) is { } open) Assert.Contains(open.Text.Trim().ReplaceLineEndings(newLine), Source(vm)); // nothing typed is lost
+            Press(window, Key.Escape); // a list of completions first
+            Press(window, Key.Escape);
+            Press(window, Key.Escape);
+            Assert.Null(Editor(window));
+            if (string.IsNullOrWhiteSpace(Source(vm))) continue; // opened anew, it starts a paragraph
+            var (fresh, other) = OpenPage(Source(vm), file);
+            Assert.True(Page(fresh).SequenceEqual(Page(window)),
+                $"after {string.Join(' ', log)}:\n{Source(vm)}\n— shown —\n{string.Join('|', Page(window))}\n— expected —\n{string.Join('|', Page(fresh))}");
+            other.SelectedDocument!.MarkClean();
+            fresh.Close();
+        }
+    }
+
     // A line joined to the one above and not collapsed, or a mark past the end, would throw in the layout and close the app.
     [AvaloniaTheory]
     [InlineData("doc.adoc", "One *a*.\nTwo _b\nc_ d +\nand link:x[la\nbel] {e}.")]

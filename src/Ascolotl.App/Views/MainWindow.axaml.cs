@@ -1045,16 +1045,18 @@ public partial class MainWindow : Window
         return tool;
     }
 
-    /// <summary>Undo or redo as the keys do: in the block open on the page, with its own history, else
+    /// <summary>Undo or redo as the keys do: in the box of source open on the page, with its own history, else
     /// in the tab's source, whose history holds the page's changes too. Not in Read view, which edits nothing.</summary>
     private void OnUndoRequested(bool redo)
     {
         if (_viewModel is not { } vm || vm.IsReadMode) return;
-        var editor = vm.InPlaceEditOpen
+        if (!vm.SourceBoxOpen) vm.FlushPendingEdits?.Invoke(); // what was just typed on the page is a change to take back
+        var editor = vm.SourceBoxOpen
             ? FindDescendant<PreviewView>(PreviewPane)?.GetVisualDescendants().OfType<TextEditor>().FirstOrDefault(e => !e.IsReadOnly)
             : FindDescendant<SourceEditorView>(EditorPane) is { } source && source.DataContext == vm.SelectedDocument ? source.Editor : null;
         if (redo) editor?.Redo();
         else editor?.Undo();
+        if (vm is { InPlaceEditOpen: true, SourceBoxOpen: false }) vm.RequestRender(immediate: true); // the text is open in it: no pause
     }
 
     private void ShowKeyboardShortcuts()
@@ -1739,6 +1741,9 @@ public partial class MainWindow : Window
         if (_syncingScroll || _viewModel is null || !_viewModel.SyncScrolling)
             return;
         if (_viewModel.EditorMode != EditorMode.Split)
+            return;
+        // The source grown by what is typed on the page: nobody scrolled, the page stays.
+        if (PreviewPane.IsKeyboardFocusWithin && Math.Abs(e.OffsetDelta.Y) < 0.5)
             return;
 
         var sv = sender as ScrollViewer;

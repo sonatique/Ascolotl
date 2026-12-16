@@ -11,6 +11,7 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Search;
 using Ascolotl.App.Views.Assist;
+using Ascolotl.Core.Editing;
 using Ascolotl.Core.Models;
 using Ascolotl.Core.ViewModels;
 
@@ -254,19 +255,12 @@ public partial class SourceEditorView : UserControl
 
     private void Replace(string newText)
     {
-        var old = Editor.Document.Text;
-        var oldSpan = old.AsSpan();
-        var newSpan = newText.AsSpan();
-        var prefix = oldSpan.CommonPrefixLength(newSpan);
-        var max = Math.Min(old.Length, newText.Length);
-        var suffix = 0;
-        while (suffix < max - prefix && oldSpan[^(suffix + 1)] == newSpan[^(suffix + 1)]) suffix++;
+        var (start, oldEnd, newEnd) = BlockSourceEditing.Difference(Editor.Document.Text, newText);
 
         _updatingFromEditor = true;
         try
         {
-            Editor.Document.Replace(prefix, old.Length - prefix - suffix,
-                newText.Substring(prefix, newText.Length - prefix - suffix));
+            Editor.Document.Replace(start, oldEnd - start, newText[start..newEnd]);
         }
         finally
         {

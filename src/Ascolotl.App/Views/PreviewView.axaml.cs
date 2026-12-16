@@ -103,18 +103,22 @@ public partial class PreviewView : UserControl
 
     // In-flight block-WYSIWYG edit: the rendered block visual has been
     // swapped for an in-place source editor. Null when not editing.
-    // UpdatePreview never rebuilds the panel under it: the rebuild is
-    // postponed (_rebuildPending) until the edit is committed or cancelled.
+    // Live text: what is typed goes into the document at each pause, and the page is
+    // updated around it. A box of source: the document and the page wait (_rebuildPending)
+    // until it is applied or cancelled.
     private BlockEditState? _openEdit;
 
-    // The toolbar shows Apply and Cancel while an edit is open.
     private BlockEditState? _activeEdit
     {
         get => _openEdit;
         set
         {
             _openEdit = value;
-            if (_mainVm is not null) _mainVm.InPlaceEditOpen = value is not null;
+            if (_mainVm is not null)
+            {
+                _mainVm.InPlaceEditOpen = value is not null;
+                _mainVm.SourceBoxOpen = value is { Live: false };
+            }
             if (value is null && _doc is not null) _doc.UnappliedEdit = null;
             if (value is null) _formatBar.IsVisible = false;
             ShowPageKeys();
@@ -135,26 +139,29 @@ public partial class PreviewView : UserControl
     private Window? _window;
 
     // When a single click both commits the open edit AND lands on another
-    // block, we queue that block here so the click opens it too:
-    //   EditorStart — the block's (or, for a table cell, the table's) editor
-    //                 start offset, used to re-find the block after re-render.
-    //   RowIndex/CellIndex — the clicked cell, or -1/-1 for a whole block.
-    //   AtEnd — the caret goes to the block's end (an Up arrow came from below).
-    // If the commit changed the source it's consumed after the debounced
-    // re-render rebuilds the block map; if the commit was a no-op it's opened
+    // block, we queue that block here so the click opens it too.
+    // If the commit changed the source it's consumed after the re-render
+    // rebuilds the block map; if the commit was a no-op it's opened
     // immediately against the live map.
-    private (int EditorStart, int RowIndex, int CellIndex, bool AtEnd)? _pendingReentry;
+    private Reentry? _pendingReentry;
+
+    /// <param name="Start">Where the block (for a cell, its table) starts in the source, to find it again after a render.</param>
+    /// <param name="Row">The cell's row, and <paramref name="Cell"/> its place there; -1 for a whole block.</param>
+    /// <param name="AtEnd">The caret goes to the block's end: an Up arrow came from below.</param>
+    /// <param name="Caret">Where the caret goes: a place in the source, and how many characters of the page past it.</param>
+    /// <param name="Around"><paramref name="Start"/> is the caret's place, anywhere in the block or cell to open.</param>
+    private readonly record struct Reentry(int Start, int Row = -1, int Cell = -1, bool AtEnd = false, (int Offset, int Shown)? Caret = null, bool Around = false);
+
+    // Typed while a closed text waits for the page to be drawn: it goes to the block that opens then.
+    private string _typedAhead = "";
 
     /// <summary>When set, the next block edit selects all its text so the first
     /// keystroke replaces it (used for the fresh "New paragraph." placeholder).</summary>
     private bool _selectAllOnNextEdit;
 
-    /// <summary>Where the caret goes, in the source, when the queued block opens: two blocks joined, between them.</summary>
-    private int? _caretOnNextEdit;
-
-    /// <summary>A new paragraph about to open: the text before it, the text with it, where it
-    /// starts, and whether the document had changes. Cancelling it goes back.</summary>
-    private (string Before, string After, int At, bool WasDirty)? _newParagraph;
+    /// <summary>A new paragraph about to open: the text before it, the text with it, and where it
+    /// starts. Cancelling it goes back.</summary>
+    private (string Before, string After, int At)? _newParagraph;
     // Fit Width: margin each side of the scaled page, the pane width the
     // current render was scaled for, and the resize debounce.
     private const double FitWidthGap = 12;
@@ -457,9 +464,9 @@ public partial class PreviewView : UserControl
         vis.TranslatePoint(default, PreviewScroll) is { } top && top.Y < PreviewScroll.Viewport.Height
         && vis.TranslatePoint(new Point(0, vis.Bounds.Height), PreviewScroll) is { Y: > 0 };
 
-    /// <summary>The current block, or the first one in view once it has scrolled out of sight; -1 when none is.</summary>
+    /// <summary>The current block (the last one, when it was below that), or the first one in view once it has scrolled out of sight; -1 when none is.</summary>
     private int CurrentInView() =>
-        _current < _blockMap.Count && InView(_blockMap[_current].Vis) ? _current : _blockMap.FindIndex(b => InView(b.Vis));
+        Math.Min(_current, _blockMap.Count - 1) is >= 0 and var i && InView(_blockMap[i].Vis) ? i : _blockMap.FindIndex(b => InView(b.Vis));
 
     /// <summary>Puts the keyboard on block <paramref name="i"/>, named for screen readers. False when it can't take it.</summary>
     private bool FocusBlock(int i, bool bringIntoView = true)
@@ -900,7 +907,11 @@ public partial class PreviewView : UserControl
         }
         if (e.Key is not (Key.Enter or Key.F2) || _mainVm?.PagePreview == true) return;
         var hit = CurrentInView();
-        if (hit < 0) return;
+        if (hit < 0)
+        {
+            StartFreshParagraphEdit(); // all its text deleted or undone
+            return;
+        }
         var (vis, block) = _blockMap[hit];
         e.Handled = block is TableLayout table
             ? EnterCellEditByIndex(vis, table, 0, 0)
@@ -946,9 +957,9 @@ public partial class PreviewView : UserControl
         // Queue the re-entry first, then make the change: the re-render
         // rebuilds the block map and ConsumeReentry opens the new paragraph.
         _selectAllOnNextEdit = typedText is null;
-        _pendingReentry = (0, -1, -1, typedText is not null);
+        _pendingReentry = new(0, AtEnd: typedText is not null);
         var text = typedText ?? BlockSnippets.Paragraph;
-        _newParagraph = (_doc.SourceText, text, 0, _doc.IsDirty);
+        _newParagraph = (_doc.SourceText, text, 0);
         _doc.SourceText = text;
         // Typing starts a document: render it now, so the editor takes the next key
         // instead of the empty screen waiting out the typing debounce.
@@ -965,7 +976,9 @@ public partial class PreviewView : UserControl
             _mainVm.PropertyChanged -= OnMainVmPropertyChanged;
             _mainVm.FlushPendingEdits = null;
             _mainVm.CancelPendingEdits = null;
+            _mainVm.WritePageTyping = null;
             _mainVm.InPlaceEditOpen = false;
+            _mainVm.SourceBoxOpen = false;
             _mainVm.PageHasKeyboard = false;
         }
         _window = null;
@@ -980,8 +993,13 @@ public partial class PreviewView : UserControl
         {
             _mainVm.PropertyChanged += OnMainVmPropertyChanged;
             // Saving and closing must see the open in-place edit's text.
-            _mainVm.FlushPendingEdits = CommitBlockEdit;
+            _mainVm.FlushPendingEdits = () =>
+            {
+                if (_activeEdit is { Live: true }) WriteTyping();
+                else CommitBlockEdit();
+            };
             _mainVm.CancelPendingEdits = CancelBlockEdit;
+            _mainVm.WritePageTyping = WriteTyping;
         }
     }
 
@@ -1066,6 +1084,10 @@ public partial class PreviewView : UserControl
         {
             UpdatePreview(_doc, reuseBlocks: true);
         }
+        else if (e.PropertyName == nameof(DocumentViewModel.SourceText))
+        {
+            if (_activeEdit is { Live: true } open && open.Source != _doc.SourceText) TakeOutsideChange(open);
+        }
         else if (e.PropertyName == nameof(DocumentViewModel.ZoomLevel))
         {
             if (Shown is LayoutTransformControl host && _mainVm?.PreviewFitWidth != true)
@@ -1086,14 +1108,15 @@ public partial class PreviewView : UserControl
         // Every call supersedes a page layout still running, early returns included.
         var generation = ++_renderGeneration;
 
-        // Rebuilding would discard the open in-place edit and its typed text;
-        // rebuild once it is committed or cancelled instead.
-        if (_activeEdit is not null)
+        // Rebuilding would discard the open box and what was typed in it: not before it is
+        // applied or cancelled. Live text goes on in the new page, once that can hold it.
+        if (_activeEdit is { } held && !CanGoOn(held, doc))
         {
             _rebuildPending = true;
             return;
         }
         _rebuildPending = false;
+        var shownSource = _panelSource;
         _panelSource = null;
         var shownFrame = _frame;
         _frame = null; // set again only once a block panel is shown
@@ -1161,14 +1184,34 @@ public partial class PreviewView : UserControl
             if (blocks.Count > 0) layout = new DocumentLayout(layout.Title, [.. blocks, .. layout.Children]);
 
             var frame = new PreviewFrame(doc, doc.BaseDirectory, _avaloniaRenderer.Theme, style, showTitleAndToc,
-                HeaderKey(doc.RenderedDocument),
+                HeaderKey(doc.RenderedDocument, withTitle: titleLine is null),
                 _mainVm?.PreviewFitWidth == true ? Math.Round(PreviewScroll.Viewport.Width) : 0);
-            if (reuseBlocks && frame == shownFrame && TryReuseBlocks(layout, style))
+            if (Reused()) return;
+            if (_activeEdit is { } open)
             {
+                // What was typed made the text another block, or the page is built anew: the text opens again in it, at the caret.
+                var caret = open.Start + AsInDocument(open.Editor.Text[..open.Editor.CaretOffset]).Length;
+                var lines = IncludeExpansionMap.FromLineOrigins(doc.LineOrigins);
+                if (!layout.Children.Any(b => Holds(BlockSourceEditing.ResolveEditorSlice(doc.SourceText, b.Source, lines), caret)))
+                {
+                    (_frame, _panelSource, _rebuildPending) = (shownFrame, shownSource, true); // emptied, say: no block to open yet
+                    return;
+                }
+                Close(open);
+                Freeze(open);
+                _pendingReentry = new(caret, Around: true);
+                if (Reused()) return;
+            }
+
+            bool Reused()
+            {
+                if (!reuseBlocks || frame != shownFrame) return false;
+                (Control, double)? keep = _activeEdit is { } text && text.Host.TranslatePoint(default, PreviewScroll) is { } at ? (text.Host, at.Y) : null;
+                if (!TryReuseBlocks(layout, style)) return false;
                 _frame = frame;
                 _panelSource = doc.RenderedSource;
-                MapAfterNextLayout();
-                return;
+                MapAfterNextLayout(keep);
+                return true;
             }
             if (!reuseBlocks && TakeKeptPage(doc, frame))
             {
@@ -1252,6 +1295,7 @@ public partial class PreviewView : UserControl
         }
         catch (Exception ex)
         {
+            if (_activeEdit is { } lost) Close(lost); // the page goes, and the open text with it: the document has what was typed
             Shown = null;
             StatusOverlay.IsVisible = true;
             StatusText.Text = string.Format(Strings.StatusPreviewRenderFailed, ex.Message);
@@ -1337,19 +1381,21 @@ public partial class PreviewView : UserControl
         "localyear", "localdate", "localtime", "localdatetime",
     };
 
-    /// <summary>The title and attributes, which feed the title line, the title page and the style.</summary>
-    private static string HeaderKey(DocumentNode document)
+    /// <summary>The title and attributes, which feed the title line, the title page and the style. Without the
+    /// title where that line is a block of its own (<see cref="TitleLayout"/>), updated like the others.</summary>
+    private static string HeaderKey(DocumentNode document, bool withTitle)
         => string.Join("\n", document.Attributes
-            .Where(a => !ClockAttributes.Contains(a.Key))
+            .Where(a => !ClockAttributes.Contains(a.Key) && (withTitle || a.Key != "doctitle"))
             .OrderBy(a => a.Key, StringComparer.Ordinal)
             .Select(a => $"{a.Key}={a.Value}")
-            .Prepend(document.Title ?? string.Empty));
+            .Prepend(withTitle ? document.Title ?? string.Empty : string.Empty));
 
     /// <summary>
     /// Updates the shown block panel to <paramref name="layout"/> in place:
     /// the unchanged blocks before and after the edit keep their visuals (and so
     /// skip rendering, styling and measuring), only the ones between are
-    /// rebuilt. False when the shown panel can't be patched.
+    /// rebuilt. The text open on the page stays in place among them. False when
+    /// the shown panel can't be patched, or that text is no longer the same block.
     /// </summary>
     private bool TryReuseBlocks(DocumentLayout layout, PdfRenderOptions? style)
     {
@@ -1366,27 +1412,45 @@ public partial class PreviewView : UserControl
         var onTop = old[0].Block is FrontMatterLayout;
         if (onTop ? blocks.Count == 0 || !LayoutEquality.Same(old[0].Block, blocks[0]) : blocks is [FrontMatterLayout, ..])
             return false;
-        var frozen = _frozenEditSlot is { } slot ? panel.Children.IndexOf(slot) - lead : -1;
+        // The block of the open text, or of one closed since: it is never taken for unchanged.
+        var slot = _activeEdit is { } open ? SlotOf(open) : _frozenEditSlot;
+        var held = slot is null ? -1 : panel.Children.IndexOf(slot) - lead;
         for (var i = 0; i < old.Count; i++)
-            if (i != frozen && panel.Children[onTop && i == 0 ? 0 : lead + i] != old[i].Vis)
+            if (i != held && panel.Children[onTop && i == 0 ? 0 : lead + i] != old[i].Vis)
                 return false;
 
         var same = 0;
-        while (same < old.Count && same < blocks.Count && same != frozen
+        while (same < old.Count && same < blocks.Count && same != held
                && LayoutEquality.Same(old[same].Block, blocks[same]))
             same++;
         var sameAfter = 0;
-        while (sameAfter < old.Count - same && sameAfter < blocks.Count - same && old.Count - 1 - sameAfter != frozen
+        while (sameAfter < old.Count - same && sameAfter < blocks.Count - same && old.Count - 1 - sameAfter != held
                && LayoutEquality.Same(old[^(sameAfter + 1)].Block, blocks[blocks.Count - 1 - sameAfter]))
             sameAfter++;
+
+        var goesOn = -1; // the open text's block on the new page
+        if (_activeEdit is { } text)
+        {
+            var lines = IncludeExpansionMap.FromLineOrigins(_doc?.LineOrigins);
+            for (var i = same; held >= 0 && goesOn < 0 && i < blocks.Count - sameAfter; i++)
+                if (GoesOnIn(text, old[held].Block, blocks[i], i + 1 < blocks.Count ? blocks[i + 1] : null, lines)) goesOn = i;
+            if (goesOn < 0) return false;
+        }
 
         var map = new List<(Control Vis, BlockLayout Block)>(blocks.Count);
         var shifts = new Dictionary<Control, int>();
         for (var i = 0; i < same; i++)
             map.Add(Kept(old[i], blocks[i], shifts));
         var fresh = new List<Control>();
+        var above = 0; // how many of them are above the open text
         for (var i = same; i < blocks.Count - sameAfter; i++)
         {
+            if (i == goesOn)
+            {
+                above = fresh.Count;
+                map.Add((slot!, blocks[i]));
+                continue;
+            }
             if (RenderBlock(blocks[i], style) is not { } vis) continue;
             fresh.Add(vis);
             map.Add((vis, blocks[i]));
@@ -1394,12 +1458,33 @@ public partial class PreviewView : UserControl
         for (var i = sameAfter; i > 0; i--)
             map.Add(Kept(old[^i], blocks[blocks.Count - i], shifts));
 
-        panel.Children.RemoveRange(lead + same, old.Count - same - sameAfter);
-        panel.Children.InsertRange(lead + same, fresh);
+        if (goesOn < 0)
+        {
+            panel.Children.RemoveRange(lead + same, old.Count - same - sameAfter);
+            panel.Children.InsertRange(lead + same, fresh);
+        }
+        else
+        {
+            // Around the open text: taken out, even to go right back in, it would lose the keyboard.
+            panel.Children.RemoveRange(lead + held + 1, old.Count - sameAfter - held - 1);
+            panel.Children.InsertRange(lead + held + 1, fresh.Skip(above).ToList());
+            panel.Children.RemoveRange(lead + same, held - same);
+            panel.Children.InsertRange(lead + same, fresh.Take(above).ToList());
+        }
         _blockMap = map;
         _lineShift = shifts;
         _frozenEditSlot = null;
-        if (fresh.Count > 0 || old.Count != blocks.Count || map.Count != old.Count)
+        if (_activeEdit is { } edit)
+        {
+            _current = map.FindIndex(b => b.Vis == slot);
+            edit.Restore = () => Redraw(slot!);
+            if (edit.Cell is var (row, cell) && blocks[goesOn] is TableLayout table)
+            {
+                _lastCell = (_current, row, cell);
+                RedrawOtherCells(slot!, table, edit.Host, style);
+            }
+        }
+        if (fresh.Count > 0 || goesOn >= 0 || old.Count != blocks.Count || map.Count != old.Count)
         {
             _spelling.InvalidateTextCache();
             _textSelection.InvalidateTextCache();
@@ -1408,6 +1493,75 @@ public partial class PreviewView : UserControl
         panel.MinHeight = 0;
         panel.InvalidateMeasure();
         return true;
+    }
+
+    /// <summary>Whether a new render of the page can be shown with <paramref name="edit"/> still open in it: live text,
+    /// all of it in that render, with nothing half done that the next key completes.</summary>
+    private bool CanGoOn(BlockEditState edit, DocumentViewModel doc) =>
+        edit.Live && doc.LastRenderSucceeded && doc.RenderedDocument is not null && doc.RenderedSource == doc.SourceText
+        && Typed(edit) == edit.Slice && edit.Assist is not { IsActive: true } && !HasOpenFence(edit.Slice, doc.IsMarkdown);
+
+    /// <summary>A code block or the like begun in <paramref name="text"/> and not closed: to the parser, it takes the rest of the document.</summary>
+    private static bool HasOpenFence(string text, bool markdown)
+    {
+        string? open = null;
+        foreach (var each in text.Split('\n'))
+        {
+            var line = each.Trim();
+            if (markdown ? !line.StartsWith("```") && !line.StartsWith("~~~") : AsciiDocSyntax.Classify(line) is not [{ Kind: SyntaxKind.Delimiter }]) continue;
+            if (open is null) open = line;
+            else if (markdown ? line.AsSpan().Trim(line[0]).IsEmpty : line == open) open = null;
+        }
+        return open is not null;
+    }
+
+    private static bool Holds((int Start, int Length)? slice, int offset) => slice is var (start, length) && offset >= start && offset <= start + length;
+
+    /// <summary>The child of the page that is, or holds, the open text.</summary>
+    private Control? SlotOf(BlockEditState edit) =>
+        edit.Host.GetSelfAndVisualAncestors().OfType<Control>().FirstOrDefault(c => c.GetVisualParent() == _renderedRoot);
+
+    /// <summary>Whether <paramref name="now"/>, followed by <paramref name="next"/> on a page just rendered, is still the block
+    /// <paramref name="was"/> that <paramref name="edit"/> is open in: of the same kind, with the same text and no other.</summary>
+    private bool GoesOnIn(BlockEditState edit, BlockLayout was, BlockLayout now, BlockLayout? next, int[] lines)
+    {
+        if (_doc is null || was.GetType() != now.GetType() || (was as HeadingLayout)?.Level != (now as HeadingLayout)?.Level) return false;
+        var end = edit.Start + edit.Length;
+        var words = edit.Start + edit.Length - edit.Slice.AsSpan().TrimStart().Length;
+        if (edit.Cell is var (row, cell))
+            return was is TableLayout before && now is TableLayout table
+                && before.Rows.Select(r => r.Cells.Count).SequenceEqual(table.Rows.Select(r => r.Cells.Count))
+                && (words == end || CellSlice(table, row, cell, _doc.SourceText, lines) is var (at, length) && at == words && at + length <= end);
+        return BlockSourceEditing.ResolveEditorSlice(_doc.SourceText, now.Source, lines) is var (start, size) && start == words && start + size <= end
+            && (next is null || BlockSourceEditing.ResolveEditorSlice(_doc.SourceText, next.Source, lines) is not var (after, _) || after >= end);
+    }
+
+    /// <summary>The block whose text was open in <paramref name="slot"/>, as the page now draws it.</summary>
+    private void Redraw(Control slot)
+    {
+        if (_renderedRoot is not Panel panel || _blockMap.FindIndex(b => b.Vis == slot) is not (>= 0 and var i)
+            || RenderBlock(_blockMap[i].Block, _frame?.Style) is not { } drawn)
+            return;
+        (Control, double)? keep = slot.TranslatePoint(default, PreviewScroll) is { } at ? (drawn, at.Y) : null;
+        panel.Children[panel.Children.IndexOf(slot)] = drawn;
+        _blockMap[i] = (drawn, _blockMap[i].Block);
+        _spelling.InvalidateTextCache();
+        _textSelection.InvalidateTextCache();
+        MapAfterNextLayout(keep);
+    }
+
+    /// <summary>The cells around the open one take the new render's: their place in the source moved with what was typed.</summary>
+    private static void RedrawOtherCells(Control shown, TableLayout table, Control host, PdfRenderOptions? style)
+    {
+        if (RenderBlock(table, style) is not { } drawn || (shown as Grid ?? FindDescendantGrid(shown)) is not { } cells
+            || (drawn as Grid ?? FindDescendantGrid(drawn)) is not { } now || now.Children.Count != cells.Children.Count)
+            return;
+        for (var i = 0; i < cells.Children.Count; i++)
+        {
+            if (cells.Children[i] is not Border cell || cell == host || cell.Child == host || now.Children[i] is not Border { Child: var words } drawnCell) continue;
+            drawnCell.Child = null;
+            cell.Child = words;
+        }
     }
 
     private static Control? RenderBlock(BlockLayout block, PdfRenderOptions? style) => block switch
@@ -1431,7 +1585,7 @@ public partial class PreviewView : UserControl
         if (_doc is null || block is not (FrontMatterLayout or TitleLayout) || (block is TitleLayout && _doc.IsMarkdown)) return end;
         var text = _doc.SourceText;
         var body = _blockMap.Where(b => b.Block is not (FrontMatterLayout or TitleLayout))
-            .Select(b => BlockSourceEditing.ResolveEditorSlice(text, b.Block.Source, _astToEditor)).FirstOrDefault(s => s is not null); // a table of contents has none
+            .Select(b => SliceOf(b.Block)).FirstOrDefault(s => s is not null); // a table of contents has none
         var next = body is (int start, _) ? Math.Max(start, end) : text.Length;
         if (block is TitleLayout && HeaderEnd().Match(text, end, next - end) is { Success: true } blank) return blank.Index;
         return text.AsSpan(0, next).TrimEnd().Length;
@@ -1475,9 +1629,11 @@ public partial class PreviewView : UserControl
     /// — we attach once and detach inside the handler so it only fires for
     /// the next layout pass.
     /// </summary>
-    private void MapAfterNextLayout()
+    /// <param name="keep">What the reader looks at, and how far down the view it was: the page scrolls to leave it there.</param>
+    private void MapAfterNextLayout((Control Text, double Y)? keep = null)
     {
         _lineMap = null;
+        var inText = keep is not null || _pendingReentry is { Around: true }; // one types in it, or did a moment ago
         EventHandler? handler = null;
         handler = (s, e) =>
         {
@@ -1495,6 +1651,12 @@ public partial class PreviewView : UserControl
             }
 
             _lineMap = BuildLineMap();
+            if (keep is var (text, was) && text.TranslatePoint(default, PreviewScroll)?.Y is { } y && Math.Abs(y - was) > 0.5)
+            {
+                SuppressReverseSync = true;
+                PreviewScroll.Offset += new Vector(0, y - was);
+                Dispatcher.UIThread.Post(() => SuppressReverseSync = false, DispatcherPriority.Background);
+            }
             if (_doc is not null && _frame is not null) // the page's own theme: the renderer is shared
             {
                 _spelling.Check(Reading ? null : _renderedRoot, // nothing to correct while reading
@@ -1537,7 +1699,8 @@ public partial class PreviewView : UserControl
             // editor (toward the error line, where a parse error truncates
             // the line-map and any stray sync resolves). Split only: elsewhere
             // the source doesn't drive the page, and its last position is old.
-            if (_lastSyncTotal > 0 && _mainVm?.EditorMode == EditorMode.Split)
+            // Nor does it drive the page one types in.
+            if (_lastSyncTotal > 0 && _mainVm?.EditorMode == EditorMode.Split && !inText)
             {
                 SuppressReverseSync = true;
                 SyncToSourceLine(_lastSyncLine, _lastSyncFrac, _lastSyncTotal, _lastSyncToEnd);
@@ -1563,6 +1726,7 @@ public partial class PreviewView : UserControl
             }
         };
         PreviewScroll.LayoutUpdated += handler;
+        if (_pendingReentry is not null) UpdateLayout(); // a text opens there: before the next key
     }
 
     private static int SourceLineCount(DocumentViewModel doc) => doc.SourceText.AsSpan().Count('\n') + 1;
@@ -1812,6 +1976,8 @@ public partial class PreviewView : UserControl
         else if (_blockMap is [(var top, FrontMatterLayout frontMatter), ..] && _renderedRoot is Panel panel
             && panel.Children.Count > _blockMap.Count + 1 && IsAncestorOrSelf(panel.Children[1], src))
             e.Handled = EnterBlockEdit(top, frontMatter, TitleKey().Match(_doc!.SourceText) is { Success: true } key ? key.Index + key.Length : null);
+        else if (_mainVm?.EditorMode == EditorMode.Wysiwyg)
+            StartFreshParagraphEdit();
     }
 
     [GeneratedRegex(@"^title[ \t]*:[ \t]*", RegexOptions.Multiline)]
@@ -1993,15 +2159,14 @@ public partial class PreviewView : UserControl
         if (_doc is not null && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             var cp = e.GetPosition(PreviewScroll);
-            if (TryHitBlock(src, cp, out var nextVis, out var nextBlock)
-                && BlockSourceEditing.ResolveEditorSlice(_doc.SourceText, nextBlock.Source, _astToEditor)
-                    is (int ns, _))
+            if (TryHitBlock(src, cp, out var nextVis, out var nextBlock) && SliceOf(nextBlock) is (int ns, _))
             {
+                var caret = ClickedText(nextVis, e);
                 if (nextBlock is TableLayout nextTable
                     && TryResolveCell(nextVis, nextTable, src, cp, out _, out var rr, out var ci))
-                    _pendingReentry = (ns, rr, ci, false);
+                    _pendingReentry = new(ns, rr, ci, Caret: caret);
                 else if (nextBlock is not TableLayout)
-                    _pendingReentry = (ns, -1, -1, false);
+                    _pendingReentry = new(ns, Caret: caret);
             }
         }
 
@@ -2017,11 +2182,11 @@ public partial class PreviewView : UserControl
     //
     // Modeled on the upstream samples/AdocNet.Avalonia.Editor: a
     // clicked block's rendered visual is swapped in the panel for a small
-    // AvaloniaEdit editor seeded with the block's source slice; Ctrl+Enter
-    // or clicking away commits the slice back into DocumentViewModel
-    // .SourceText (single source of truth — dirty tracking and the debounced
-    // re-render then replace the inline editor with the fresh block);
-    // Escape restores the original visual without touching the source.
+    // AvaloniaEdit editor seeded with the block's source slice. In live text
+    // typing is the edit: each pause writes the slice back into
+    // DocumentViewModel.SourceText (single source of truth), and the page is
+    // drawn again around the editor, which stays. In a box of source Ctrl+Enter
+    // or clicking away writes it, once, and Escape drops it.
     // Unlike the upstream sample, slices are resolved through the include-
     // expansion map, so blocks that originate in include::d files are
     // detected and refused instead of corrupting the wrong lines.
@@ -2098,7 +2263,7 @@ public partial class PreviewView : UserControl
         if (!PanelIsCurrent()) return false;
 
         var text = _doc.SourceText;
-        var slice =BlockSourceEditing.ResolveEditorSlice(text, block.Source, _astToEditor);
+        var slice = SliceOf(block);
         if (slice is null)
         {
             if (_mainVm is not null)
@@ -2117,20 +2282,20 @@ public partial class PreviewView : UserControl
         // Prose looks as it does on the page; code, a table's source and the like stay source.
         var prose = block is ParagraphLayout or HeadingLayout or TitleLayout or ListLayout or DescriptionListLayout
             or QuoteLayout or AdmonitionLayout or ExampleLayout or SidebarLayout;
-        var (editor, host, live) = BuildInlineEditor(original, blockVis, compact: false, prose,
+        // A block between two delimiter lines stays a box too: one of them half typed takes the rest of the document with it.
+        var isLive = prose && !HasOpenFence(original.Split('\n')[0], _doc.IsMarkdown);
+        var (editor, host, live) = BuildInlineEditor(original, blockVis, isLive, prose,
             keepLines: block is ParagraphLayout { Inlines: var inlines } && inlines.OfType<LineBreakRun>().Count() is > 0 and var breaks && breaks == original.Count('\n'));
-        // Bare text stays where it was, the frame growing around it; a block drawn as a box gives its place.
-        host.Margin = block is ParagraphLayout or HeadingLayout or TitleLayout or ListLayout or DescriptionListLayout
-            ? blockVis.Margin - new Thickness(9, 7) : blockVis.Margin;
+        host.Margin = blockVis.Margin;
         panel.Children[index] = host;
 
-        BeginEdit(editor, host, start, length, original,
+        BeginEdit(editor, host, isLive, start, length, original,
             restore: () =>
             {
                 var idx = panel.Children.IndexOf(host);
                 if (idx >= 0) panel.Children[idx] = blockVis;
             },
-            statusHint: CommandKey.Text(Strings.StatusEditingBlock)!,
+            statusHint: CommandKey.Text(isLive ? Strings.StatusEditingText : Strings.StatusEditingBlock)!,
             caretInSlice: caretAbsOffset is int abs ? PlaceIn(live, abs - start, shown) : null,
             prose: prose && block is not TitleLayout); // a title is plain text, and one line: no formats or blocks in it
         return true;
@@ -2159,7 +2324,7 @@ public partial class PreviewView : UserControl
     /// row/column into the child index (the inverse of
     /// <see cref="TryResolveCell"/>). Used to chain a commit into the
     /// just-clicked cell after the table re-renders.</summary>
-    private bool EnterCellEditByIndex(Control tableVis, TableLayout table, int rowIndex, int cellIndex, bool caretAtEnd = false)
+    private bool EnterCellEditByIndex(Control tableVis, TableLayout table, int rowIndex, int cellIndex, (int Offset, int Shown)? caretAt = null)
     {
         MakeCurrent(tableVis);
         var grid = tableVis as Grid ?? FindDescendantGrid(tableVis);
@@ -2170,17 +2335,34 @@ public partial class PreviewView : UserControl
             return false;
         if (flat < 0 || flat >= grid.Children.Count) return false;
         if (grid.Children[flat] is not Control cellControl) return false;
-        return EnterCellEditCore(cellControl, table, rowIndex, cellIndex, caretAtEnd ? (int.MaxValue, 0) : null);
+        return EnterCellEditCore(cellControl, table, rowIndex, cellIndex, caretAt);
     }
 
     /// <summary>A cell's slice of the source. An empty Markdown cell has no range of its own: it is found between its pipes.</summary>
-    private (int Start, int Length)? CellSlice(TableLayout table, int r, int c)
+    private (int Start, int Length)? CellSlice(TableLayout table, int r, int c) =>
+        _doc is null ? null : CellSlice(table, r, c, _doc.SourceText, _astToEditor);
+
+    private (int Start, int Length)? CellSlice(TableLayout table, int r, int c, string text, int[] lines)
     {
-        if (_doc is null) return null;
         var cell = table.Rows[r].Cells[c];
-        return BlockSourceEditing.ResolveCellSlice(_doc.SourceText, cell.Source, _astToEditor)
-            ?? (_doc.IsMarkdown && cell.Source.IsNone
-                ? BlockSourceEditing.EmptyMarkdownCell(_doc.SourceText, table.Source, r, c, _astToEditor) : null);
+        return BlockSourceEditing.ResolveCellSlice(text, cell.Source, lines)
+            ?? (_doc is { IsMarkdown: true } && cell.Source.IsNone
+                ? BlockSourceEditing.EmptyMarkdownCell(text, table.Source, r, c, lines) : null);
+    }
+
+    /// <summary>A block's slice of the source, also while what is typed in the open text has moved it on from the page shown.
+    /// Null for a block from an included file.</summary>
+    // ponytail: one stretch typed in, so not exact for the open block itself, nor between two changes far apart.
+    private (int Start, int Length)? SliceOf(BlockLayout block) =>
+        _doc is not null && BlockSourceEditing.ResolveEditorSlice(_panelSource ?? _doc.SourceText, block.Source, _astToEditor) is (int start, int length)
+            ? (InSource(start), length) : null;
+
+    /// <summary>Where a place in the text the page was drawn from is in the text of now.</summary>
+    private int InSource(int offset)
+    {
+        if (_doc is null || _panelSource is null || _panelSource == _doc.SourceText) return offset;
+        var (_, oldEnd, newEnd) = BlockSourceEditing.Difference(_panelSource, _doc.SourceText);
+        return offset >= oldEnd ? offset + newEnd - oldEnd : offset;
     }
 
     private bool EnterCellEditCore(Control cellControl, TableLayout table, int r, int cellIdx,
@@ -2208,8 +2390,7 @@ public partial class PreviewView : UserControl
         var original = text.Substring(start, length);
 
         var (editor, host, live) = BuildInlineEditor(original,
-            cellControl.GetSelfAndVisualDescendants().OfType<TextBlock>().FirstOrDefault() ?? cellControl, compact: true, prose: true);
-        host.Margin = new Thickness(-5, -3); // the text stays where it was, the frame taking the cell's own padding
+            cellControl.GetSelfAndVisualDescendants().OfType<TextBlock>().FirstOrDefault() ?? cellControl, isLive: true, prose: true);
 
         Action restore;
         if (cellControl is Border cellBorder)
@@ -2242,7 +2423,7 @@ public partial class PreviewView : UserControl
             return false;
         }
 
-        BeginEdit(editor, host, start, length, original, restore,
+        BeginEdit(editor, host, live: true, start, length, original, restore,
             statusHint: CommandKey.Text(Strings.StatusEditingCell)!,
             caretInSlice: caretAt is var (at, shown) ? PlaceIn(live, at - start, shown) : null, cell: (r, cellIdx));
         if (_activeEdit?.Assist is { } assist) assist.CellTableEdit = op => TableEditAtCell(op);
@@ -2251,26 +2432,25 @@ public partial class PreviewView : UserControl
 
     /// <summary>Common tail of both edit entry points: record state, place
     /// the caret, wire the commit/cancel handlers, focus the editor.</summary>
-    private void BeginEdit(TextEditor editor, Control host, int start, int length,
+    private void BeginEdit(TextEditor editor, Control host, bool live, int start, int length,
         string originalSlice, Action restore, string statusHint, int? caretInSlice = null, (int Row, int Cell)? cell = null, bool prose = true)
     {
         ClearSelection();
         if (cell is { } at && _blockMap.FindIndex(b => b.Vis == host || b.Vis.IsVisualAncestorOf(host)) is var table and >= 0)
             _lastCell = (table, at.Row, at.Cell);
-        _activeEdit = new BlockEditState
+        var edit = _activeEdit = new BlockEditState
         {
             Editor = editor,
             Host = host,
+            Live = live,
             Restore = restore,
             Start = start,
-            Length = length,
-            OriginalSlice = originalSlice,
-            WasDirty = _doc?.IsDirty ?? false,
-            SourceAtOpen = _doc?.SourceText ?? string.Empty,
+            Slice = originalSlice,
+            Source = _doc?.SourceText ?? string.Empty,
             Cell = cell,
             Prose = prose,
             NewParagraph = _newParagraph is { } added && added.At == start && added.After == _doc?.SourceText
-                ? (added.Before, added.WasDirty) : null,
+                ? added.Before : null,
             // The inline editor holds one block's slice, so feed the whole
             // document for anchor/attribute (document-aware) completion.
             Assist = new CompletionController(editor,
@@ -2289,12 +2469,16 @@ public partial class PreviewView : UserControl
         // Typed-but-uncommitted text is a change: closing must prompt for it,
         // and a crash snapshot must hold it.
         var doc = _doc;
-        var source = doc?.SourceText ?? string.Empty;
         editor.TextChanged += (_, _) =>
         {
-            if (doc is null) return;
-            doc.IsDirty = true;
-            doc.UnappliedEdit = new(source, start, length, editor.Text);
+            if (doc is null || _activeEdit != edit) return;
+            if (Typed(edit) == edit.Slice) doc.UnappliedEdit = null;
+            else
+            {
+                doc.IsDirty = true;
+                doc.UnappliedEdit = new(edit.Source, edit.Start, edit.Length, editor.Text);
+            }
+            if (live) _mainVm?.RequestRender(); // after a pause, what was typed goes into the document: see WriteTyping
         };
 
         // KeyDown must TUNNEL: AvaloniaEdit's TextArea consumes Escape (and
@@ -2316,10 +2500,12 @@ public partial class PreviewView : UserControl
         {
             editor.TextArea.Focus();
             if (selectAll) editor.SelectAll();
+            if (_typedAhead.Length > 0 && _activeEdit == edit) editor.TextArea.PerformTextInput(_typedAhead);
+            _typedAhead = "";
         }, DispatcherPriority.Input);
 
         if (_mainVm is not null)
-            _mainVm.StatusText = _activeEdit.NewParagraph is null ? statusHint : CommandKey.Text(Strings.StatusNewParagraph)!;
+            _mainVm.StatusText = edit.NewParagraph is null ? statusHint : CommandKey.Text(Strings.StatusNewParagraph)!;
         editor.TextArea.SelectionChanged += (_, _) => PlaceFormatBar();
     }
 
@@ -2363,11 +2549,11 @@ public partial class PreviewView : UserControl
     }
 
     /// <summary>Absolute offset in the current document's source for a 0-based
-    /// (line, column), clamping the column to the line's content.</summary>
+    /// (line, column) of the text shown, clamping the column to the line's content.</summary>
     private int? EditorOffsetFromLineCol(int editorLine, int editorColumn)
     {
         if (_doc is null) return null;
-        var text = _doc.SourceText;
+        var text = _panelSource ?? _doc.SourceText;
 
         var line = 0;
         var i = 0;
@@ -2378,17 +2564,16 @@ public partial class PreviewView : UserControl
         var lineStart = i;
         var nl = text.IndexOf('\n', lineStart);
         var lineEnd = nl < 0 ? text.Length : nl;
-        return lineStart + Math.Clamp(editorColumn, 0, lineEnd - lineStart);
+        return InSource(lineStart + Math.Clamp(editorColumn, 0, lineEnd - lineStart));
     }
 
     /// <summary>
-    /// Build the in-place editor: an AvaloniaEdit editor over the slice, wrapped
-    /// in a highlighted border. A block has Apply and Cancel in its corner; a table
-    /// cell can be too narrow for them, and has only the toolbar's.
-    /// Its text takes the look of <paramref name="shown"/>, what it stands in for; the code font when it isn't <paramref name="prose"/>.
+    /// Build the in-place editor: an AvaloniaEdit editor over the slice. Live text has no frame: the
+    /// page with a caret in it. A box of source has a highlighted border, Apply and Cancel in its corner.
+    /// The text takes the look of <paramref name="shown"/>, what it stands in for; the code font when it isn't <paramref name="prose"/>.
     /// </summary>
     /// <param name="keepLines">Every line break shows on the page.</param>
-    private (TextEditor Editor, Border Host, LiveText? Live) BuildInlineEditor(string slice, Control shown, bool compact, bool prose, bool keepLines = false)
+    private (TextEditor Editor, Border Host, LiveText? Live) BuildInlineEditor(string slice, Control shown, bool isLive, bool prose, bool keepLines = false)
     {
         var page = _frame?.Theme ?? _avaloniaRenderer.Theme;
         var markdown = _doc?.IsMarkdown == true;
@@ -2402,7 +2587,7 @@ public partial class PreviewView : UserControl
             ShowLineNumbers = false,
             WordWrap = true,
             Background = Brushes.Transparent,
-            Padding = compact ? new Thickness(4, 2) : new Thickness(8, 6),
+            Padding = isLive ? default : new Thickness(8, 6),
             Options = { LineHeightFactor = 1 }, // lines as tall as the page's
         };
         var colours = new AsciiDocColorizer { Markdown = markdown, Page = prose };
@@ -2423,15 +2608,15 @@ public partial class PreviewView : UserControl
         editor.TextArea.SelectionForeground = null;
         editor.TextArea.Caret.CaretBrush = this.FindResource(ActualThemeVariant, "ForgeAccentBrush") as IBrush;
 
+        if (isLive) return (editor, new Border { Child = editor }, live);
         var host = new Border
         {
             Background = new SolidColorBrush(Color.Parse(IsDarkTheme ? "#2E2A1C" : "#FFFBE6")),
             BorderBrush = new SolidColorBrush(Color.Parse(IsDarkTheme ? "#E8608A" : "#D94F7A")),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(3),
-            Child = compact ? editor : null,
         };
-        if (!compact) host.Child = new Grid { Children = { editor, EditChip(host) } };
+        host.Child = new Grid { Children = { editor, EditChip(host) } };
         return (editor, host, live);
     }
 
@@ -2485,20 +2670,24 @@ public partial class PreviewView : UserControl
 
     private void OnBlockEditKeyDown(object? sender, KeyEventArgs e)
     {
-        if (_activeEdit is null) return;
+        if (_activeEdit is not { } edit) return;
 
         // While a completion popup or snippet session is up, let the assist
         // controller own Esc/Tab/Enter — don't cancel the block edit out from
         // under it. (This host handler tunnels first, so it must defer.)
+        var isUndo = edit.Live && e.Key is Key.Z or Key.Y
+            && CommandKey.AsWritten(e.KeyModifiers) is KeyModifiers.Control or (KeyModifiers.Control | KeyModifiers.Shift);
         if (_activeEdit.Assist is { IsActive: true } assist)
         {
-            if (e.Key != Key.Enter || !CommandKey.AsWritten(e.KeyModifiers).HasFlag(KeyModifiers.Control)) return;
-            assist.CloseList(); // Ctrl+Enter applies the block, never a suggestion
+            if (!isUndo && (e.Key != Key.Enter || !CommandKey.AsWritten(e.KeyModifiers).HasFlag(KeyModifiers.Control))) return;
+            assist.Stop(); // Ctrl+Enter applies the block, never a suggestion
         }
 
         if (e.Key == Key.Escape)
         {
-            CancelBlockEdit();
+            // A text keeps what was typed: Ctrl+Z takes it back. A new paragraph not begun goes again.
+            if (edit.Live && (edit.NewParagraph is null || edit.Editor.Text.Trim() is not ("" or BlockSnippets.Paragraph))) CommitBlockEdit();
+            else CancelBlockEdit();
             FocusBlock(_current); // the editor is gone: the keyboard stays on its block
             e.Handled = true;
         }
@@ -2510,6 +2699,17 @@ public partial class PreviewView : UserControl
                 CommitBlockEdit();
                 FocusBlock(_current); // an applied change: once the block is rendered again
             }
+            e.Handled = true;
+        }
+        else if (isUndo)
+        {
+            // The source's history holds what was typed here, and what was before.
+            (e.Key == Key.Y || e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? _mainVm?.RedoCommand : _mainVm?.UndoCommand)?.Execute(null);
+            e.Handled = true;
+        }
+        else if (edit.Live && e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.Shift)
+        {
+            BreakLine(edit);
             e.Handled = true;
         }
         else if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None && SplitBlock())
@@ -2562,15 +2762,26 @@ public partial class PreviewView : UserControl
         e.Handled = true;
     }
 
+    /// <summary>Shift+Enter: a line break that shows on the page. Not in a heading or a Markdown cell, which are one line.</summary>
+    private void BreakLine(BlockEditState edit)
+    {
+        if (_doc is null || edit.Cell is null && _blockMap[_current].Block is HeadingLayout or TitleLayout || edit.Cell is not null && _doc.IsMarkdown) return;
+        var (text, start, end) = (edit.Editor.Document, edit.Editor.SelectionStart, edit.Editor.SelectionStart + edit.Editor.SelectionLength);
+        while (end < text.TextLength && text.GetCharAt(end) == ' ') end++; // none at the start of a line
+        var mark = _doc.IsMarkdown ? "\\" : start > 0 && text.GetCharAt(start - 1) == ' ' ? "+" : " +";
+        text.Replace(start, end - start, mark + "\n");
+        edit.Editor.CaretOffset = start + mark.Length + 1;
+    }
+
     /// <summary>Enter in a paragraph or heading: two blocks, the text after the caret opening in the
-    /// second. At the start, a new paragraph above; at the end, one below. Shift+Enter: a line.</summary>
+    /// second. At the start, a new paragraph above; at the end, one below.</summary>
     private bool SplitBlock()
     {
         // The title is one line: Enter goes on below it.
         if (_activeEdit is { Cell: null } open && _current < _blockMap.Count && _blockMap[_current].Block is TitleLayout title)
         {
             var below = InsertionPoint(title, open.Start + open.Length) + AsInDocument(open.Editor.Text).Length - open.Length;
-            CommitBlockEdit();
+            CommitBlockEdit(changesFollow: true);
             OpenNewParagraph(below);
             return true;
         }
@@ -2586,13 +2797,13 @@ public partial class PreviewView : UserControl
         if (before.Length == 0)
         {
             if (WholeBlock(_current) is not { } whole) return false;
-            CommitBlockEdit();
+            CommitBlockEdit(changesFollow: true);
             OpenNewParagraph(whole.Start);
         }
         else if (after.Length == 0)
         {
             var end = edit.Start + AsInDocument(text).Length;
-            CommitBlockEdit();
+            CommitBlockEdit(changesFollow: true);
             OpenNewParagraph(end);
         }
         else if (text.Split('\n').Any(l => (_doc.IsMarkdown ? MarkdownSyntax.Classify(l.TrimEnd('\r')) : AsciiDocSyntax.Classify(l.TrimEnd('\r')))
@@ -2603,7 +2814,7 @@ public partial class PreviewView : UserControl
             var second = edit.Start + AsInDocument(before + "\n\n").Length;
             edit.Editor.Text = before + "\n\n" + after;
             CommitBlockEdit();
-            _pendingReentry = (second, -1, -1, false); // in the split text: not shifted by the commit
+            _pendingReentry = new(second); // in the split text: not shifted by the commit
         }
         return true;
     }
@@ -2619,18 +2830,22 @@ public partial class PreviewView : UserControl
             || !edit.Editor.TextArea.Selection.IsEmpty || _current < 1 || _current >= _blockMap.Count
             || _blockMap[_current].Block is not ParagraphLayout || _blockMap[_current - 1].Block is not (ParagraphLayout or HeadingLayout)
             || WholeBlock(_current)?.Start != edit.Start
-            || BlockSourceEditing.ResolveEditorSlice(_doc.SourceText, _blockMap[_current - 1].Block.Source, _astToEditor) is not (int above, int aboveLength)
+            || SliceOf(_blockMap[_current - 1].Block) is not (int above, int aboveLength)
             || above + aboveLength > edit.Start
             || !_doc.SourceText.AsSpan(above + aboveLength, edit.Start - above - aboveLength).IsWhiteSpace())
             return false;
         var typed = AsInDocument(edit.Editor.Text);
-        CommitBlockEdit();
+        CommitBlockEdit(changesFollow: true);
         var text = _doc.SourceText;
-        if (!text.AsSpan(edit.Start).StartsWith(typed)) return true; // not applied: nothing to join
+        if (!text.AsSpan(edit.Start).StartsWith(typed)) // not applied: nothing to join
+        {
+            UpdatePreview(_doc, reuseBlocks: true);
+            return true;
+        }
         _current--;
-        _caretOnNextEdit = above + aboveLength;
-        _pendingReentry = (above, -1, -1, false);
+        _pendingReentry = new(above, Caret: (above + aboveLength, 0));
         _doc.SourceText = text[..(above + aboveLength)] + text[edit.Start..];
+        _mainVm?.RequestRender(immediate: true);
         return true;
     }
 
@@ -2645,15 +2860,15 @@ public partial class PreviewView : UserControl
         {
             // Not a second one after a new paragraph left as it was.
             if (edit.Cell is null && edit.Editor.Text.Trim() == BlockSnippets.Paragraph) return false;
-            CommitBlockEdit();
+            CommitBlockEdit(changesFollow: true);
             OpenNewParagraph(_doc.SourceText.Length);
             return true;
         }
         var block = _blockMap[target].Block;
         // Opened like a click on another block: at once, or after the applied change's re-render.
-        _pendingReentry = BlockSourceEditing.ResolveEditorSlice(_doc.SourceText, block.Source, _astToEditor) is not (int s, _) ? null
-            : block is TableLayout table && EdgeCell(table, step) is var (r, c) ? (s, r, c, AtEnd: step < 0)
-            : (s, -1, -1, AtEnd: step < 0);
+        _pendingReentry = SliceOf(block) is not (int s, _) ? null
+            : block is TableLayout table && EdgeCell(table, step) is var (r, c) ? new Reentry(s, r, c, AtEnd: step < 0)
+            : new Reentry(s, AtEnd: step < 0);
         _current = target;
         CommitBlockEdit();
         if (_pendingReentry is null && _activeEdit is null) FocusBlock(target); // a block from an included file
@@ -2696,8 +2911,8 @@ public partial class PreviewView : UserControl
             }
             c = step > 0 ? 0 : rows[r].Cells.Count - 1;
         }
-        if (BlockSourceEditing.ResolveEditorSlice(_doc.SourceText, table.Source, _astToEditor) is not (int s, _)) return;
-        _pendingReentry = (s, r, c, AtEnd: step < 0);
+        if (SliceOf(table) is not (int s, _)) return;
+        _pendingReentry = new(s, r, c, AtEnd: step < 0);
         CommitBlockEdit();
     }
 
@@ -2705,10 +2920,11 @@ public partial class PreviewView : UserControl
     private bool AddRowBelow(int row)
     {
         if (_doc is null || _current >= _blockMap.Count
-            || BlockSourceEditing.ResolveEditorSlice(_doc.SourceText, _blockMap[_current].Block.Source, _astToEditor) is not (int s, _)
+            || SliceOf(_blockMap[_current].Block) is not (int s, _)
             || !TableEditAtCell(TableOp.RowBelow))
             return false;
-        _pendingReentry = (s, row + 1, 0, false);
+        _pendingReentry = new(s, row + 1, 0);
+        _mainVm?.RequestRender(immediate: true);
         return true;
     }
 
@@ -2723,9 +2939,10 @@ public partial class PreviewView : UserControl
         var at = before == 0 ? 0 : before + 2;
         var after = BlockInsertion.InsertAfter(text, end, BlockSnippets.Paragraph);
         _selectAllOnNextEdit = true;
-        _pendingReentry = (at, -1, -1, false);
-        _newParagraph = (text, after, at, _doc.IsDirty);
+        _pendingReentry = new(at);
+        _newParagraph = (text, after, at);
         _doc.SourceText = after;
+        _mainVm?.RequestRender(immediate: true); // no pause before one can type in it
     }
 
     private void OnBlockEditLostFocus(object? sender, RoutedEventArgs e)
@@ -2752,32 +2969,91 @@ public partial class PreviewView : UserControl
     private string AsInDocument(string editorText) =>
         editorText.ReplaceLineEndings(_doc?.SourceText.Contains("\r\n") == true ? "\r\n" : "\n");
 
-    private void CommitBlockEdit()
-    {
-        var edit = _activeEdit;
-        if (edit is null || _doc is null) return;
+    /// <summary>What <paramref name="edit"/> holds now; not touched, as the document has it, whatever its line ends.</summary>
+    private string Typed(BlockEditState edit) => edit.Editor.Text is var text && text == edit.Slice ? text : AsInDocument(text);
 
+    /// <summary>What was typed in the open text since the last pause goes into the document; the text stays open.</summary>
+    private void WriteTyping()
+    {
+        if (_activeEdit is not { Live: true } edit || _doc is null) return;
+        var typed = Typed(edit);
+        if (typed == edit.Slice)
+        {
+            _doc.TypingDropped();
+            return;
+        }
+        if (edit.NewParagraph is not null && string.IsNullOrWhiteSpace(typed)) return; // not begun yet: Esc takes it back
+        var join = edit.NewParagraph is null ? UndoJoin.NewStep : UndoJoin.WithLastStep; // one undo step with the paragraph
+        var text = _doc.SourceText.Remove(edit.Start, edit.Length).Insert(edit.Start, typed);
+        (edit.Slice, edit.Source, edit.NewParagraph) = (typed, text, null);
+        _doc.UnappliedEdit = null;
+        _doc.ChangeSource(text, join);
+    }
+
+    /// <summary>The document changed under the open text, by an undo or from the disk: the text takes what is its
+    /// own of it. What it now shares with a block beside it, it shows until the page is drawn and the caret's block opens.</summary>
+    private void TakeOutsideChange(BlockEditState edit)
+    {
+        if (_doc is null) return;
+        var now = _doc.SourceText;
+        var (from, oldEnd, newEnd) = BlockSourceEditing.Difference(edit.Source, now);
+        var (moved, end) = (newEnd - oldEnd, edit.Start + edit.Length);
+        (edit.Source, edit.NewParagraph) = (now, null);
+        if (from > end || oldEnd <= edit.Start && from < edit.Start)
+        {
+            if (from <= end) edit.Start += moved;
+            if (Typed(edit) == edit.Slice) return;
+            _doc.IsDirty = true; // typed, and not written yet
+            _doc.UnappliedEdit = new(now, edit.Start, edit.Length, edit.Editor.Text);
+            return;
+        }
+        edit.Start = Math.Min(from, edit.Start);
+        edit.Slice = now[edit.Start..(Math.Max(oldEnd, end) + moved)];
+        if (string.IsNullOrWhiteSpace(edit.Slice) && edit.Cell is null) // undone away: on to the end of the text above
+            (edit.Start, edit.Slice) = (now.AsSpan(0, edit.Start).TrimEnd().Length, "");
+        var (at, shownEnd, newShownEnd) = BlockSourceEditing.Difference(edit.Editor.Text, edit.Slice);
+        edit.Editor.Document.Replace(at, shownEnd - at, edit.Slice[at..newShownEnd]);
+        edit.Editor.CaretOffset = Math.Clamp(newEnd - edit.Start, 0, edit.Editor.Document.TextLength);
+    }
+
+    private void Close(BlockEditState edit)
+    {
         edit.Host.RemoveHandler(InputElement.KeyDownEvent, OnBlockEditKeyDown);
         edit.Host.RemoveHandler(InputElement.KeyDownEvent, OnBlockEditArrow);
         edit.Host.LostFocus -= OnBlockEditLostFocus;
         _activeEdit = null;
+    }
 
-        var newSlice = AsInDocument(edit.Editor.Text);
+    /// <summary>A closed editor stays as it is until the page is drawn again, which replaces it.</summary>
+    private void Freeze(BlockEditState edit)
+    {
+        edit.Editor.IsReadOnly = true;
+        _frozenEditSlot = SlotOf(edit);
+        edit.Host.AddHandler(InputElement.TextInputEvent, (_, e) =>
+        {
+            if (_pendingReentry is not null) _typedAhead += e.Text;
+        }, RoutingStrategies.Tunnel);
+    }
+
+    /// <param name="changesFollow">The caller goes on to change the document: the closed editor stays until that is on the page.</param>
+    private void CommitBlockEdit(bool changesFollow = false)
+    {
+        var edit = _activeEdit;
+        if (edit is null || _doc is null) return;
+        Close(edit);
+
+        var newSlice = Typed(edit);
         var (action, s, len) = BlockSourceEditing.DecideCommit(
-            _doc.SourceText, edit.Start, edit.Length, edit.OriginalSlice, newSlice);
+            _doc.SourceText, edit.Start, edit.Length, edit.Slice, newSlice);
 
         if (action == BlockSourceEditing.CommitAction.Replace)
         {
-            // Freeze the inline editor until the debounced re-render replaces
-            // the panel — the splice below kicks that off via dirty tracking.
-            edit.Editor.IsReadOnly = true;
-            _frozenEditSlot = _renderedRoot is Panel panel
-                ? edit.Host.GetSelfAndVisualAncestors().OfType<Control>().FirstOrDefault(c => c.GetVisualParent() == panel)
-                : null;
+            Freeze(edit); // until the render that the splice below asks for
             // A new paragraph's text: one undo step with the paragraph.
             _doc.ChangeSource(_doc.SourceText.Remove(s, len).Insert(s, newSlice),
                 edit.NewParagraph is null ? UndoJoin.NewStep : UndoJoin.WithLastStep);
-            if (_mainVm is not null) _mainVm.StatusText = Strings.StatusBlockUpdated;
+            if (_mainVm is not null) _mainVm.StatusText = edit.Live ? Strings.Ready : Strings.StatusBlockUpdated;
+            if (_mainVm?.SelectedDocument == _doc) _mainVm.RequestRender(immediate: true); // closed: no more keys to wait for
             _rebuildPending = false; // the splice's own re-render rebuilds the panel
 
             // Shift a queued re-entry for the splice: a block above the edit is
@@ -2785,14 +3061,23 @@ public partial class PreviewView : UserControl
             // re-render rebuilds the block map (see UpdatePreview).
             if (_pendingReentry is { } p)
             {
-                var shifted = BlockSourceEditing.ShiftOffsetForSplice(p.EditorStart, s, len, newSlice.Length);
-                _pendingReentry = p with { EditorStart = shifted };
+                int Shifted(int offset) => BlockSourceEditing.ShiftOffsetForSplice(offset, s, len, newSlice.Length);
+                _pendingReentry = p with { Start = Shifted(p.Start), Caret = p.Caret is var (at, shown) ? (Shifted(at), shown) : null };
             }
+        }
+        else if (edit.Live && !changesFollow && _doc.SourceText != _panelSource)
+        {
+            // Written at a pause, and not on the page yet: that waited for the text to close, or its render is on the way.
+            Freeze(edit);
+            if (_mainVm is not null) _mainVm.StatusText = Strings.Ready;
+            if (_rebuildPending && _doc.RenderedSource == _doc.SourceText) UpdatePreview(_doc, reuseBlocks: true);
+            else if (_mainVm?.SelectedDocument == _doc) _mainVm.RequestRender(immediate: true);
         }
         else
         {
-            edit.Restore();
-            UndoTypingDirty(edit);
+            if (changesFollow) Freeze(edit);
+            else edit.Restore();
+            _doc.TypingDropped();
             if (_mainVm is not null)
                 _mainVm.StatusText = action == BlockSourceEditing.CommitAction.Abort
                     ? Strings.StatusEditDiscarded
@@ -2801,6 +3086,7 @@ public partial class PreviewView : UserControl
             // No source change → no re-render to host the re-entry; open the
             // queued target now against the still-current block map — unless
             // a postponed rebuild runs now, whose layout pass consumes it.
+            if (changesFollow) return;
             if (_rebuildPending)
                 UpdatePreview(_doc);
             else if (_pendingReentry is { } p)
@@ -2813,28 +3099,43 @@ public partial class PreviewView : UserControl
 
     /// <summary>Open the queued chain-re-entry target: re-find its block by
     /// editor offset, then open the whole block or the specific table cell.</summary>
-    private void ConsumeReentry((int EditorStart, int RowIndex, int CellIndex, bool AtEnd) req)
+    private void ConsumeReentry(Reentry req)
     {
-        var target = FindBlockByEditorStart(req.EditorStart);
-        if (target is null) return;
+        var target = req.Around ? _blockMap.Where(b => Holds(SliceOf(b.Block), req.Start)).Select(b => ((Control, BlockLayout)?)b).FirstOrDefault()
+            : FindBlockByEditorStart(req.Start);
+        if (target is not var (vis, block))
+        {
+            _typedAhead = "";
+            return;
+        }
 
-        var (vis, block) = target.Value;
-        if (_mainVm?.EditorMode == EditorMode.Split && _doc is not null)
+        if (_mainVm?.EditorMode == EditorMode.Split && _doc is not null && !req.Around)
         {
             // The click that queued this block jumps the source pane to it too.
             var text = _doc.SourceText;
-            var at = Math.Clamp(req.EditorStart, 0, text.Length);
+            var at = Math.Clamp(req.Start, 0, text.Length);
             var lineStart = at == 0 ? 0 : text.LastIndexOf('\n', at - 1) + 1;
             var y = vis.TranslatePoint(default, PreviewScroll)?.Y ?? 0;
             SourceLineClicked?.Invoke(text.AsSpan(0, lineStart).Count('\n'), at - lineStart, y);
         }
-        var caret = _caretOnNextEdit;
-        _caretOnNextEdit = null;
-        var opened = block is TableLayout tbl
-            ? req.CellIndex >= 0 && EnterCellEditByIndex(vis, tbl, req.RowIndex, req.CellIndex, req.AtEnd)
-            : EnterBlockEdit(vis, block, caret ?? (req.AtEnd ? int.MaxValue : null));
+        (int Offset, int Shown)? caret = req.Caret ?? (req.Around ? (req.Start, 0) : req.AtEnd ? (int.MaxValue, 0) : null);
+        var opened = block is TableLayout tbl && CellAt(req, tbl) is var (row, cell) ? EnterCellEditByIndex(vis, tbl, row, cell, caret)
+            : (block is not TableLayout || req.Around) && EnterBlockEdit(vis, block, caret?.Offset, caret?.Shown ?? 0);
+        if (opened) return;
         // A block it can't open (from an included file) is stopped on instead.
-        if (!opened) FocusBlock(_blockMap.FindIndex(b => b.Vis == vis));
+        _typedAhead = "";
+        FocusBlock(_blockMap.FindIndex(b => b.Vis == vis));
+    }
+
+    /// <summary>The cell to open, or the one around the caret: none where a table's own lines were typed.</summary>
+    private (int Row, int Cell)? CellAt(Reentry req, TableLayout table)
+    {
+        if (req.Cell >= 0) return (req.Row, req.Cell);
+        if (!req.Around) return null;
+        for (var r = 0; r < table.Rows.Count; r++)
+            for (var c = 0; c < table.Rows[r].Cells.Count; c++)
+                if (Holds(CellSlice(table, r, c), req.Start)) return (r, c);
+        return null;
     }
 
     /// <summary>Locate the block in the current map whose editor slice starts at
@@ -2848,20 +3149,12 @@ public partial class PreviewView : UserControl
         var bestDelta = int.MaxValue;
         foreach (var (vis, block) in _blockMap)
         {
-            if (BlockSourceEditing.ResolveEditorSlice(_doc.SourceText, block.Source, _astToEditor)
-                is not (int s, _))
+            if (SliceOf(block) is not (int s, _))
                 continue;
             var d = Math.Abs(s - editorStart);
             if (d < bestDelta) { bestDelta = d; best = (vis, block); }
         }
         return bestDelta <= 2 ? best : null;
-    }
-
-    /// <summary>Typing marked the document dirty; an edit that changed nothing undoes that.</summary>
-    private void UndoTypingDirty(BlockEditState edit)
-    {
-        if (_doc is not null && !edit.WasDirty && _doc.SourceText == edit.SourceAtOpen)
-            _doc.IsDirty = false;
     }
 
     /// <summary>A table edit from the open cell editor: keep the cell's text,
@@ -2870,10 +3163,12 @@ public partial class PreviewView : UserControl
     {
         if (_activeEdit is not { } edit || _doc is null) return false;
         var typed = AsInDocument(edit.Editor.Text);
-        CommitBlockEdit(); // the splice starts where the cell's text did
+        CommitBlockEdit(changesFollow: true); // the splice starts where the cell's text did
         // A commit refused because the text changed meanwhile leaves the offset stale.
         var at = _doc.SourceText.AsSpan(Math.Min(edit.Start, _doc.SourceText.Length));
-        return (at.StartsWith(typed) || at.StartsWith(edit.OriginalSlice)) && TableEditAt(edit.Start, op);
+        if ((at.StartsWith(typed) || at.StartsWith(edit.Slice)) && TableEditAt(edit.Start, op)) return true;
+        if (_doc.RenderedSource == _doc.SourceText) UpdatePreview(_doc, reuseBlocks: true); // no change follows after all
+        return false;
     }
 
     /// <summary>Edit the table around a source offset. False when the table can't take it.</summary>
@@ -2895,20 +3190,14 @@ public partial class PreviewView : UserControl
     {
         var edit = _activeEdit;
         if (edit is null) return;
-
-        edit.Host.RemoveHandler(InputElement.KeyDownEvent, OnBlockEditKeyDown);
-        edit.Host.RemoveHandler(InputElement.KeyDownEvent, OnBlockEditArrow);
-        edit.Host.LostFocus -= OnBlockEditLostFocus;
-        _activeEdit = null;
-
+        Close(edit);
         edit.Restore();
-        UndoTypingDirty(edit);
+        _doc?.TypingDropped();
         // A new paragraph never applied goes again, and the keyboard back to the block above it.
-        if (edit.NewParagraph is { } added && _doc is not null && _doc.SourceText == edit.SourceAtOpen)
+        if (edit.NewParagraph is { } before && _doc is not null && _doc.SourceText == edit.Source)
         {
             _current = Math.Max(0, _current - 1);
-            _doc.ChangeSource(added.Before, UndoJoin.UndoesLastStep);
-            _doc.IsDirty = added.WasDirty;
+            _doc.ChangeSource(before, UndoJoin.UndoesLastStep);
         }
         if (_mainVm is not null) _mainVm.StatusText = Strings.StatusEditCancelled;
         if (_rebuildPending && _doc is not null)
@@ -2984,7 +3273,7 @@ public partial class PreviewView : UserControl
             || !BlockConversion.Supports(kind, _doc.IsMarkdown))
             return false;
         var block = _blockMap[i].Block;
-        if (BlockSourceEditing.ResolveEditorSlice(_doc.SourceText, block.Source, _astToEditor) is not (int start, int length))
+        if (SliceOf(block) is not (int start, int length))
         {
             if (_mainVm is not null) _mainVm.StatusText = Strings.StatusBlockFromIncludeCannotModify;
             return false;
@@ -3011,15 +3300,15 @@ public partial class PreviewView : UserControl
     /// or null (said in the status bar) when the page can't change it.</summary>
     private (int Start, int Length)? WholeBlock(int i)
     {
-        if (_doc is null || i < 0 || i >= _blockMap.Count || !PanelIsCurrent()) return null;
+        if (_doc is null || i < 0 || i >= _blockMap.Count || _activeEdit is null && !PanelIsCurrent()) return null;
         var text = _doc.SourceText;
-        if (BlockSourceEditing.ResolveEditorSlice(text, _blockMap[i].Block.Source, _astToEditor) is not (int s, int len))
+        if ((_activeEdit is { Cell: null } open && i == _current ? (open.Start, open.Length) : SliceOf(_blockMap[i].Block)) is not (int s, int len))
         {
             if (_mainVm is not null) _mainVm.StatusText = Strings.StatusBlockFromIncludeCannotModify;
             return null;
         }
         if (_doc.IsMarkdown) return (s, len); // no such lines; one may be a paragraph of its own
-        var above = i > 0 && BlockSourceEditing.ResolveEditorSlice(text, _blockMap[i - 1].Block.Source, _astToEditor) is (int ps, int pl) ? ps + pl : 0;
+        var above = i > 0 && SliceOf(_blockMap[i - 1].Block) is (int ps, int pl) ? ps + pl : 0;
         return BlockSourceEditing.WithHeader(text, s, len, above);
     }
 
@@ -3133,7 +3422,7 @@ public partial class PreviewView : UserControl
     {
         if (_doc is null || !PanelIsCurrent()) return;
 
-        var slice = BlockSourceEditing.ResolveEditorSlice(_doc.SourceText, block.Source, _astToEditor);
+        var slice = SliceOf(block);
         if (slice is null)
         {
             if (_mainVm is not null)
@@ -3315,7 +3604,7 @@ public partial class PreviewView : UserControl
         };
 
         if (above is not null
-            && BlockSourceEditing.ResolveEditorSlice(_doc.SourceText, above.Source, _astToEditor) is (int s, int len))
+            && SliceOf(above) is (int s, int len))
         {
             var end = InsertionPoint(above, s + len);
             insert = snippet =>
@@ -3325,7 +3614,7 @@ public partial class PreviewView : UserControl
             };
         }
         else if (first is not null
-            && BlockSourceEditing.ResolveEditorSlice(_doc.SourceText, first.Source, _astToEditor) is (int fs, _))
+            && SliceOf(first) is (int fs, _))
         {
             insert = snippet =>
             {
@@ -3580,18 +3869,22 @@ public partial class PreviewView : UserControl
     {
         public required TextEditor Editor { get; init; }
         public required Control Host { get; init; }
-        public required Action Restore { get; init; }
-        public required int Start { get; init; }
-        public required int Length { get; init; }
-        public required string OriginalSlice { get; init; }
-        public required bool WasDirty { get; init; }
-        public required string SourceAtOpen { get; init; }
+        /// <summary>Text one types in as on the page, written to the document at each pause; else a box of source, applied or cancelled.</summary>
+        public required bool Live { get; init; }
+        /// <summary>Puts the block back on the page, its text not changed since the page was drawn.</summary>
+        public required Action Restore { get; set; }
+        /// <summary>Where the edited stretch of the document starts, and what the document holds there.</summary>
+        public required int Start { get; set; }
+        public required string Slice { get; set; }
+        public int Length => Slice.Length;
+        /// <summary>The document's text, what is typed and not written left out.</summary>
+        public required string Source { get; set; }
         /// <summary>The open table cell, by row and declared cell; null for a whole block.</summary>
         public (int Row, int Cell)? Cell { get; init; }
         /// <summary>Text to format, not code or a table's source.</summary>
         public bool Prose { get; init; }
-        /// <summary>For a new paragraph: the text before it went in, and whether the document had changes.</summary>
-        public (string Before, bool WasDirty)? NewParagraph { get; init; }
+        /// <summary>For a new paragraph nothing was typed in yet: the document's text before it went in.</summary>
+        public string? NewParagraph { get; set; }
 
         /// <summary>Authoring-assist controller for the inline editor, so the
         /// WYSIWYG block editor gets the same completion/snippets/smart-typing

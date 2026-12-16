@@ -315,7 +315,7 @@
   <data name="ImportTables" xml:space="preserve"><value>{0} tablas</value></data>
   <data name="ImportTooLarge" xml:space="preserve"><value>Este archivo {0} es demasiado grande para importarlo: descomprimido ocupa más de {1} MB.</value></data>
   <data name="InlineApply" xml:space="preserve"><value>✓ Aplicar</value></data>
-  <data name="InlineApplyTip" xml:space="preserve"><value>Aplicar (Ctrl+Intro, que en una celda de tabla también añade una fila)</value></data>
+  <data name="InlineApplyTip" xml:space="preserve"><value>Aplicar (Ctrl+Intro)</value></data>
   <data name="InlineCancel" xml:space="preserve"><value>✕ Cancelar</value></data>
   <data name="InlineCancelTip" xml:space="preserve"><value>Cancelar (Esc)</value></data>
   <data name="InsertBulletedList" xml:space="preserve"><value>Lista con viñetas</value></data>
@@ -465,8 +465,9 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="StatusPageKeys" xml:space="preserve"><value>↑ ↓ moverse entre bloques · Intro editar · Shift+F10 menú · Tab salir de la página</value></data>
   <data name="StatusReadKeys" xml:space="preserve"><value>Lectura · arrastrar selecciona, doble clic una palabra · Ctrl+C copia · Intro edita</value></data>
   <data name="StatusEditingBlock" xml:space="preserve"><value>Editando bloque — Aplicar (Ctrl+Intro) o hacer clic fuera para confirmar, Esc para cancelar</value></data>
-  <data name="StatusNewParagraph" xml:space="preserve"><value>Párrafo nuevo — escriba, o / para la lista de bloques; Aplicar (Ctrl+Intro) o hacer clic fuera para confirmar, Esc para cancelar</value></data>
-  <data name="StatusEditingCell" xml:space="preserve"><value>Editando celda — Tab a la celda siguiente, Ctrl+Intro para una fila nueva, Esc para cancelar</value></data>
+  <data name="StatusNewParagraph" xml:space="preserve"><value>Párrafo nuevo — escriba, o / para la lista de bloques; Esc para quitarlo</value></data>
+  <data name="StatusEditingCell" xml:space="preserve"><value>Editando celda — Tab a la celda siguiente, Ctrl+Intro para una fila nueva, Ctrl+Z para deshacer, Esc para salir</value></data>
+  <data name="StatusEditingText" xml:space="preserve"><value>Editando texto — Shift+Intro para un salto de línea, Ctrl+Z para deshacer, Esc para salir</value></data>
   <data name="StatusEditTableSourceForLayout" xml:space="preserve"><value>Edite el código de la tabla para esta disposición</value></data>
   <data name="StatusTableCellsDontFill" xml:space="preserve"><value>Las celdas de esta tabla no llenan todas sus filas y columnas, así que no se pueden cambiar aquí: corríjala en el código (F8 muestra el problema)</value></data>
   <data name="StatusExportedTo" xml:space="preserve"><value>Exportado a {0}</value></data>
@@ -632,7 +633,9 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="KeysBlockMenu" xml:space="preserve"><value>Menú del bloque</value></data>
   <data name="KeysSelectBlocks" xml:space="preserve"><value>Seleccionar varios bloques / todos</value></data>
   <data name="KeysLeavePage" xml:space="preserve"><value>Salir de la página</value></data>
-  <data name="KeysApplyCancel" xml:space="preserve"><value>Aplicar / cancelar</value></data>
+  <data name="KeysApplyCancel" xml:space="preserve"><value>Aplicar / cancelar un recuadro de código</value></data>
+  <data name="KeysLeaveText" xml:space="preserve"><value>Salir del texto</value></data>
+  <data name="KeysBreakLine" xml:space="preserve"><value>Saltar de línea</value></data>
   <data name="KeysNextCell" xml:space="preserve"><value>Celda siguiente / anterior</value></data>
   <data name="KeysAddRow" xml:space="preserve"><value>Aplicar la celda y añadir una fila debajo</value></data>
   <data name="KeysReadEdit" xml:space="preserve"><value>Editar el bloque visible</value></data>

@@ -56,9 +56,11 @@ In Split and Source you type AsciiDoc or Markdown. Colours follow each file's fo
 
 === Editing the page
 
-In WYSIWYG, and on the page in Split, one block at a time has the keyboard. `↑` and `↓` move between blocks; `Enter` or a click opens one, so you edit its source in place. `Ctrl+Enter` applies the edit and `Esc` cancels it, as do the check and the cross in the block's corner. While a block is open, an arrow that can't move further inside it applies the edit and opens the next block.
+In WYSIWYG, and on the page in Split, one block at a time has the keyboard. `↑` and `↓` move between blocks; `Enter` or a click opens one. Then type: your words go into the document as you go, and the page follows. `Ctrl+Z` takes them back, and `Esc` leaves the text. An arrow that can't move further inside a text goes on to the next block.
 
-In an open paragraph, `Enter` splits it in two at the caret and `Backspace` at its start joins it to the one above. Below the last block, `↓` starts a new paragraph. On an empty line of its own, `/` lists the blocks you can insert: type part of a name to narrow the list, then press `Enter`.
+Code, diagrams, a block between two lines of `====`, and a table opened as source show their source in a box instead. There, `Ctrl+Enter` applies the edit and `Esc` cancels it, as do the check and the cross in the corner.
+
+In an open paragraph, `Enter` splits it in two at the caret, `Shift+Enter` breaks the line, and `Backspace` at its start joins it to the one above. Below the last block, `↓` starts a new paragraph. On an empty line of its own, `/` lists the blocks you can insert: type part of a name to narrow the list, then press `Enter`.
 
 An open block looks as it does on the page. The marks of bold, code, links and the like show only around the caret and in the selection, and lines broken in the source alone run on as on the page. Select words in it, and a small bar offers bold, italic, code and link. The document's title opens like any other block. A click on a task's checkbox ticks it, or clears it, without opening the list.
 
@@ -80,7 +82,7 @@ When the window is too narrow for every tool, the last ones fold into » at the 
 
 Insert a table from the toolbar. Then add and delete rows and columns from the toolbar or a right-click, in the source, on the page or while you edit a cell. The right-click also moves rows and columns and sorts the rows by a column. AsciiDoc cells can be merged and split; Markdown tables stay aligned as you type.
 
-In a cell, `Tab` and `Shift+Tab` go to the next and previous cell, and `Ctrl+Enter` applies the cell and adds a row below.
+In a cell, `Tab` and `Shift+Tab` go to the next and previous cell, and `Ctrl+Enter` adds a row below.
 
 === Images
 
@@ -341,7 +343,8 @@ The keys you reach for most:
 | Export to PDF | `Ctrl+E`
 | Command palette | `Ctrl+Shift+P`
 | Syntax reference | `F1`
-| Apply / cancel an edit on the page | `Ctrl+Enter` / `Esc`
+| Leave a text on the page / break its line | `Esc` / `Shift+Enter`
+| Apply / cancel an edit in a box of source | `Ctrl+Enter` / `Esc`
 | Toggle the outline | `Ctrl+Shift+L`
 | Next / previous problem or misspelling, in the list last used | `F8` / `Shift+F8`
 |===

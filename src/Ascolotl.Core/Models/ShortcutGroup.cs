@@ -50,6 +50,8 @@ public sealed record ShortcutGroup(string Title, IReadOnlyList<Shortcut> Rows)
             ]),
             new(Strings.KeysGroupBlock,
             [
+                new(Strings.KeysLeaveText, "Esc"),
+                new(Strings.KeysBreakLine, "Shift+Enter"),
                 new(Strings.KeysApplyCancel, "Ctrl+Enter / Esc"),
                 new(Strings.KeysNextCell, "Tab / Shift+Tab"),
                 new(Strings.KeysAddRow, "Ctrl+Enter"),

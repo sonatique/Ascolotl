@@ -601,8 +601,6 @@ public sealed class ViewSwitchTests
         Pump(window);
         Assert.Equal("== Title\n\nOnetwo.\n\nThree.\n", Text());
         Assert.Equal(3, BlockEditor(window)!.CaretOffset);
-        window.KeyTextInput(" ");
-        Press(window, Key.Enter, RawInputModifiers.Shift); // a line in the same paragraph
         Press(window, Key.Escape);
         Pump(window);
 
@@ -626,7 +624,7 @@ public sealed class ViewSwitchTests
         window.KeyTextInput("Still zero.");
         Press(window, Key.Enter, Command);
         Pump(window);
-        Assert.Equal("== Title\n\nZero.\nStill zero.\n\nOnetwo.\n\nThree.\n", Text()); // the document's line ends
+        Assert.Equal("== Title\n\nZero. +\nStill zero.\n\nOnetwo.\n\nThree.\n", Text()); // the document's line ends
     }
 
     /// <summary>A line typed with Shift+Enter breaks the system's way in the block editor, the document
@@ -649,7 +647,7 @@ public sealed class ViewSwitchTests
         Pump(window);
 
         var text = vm.SelectedDocument!.SourceText;
-        Assert.StartsWith($"One.{newLine}xy", text);
+        Assert.StartsWith($"One. +{newLine}xy", text);
         Assert.True(text.IndexOf("New paragraph.", StringComparison.Ordinal) > text.IndexOf("xy", StringComparison.Ordinal));
         Assert.EndsWith($"Two.{newLine}", text);
     }
@@ -1008,7 +1006,7 @@ public sealed class ViewSwitchTests
         window.KeyTextInput("b2");
         Press(window, Key.Escape);
         PumpRender(window);
-        Assert.Contains(vm.SelectedDocument.SourceText.Split('\n'), line => line.StartsWith('|') && line.Contains(" a2") && !line.Contains("b2"));
+        Assert.Contains(vm.SelectedDocument.SourceText.Split('\n'), line => line.StartsWith('|') && line.Contains(" a2") && line.Contains("b2"));
     }
 
     [AvaloniaFact]
@@ -1062,7 +1060,7 @@ public sealed class ViewSwitchTests
         Assert.Equal("One.\n\nOne.\n\nThree.\n\nFour.", Text().TrimEnd());
         Assert.Equal("Four.", OnBlock(window));
 
-        // Esc takes a new paragraph away again, typed into or not.
+        // Esc takes a new paragraph not typed in away again; what was typed stays, until it is undone.
         var withFour = Text();
         foreach (var typed in new[] { "", "9", "Five" }) // "9": a list that matches nothing from the first key
         {
@@ -1073,6 +1071,17 @@ public sealed class ViewSwitchTests
             Press(window, Key.Escape);
             Pump(window);
             Assert.Null(BlockEditor(window));
+            if (typed != "")
+            {
+                Assert.Equal($"{withFour.TrimEnd()}\n\n{typed}", Text().TrimEnd());
+                Assert.Equal(typed, OnBlock(window));
+                for (var i = 0; i < typed.Length; i++) // every key a pause here; the paragraph goes with the first
+                {
+                    Assert.NotEqual(withFour, Text());
+                    Press(window, Key.Z, Command);
+                    Pump(window);
+                }
+            }
             Assert.Equal(withFour, Text());
             Assert.Equal("Four.", OnBlock(window));
         }

@@ -260,11 +260,13 @@ internal sealed class CompletionController
     /// <summary>What Enter does when typing: closes a fence, continues a list or a table row. False when none applies.</summary>
     public bool SmartEnter() => HandleSmartEnter();
 
-    /// <summary>Closes the suggestion list, if open, for a key the host acts on itself.</summary>
-    public void CloseList()
+    /// <summary>Ends the suggestion list or snippet, if any, for a key the host acts on itself.</summary>
+    public void Stop()
     {
         _window?.Hide();
         _window = null;
+        _session?.Finish();
+        _session = null;
     }
 
     private void OnTextEntered(object? sender, TextInputEventArgs e)

@@ -315,7 +315,7 @@
   <data name="ImportTables" xml:space="preserve"><value>{0} Tabellen</value></data>
   <data name="ImportTooLarge" xml:space="preserve"><value>Diese {0}-Datei ist zu groß für den Import: entpackt enthält sie mehr als {1} MB.</value></data>
   <data name="InlineApply" xml:space="preserve"><value>✓ Übernehmen</value></data>
-  <data name="InlineApplyTip" xml:space="preserve"><value>Übernehmen (Ctrl+Enter, das in einer Tabellenzelle auch eine Zeile hinzufügt)</value></data>
+  <data name="InlineApplyTip" xml:space="preserve"><value>Übernehmen (Ctrl+Enter)</value></data>
   <data name="InlineCancel" xml:space="preserve"><value>✕ Abbrechen</value></data>
   <data name="InlineCancelTip" xml:space="preserve"><value>Abbrechen (Esc)</value></data>
   <data name="InsertBulletedList" xml:space="preserve"><value>Aufzählung</value></data>
@@ -465,8 +465,9 @@ Diese Datei existiert, konnte aber nicht gelesen werden. Vielleicht ist sie durc
   <data name="StatusPageKeys" xml:space="preserve"><value>↑ ↓ zwischen Blöcken wechseln · Enter bearbeiten · Shift+F10 Menü · Tab Seite verlassen</value></data>
   <data name="StatusReadKeys" xml:space="preserve"><value>Lesen · Ziehen wählt aus, Doppelklick ein Wort · Ctrl+C kopiert · Enter bearbeitet</value></data>
   <data name="StatusEditingBlock" xml:space="preserve"><value>Block wird bearbeitet — Übernehmen (Ctrl+Enter) oder daneben klicken zum Übernehmen, Esc zum Abbrechen</value></data>
-  <data name="StatusNewParagraph" xml:space="preserve"><value>Neuer Absatz — schreiben, oder / für eine Liste der Blöcke; Übernehmen (Ctrl+Enter) oder daneben klicken zum Übernehmen, Esc zum Abbrechen</value></data>
-  <data name="StatusEditingCell" xml:space="preserve"><value>Zelle wird bearbeitet — Tab zur nächsten Zelle, Ctrl+Enter für eine neue Zeile, Esc zum Abbrechen</value></data>
+  <data name="StatusNewParagraph" xml:space="preserve"><value>Neuer Absatz — schreiben, oder / für eine Liste der Blöcke; Esc nimmt ihn zurück</value></data>
+  <data name="StatusEditingCell" xml:space="preserve"><value>Zelle wird bearbeitet — Tab zur nächsten Zelle, Ctrl+Enter für eine neue Zeile, Ctrl+Z zum Rückgängigmachen, Esc zum Verlassen</value></data>
+  <data name="StatusEditingText" xml:space="preserve"><value>Text wird bearbeitet — Shift+Enter für einen Zeilenumbruch, Ctrl+Z zum Rückgängigmachen, Esc zum Verlassen</value></data>
   <data name="StatusEditTableSourceForLayout" xml:space="preserve"><value>Bearbeiten Sie für dieses Layout den Tabellenquelltext</value></data>
   <data name="StatusTableCellsDontFill" xml:space="preserve"><value>Die Zellen dieser Tabelle füllen nicht alle Zeilen und Spalten, daher lassen sie sich hier nicht ändern: im Quelltext korrigieren (F8 zeigt das Problem)</value></data>
   <data name="StatusExportedTo" xml:space="preserve"><value>Exportiert nach {0}</value></data>
@@ -632,7 +633,9 @@ Diese Datei existiert, konnte aber nicht gelesen werden. Vielleicht ist sie durc
   <data name="KeysBlockMenu" xml:space="preserve"><value>Blockmenü</value></data>
   <data name="KeysSelectBlocks" xml:space="preserve"><value>Mehrere Blöcke / alle auswählen</value></data>
   <data name="KeysLeavePage" xml:space="preserve"><value>Seite verlassen</value></data>
-  <data name="KeysApplyCancel" xml:space="preserve"><value>Übernehmen / abbrechen</value></data>
+  <data name="KeysApplyCancel" xml:space="preserve"><value>Quelltext-Rahmen übernehmen / abbrechen</value></data>
+  <data name="KeysLeaveText" xml:space="preserve"><value>Text verlassen</value></data>
+  <data name="KeysBreakLine" xml:space="preserve"><value>Zeile umbrechen</value></data>
   <data name="KeysNextCell" xml:space="preserve"><value>Nächste / vorherige Zelle</value></data>
   <data name="KeysAddRow" xml:space="preserve"><value>Zelle übernehmen und darunter eine Zeile einfügen</value></data>
   <data name="KeysReadEdit" xml:space="preserve"><value>Sichtbaren Block bearbeiten</value></data>

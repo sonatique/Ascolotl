@@ -264,6 +264,9 @@ public partial class DocumentViewModel : ObservableObject
         IsDirty = true;
     }
 
+    /// <summary>What was typed on the page and marked the document unsaved is gone again: only the text counts.</summary>
+    public void TypingDropped() => IsDirty = SourceText != _savedText;
+
     partial void OnSourceTextChanged(string value)
     {
         // Undone back to the saved text: nothing to save.

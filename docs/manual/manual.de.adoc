@@ -57,9 +57,11 @@ In den Ansichten Geteilt und Quelltext tippen Sie AsciiDoc oder Markdown. Die Fa
 
 === Auf der Seite bearbeiten
 
-In WYSIWYG, und auf der Seite in der Ansicht Geteilt, hat immer ein Block die Tastatur. `↑` und `↓` wechseln zwischen den Blöcken; `Enter` oder ein Klick öffnet einen, sodass Sie seinen Quelltext an Ort und Stelle bearbeiten. `Ctrl+Enter` übernimmt die Änderung, `Esc` verwirft sie; dasselbe tun das Häkchen und das Kreuz in der Ecke des Blocks. Ist ein Block offen, übernimmt eine Pfeiltaste, die darin nicht weiterkommt, die Änderung und öffnet den nächsten Block.
+In WYSIWYG, und auf der Seite in der Ansicht Geteilt, hat immer ein Block die Tastatur. `↑` und `↓` wechseln zwischen den Blöcken; `Enter` oder ein Klick öffnet einen. Dann schreiben Sie: Ihre Worte kommen laufend ins Dokument, und die Seite zieht nach. `Ctrl+Z` nimmt sie zurück, und `Esc` verlässt den Text. Eine Pfeiltaste, die in einem Text nicht weiterkommt, geht zum nächsten Block.
 
-In einem offenen Absatz teilt `Enter` ihn an der Einfügemarke in zwei, und `Backspace` an seinem Anfang verbindet ihn mit dem vorigen. Unter dem letzten Block beginnt `↓` einen neuen Absatz. In einer eigenen leeren Zeile listet `/` die Blöcke auf, die Sie einfügen können: Tippen Sie einen Teil eines Namens, um die Liste einzugrenzen, und drücken Sie `Enter`.
+Code, Diagramme, ein Block zwischen zwei Zeilen aus `====` und eine als Quelltext geöffnete Tabelle zeigen stattdessen ihren Quelltext in einem Rahmen. Dort übernimmt `Ctrl+Enter` die Änderung, und `Esc` verwirft sie; dasselbe tun das Häkchen und das Kreuz in der Ecke.
+
+In einem offenen Absatz teilt `Enter` ihn an der Einfügemarke in zwei, `Shift+Enter` bricht die Zeile um, und `Backspace` an seinem Anfang verbindet ihn mit dem vorigen. Unter dem letzten Block beginnt `↓` einen neuen Absatz. In einer eigenen leeren Zeile listet `/` die Blöcke auf, die Sie einfügen können: Tippen Sie einen Teil eines Namens, um die Liste einzugrenzen, und drücken Sie `Enter`.
 
 Ein offener Block sieht aus wie auf der Seite. Die Zeichen für fett, Code, Links und Ähnliches erscheinen nur um die Einfügemarke und in der Auswahl, und Zeilen, die nur im Quelltext umbrochen sind, laufen weiter wie auf der Seite. Wählen Sie darin Wörter aus, bietet eine kleine Leiste fett, kursiv, Code und Link an. Der Titel des Dokuments öffnet sich wie jeder andere Block. Ein Klick auf das Kästchen einer Aufgabe hakt sie ab, oder wieder auf, ohne die Liste zu öffnen.
 
@@ -81,7 +83,7 @@ Ist das Fenster zu schmal für alle Werkzeuge, klappen die letzten in » am Ende
 
 Fügen Sie eine Tabelle über die Symbolleiste ein. Dann fügen Sie Zeilen und Spalten hinzu oder löschen sie, über die Symbolleiste oder einen Rechtsklick, im Quelltext, auf der Seite oder während Sie eine Zelle bearbeiten. Der Rechtsklick verschiebt auch Zeilen und Spalten und sortiert die Zeilen nach einer Spalte. AsciiDoc-Zellen lassen sich verbinden und teilen; Markdown-Tabellen bleiben beim Tippen ausgerichtet.
 
-In einer Zelle gehen `Tab` und `Shift+Tab` zur nächsten und vorigen Zelle, und `Ctrl+Enter` übernimmt die Zelle und fügt darunter eine Zeile an.
+In einer Zelle gehen `Tab` und `Shift+Tab` zur nächsten und vorigen Zelle, und `Ctrl+Enter` fügt darunter eine Zeile an.
 
 === Bilder
 
@@ -342,7 +344,8 @@ Die Tasten, die Sie am häufigsten brauchen:
 | Als PDF exportieren | `Ctrl+E`
 | Befehlspalette | `Ctrl+Shift+P`
 | Syntaxreferenz | `F1`
-| Änderung auf der Seite übernehmen / verwerfen | `Ctrl+Enter` / `Esc`
+| Einen Text auf der Seite verlassen / seine Zeile umbrechen | `Esc` / `Shift+Enter`
+| Änderung in einem Quelltext-Rahmen übernehmen / verwerfen | `Ctrl+Enter` / `Esc`
 | Gliederung ein- oder ausblenden | `Ctrl+Shift+L`
 | Nächstes / voriges Problem oder Wort, in der zuletzt benutzten Liste | `F8` / `Shift+F8`
 |===

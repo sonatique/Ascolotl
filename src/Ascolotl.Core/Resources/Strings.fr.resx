@@ -315,7 +315,7 @@
   <data name="ImportTables" xml:space="preserve"><value>{0} tableaux</value></data>
   <data name="ImportTooLarge" xml:space="preserve"><value>Ce fichier {0} est trop volumineux pour être importé : décompressé, il dépasse {1} Mo.</value></data>
   <data name="InlineApply" xml:space="preserve"><value>✓ Appliquer</value></data>
-  <data name="InlineApplyTip" xml:space="preserve"><value>Appliquer (Ctrl+Entrée, qui ajoute aussi une ligne dans une cellule de tableau)</value></data>
+  <data name="InlineApplyTip" xml:space="preserve"><value>Appliquer (Ctrl+Entrée)</value></data>
   <data name="InlineCancel" xml:space="preserve"><value>✕ Annuler</value></data>
   <data name="InlineCancelTip" xml:space="preserve"><value>Annuler (Échap)</value></data>
   <data name="InsertBulletedList" xml:space="preserve"><value>Liste à puces</value></data>
@@ -465,8 +465,9 @@ Ce fichier existe mais n'a pas pu être lu. Il est peut-être verrouillé par un
   <data name="StatusPageKeys" xml:space="preserve"><value>↑ ↓ passer d’un bloc à l’autre · Entrée modifier · Shift+F10 menu · Tab quitter la page</value></data>
   <data name="StatusReadKeys" xml:space="preserve"><value>Lecture · glisser sélectionne, double-clic un mot · Ctrl+C copie · Entrée modifie</value></data>
   <data name="StatusEditingBlock" xml:space="preserve"><value>Modification du bloc — Appliquer (Ctrl+Entrée) ou cliquer ailleurs pour valider, Échap pour annuler</value></data>
-  <data name="StatusNewParagraph" xml:space="preserve"><value>Nouveau paragraphe — écrivez, ou / pour la liste des blocs ; Appliquer (Ctrl+Entrée) ou cliquer ailleurs pour valider, Échap pour annuler</value></data>
-  <data name="StatusEditingCell" xml:space="preserve"><value>Modification de la cellule — Tab vers la cellule suivante, Ctrl+Entrée pour une nouvelle ligne, Échap pour annuler</value></data>
+  <data name="StatusNewParagraph" xml:space="preserve"><value>Nouveau paragraphe — écrivez, ou / pour la liste des blocs ; Échap pour le retirer</value></data>
+  <data name="StatusEditingCell" xml:space="preserve"><value>Modification de la cellule — Tab vers la cellule suivante, Ctrl+Entrée pour une nouvelle ligne, Ctrl+Z pour annuler, Échap pour quitter</value></data>
+  <data name="StatusEditingText" xml:space="preserve"><value>Modification du texte — Shift+Entrée pour un saut de ligne, Ctrl+Z pour annuler, Échap pour quitter</value></data>
   <data name="StatusEditTableSourceForLayout" xml:space="preserve"><value>Modifiez la source du tableau pour cette mise en page</value></data>
   <data name="StatusTableCellsDontFill" xml:space="preserve"><value>Les cellules de ce tableau ne remplissent pas toutes ses lignes et colonnes, elles ne peuvent donc pas changer ici : corrigez-le dans la source (F8 montre le problème)</value></data>
   <data name="StatusExportedTo" xml:space="preserve"><value>Exporté vers {0}</value></data>
@@ -632,7 +633,9 @@ Ce fichier existe mais n'a pas pu être lu. Il est peut-être verrouillé par un
   <data name="KeysBlockMenu" xml:space="preserve"><value>Menu du bloc</value></data>
   <data name="KeysSelectBlocks" xml:space="preserve"><value>Sélectionner plusieurs blocs / tous</value></data>
   <data name="KeysLeavePage" xml:space="preserve"><value>Quitter la page</value></data>
-  <data name="KeysApplyCancel" xml:space="preserve"><value>Appliquer / annuler</value></data>
+  <data name="KeysApplyCancel" xml:space="preserve"><value>Appliquer / annuler un cadre de source</value></data>
+  <data name="KeysLeaveText" xml:space="preserve"><value>Quitter le texte</value></data>
+  <data name="KeysBreakLine" xml:space="preserve"><value>Aller à la ligne</value></data>
   <data name="KeysNextCell" xml:space="preserve"><value>Cellule suivante / précédente</value></data>
   <data name="KeysAddRow" xml:space="preserve"><value>Appliquer la cellule et ajouter une ligne dessous</value></data>
   <data name="KeysReadEdit" xml:space="preserve"><value>Modifier le bloc affiché</value></data>

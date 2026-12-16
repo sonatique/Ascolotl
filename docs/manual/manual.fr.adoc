@@ -57,9 +57,11 @@ En vue Partagé et Source, vous tapez de l'AsciiDoc ou du Markdown. Les couleurs
 
 === Modifier la page
 
-En WYSIWYG, et sur la page en vue Partagé, un seul bloc à la fois a le clavier. `↑` et `↓` passent d'un bloc à l'autre ; `Enter` ou un clic en ouvre un, pour modifier sa source sur place. `Ctrl+Enter` applique la modification et `Esc` l'annule, tout comme la coche et la croix dans le coin du bloc. Quand un bloc est ouvert, une flèche qui ne peut plus avancer à l'intérieur applique la modification et ouvre le bloc suivant.
+En WYSIWYG, et sur la page en vue Partagé, un seul bloc à la fois a le clavier. `↑` et `↓` passent d'un bloc à l'autre ; `Enter` ou un clic en ouvre un. Ensuite, écrivez : vos mots vont dans le document au fur et à mesure, et la page suit. `Ctrl+Z` les reprend, et `Esc` quitte le texte. Une flèche qui ne peut plus avancer dans un texte passe au bloc suivant.
 
-Dans un paragraphe ouvert, `Enter` le coupe en deux au curseur et `Backspace` en son début le joint au précédent. Sous le dernier bloc, `↓` commence un nouveau paragraphe. Sur une ligne vide à part, `/` liste les blocs à insérer : tapez une partie d'un nom pour réduire la liste, puis `Enter`.
+Le code, les diagrammes, un bloc entre deux lignes de `====` et un tableau ouvert en source montrent plutôt leur source dans un cadre. Là, `Ctrl+Enter` applique la modification et `Esc` l'annule, tout comme la coche et la croix dans le coin.
+
+Dans un paragraphe ouvert, `Enter` le coupe en deux au curseur, `Shift+Enter` va à la ligne, et `Backspace` en son début le joint au précédent. Sous le dernier bloc, `↓` commence un nouveau paragraphe. Sur une ligne vide à part, `/` liste les blocs à insérer : tapez une partie d'un nom pour réduire la liste, puis `Enter`.
 
 Un bloc ouvert garde l'aspect qu'il a sur la page. Les marques du gras, du code, des liens et autres n'apparaissent qu'autour du curseur et dans la sélection, et les lignes coupées seulement dans la source se suivent comme sur la page. Sélectionnez-y des mots, et une petite barre propose gras, italique, code et lien. Le titre du document s'ouvre comme tout autre bloc. Un clic sur la case d'une tâche la coche, ou la décoche, sans ouvrir la liste.
 
@@ -81,7 +83,7 @@ Quand la fenêtre est trop étroite pour tous les outils, les derniers se replie
 
 Insérez un tableau depuis la barre d'outils. Ajoutez et supprimez ensuite lignes et colonnes depuis la barre d'outils ou un clic droit, dans la source, sur la page ou pendant que vous modifiez une cellule. Le clic droit déplace aussi lignes et colonnes, et trie les lignes selon une colonne. En AsciiDoc, les cellules peuvent être fusionnées et scindées ; les tableaux Markdown restent alignés pendant la saisie.
 
-Dans une cellule, `Tab` et `Shift+Tab` passent à la cellule suivante et précédente, et `Ctrl+Enter` applique la cellule et ajoute une ligne en dessous.
+Dans une cellule, `Tab` et `Shift+Tab` passent à la cellule suivante et précédente, et `Ctrl+Enter` ajoute une ligne en dessous.
 
 === Images
 
@@ -342,7 +344,8 @@ Les raccourcis les plus utiles :
 | Exporter en PDF | `Ctrl+E`
 | Palette de commandes | `Ctrl+Shift+P`
 | Aide-mémoire de la syntaxe | `F1`
-| Appliquer / annuler une modification sur la page | `Ctrl+Enter` / `Esc`
+| Quitter un texte de la page / y aller à la ligne | `Esc` / `Shift+Enter`
+| Appliquer / annuler une modification dans un cadre de source | `Ctrl+Enter` / `Esc`
 | Afficher ou masquer le plan | `Ctrl+Shift+L`
 | Problème ou mot suivant / précédent, dans la dernière liste utilisée | `F8` / `Shift+F8`
 |===

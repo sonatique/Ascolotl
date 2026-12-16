@@ -57,9 +57,11 @@ En las vistas Dividido y Código, escribe AsciiDoc o Markdown. Los colores sigue
 
 === Editar la página
 
-En WYSIWYG, y en la página de la vista Dividido, un solo bloque a la vez tiene el teclado. `↑` y `↓` pasan de un bloque a otro; `Enter` o un clic abre uno, para editar su código en el sitio. `Ctrl+Enter` aplica la edición y `Esc` la cancela, igual que la marca y la cruz en la esquina del bloque. Con un bloque abierto, una flecha que ya no puede avanzar dentro de él aplica la edición y abre el bloque siguiente.
+En WYSIWYG, y en la página de la vista Dividido, un solo bloque a la vez tiene el teclado. `↑` y `↓` pasan de un bloque a otro; `Enter` o un clic abre uno. Después, escriba: sus palabras entran en el documento sobre la marcha, y la página las sigue. `Ctrl+Z` las deshace, y `Esc` sale del texto. Una flecha que ya no puede avanzar dentro de un texto pasa al bloque siguiente.
 
-En un párrafo abierto, `Enter` lo divide en dos en el cursor y `Backspace` al principio lo une al de arriba. Bajo el último bloque, `↓` empieza un párrafo nuevo. En una línea vacía aparte, `/` lista los bloques que puede insertar: escriba parte de un nombre para reducir la lista y pulse `Enter`.
+El código, los diagramas, un bloque entre dos líneas de `====` y una tabla abierta como código muestran en cambio su código en un recuadro. Ahí, `Ctrl+Enter` aplica la edición y `Esc` la cancela, igual que la marca y la cruz de la esquina.
+
+En un párrafo abierto, `Enter` lo divide en dos en el cursor, `Shift+Enter` salta de línea, y `Backspace` al principio lo une al de arriba. Bajo el último bloque, `↓` empieza un párrafo nuevo. En una línea vacía aparte, `/` lista los bloques que puede insertar: escriba parte de un nombre para reducir la lista y pulse `Enter`.
 
 Un bloque abierto conserva el aspecto que tiene en la página. Las marcas de negrita, código, enlaces y similares solo aparecen alrededor del cursor y en la selección, y las líneas cortadas solo en el código fuente continúan como en la página. Seleccione palabras en él, y una pequeña barra ofrece negrita, cursiva, código y enlace. El título del documento se abre como cualquier otro bloque. Un clic en la casilla de una tarea la marca, o la desmarca, sin abrir la lista.
 
@@ -81,7 +83,7 @@ Cuando la ventana es demasiado estrecha para todas las herramientas, las última
 
 Inserte una tabla desde la barra de herramientas. Después, añada y elimine filas y columnas desde la barra o con un clic derecho, en el código, en la página o mientras edita una celda. El clic derecho también mueve filas y columnas y ordena las filas según una columna. En AsciiDoc, las celdas se pueden combinar y dividir; las tablas Markdown se mantienen alineadas mientras escribe.
 
-En una celda, `Tab` y `Shift+Tab` van a la celda siguiente y anterior, y `Ctrl+Enter` aplica la celda y añade una fila debajo.
+En una celda, `Tab` y `Shift+Tab` van a la celda siguiente y anterior, y `Ctrl+Enter` añade una fila debajo.
 
 === Imágenes
 
@@ -342,7 +344,8 @@ Las teclas que más usará:
 | Exportar a PDF | `Ctrl+E`
 | Paleta de comandos | `Ctrl+Shift+P`
 | Referencia de sintaxis | `F1`
-| Aplicar / cancelar una edición en la página | `Ctrl+Enter` / `Esc`
+| Salir de un texto de la página / saltar de línea en él | `Esc` / `Shift+Enter`
+| Aplicar / cancelar una edición en un recuadro de código | `Ctrl+Enter` / `Esc`
 | Mostrar u ocultar el esquema | `Ctrl+Shift+L`
 | Problema o palabra siguiente / anterior, en la última lista usada | `F8` / `Shift+F8`
 |===

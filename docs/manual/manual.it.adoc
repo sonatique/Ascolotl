@@ -57,9 +57,11 @@ Nelle viste Divisa e Sorgente scrivi AsciiDoc o Markdown. I colori seguono il fo
 
 === Modificare la pagina
 
-In WYSIWYG, e sulla pagina nella vista Divisa, un solo blocco alla volta ha la tastiera. `↑` e `↓` passano da un blocco all'altro; `Enter` o un clic ne apre uno, così ne modifichi il sorgente sul posto. `Ctrl+Enter` applica la modifica e `Esc` la annulla, come il segno di spunta e la croce nell'angolo del blocco. Con un blocco aperto, una freccia che non può più avanzare al suo interno applica la modifica e apre il blocco successivo.
+In WYSIWYG, e sulla pagina nella vista Divisa, un solo blocco alla volta ha la tastiera. `↑` e `↓` passano da un blocco all'altro; `Enter` o un clic ne apre uno. Poi scrivi: le tue parole entrano nel documento man mano, e la pagina segue. `Ctrl+Z` le riprende, ed `Esc` lascia il testo. Una freccia che non può più avanzare in un testo passa al blocco successivo.
 
-In un paragrafo aperto, `Enter` lo divide in due al cursore e `Backspace` all'inizio lo unisce a quello sopra. Sotto l'ultimo blocco, `↓` inizia un nuovo paragrafo. Su una riga vuota a sé, `/` elenca i blocchi che puoi inserire: scrivi parte di un nome per restringere l'elenco, poi premi `Enter`.
+Il codice, i diagrammi, un blocco tra due righe di `====` e una tabella aperta come sorgente mostrano invece il loro sorgente in un riquadro. Lì `Ctrl+Enter` applica la modifica e `Esc` la annulla, come il segno di spunta e la croce nell'angolo.
+
+In un paragrafo aperto, `Enter` lo divide in due al cursore, `Shift+Enter` va a capo, e `Backspace` all'inizio lo unisce a quello sopra. Sotto l'ultimo blocco, `↓` inizia un nuovo paragrafo. Su una riga vuota a sé, `/` elenca i blocchi che puoi inserire: scrivi parte di un nome per restringere l'elenco, poi premi `Enter`.
 
 Un blocco aperto mantiene l'aspetto che ha sulla pagina. I segni di grassetto, codice, link e simili compaiono solo intorno al cursore e nella selezione, e le righe interrotte solo nel sorgente proseguono come sulla pagina. Selezionaci delle parole, e una piccola barra offre grassetto, corsivo, codice e link. Il titolo del documento si apre come ogni altro blocco. Un clic sulla casella di un'attività la spunta, o toglie la spunta, senza aprire l'elenco.
 
@@ -81,7 +83,7 @@ Quando la finestra è troppo stretta per tutti gli strumenti, gli ultimi si racc
 
 Inserisci una tabella dalla barra degli strumenti. Poi aggiungi ed elimina righe e colonne dalla barra o con un clic destro, nel sorgente, sulla pagina o mentre modifichi una cella. Il clic destro sposta anche righe e colonne e ordina le righe secondo una colonna. In AsciiDoc le celle si possono unire e dividere; le tabelle Markdown restano allineate mentre scrivi.
 
-In una cella, `Tab` e `Shift+Tab` vanno alla cella successiva e precedente, e `Ctrl+Enter` applica la cella e aggiunge una riga sotto.
+In una cella, `Tab` e `Shift+Tab` vanno alla cella successiva e precedente, e `Ctrl+Enter` aggiunge una riga sotto.
 
 === Immagini
 
@@ -342,7 +344,8 @@ I tasti che usi più spesso:
 | Esporta in PDF | `Ctrl+E`
 | Tavolozza dei comandi | `Ctrl+Shift+P`
 | Guida alla sintassi | `F1`
-| Applica / annulla una modifica sulla pagina | `Ctrl+Enter` / `Esc`
+| Lascia un testo della pagina / vai a capo nel testo | `Esc` / `Shift+Enter`
+| Applica / annulla una modifica in un riquadro di sorgente | `Ctrl+Enter` / `Esc`
 | Mostra o nascondi la struttura | `Ctrl+Shift+L`
 | Problema o parola successivo / precedente, nell'ultima lista usata | `F8` / `Shift+F8`
 |===

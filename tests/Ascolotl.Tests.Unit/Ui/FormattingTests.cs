@@ -110,15 +110,15 @@ public sealed class FormattingTests
     [AvaloniaFact]
     public void Toolbar_AppliesTheInPlaceEdit_AndOffersItOnlyWhileOpen()
     {
-        var (window, vm) = Open("Hello world", EditorMode.Wysiwyg);
+        var (window, vm) = Open("----\nHello world\n----", EditorMode.Wysiwyg);
         Assert.False(ToolbarButton(window, CommandKey.Text(Strings.InlineApplyTip)!).IsEffectivelyVisible);
 
         var editor = OpenInlineEditor(window);
         Assert.Equal(2, Preview(window).FindControl<ScrollViewer>("PreviewScroll")!.GetVisualDescendants().OfType<Button>().Count(b => b.IsEffectivelyVisible)); // the block's Apply and Cancel chip
-        editor.Document.Insert(editor.Document.TextLength, " again");
+        editor.Document.Insert("----\nHello world".Length, " again");
         Click(window, ToolbarButton(window, CommandKey.Text(Strings.InlineApplyTip)!));
 
-        Assert.Equal("Hello world again", vm.SelectedDocument!.SourceText.TrimEnd());
+        Assert.Equal("----\nHello world again\n----", vm.SelectedDocument!.SourceText.TrimEnd());
         Assert.Empty(Preview(window).GetVisualDescendants().OfType<TextEditor>());
         Assert.False(ToolbarButton(window, CommandKey.Text(Strings.InlineApplyTip)!).IsEffectivelyVisible);
     }
@@ -126,15 +126,24 @@ public sealed class FormattingTests
     [AvaloniaFact]
     public void Toolbar_CancelsTheInPlaceEdit()
     {
-        var (window, vm) = Open("Hello world", EditorMode.Wysiwyg);
+        var (window, vm) = Open("----\nHello world\n----", EditorMode.Wysiwyg);
         var editor = OpenInlineEditor(window);
-        editor.Document.Insert(editor.Document.TextLength, " again");
+        editor.Document.Insert("----\nHello world".Length, " again");
 
         Click(window, ToolbarButton(window, Strings.InlineCancelTip));
 
-        Assert.Equal("Hello world", vm.SelectedDocument!.SourceText);
+        Assert.Equal("----\nHello world\n----", vm.SelectedDocument!.SourceText);
         Assert.Empty(Preview(window).GetVisualDescendants().OfType<TextEditor>());
         Assert.False(vm.SelectedDocument.IsDirty);
+    }
+
+    [AvaloniaFact]
+    public void Toolbar_OffersNoApplyAndCancel_ForLiveText()
+    {
+        var (window, _) = Open("Hello world", EditorMode.Wysiwyg);
+        OpenInlineEditor(window);
+        Assert.False(ToolbarButton(window, CommandKey.Text(Strings.InlineApplyTip)!).IsEffectivelyVisible);
+        Assert.DoesNotContain(Preview(window).FindControl<ScrollViewer>("PreviewScroll")!.GetVisualDescendants().OfType<Button>(), b => b.IsEffectivelyVisible);
     }
 
     private const string Table = "Intro.\n\n|===\n| a | b\n| c | d\n|===\n";

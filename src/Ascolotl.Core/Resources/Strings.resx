@@ -315,7 +315,7 @@
   <data name="ImportTables" xml:space="preserve"><value>{0} tables</value></data>
   <data name="ImportTooLarge" xml:space="preserve"><value>This {0} file is too large to import: unpacked, it holds more than {1} MB.</value></data>
   <data name="InlineApply" xml:space="preserve"><value>✓ Apply</value></data>
-  <data name="InlineApplyTip" xml:space="preserve"><value>Apply (Ctrl+Enter, which in a table cell also adds a row)</value></data>
+  <data name="InlineApplyTip" xml:space="preserve"><value>Apply (Ctrl+Enter)</value></data>
   <data name="InlineCancel" xml:space="preserve"><value>✕ Cancel</value></data>
   <data name="InlineCancelTip" xml:space="preserve"><value>Cancel (Esc)</value></data>
   <data name="InsertBulletedList" xml:space="preserve"><value>Bulleted list</value></data>
@@ -465,8 +465,9 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="StatusPageKeys" xml:space="preserve"><value>↑ ↓ move between blocks · Enter edit · Shift+F10 menu · Tab leave the page</value></data>
   <data name="StatusReadKeys" xml:space="preserve"><value>Reading · drag selects, double-click a word · Ctrl+C copies · Enter edits</value></data>
   <data name="StatusEditingBlock" xml:space="preserve"><value>Editing block — Apply (Ctrl+Enter) or click away to commit, Esc to cancel</value></data>
-  <data name="StatusNewParagraph" xml:space="preserve"><value>New paragraph — type, or / for a list of blocks; Apply (Ctrl+Enter) or click away to commit, Esc to cancel</value></data>
-  <data name="StatusEditingCell" xml:space="preserve"><value>Editing cell — Tab to the next cell, Ctrl+Enter for a new row, Esc to cancel</value></data>
+  <data name="StatusNewParagraph" xml:space="preserve"><value>New paragraph — type, or / for a list of blocks; Esc to take it back</value></data>
+  <data name="StatusEditingCell" xml:space="preserve"><value>Editing cell — Tab to the next cell, Ctrl+Enter for a new row, Ctrl+Z to undo, Esc to leave</value></data>
+  <data name="StatusEditingText" xml:space="preserve"><value>Editing text — Shift+Enter for a line break, Ctrl+Z to undo, Esc to leave</value></data>
   <data name="StatusEditTableSourceForLayout" xml:space="preserve"><value>Edit the table source for this layout</value></data>
   <data name="StatusTableCellsDontFill" xml:space="preserve"><value>This table's cells don't fill all its rows and columns, so they can't change here: fix it in the source (F8 shows the problem)</value></data>
   <data name="StatusExportedTo" xml:space="preserve"><value>Exported to {0}</value></data>
@@ -632,7 +633,9 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="KeysBlockMenu" xml:space="preserve"><value>Block menu</value></data>
   <data name="KeysSelectBlocks" xml:space="preserve"><value>Select several blocks / all of them</value></data>
   <data name="KeysLeavePage" xml:space="preserve"><value>Leave the page</value></data>
-  <data name="KeysApplyCancel" xml:space="preserve"><value>Apply / cancel</value></data>
+  <data name="KeysApplyCancel" xml:space="preserve"><value>Apply / cancel a box of source</value></data>
+  <data name="KeysLeaveText" xml:space="preserve"><value>Leave the text</value></data>
+  <data name="KeysBreakLine" xml:space="preserve"><value>Break the line</value></data>
   <data name="KeysNextCell" xml:space="preserve"><value>Next / previous cell</value></data>
   <data name="KeysAddRow" xml:space="preserve"><value>Apply the cell and add a row below</value></data>
   <data name="KeysReadEdit" xml:space="preserve"><value>Edit the block in view</value></data>
