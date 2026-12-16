@@ -25,6 +25,7 @@ public class PictureEditingTests
     [InlineData("![A cat](cat.png)", 300, "<img src=\"cat.png\" alt=\"A cat\" width=\"300\">")]
     [InlineData("![](cat.png)", 300, "<img src=\"cat.png\" alt=\"\" width=\"300\">")]
     [InlineData("![A \\] \"cat\" & <dog>](<my cat.png> \"Tom\")\r\n", 300, "<img src=\"my cat.png\" alt=\"A ] &quot;cat&quot; &amp; &lt;dog&gt;\" title=\"Tom\" width=\"300\">\r\n")]
+    [InlineData("![Q&amp;A \\&amp;](x.png?a=1&amp;b=2&c=3)", 300, "<img src=\"x.png?a=1&amp;b=2&amp;c=3\" alt=\"Q&amp;A &amp;amp;\" width=\"300\">")]
     [InlineData("![A cat](cat.png)", null, "![A cat](cat.png)")]
     [InlineData("<img src=\"cat.png\" alt=\"the width=3 one\" width=\"200\" height='100' class=\"x\">", 300, "<img src=\"cat.png\" alt=\"the width=3 one\" class=\"x\" width=\"300\">")]
     [InlineData("<img alt='A > cat' width=200 src='cat.png'/>", 300, "<img alt='A > cat' src='cat.png' width=\"300\"/>")]

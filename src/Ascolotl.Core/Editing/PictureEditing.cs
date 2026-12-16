@@ -55,7 +55,9 @@ public static partial class PictureEditing
         if (width is not null) tag = tag.Insert(tag.Length - (tag.EndsWith("/>", StringComparison.Ordinal) ? 2 : 1), $" width=\"{width}\"");
         return block.Remove(picture.Index, picture.Length).Insert(picture.Index, tag);
 
-        static string Attribute(string words) => WebUtility.HtmlEncode(Escaped().Replace(words, "$1"));
+        // Markdown takes &amp; as HTML does, and \&amp; as written.
+        static string Attribute(string words) =>
+            WebUtility.HtmlEncode(WebUtility.HtmlDecode(Escaped().Replace(words, m => WebUtility.HtmlEncode(m.Groups[1].Value))));
     }
 
     /// <summary>The <paramref name="block"/> with another file as its picture, the rest as it was. Null when it has no picture.</summary>
