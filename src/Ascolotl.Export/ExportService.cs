@@ -252,7 +252,7 @@ public sealed class ExportService : IExportService
             {
                 IReadOnlyList<InlineNode>? shown = list[i] switch
                 {
-                    IndexTermNode { Terms.Count: > 0 } term when format != ExportFormat.Html => [new TextInlineNode { Value = term.Terms[0] }],
+                    IndexTermNode term when format != ExportFormat.Html => [new TextInlineNode { Value = string.Join(", ", term.Terms) }],
                     InterDocumentXrefNode link when pdf => [new TextInlineNode { Value = link.Label ?? link.Path }],
                     HighlightInlineNode { Roles: { } roles } struck when pdf && roles.Contains("line-through") => [new EmphasisInlineNode { Children = struck.Children }],
                     HighlightInlineNode marked when pdf => [new StrongInlineNode { Children = marked.Children }],

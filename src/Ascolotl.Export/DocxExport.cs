@@ -316,7 +316,7 @@ public sealed class DocxWriter
                     runs.Add(like with { Text = stem.Content, Code = true });
                     break;
                 case IndexTermNode { Terms.Count: > 0 } term:
-                    runs.Add(like with { Text = term.Terms[0] });
+                    runs.Add(like with { Text = string.Join(", ", term.Terms) });
                     break;
                 case FootnoteInlineNode { Inlines.Count: > 0 } footnote: // a footnote:id[] reference has no text
                     runs.Add(like with { Text = "[" });

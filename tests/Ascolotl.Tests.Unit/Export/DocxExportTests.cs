@@ -139,9 +139,9 @@ public class DocxExportTests
     {
         var text = Document("= Marks\n:experimental:\n\n"
             + "Press kbd:[Ctrl+S] in menu:File[Save], solve stem:[x^2], read this.footnote:disclaimer[The note.] "
-            + "Again.footnote:disclaimer[] See the ((Cache))(((Hidden))) and [[spot]]the #marked# H~2~O.\n").Root!.Value;
+            + "Again.footnote:disclaimer[] See the ((Cache, disk))(((Hidden))) and [[spot]]the #marked# H~2~O.\n").Root!.Value;
 
-        Assert.Contains("Press Ctrl+S in File › Save, solve x^2, read this.[The note.] Again. See the Cache and the marked H2O.", text);
+        Assert.Contains("Press Ctrl+S in File › Save, solve x^2, read this.[The note.] Again. See the Cache, disk and the marked H2O.", text);
         foreach (var hidden in new[] { "kbd", "menu", "latexmath", "asciimath", "disclaimer", "Hidden", "spot" })
             Assert.DoesNotContain(hidden, text);
     }

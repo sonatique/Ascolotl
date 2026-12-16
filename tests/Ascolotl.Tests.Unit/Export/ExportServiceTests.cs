@@ -161,6 +161,7 @@ public class ExportServiceTests
     [InlineData("* item #a#\n\nterm #b#:: text #c#\n\n|===\n|cell #d#\n\na|* #e#\n|===\n\nNOTE: note #f#\n\nx.footnote:[note #g#]", "B(a)|B(b)|B(c)|B(d)|B(e)|B(f)|B(g)")]
     [InlineData("----\ncode <1>\n----\n<1> callout #h#", "B(h)")]
     [InlineData("The ((term)), *a #b#* and xref:other.adoc[Other] or xref:more.adoc[].", "B(a B(b))|B(b)|Other|more.adoc|term")]
+    [InlineData("The ((knights, round table)) met.", "knights, round table")]
     public void KeepWords_LeavesNothingThePdfWouldDrop(string source, string expected)
     {
         var document = DocumentParser.Parse(source, false, null).Document;
@@ -169,12 +170,12 @@ public class ExportServiceTests
         var all = Inlines(document).ToList();
         Assert.DoesNotContain(all, i => i is HighlightInlineNode or IndexTermNode or InterDocumentXrefNode);
         Assert.Equal(words, Words(document));
-        Assert.Equal(expected.Split('|'), all.Where(i => i is StrongInlineNode or EmphasisInlineNode || i is TextInlineNode { Value: "Other" or "more.adoc" or "term" })
+        Assert.Equal(expected.Split('|'), all.Where(i => i is StrongInlineNode or EmphasisInlineNode || i is TextInlineNode { Value: "Other" or "more.adoc" or "term" or "knights, round table" })
             .Select(Shown).Distinct().Order(StringComparer.Ordinal));
 
         static string Words(AstNode node) => string.Concat(Inlines(node).Select(i => i switch
         {
-            TextInlineNode t => t.Value, IndexTermNode t => t.Terms[0], InterDocumentXrefNode x => x.Label ?? x.Path, _ => "",
+            TextInlineNode t => t.Value, IndexTermNode t => string.Join(", ", t.Terms), InterDocumentXrefNode x => x.Label ?? x.Path, _ => "",
         }));
         static string Shown(AstNode node) => node switch
         {
