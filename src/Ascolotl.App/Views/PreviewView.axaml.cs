@@ -1527,6 +1527,7 @@ public partial class PreviewView : UserControl
                     }
                 });
             }
+            if (FocusedElement == PreviewScroll) RefocusSoon(); // given the keyboard while it had no blocks yet
             if (FindBar.IsVisible) FindMatches(keepPlace: true); // the new text's matches, at the same one
 
             // Re-apply the last sync position so the preview doesn't jump

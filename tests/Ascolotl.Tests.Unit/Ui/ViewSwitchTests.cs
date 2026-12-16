@@ -377,10 +377,24 @@ public sealed class ViewSwitchTests
         files.OpenFileResult = ("/tmp/other.adoc", "Other 1.\n\nOther 2.\n");
         await vm.OpenDocumentCommand.ExecuteAsync(null);
         vm.RequestRender(immediate: true);
-        Pump(window);
+        PumpRender(window);
         Assert.Equal("Other 1.", OnBlock(window));
         Press(window, Key.Enter); // Enter edits at once
         Assert.Equal("Other 1.", BlockEditor(window)!.Text.TrimEnd());
+    }
+
+    // As when a file opens and its page takes a moment.
+    [AvaloniaFact]
+    public void AKeyboardGivenToAnEmptyPage_GoesToTheFirstBlock_OnceItShows()
+    {
+        var (window, vm) = Open("", EditorMode.Wysiwyg);
+        Preview(window).FocusPage();
+        Pump(window);
+
+        vm.SelectedDocument!.SourceText = "Paragraph 1.\n\nParagraph 2.\n";
+        PumpRender(window);
+
+        Assert.Equal("Paragraph 1.", OnBlock(window));
     }
 
     [AvaloniaFact]
@@ -552,11 +566,11 @@ public sealed class ViewSwitchTests
     {
         var (window, vm) = Open("Text.\n", EditorMode.Wysiwyg);
         vm.SelectedDocument!.FilePath = Path.Combine(Path.GetTempPath(), file);
-        Pump(window);
+        PumpRender(window);
         Preview(window).FocusPage();
         Pump(window);
         Press(window, Key.N, Command | RawInputModifiers.Shift);
-        Pump(window);
+        PumpRender(window);
         foreach (var key in "```") window.KeyTextInput(key.ToString());
         Press(window, Key.Enter);
         window.KeyTextInput("x");

@@ -59,7 +59,7 @@ public sealed class SessionRestoreTests : IDisposable
         var window = new MainWindow { DataContext = vm, Width = 1000, Height = 700 };
         window.Show();
         await vm.RestoreSessionAsync();
-        Pump(window);
+        PumpRender(window);
         return (window, vm);
     }
 
@@ -157,10 +157,10 @@ public sealed class SessionRestoreTests : IDisposable
         var shown = Heading();
 
         vm.SelectedDocument = vm.Documents[0];
-        Pump(window);
+        PumpRender(window);
         Assert.NotSame(shown, Heading());
         vm.SelectedDocument = vm.Documents[1];
-        Pump(window);
+        PumpRender(window);
 
         Assert.Same(shown, Heading()); // kept, not rebuilt: seconds for a long document
         Preview(window).FocusPage();
