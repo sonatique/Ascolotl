@@ -42,11 +42,11 @@
   <screenshots>
     <screenshot type="default">
       <caption>Split view: AsciiDoc source, live preview and the outline</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.7/docs/screenshots/split.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.8/docs/screenshots/split.png</image>
     </screenshot>
     <screenshot>
       <caption>WYSIWYG view: edit the rendered page</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.7/docs/screenshots/wysiwyg.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.8/docs/screenshots/wysiwyg.png</image>
     </screenshot>
   </screenshots>
 
@@ -77,6 +77,18 @@
   </branding>
 
   <releases>
+    <release version="1.0.8" date="2026-12-17">
+      <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.8</url>
+      <description>
+        <ul>
+          <li>A bar typed, pasted or put in by Replace in a table cell stays in that cell, and no longer breaks the table.</li>
+          <li>Replace works in AsciiDoc table cells that have a bar in their text.</li>
+          <li>A block deleted or cut on the page leaves no empty lines behind in files with Windows line ends.</li>
+          <li>A Markdown picture keeps its address when it is resized, also with an encoded ampersand in it.</li>
+          <li>"Change picture" asks for one file only.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.7" date="2026-12-16">
       <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.7</url>
       <description>

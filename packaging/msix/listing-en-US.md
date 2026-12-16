@@ -36,7 +36,7 @@ Ascolotl is free and open source under the GNU General Public License v3.0: http
 
 ## What's new in this version
 
-Version 1.0.7. Leave the field empty if this is the app's first submission.
+Version 1.0.8. Leave the field empty if this is the app's first submission.
 
 - Type in the page: click a paragraph, heading, list item, note or table cell and write, in the page's own look. The document follows as you go, with one undo for the page and the source.
 - More formats: underline, strikethrough, highlight, superscript, subscript and formulas, in the toolbar, the right-click menu and a bar over the selection.
