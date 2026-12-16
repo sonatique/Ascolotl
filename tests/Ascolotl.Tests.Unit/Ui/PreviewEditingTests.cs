@@ -356,6 +356,61 @@ public sealed class PreviewEditingTests
         return (window, vm);
     }
 
+    [AvaloniaTheory]
+    [InlineData(EditorMode.Split, 100)]
+    [InlineData(EditorMode.Wysiwyg, 200)]
+    [InlineData(EditorMode.Read, 200)]
+    public void APageWiderThanThePane_ScrollsSideways(EditorMode mode, int zoom)
+    {
+        var (window, vm) = OpenInPagePreview("First paragraph.\n\nSecond paragraph.", mode);
+        vm.SelectedDocument!.ZoomLevel = zoom;
+        Pump(window);
+        var scroll = Preview(window).FindControl<ScrollViewer>("PreviewScroll")!;
+        Border Paper() => Preview(window).GetVisualDescendants().OfType<Border>()
+            .First(b => b.Background is Avalonia.Media.ISolidColorBrush { Color: var c } && c == Avalonia.Media.Colors.White);
+        double Edge(bool right) => Paper().TranslatePoint(new Point(right ? Paper().Bounds.Width : 0, 0), scroll)!.Value.X;
+        var around = 20 + 24 * zoom / 100.0; // the space beside the sheet
+        Assert.InRange(Edge(right: false), 0, around + 1); // its left side is there at once
+
+        Preview(window).FocusPage();
+        for (var i = 0; i < 200; i++) window.KeyPressQwerty(PhysicalKey.ArrowRight, RawInputModifiers.None);
+        Pump(window);
+        Assert.InRange(Edge(right: true), scroll.Viewport.Width - around - 1, scroll.Viewport.Width);
+        for (var i = 0; i < 10; i++) window.KeyPressQwerty(PhysicalKey.ArrowLeft, RawInputModifiers.None);
+        Pump(window);
+        Assert.True(Edge(right: true) > scroll.Viewport.Width);
+
+        var (was, place) = (Paper(), scroll.Offset.X);
+        vm.SelectedDocument.SourceText += "\n\nThird paragraph.";
+        vm.RequestRender(immediate: true);
+        for (var i = 0; i < 250 && Paper() == was; i++)
+        {
+            Thread.Sleep(20);
+            Pump(window);
+        }
+        Assert.NotSame(was, Paper());
+        Assert.Equal(place, scroll.Offset.X); // drawn again, in the same place
+
+        vm.PagePreview = false; // the page to write in wraps in the pane again
+        PumpRender(window);
+        Assert.Equal(0, scroll.Offset.X);
+        Assert.Equal(scroll.Viewport.Width, scroll.Extent.Width);
+    }
+
+    [AvaloniaFact]
+    public void APageFittedToTheWidth_DoesNotScrollSideways()
+    {
+        var (window, vm) = OpenInPagePreview("First paragraph.", EditorMode.Split);
+        vm.PreviewFitWidth = true;
+        for (var i = 0; i < 30; i++)
+        {
+            Thread.Sleep(10); // the pages are laid out again
+            Pump(window);
+        }
+        var scroll = Preview(window).FindControl<ScrollViewer>("PreviewScroll")!;
+        Assert.Equal(scroll.Viewport.Width, scroll.Extent.Width);
+    }
+
     /// <summary>The pages are laid out off the UI thread: a click before they show would land on the page they replace.</summary>
     internal static void WaitForPages(Window window)
     {

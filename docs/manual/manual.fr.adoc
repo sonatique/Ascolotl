@@ -139,7 +139,7 @@ La page montre le document tel qu'il sera : images, cases à cocher, citations, 
 
 === Aperçu des pages
 
-*Affichage → Aperçu des pages* montre le document comme les pages du PDF exporté, dessinées avec le style en cours : son format de page et ses marges, la page de titre, la table des matières avec les numéros de page, les en-têtes et pieds de page. *Affichage → Ajuster à la largeur* adapte la page à la fenêtre. Les blocs ne se modifient pas dans l'aperçu des pages ; désactivez-le pour écrire, double-cliquez sur la page (le bloc cliqué s'ouvre), appuyez sur `Entrée` ou commencez à taper. Ascolotl démarre toujours sans l'aperçu des pages.
+*Affichage → Aperçu des pages* montre le document comme les pages du PDF exporté, dessinées avec le style en cours : son format de page et ses marges, la page de titre, la table des matières avec les numéros de page, les en-têtes et pieds de page. *Affichage → Ajuster à la largeur* adapte la page à la fenêtre. Une page plus large que son panneau défile de côté, avec `Shift` et la molette de la souris ou les touches `←` et `→`. Les blocs ne se modifient pas dans l'aperçu des pages ; désactivez-le pour écrire, double-cliquez sur la page (le bloc cliqué s'ouvre), appuyez sur `Entrée` ou commencez à taper. Ascolotl démarre toujours sans l'aperçu des pages.
 
 === Zoom et thèmes
 

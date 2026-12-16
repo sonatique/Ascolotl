@@ -139,7 +139,7 @@ Die Seite zeigt das Dokument so, wie es aussehen wird: Bilder, Checklisten, Zita
 
 === Seitenvorschau
 
-*Ansicht → Seitenvorschau* zeigt das Dokument als die Seiten des exportierten PDFs, gezeichnet mit dem aktiven Stil: sein Seitenformat und seine Ränder, die Titelseite, das Inhaltsverzeichnis mit Seitenzahlen, die Kopf- und Fußzeilen. *Ansicht → An Breite anpassen* passt die Seite ans Fenster an. In der Seitenvorschau lassen sich Blöcke nicht bearbeiten; schalten Sie sie zum Schreiben aus, doppelklicken Sie auf die Seite (der angeklickte Block öffnet sich), drücken Sie `Enter` oder beginnen Sie zu tippen. Ascolotl startet immer ohne Seitenvorschau.
+*Ansicht → Seitenvorschau* zeigt das Dokument als die Seiten des exportierten PDFs, gezeichnet mit dem aktiven Stil: sein Seitenformat und seine Ränder, die Titelseite, das Inhaltsverzeichnis mit Seitenzahlen, die Kopf- und Fußzeilen. *Ansicht → An Breite anpassen* passt die Seite ans Fenster an. Eine Seite, die breiter ist als ihr Bereich, lässt sich seitwärts scrollen, mit `Shift` und dem Mausrad oder den Tasten `←` und `→`. In der Seitenvorschau lassen sich Blöcke nicht bearbeiten; schalten Sie sie zum Schreiben aus, doppelklicken Sie auf die Seite (der angeklickte Block öffnet sich), drücken Sie `Enter` oder beginnen Sie zu tippen. Ascolotl startet immer ohne Seitenvorschau.
 
 === Zoom und Designs
 

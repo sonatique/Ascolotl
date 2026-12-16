@@ -796,6 +796,12 @@ public partial class PreviewView : UserControl
         var on = _blockMap.FindIndex(b => b.Vis == e.Source);
         if (e.Source != PreviewScroll && on < 0) return;
         var mods = CommandKey.AsWritten(e.KeyModifiers); // Cmd on a Mac reads as the Ctrl the keys are written with
+        if (_mainVm?.PagePreview == true && mods == KeyModifiers.None && e.Key is Key.Left or Key.Right)
+        {
+            if (e.Key == Key.Left) PreviewScroll.LineLeft(); else PreviewScroll.LineRight();
+            e.Handled = true;
+            return;
+        }
         if (Reading)
         {
             if (!e.Handled) e.Handled = ReadingKey(e, mods); // the scroll viewer pages by itself
@@ -1171,6 +1177,7 @@ public partial class PreviewView : UserControl
                 return;
             }
 
+            PreviewScroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled; // text wraps in the pane
             // Not on the pages above: the PDF doesn't print it.
             var blocks = new List<BlockLayout>();
             if (doc.IsMarkdown && FrontMatterLayout.Of(doc.RenderedSource ?? "") is { } frontMatter) blocks.Add(frontMatter);
@@ -1818,6 +1825,8 @@ public partial class PreviewView : UserControl
                 return;
             var paper = _pagedRenderer.Render(layout, pages, PageLayoutOptions.FromPdf(pdf));
             paper.SetValue(TextElement.ForegroundProperty, Brushes.Black); // printed text, not the dark theme's light one
+            // A page keeps its width, wider than the pane or not; fitted, only the space around it would scroll.
+            PreviewScroll.HorizontalScrollBarVisibility = _mainVm?.PreviewFitWidth == true ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
             Shown = Zoomed(paper, pdf.PageWidth * PreviewStyle.DipPerPoint, doc);
         }
         catch (Exception ex)
