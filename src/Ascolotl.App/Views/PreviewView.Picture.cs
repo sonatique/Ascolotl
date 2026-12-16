@@ -146,7 +146,7 @@ public partial class PreviewView
         PickImages(files =>
         {
             if (PictureEditing.Target(files, markdown) is { } target) ChangePicture(i, block => PictureEditing.WithTarget(block, target, markdown));
-        });
+        }, several: false);
     }
 
     /// <summary>What a picture's menu has beside every block's.</summary>

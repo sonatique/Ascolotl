@@ -4172,11 +4172,11 @@ public partial class PreviewView : UserControl
         return doc == _doc && doc.SourceText == before ? blocks : null;
     }
 
-    private async void PickImages(Action<string> insert)
+    private async void PickImages(Action<string> insert, bool several = true)
     {
         if (TopLevel.GetTopLevel(this) is not { } window || _doc is not { } doc) return;
         var before = doc.SourceText;
-        var files = await PastedImage.PickAsync(window);
+        var files = await PastedImage.PickAsync(window, several);
         if (doc == _doc && doc.SourceText == before && await ImageBlocks(files) is { } blocks) insert(blocks);
     }
 

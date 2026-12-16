@@ -52,12 +52,12 @@ internal static partial class PastedImage
         MarkdownAssist.ImageExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The image files the user picks; none when cancelled.</summary>
-    public static async Task<IReadOnlyList<string>> PickAsync(TopLevel window)
+    public static async Task<IReadOnlyList<string>> PickAsync(TopLevel window, bool several = true)
     {
         var files = await window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             Title = Strings.InsertImageFile.TrimEnd('…', ' ', '\u00A0'),
-            AllowMultiple = true,
+            AllowMultiple = several,
             FileTypeFilter = [new FilePickerFileType(Strings.FormatImage)
             {
                 Patterns = [.. MarkdownAssist.ImageExtensions.Select(extension => "*" + extension)],
