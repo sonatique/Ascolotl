@@ -98,7 +98,9 @@ internal sealed partial record LiveMarks(IReadOnlyList<LiveMarks.Run> Runs, IRea
                 case ListItemLayout x: Add(x.Inlines); Add(x.Blocks); break;
                 case DescriptionListLayout x: foreach (var item in x.Items) { Add(item.Term); Add(item.Description); } break;
                 case AdmonitionLayout x:
-                    if (Offset(x.Source.Start) is >= 0 and var at && AdmonitionLabel().Match(_text, at) is { Success: true } label)
+                    // AdocNet after 1.0.56 places the words past the label itself.
+                    var placed = x.Blocks is [ParagraphLayout { Inlines: [var first, ..] }, ..] && first.Source.Start.Column > x.Source.Start.Column;
+                    if (!placed && Offset(x.Source.Start) is >= 0 and var at && AdmonitionLabel().Match(_text, at) is { Success: true } label)
                         _label = (x.Source.Start.Line, label.Length);
                     Add(x.Blocks);
                     break;

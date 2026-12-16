@@ -3,36 +3,9 @@
 Bugs found in AdocNet (the parser behind Ascolotl) that Ascolotl cannot fix in
 its own code. Each entry is ready to post as an Adoc.Net issue.
 
-## A one-line `ifeval` around an include drops the rest of the document
-
-Package: AdocNet.Parser 1.0.55.
-
-Input:
-
-```asciidoc
-= Doc
-
-ifeval::[1 == 1] include::chapter.adoc[]
-
-After.
-```
-
-Expected: the condition holds, the include is read (or the line is text, as a
-one-line `ifdef` with text after the brackets is), and `After.` stays.
-
-Actual: every line after the `ifeval` line is missing from the parsed document,
-with the warning `Unclosed conditional directive`. `chapter.adoc` is not read.
-
-Notes:
-
-- `ifdef::print[same]` keeps the rest of the document.
-- Plain `ifeval::[1 == 1]` text on a line of its own also keeps everything.
-- The loss is silent for the reader of the page: content simply stops.
-
-Impact on Ascolotl: the preview, the outline and the document checks all read
-this parse, so a document with this line loses its content in all three.
-
 ## Inline admonition and separated cell text start at the block origin
+
+Fixed in the library after 1.0.56; remove this entry once Ascolotl uses that version.
 
 Package: AdocNet.Layout 1.0.55 with AdocNet.Parser 1.0.55.
 
@@ -139,6 +112,8 @@ past it, so it never underlines the whole line, but they cannot put it back in
 place.
 
 ## An AsciiDoc list ends on the first line of its last item
+
+Fixed in the library after 1.0.56; remove this entry once Ascolotl uses that version.
 
 Package: AdocNet.Layout 1.0.56 with AdocNet.Parser 1.0.56.
 
