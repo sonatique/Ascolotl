@@ -722,4 +722,5 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="InsertEmoji" xml:space="preserve"><value>Emoji</value></data>
   <data name="FocusMode" xml:space="preserve"><value>Focus Mode</value></data>
   <data name="TypewriterMode" xml:space="preserve"><value>Typewriter Mode</value></data>
+  <data name="FormatUnderline" xml:space="preserve"><value>Underline</value></data>
 </root>

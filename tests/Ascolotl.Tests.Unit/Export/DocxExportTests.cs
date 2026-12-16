@@ -49,6 +49,20 @@ public class DocxExportTests
         Assert.Equal("Chapter", StyleText(document, "Heading1"));
     }
 
+    /// <summary>A verse or a quote written as a paragraph is text, with its formats; only code is code.</summary>
+    [Fact]
+    public void AQuoteWrittenAsAParagraph_IsText()
+    {
+        var document = Document("[quote,Someone]\nSome *bold* words.\n");
+
+        var paragraph = document.Descendants(W + "p").First(p => string.Concat(p.Descendants(W + "t").Select(t => t.Value)) == "Some bold words.");
+        Assert.Contains(paragraph.Descendants(W + "r"), r => r.Element(W + "rPr")?.Element(W + "b") is not null && r.Value == "bold");
+        Assert.DoesNotContain(paragraph.Descendants(W + "pStyle"), s => (string?)s.Attribute(W + "val") == "Code");
+
+        var verse = Document("[verse]\n____\nRoses are *red*,\nviolets are blue.\n____\n");
+        Assert.Single(verse.Descendants(W + "br")); // a verse keeps its lines
+    }
+
     [Fact]
     public void Lists_UseWordNumbering()
     {

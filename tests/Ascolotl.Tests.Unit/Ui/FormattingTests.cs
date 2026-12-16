@@ -80,8 +80,10 @@ public sealed class FormattingTests
         Click(window, ToolbarButton(window, Strings.FormatBold));
 
         Assert.Equal("Some **words** here.", vm.SelectedDocument.SourceText);
-        Assert.False(ToolbarButton(window, Strings.InsertNote).IsVisible);
-        Assert.True(ToolbarButton(window, Strings.InsertTable).IsVisible);
+
+        Click(window, ToolbarButton(window, Strings.InsertNote));
+
+        Assert.Equal("> [!NOTE]\n> Some **words** here.", vm.SelectedDocument.SourceText);
     }
 
     [AvaloniaFact]

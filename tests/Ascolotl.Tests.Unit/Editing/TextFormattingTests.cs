@@ -57,6 +57,16 @@ public sealed class TextFormattingTests
     [InlineData(Strikethrough, false, "a [.red.line-through]#«word»# b", "a [.red]#«word»# b")]
     [InlineData(Strikethrough, true, "a «word» b", "a ~~«word»~~ b")]
     [InlineData(Strikethrough, true, "a ~~«word»~~ b", "a «word» b")]
+    [InlineData(Underline, false, "a «word» b", "a [.underline]#«word»# b")]
+    [InlineData(Underline, false, "a [.line-through]#«word»# b", "a [.line-through.underline]#«word»# b")]
+    [InlineData(Underline, true, "a «word» b", "a <u>«word»</u> b")]
+    [InlineData(Underline, true, "a <u>«word»</u> b", "a «word» b")]
+    [InlineData(Underline, true, "a «<U>word</U>» b", "a «word» b")]
+    [InlineData(Underline, true, "«<u>a</u> and <u>b</u>»", "<u>«<u>a</u> and <u>b</u>»</u>")]
+    [InlineData(Highlight, true, "a «word» b", "a <mark>«word»</mark> b")]
+    [InlineData(Superscript, true, "x«2»", "x<sup>«2»</sup>")]
+    [InlineData(Superscript, true, "x<sub>«2»</sub>", "x<sup>«2»</sup>")]
+    [InlineData(Subscript, true, "H‸O", "H<sub>‸</sub>O")]
     [InlineData(Highlight, false, "a «word» b", "a #«word»# b")]
     [InlineData(Highlight, false, "a‸b", "a##‸##b")]
     [InlineData(Highlight, false, "a ##«word»##s", "a «word»s")]
@@ -157,13 +167,15 @@ public sealed class TextFormattingTests
     public void Note(string before, string after)
         => Assert.Equal(after, Run(FormatCommand.Note, false, before));
 
-    [Fact]
-    public void WhatMarkdownHasNoMarksFor_IsAsciiDocOnly()
-    {
-        var all = Enum.GetValues<FormatCommand>();
-        Assert.All(all, c => Assert.True(TextFormatting.Supports(c, markdown: false)));
-        Assert.Equal([FormatCommand.Note, Highlight, Superscript, Subscript], all.Where(c => !TextFormatting.Supports(c, markdown: true)));
-    }
+    [Theory]
+    [InlineData("Careful‸", "> [!NOTE]\n> Careful‸")]
+    [InlineData("‸", "> [!NOTE]\n> ‸")]
+    [InlineData("a\r\n\r\n«b\r\n\r\nc»", "a\r\n\r\n«> [!NOTE]\r\n> b\r\n>\r\n> c»")]
+    [InlineData("a\n\n> b\n> c‸\n> d\n\ne", "a\n\n«> [!NOTE]\n> b\n> c\n> d»\n\ne")] // a quote becomes one whole
+    [InlineData("> [!note]\n> b\n>\n> c‸", "«b\n\nc»")] // and an alert its lines again, from any of them
+    [InlineData("> [!WARNING]\r\n> b‸\r\ne", "«b»\r\ne")]
+    public void MarkdownNote_IsAGitHubAlert(string before, string after)
+        => Assert.Equal(after, Run(FormatCommand.Note, true, before));
 
     [Fact]
     public void LinkWithoutSelection_TabsFromTheTextToTheUrl()

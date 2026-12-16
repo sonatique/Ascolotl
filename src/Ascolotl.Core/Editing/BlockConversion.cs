@@ -25,9 +25,6 @@ public enum BlockKind
 /// </summary>
 public static partial class BlockConversion
 {
-    /// <summary>The note is AsciiDoc only.</summary>
-    public static bool Supports(BlockKind kind, bool markdown) => !(markdown && kind == BlockKind.Note);
-
     public static string TurnInto(string block, BlockKind kind, bool markdown)
     {
         var nl = block.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
@@ -42,6 +39,7 @@ public static partial class BlockConversion
             BlockKind.NumberedList => string.Join(nl, lines.Select((l, i) => (markdown ? $"{i + 1}. " : ". ") + l)),
             BlockKind.Quote => markdown ? string.Join(nl, lines.Select(l => "> " + l)) : $"____{nl}{text}{nl}____",
             BlockKind.CodeBlock => markdown ? $"```{nl}{text}{nl}```" : $"[source]{nl}----{nl}{text}{nl}----",
+            BlockKind.Note when markdown => string.Join(nl, lines.Prepend("[!NOTE]").Select(l => "> " + l)),
             BlockKind.Note => lines.Count == 1 ? "NOTE: " + text : $"[NOTE]{nl}===={nl}{text}{nl}====",
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
@@ -59,7 +57,9 @@ public static partial class BlockConversion
             verbatim = lines[0].TrimStart()[0] is '-' or '.' or '+' or '`'; // code keeps its leading - and *
             lines = lines[1..^1];
         }
-        return [.. lines.Select(l => verbatim ? l.TrimEnd() : Marker().Replace(l, "").Trim()).Where(l => l.Trim().Length > 0)];
+        List<string> words = [.. lines.Select(l => verbatim ? l.TrimEnd() : Marker().Replace(l, "").Trim()).Where(l => l.Trim().Length > 0)];
+        if (markdown && !verbatim && words.Count > 1 && TextFormatting.MarkdownAlert().IsMatch(words[0])) words.RemoveAt(0);
+        return words;
     }
 
     // [source,python,start=3], [quote], [NOTE]: a block's style; not an [[id]].

@@ -1,5 +1,6 @@
 using AdocNet.Avalonia;
 using AdocNet.Converters.Pdf;
+using AdocNet.Highlighting;
 using AdocNet.Layout;
 using Ascolotl.Export;
 using Avalonia.Media;
@@ -64,9 +65,13 @@ public static class PreviewStyle
     /// <summary>The ink on <see cref="DarkPaper"/>: App.axaml's dark ForgeTextBrush.</summary>
     public static readonly Color DarkInk = Color.FromRgb(0xF5, 0xF2, 0xEE);
 
+    /// <summary>The built-in look on paper: the renderer's own, with code in the exports' colours.</summary>
+    public static AvaloniaRenderTheme LightTheme() => new() { SyntaxBrushes = CodeBrushes(dark: false) };
+
     /// <summary>The built-in look on a dark page: the text takes the page's light colour, so its boxes are dark.</summary>
     public static AvaloniaRenderTheme DarkTheme() => new()
     {
+        SyntaxBrushes = CodeBrushes(dark: true),
         LinkBrush = Rgb(0x6C, 0xB6, 0xFF),
         CodeBlockBackground = Rgb(0x2A, 0x27, 0x24),
         CodeLanguageForeground = Rgb(0x8C, 0x86, 0x80),
@@ -87,6 +92,11 @@ public static class PreviewStyle
         },
     };
 
+    // Punctuation keeps the text's colour: its grey hardly shows, and every bracket would be a run of its own to lay out.
+    private static Dictionary<TokenKind, IBrush> CodeBrushes(bool dark) =>
+        Enum.GetValues<TokenKind>().Where(kind => kind is not (TokenKind.Plain or TokenKind.Punctuation))
+            .ToDictionary(kind => kind, kind => Brush(SyntaxColorScheme.Default.GetColor(kind), dark)!);
+
     private static SolidColorBrush Rgb(byte r, byte g, byte b) => new(Color.FromRgb(r, g, b));
 
     private static (PdfRenderOptions Options, bool Dark, AvaloniaRenderTheme Theme)? _themeCache;
@@ -98,7 +108,7 @@ public static class PreviewStyle
     {
         if (_themeCache is { } c && ReferenceEquals(c.Options, o) && c.Dark == dark)
             return c.Theme;
-        var theme = dark ? DarkTheme() : new AvaloniaRenderTheme();
+        var theme = dark ? DarkTheme() : LightTheme();
         theme.BodyFont = Font(o.FontPath);
         theme.HeadingFont = Font(o.HeadingFontPath);
         theme.BodyForeground = Brush(o.BodyColor, dark);

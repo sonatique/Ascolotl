@@ -99,7 +99,7 @@ public static class BlockSnippets
     public const string ThematicBreak = "'''";
 }
 
-/// <summary>The Markdown versions of <see cref="BlockSnippets"/>; Markdown has no note.</summary>
+/// <summary>The Markdown versions of <see cref="BlockSnippets"/>.</summary>
 public static class MarkdownBlockSnippets
 {
     /// <summary>Heading at the given section level (1 → <c>##</c>, as in <see cref="BlockSnippets.Heading"/>).</summary>
@@ -110,5 +110,6 @@ public static class MarkdownBlockSnippets
     public const string NumberedList = "1. First item\n2. Second item";
     public const string Table = "| Cell | Cell |\n| --- | --- |\n| Cell | Cell |";
     public const string CodeBlock = "```\ncode\n```";
+    public const string Note = "> [!NOTE]\n> Your note here.";
     public const string ThematicBreak = "---";
 }

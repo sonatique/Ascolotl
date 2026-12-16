@@ -63,7 +63,7 @@ public sealed class LayoutEqualityTests
             "ExampleLayout.Blocks", "ExampleLayout.Source", "ExampleLayout.Title",
             "HeadingLayout.Inlines", "HeadingLayout.Level", "HeadingLayout.Source",
             "HighlightRun.Children", "HighlightRun.Source",
-            "ImageLayout.Alt", "ImageLayout.Height", "ImageLayout.Source", "ImageLayout.Target",
+            "ImageLayout.Alignment", "ImageLayout.Alt", "ImageLayout.Height", "ImageLayout.Source", "ImageLayout.Target",
             "ImageLayout.Title", "ImageLayout.Width",
             "ImageRun.Alt", "ImageRun.Height", "ImageRun.Source", "ImageRun.Target", "ImageRun.Width",
             "ItalicRun.Children", "ItalicRun.Source",
@@ -89,6 +89,7 @@ public sealed class LayoutEqualityTests
             "TableRowLayout.Cells", "TableRowLayout.Source",
             "TextRun.Source", "TextRun.Text",
             "ThematicBreakLayout.Source",
+            "UnderlineRun.Children", "UnderlineRun.Source",
         ];
 
         var actual = typeof(BlockLayout).Assembly.GetExportedTypes()

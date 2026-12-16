@@ -296,7 +296,6 @@
                     </StackPanel>
                     <views:Toolbar x:Name="Tools"
                                    FormattingShown="{Binding IsFormattingShown}"
-                                   Markdown="{Binding SelectedDocument.IsMarkdown, FallbackValue=False}"
                                    EditOpen="{Binding SourceBoxOpen}"
                                    AutomationProperties.Name="{x:Static res:Strings.Toolbar}" />
                     </DockPanel>

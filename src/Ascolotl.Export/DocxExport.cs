@@ -149,7 +149,9 @@ public sealed class DocxWriter
                     break;
 
                 case DelimitedBlockNode block:
-                    if (block.Content is not null)
+                    if (block.Inlines.Count > 0) // a verse, or a quote written as a paragraph
+                        parent.Add(Paragraph(InlineRuns(block.Inlines, "", keepBreaks: block.BlockKind == DelimitedBlockKind.Verse)));
+                    else if (block.Content is not null)
                         parent.Add(Code(block.Content));
                     else
                         Blocks(parent, block.Children, imageBase, images, numbering, depth);

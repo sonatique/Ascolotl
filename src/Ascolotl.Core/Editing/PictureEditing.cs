@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.RegularExpressions;
 
 namespace Ascolotl.Core.Editing;
@@ -6,11 +7,12 @@ namespace Ascolotl.Core.Editing;
 public static partial class PictureEditing
 {
     /// <summary>
-    /// The AsciiDoc <paramref name="block"/> with its picture <paramref name="width"/> pixels wide, or as wide as it is
+    /// The <paramref name="block"/> with its picture <paramref name="width"/> pixels wide, or as wide as it is
     /// when null. Its height goes: it follows the width. Null when the block has no picture.
     /// </summary>
-    public static string? WithWidth(string block, int? width)
+    public static string? WithWidth(string block, int? width, bool markdown)
     {
+        if (markdown) return WithWidthInMarkdown(block, width);
         if (Macro().Match(block) is not { Success: true } macro) return null;
         var attributes = macro.Groups["attributes"];
         var kept = new List<string>();
@@ -38,10 +40,29 @@ public static partial class PictureEditing
         return block.Remove(attributes.Index, attributes.Length).Insert(attributes.Index, string.Join(',', kept));
     }
 
+    // Markdown has no width but in HTML's own tag.
+    private static string? WithWidthInMarkdown(string block, int? width)
+    {
+        if (MarkdownImage().Match(block) is not { Success: true } picture) return null;
+        var tag = picture.Value;
+        if (tag[0] == '!')
+        {
+            if (width is null) return block;
+            var title = picture.Groups["title"] is { Success: true, Length: > 2 } t ? $" title=\"{Attribute(t.Value[1..^1])}\"" : "";
+            tag = $"<img src=\"{Attribute(picture.Groups["target"].Value.Trim('<', '>'))}\" alt=\"{Attribute(picture.Groups["alt"].Value)}\"{title}>";
+        }
+        tag = TagSize().Replace(tag, m => m.Groups["size"].Success ? "" : m.Value);
+        if (width is not null) tag = tag.Insert(tag.Length - (tag.EndsWith("/>", StringComparison.Ordinal) ? 2 : 1), $" width=\"{width}\"");
+        return block.Remove(picture.Index, picture.Length).Insert(picture.Index, tag);
+
+        static string Attribute(string words) => WebUtility.HtmlEncode(Escaped().Replace(words, "$1"));
+    }
+
     /// <summary>The <paramref name="block"/> with another file as its picture, the rest as it was. Null when it has no picture.</summary>
     public static string? WithTarget(string block, string target, bool markdown) =>
         (markdown ? MarkdownImage() : Macro()).Match(block) is { Success: true } picture
-            ? block.Remove(picture.Groups["target"].Index, picture.Groups["target"].Length).Insert(picture.Groups["target"].Index, target) : null;
+            ? block.Remove(picture.Groups["target"].Index, picture.Groups["target"].Length)
+                .Insert(picture.Groups["target"].Index, picture.Value[0] == '<' ? WebUtility.HtmlEncode(target.Trim('<', '>')) : target) : null;
 
     /// <summary>The file a picture's line names.</summary>
     public static string? Target(string block, bool markdown) =>
@@ -50,8 +71,17 @@ public static partial class PictureEditing
     [GeneratedRegex(@"^image::(?<target>[^\s\[][^\[\r\n]*)\[(?<attributes>[^\r\n]*)\][ \t]*\r?$", RegexOptions.Multiline)]
     private static partial Regex Macro();
 
-    [GeneratedRegex(@"!\[(?:[^\]\\]|\\.)*\]\([ \t]*(?<target><[^>\r\n]*>|[^\s)]+)")]
+    [GeneratedRegex(@"!\[(?<alt>(?:[^\]\\]|\\.)*)\]\([ \t]*(?<target><[^>\r\n]*>|[^\s)]+)(?:\s+(?<title>""(?:[^""\\]|\\.)*""|'(?:[^'\\]|\\.)*'))?\s*\)"
+        + @"|<img\s(?:[^<>""']|""[^""]*""|'[^']*')*?(?<=\s)src\s*=\s*(?:""(?<target>[^""]*)""|'(?<target>[^']*)')(?:[^<>""']|""[^""]*""|'[^']*')*>", RegexOptions.IgnoreCase)]
     private static partial Regex MarkdownImage();
+
+    // A value is stepped over whole: what is in it is no size.
+    [GeneratedRegex(@"(?<size>\s+(?:width|height)\s*=\s*(?:""[^""]*""|'[^']*'|[^\s""'>/]+))|""[^""]*""|'[^']*'", RegexOptions.IgnoreCase)]
+    private static partial Regex TagSize();
+
+    /// <summary>A mark Markdown takes as it is.</summary>
+    [GeneratedRegex(@"\\([!-/:-@\[-`{-~])")]
+    private static partial Regex Escaped();
 
     // Between commas, but for those in quotes.
     [GeneratedRegex(@"(?<=^|,)(?:[^,""]|""[^""]*""|"")*(?=,|$)")]

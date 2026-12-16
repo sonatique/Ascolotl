@@ -3,6 +3,7 @@ using Ascolotl.App.Views.Assist;
 using Ascolotl.Core.Models;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -89,6 +90,34 @@ public sealed class PreviewThemeTests
         foreach (var theme in new[] { PreviewStyle.DarkTheme(), PreviewStyle.ThemeFor(style, dark: true) })
             Assert.Equal(PreviewStyle.DarkInk, ((ISolidColorBrush)theme.ImageBackground!).Color);
         Assert.Null(PreviewStyle.ThemeFor(style, dark: false).ImageBackground);
+    }
+
+    /// <summary>Code has the PDF's colours, built-in look or styled, lighter on the dark page; its words are found as before.</summary>
+    [AvaloniaFact]
+    public void Code_IsColoured_AndReadableOnTheDarkPage()
+    {
+        var app = Application.Current!;
+        var before = app.RequestedThemeVariant;
+        try
+        {
+            app.RequestedThemeVariant = ThemeVariant.Light;
+            var (window, _) = Open("[source,csharp]\n----\nvar x = \"a\"; // so\n----\n", EditorMode.Wysiwyg);
+            Color Of(string word) => ((ISolidColorBrush)Shown(window, "var x = \"a\"; // so").Inlines!.OfType<Run>().Single(r => r.Text!.Trim() == word).Foreground!).Color;
+            var keyword = AdocNet.Converters.Pdf.SyntaxColorScheme.Default.GetColor(AdocNet.Highlighting.TokenKind.Keyword)!.Value;
+            Assert.Equal(Color.FromRgb((byte)Math.Round(keyword.R * 255), (byte)Math.Round(keyword.G * 255), (byte)Math.Round(keyword.B * 255)), Of("var"));
+
+            app.RequestedThemeVariant = ThemeVariant.Dark;
+            Pump(window);
+            foreach (var word in new[] { "var", "\"a\"", "// so" })
+                Assert.True(Luminance(Of(word)) > 0.5, $"{word}: {Of(word)}");
+        }
+        finally
+        {
+            app.RequestedThemeVariant = before;
+        }
+        var style = new AdocNet.Converters.Pdf.PdfRenderOptions();
+        Assert.Equal(PreviewStyle.DarkTheme().SyntaxBrushes.Count, PreviewStyle.ThemeFor(style, dark: true).SyntaxBrushes.Count);
+        Assert.NotEmpty(PreviewStyle.ThemeFor(style, dark: false).SyntaxBrushes);
     }
 
     [Fact]

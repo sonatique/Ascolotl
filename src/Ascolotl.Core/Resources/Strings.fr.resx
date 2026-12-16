@@ -722,4 +722,5 @@ Ce fichier existe mais n'a pas pu être lu. Il est peut-être verrouillé par un
   <data name="InsertEmoji" xml:space="preserve"><value>Émoji</value></data>
   <data name="FocusMode" xml:space="preserve"><value>Mode concentration</value></data>
   <data name="TypewriterMode" xml:space="preserve"><value>Mode machine à écrire</value></data>
+  <data name="FormatUnderline" xml:space="preserve"><value>Souligné</value></data>
 </root>

@@ -55,7 +55,7 @@ En vue Partagé et Source, vous tapez de l'AsciiDoc ou du Markdown. Les couleurs
 * `Ctrl+Space` (ou `Tab`) complète les macros, attributs et modèles de blocs en AsciiDoc ; en Markdown, les cibles de liens (fichiers, titres, étiquettes de référence), les langages des blocs de code et les débuts de blocs.
 * `:` suivi du début du nom d'un émoji, comme `:smi`, liste les émojis à insérer ; `:smile:` en entier le donne tout de suite. Les noms sont ceux de GitHub, en anglais. *Insérer → Émoji* dans le menu du clic droit les liste tous. Le document reçoit le caractère lui-même. Un PDF le dessine en noir, et montre `?` pour les plus récents.
 * `Ctrl+B`, `Ctrl+I`, `Ctrl+Shift+C` et `Ctrl+K` mettent la sélection en gras, en italique, en code ou en lien.
-* La petite flèche après le bouton de lien en offre d'autres : `Ctrl+Shift+D` barre la sélection, `Ctrl+Shift+H` la surligne et `Ctrl+Shift+M` en fait une formule ; l'exposant et l'indice n'ont pas de raccourci. Markdown n'a pas de marques pour le surlignage, l'exposant et l'indice. `Ctrl+Shift+R` efface les mises en forme que la sélection touche et garde les liens et les formules.
+* La petite flèche après le bouton de lien en offre d'autres : `Ctrl+U` souligne la sélection, `Ctrl+Shift+D` la barre, `Ctrl+Shift+H` la surligne et `Ctrl+Shift+M` en fait une formule ; l'exposant et l'indice n'ont pas de raccourci. Markdown n'a pas de marques pour le souligné, le surlignage, l'exposant et l'indice : ce sont là des balises HTML, comme `<u>`. `Ctrl+Shift+R` efface les mises en forme que la sélection touche et garde les liens et les formules.
 * Un texte copié depuis une page web, Word, Google Docs ou un tableur se colle dans un document AsciiDoc avec sa mise en forme : titres, listes, tableaux, liens, gras et italique deviennent de l'AsciiDoc. Les images suivent quand elles ont une adresse web. `Ctrl+Shift+V` colle le texte brut ; dans du code, dans un tableau et dans un document Markdown, `Ctrl+V` aussi.
 * `Ctrl+Shift+1` à `Ctrl+Shift+6` transforment la ligne en titre de ce niveau, et `Ctrl+Shift+0` à nouveau en paragraphe.
 
@@ -69,7 +69,7 @@ Dans un paragraphe ouvert, `Enter` le coupe en deux au curseur, `Shift+Enter` va
 
 Un bloc ouvert garde l'aspect qu'il a sur la page. Les marques du gras, du code, des liens et autres n'apparaissent qu'autour du curseur et dans la sélection, et les lignes coupées seulement dans la source se suivent comme sur la page. Attributs, tirets, notes de bas de page, images et formules y apparaissent aussi comme sur la page ; placez-y le curseur pour voir et modifier ce qui est écrit. Sélectionnez-y des mots, et une petite barre propose gras, italique, code, lien et, derrière sa flèche, les autres formats. Quand le curseur est dans un lien, une petite barre l'ouvre, ou retire le lien en gardant ses mots. Le titre du document s'ouvre comme tout autre bloc. Un clic sur la case d'une tâche la coche, ou la décoche, sans ouvrir l'élément. `Ctrl+Shift+X` fait de même sur la ligne du curseur, dans la source ou dans un élément ouvert.
 
-Un bloc fermé peut être déplacé (`Ctrl+Shift+↑` et `Ctrl+Shift+↓`), dupliqué (`Ctrl+Alt+D`), supprimé (`Delete`) ou transformé en titre, liste, citation ou bloc de code (`Ctrl+/`). À la souris, faites-le glisser par la poignée qui apparaît à côté : un trait montre où il ira, et `Esc` le laisse à sa place. `Shift+F10`, un clic droit ou un clic sur la poignée ouvre le menu du bloc. `Ctrl+C` copie un bloc en source pour les éditeurs, et mis en forme pour Word, Outlook, Teams ou un commentaire GitHub.
+Un bloc fermé peut être déplacé (`Ctrl+Shift+↑` et `Ctrl+Shift+↓`), dupliqué (`Ctrl+Alt+D`), supprimé (`Delete`) ou transformé en titre, liste, citation, bloc de code ou note (`Ctrl+/`). À la souris, faites-le glisser par la poignée qui apparaît à côté : un trait montre où il ira, et `Esc` le laisse à sa place. `Shift+F10`, un clic droit ou un clic sur la poignée ouvre le menu du bloc. `Ctrl+C` copie un bloc en source pour les éditeurs, et mis en forme pour Word, Outlook, Teams ou un commentaire GitHub.
 
 Cliquez sur la flèche après un titre pour replier sa section, et à nouveau pour la déplier ; au clavier, `←` et `→` font de même sur le titre fermé. Son menu replie ou déplie toutes les sections d'un coup. Une section repliée se déplace, se copie et se supprime comme un seul bloc. Y trouver quelque chose, ou y aller depuis le plan, la déplie. Le repli ne concerne que la page : le document ne change pas, et les sections sont dépliées à sa prochaine ouverture.
 
@@ -79,7 +79,7 @@ Sur la page, le texte se sélectionne à la souris comme dans un traitement de t
 
 Sous les onglets, la barre d'outils réunit ce qui sert le plus. De gauche à droite : Nouveau document, Ouvrir un document (la flèche à côté liste les fichiers récents) et Enregistrer ; Annuler et Rétablir ; Style et Importer, qui ouvrent ces menus, puis Exporter en PDF et, sous sa flèche, le menu Exporter.
 
-En vue Partagé et WYSIWYG, les outils de mise en forme suivent et écrivent la syntaxe du fichier pour vous : gras, italique, code, liens, titres, listes, citations, blocs de code, images, tableaux et, en AsciiDoc, notes. Chaque outil s'applique à la sélection ou insère au curseur. Les mêmes outils se trouvent dans le menu du clic droit.
+En vue Partagé et WYSIWYG, les outils de mise en forme suivent et écrivent la syntaxe du fichier pour vous : gras, italique, code, liens, titres, listes, citations, blocs de code, images, tableaux et notes. Chaque outil s'applique à la sélection ou insère au curseur. Les mêmes outils se trouvent dans le menu du clic droit.
 
 À droite, à côté des vues, les réglages de la vue s'allument quand ils sont actifs : Afficher le titre et la table des matières et Aperçu des pages partout où il y a un aperçu, Ajuster à la largeur avec l'aperçu des pages, Défilement synchronisé en vue Partagé, et Afficher le plan.
 
@@ -95,7 +95,7 @@ Dans une cellule, `Tab` et `Shift+Tab` passent à la cellule suivante et précé
 
 Collez une image (une capture d'écran, une image copiée depuis un autre programme) dans un document enregistré : Ascolotl l'enregistre en PNG à côté du document, dans son `:imagesdir:` ou dans `images/`, et l'insère. Vous pouvez aussi déposer des fichiers d'image sur le texte ou sur la page, ou faire un clic droit et choisir *Image depuis un fichier…* parmi ce qui peut être inséré. Un fichier auquel le document peut déjà faire référence reste où il est ; tout autre est copié de la même façon à côté du document.
 
-Sur la page, un clic sur une image la prend ; un second clic, ou `Enter`, ouvre sa source. Son coin change sa taille en glissant, que le document AsciiDoc garde dans le `width` de l'image, et *100 %* lui rend sa taille réelle. *Changer l'image…* met un autre fichier à sa place. Le menu de l'image (`Shift+F10`) propose aussi sa largeur, pour le clavier.
+Sur la page, un clic sur une image la prend ; un second clic, ou `Enter`, ouvre sa source. Son coin change sa taille en glissant, que le document garde dans le `width` de l'image (en Markdown, l'image devient une balise `<img>`), et *100 %* lui rend sa taille réelle. *Changer l'image…* met un autre fichier à sa place. Le menu de l'image (`Shift+F10`) propose aussi sa largeur, pour le clavier.
 
 Donnez à chaque image une courte description, comme dans `image::ventes.png[Ventes par mois]`. Les lecteurs d'écran la lisent, et un PDF accessible en a besoin.
 
@@ -144,6 +144,8 @@ La barre d'état compte les erreurs et avertissements du document, et les pannea
 La page montre le document tel qu'il sera : images, cases à cocher, citations, texte surligné, formules, diagrammes. Un clic vous emmène à cet endroit dans la source. En vue Partagé, la source et la page défilent ensemble tant que *Affichage → Défilement synchronisé* est coché.
 
 *Affichage → Afficher le titre et la table des matières* montre le titre du document (avec un style qui en a une, sa page de titre) et une table des matières au-dessus du texte. Cela ne change que ce que vous voyez : un export a une table des matières quand le document définit `:toc:`.
+
+Un bloc de code qui indique son langage s'affiche en couleurs : C#, Java, JavaScript, Python, JSON, XML, HTML et SQL. Les exports PDF et HTML sont colorés aussi. Les blocs très longs restent d'une seule couleur sur la page.
 
 === Aperçu des pages
 
@@ -300,9 +302,9 @@ Les images d'un document importé attendent à l'écart jusqu'à l'enregistremen
 
 Un fichier est en Markdown quand son nom se termine par `.md` ou `.markdown`. Un nouveau document est en AsciiDoc ; l'enregistrer en `.md` le fait passer en Markdown.
 
-Les fichiers Markdown s'ouvrent, s'affichent et s'exportent comme les fichiers AsciiDoc, styles compris. Ascolotl suit CommonMark avec les ajouts de GitHub : tableaux, listes de tâches, texte barré, liens automatiques et notes de bas de page. L'en-tête YAML peut définir le titre, l'auteur, la date, la version et la langue de l'orthographe (`lang:`). La page l'affiche au-dessus du titre, où un clic permet de le modifier ; l'aperçu des pages et les exports ne le montrent pas.
+Les fichiers Markdown s'ouvrent, s'affichent et s'exportent comme les fichiers AsciiDoc, styles compris. Ascolotl suit CommonMark avec les ajouts de GitHub : tableaux, listes de tâches, texte barré, liens automatiques, notes de bas de page et alertes. Une alerte, une citation dont la première ligne est `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` ou `[!CAUTION]`, est une note sur la page et dans les exports. L'en-tête YAML peut définir le titre, l'auteur, la date, la version et la langue de l'orthographe (`lang:`). La page l'affiche au-dessus du titre, où un clic permet de le modifier ; l'aperçu des pages et les exports ne le montrent pas.
 
-La barre d'outils, les menus et `F1` suivent le format : en Markdown, ils écrivent du Markdown. Quelques éléments n'existent qu'en AsciiDoc, aussi les fichiers Markdown ne les proposent pas : les notes, les cellules de tableau fusionnées et les inclusions.
+La barre d'outils, les menus et `F1` suivent le format : en Markdown, ils écrivent du Markdown. Quelques éléments n'existent qu'en AsciiDoc, aussi les fichiers Markdown ne les proposent pas : les cellules de tableau fusionnées et les inclusions.
 
 == Votre travail et vos réglages
 

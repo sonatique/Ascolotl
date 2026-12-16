@@ -210,6 +210,7 @@ internal sealed partial record LiveMarks(IReadOnlyList<LiveMarks.Run> Runs, IRea
         MonoRun x => x.Children,
         HighlightRun x => x.Children,
         StrikethroughRun x => x.Children,
+        UnderlineRun x => x.Children,
         SuperscriptRun x => x.Children,
         SubscriptRun x => x.Children,
         LinkRun x => x.Children,
@@ -219,9 +220,6 @@ internal sealed partial record LiveMarks(IReadOnlyList<LiveMarks.Run> Runs, IRea
     /// <summary>A comment or a directive: the parser drops or replaces the line, and counts on without it.</summary>
     [GeneratedRegex(@"^(?://|(?:include|ifn?def|ifeval|endif)::).*?(?=\r?$)", RegexOptions.Multiline)]
     private static partial Regex UnplacedLine();
-
-    [GeneratedRegex(@"\G[A-Z]+:[ \t]+")]
-    private static partial Regex AdmonitionLabel();
 
     /// <summary>A text with its attributes replaced by their values, as the parser has it before it looks for anything else,
     /// and the way back to the text as written.</summary>
@@ -333,7 +331,6 @@ internal sealed partial record LiveMarks(IReadOnlyList<LiveMarks.Run> Runs, IRea
         private readonly bool _markdown;
         private readonly IReadOnlyDictionary<string, InlineLayout>? _page;
         private readonly List<int> _lines = [0];
-        private (int Line, int Columns) _label; // NOTE: and its like, which the places on their line leave out
 
         public List<Run> Runs { get; } = [];
         public List<int> Joined { get; } = [];
@@ -364,13 +361,7 @@ internal sealed partial record LiveMarks(IReadOnlyList<LiveMarks.Run> Runs, IRea
                 case ListLayout x: foreach (var item in x.Items) Add(item); break;
                 case ListItemLayout x: Add(x.Inlines); Add(x.Blocks); break;
                 case DescriptionListLayout x: foreach (var item in x.Items) { Add(item.Term); Add(item.Description); } break;
-                case AdmonitionLayout x:
-                    // AdocNet after 1.0.56 places the words past the label itself.
-                    var placed = x.Blocks is [ParagraphLayout { Inlines: [var first, ..] }, ..] && first.Source.Start.Column > x.Source.Start.Column;
-                    if (!placed && Offset(x.Source.Start) is >= 0 and var at && AdmonitionLabel().Match(_text, at) is { Success: true } label)
-                        _label = (x.Source.Start.Line, label.Length);
-                    Add(x.Blocks);
-                    break;
+                case AdmonitionLayout x: Add(x.Blocks); break;
                 case QuoteLayout x: Add(x.Blocks); break;
                 case ExampleLayout x: Add(x.Blocks); break;
                 case SidebarLayout x: Add(x.Blocks); break;
@@ -421,10 +412,8 @@ internal sealed partial record LiveMarks(IReadOnlyList<LiveMarks.Run> Runs, IRea
                 {
                     // Before the words: an anchor, or the mark of a curly quote they start with.
                     var quoted = begun && words.Text is ['“' or '‘', ..] && words.Text[0] != written[0];
-                    // The parser places them one column late for each escaped mark in them.
-                    var late = begun && start > from && words.Text.StartsWith(_text[from]) && _text.IndexOf('\\', from, end - from) >= 0;
-                    if (begun && !quoted && !late) Hide(from, start);
-                    Align(quoted || late ? from : start, end, words.Text);
+                    if (begun && !quoted) Hide(from, start);
+                    Align(quoted ? from : start, end, words.Text);
                 }
                 else
                 {
@@ -513,7 +502,7 @@ internal sealed partial record LiveMarks(IReadOnlyList<LiveMarks.Run> Runs, IRea
         {
             var line = at.Line - 1 - LeadLines;
             if (line < 0 || line >= _lines.Count) return -1;
-            var offset = _lines[line] + at.Column - 1 + (at.Line == _label.Line ? _label.Columns : 0);
+            var offset = _lines[line] + at.Column - 1;
             return offset < _text.Length ? offset : -1;
         }
 
@@ -521,6 +510,9 @@ internal sealed partial record LiveMarks(IReadOnlyList<LiveMarks.Run> Runs, IRea
         private (int Open, int Close)? Marks(InlineLayout run, ReadOnlySpan<char> s)
         {
             if (run is LinkRun or TextRun) return Label(run, s);
+            // <u>so</u>; the rest of the looks' tags are raw.
+            if (_markdown && s[0] == '<')
+                return s.IndexOf('>') + 1 is > 0 and var tag && s.LastIndexOf('<') is var end && end > tag ? (tag, s.Length - end) : null;
             // AsciiDoc: the roles or the anchor, [.red]#so#.
             var list = !_markdown && s[0] == '[' ? s.IndexOf(']') + 1 : 0;
             var kinds = run switch
@@ -530,6 +522,7 @@ internal sealed partial record LiveMarks(IReadOnlyList<LiveMarks.Run> Runs, IRea
                 MonoRun => "`",
                 HighlightRun => _markdown ? "=" : "#",
                 StrikethroughRun => _markdown ? "~" : "#",
+                UnderlineRun => "#",
                 SuperscriptRun => "^",
                 SubscriptRun => "~",
                 _ => "",

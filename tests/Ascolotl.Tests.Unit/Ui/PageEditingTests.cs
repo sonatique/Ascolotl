@@ -265,7 +265,7 @@ public sealed class PageEditingTests
     {
         var item = Preview(window).GetVisualDescendants().OfType<TextBlock>()
             .Last(t => t.IsEffectivelyVisible && PageSpelling.ShownText(t).EndsWith(words, StringComparison.Ordinal));
-        var box = item.GetVisualParent()!.GetVisualDescendants().OfType<Viewbox>().First(); // in the text, or beside it after AdocNet 1.0.56
+        var box = item.GetVisualParent()!.GetVisualDescendants().OfType<Viewbox>().First();
         return box.TranslatePoint(new Point(box.Bounds.Width / 2, box.Bounds.Height / 2), window)!.Value;
     }
 
@@ -409,8 +409,8 @@ public sealed class PageEditingTests
 
     /// <summary>The menu at the bar's end: the text stays open while it is, closed without a choice too.</summary>
     [AvaloniaTheory]
-    [InlineData("doc.adoc", "A [.line-through]#long# word.", 6)]
-    [InlineData("doc.md", "A ~~long~~ word.", 3)]
+    [InlineData("doc.adoc", "A [.line-through]#long# word.", 7)]
+    [InlineData("doc.md", "A ~~long~~ word.", 7)]
     public void FormatBar_OffersMoreLooks(string file, string expected, int looks)
     {
         var (window, vm) = OpenPage("Above.\n\nAbove too.\n\nA long word.\n", file);
@@ -435,7 +435,7 @@ public sealed class PageEditingTests
 
         FormattingTests.Click(window, FormatBar(window)[^1]);
         Pump(window);
-        items[0].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        items[1].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
         menu.Hide();
         Pump(window);
         Assert.Equal(expected, editor.Text.TrimEnd());

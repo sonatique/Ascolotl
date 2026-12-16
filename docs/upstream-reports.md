@@ -3,45 +3,6 @@
 Bugs found in AdocNet (the parser behind Ascolotl) that Ascolotl cannot fix in
 its own code. Each entry is ready to post as an Adoc.Net issue.
 
-## Inline admonition and separated cell text start at the block origin
-
-Fixed in the library after 1.0.56; remove this entry once Ascolotl uses that version.
-
-Package: AdocNet.Layout 1.0.55 with AdocNet.Parser 1.0.55.
-
-Input:
-
-```asciidoc
-NOTE: Text with <<cost>>.
-
-[format=csv]
-|===
-a,bb <<cost>>
-|===
-```
-
-Expected: each link starts at the words. `<<cost>>` in the `NOTE:` line starts
-at column 17, and in the cell at column 6.
-
-Actual: both start at the block's own column. In the `NOTE:` line the link
-reports column 11, and in the cell column 4. Every word of that text is early by
-the width of the marker (`NOTE: `, six columns) or of what comes before it in
-the row (`a,`, two columns): a click on its first word lands on column 1.
-
-Notes:
-
-- The parser gives an inline admonition the start of its `NOTE: ` marker, and
-  gives each cell of a CSV, DSV or TSV table the start of its row line. Both are
-  column 1. The layout adds the link's column in the text to that start.
-- A `|===` table cell is right: it carries its own range.
-- A block admonition (`[NOTE]` over `====`) is right for the same reason: its
-  text is a paragraph of its own.
-
-Impact on Ascolotl: with Split view open, a click on a word of such a block puts
-the caret before the word, by as much as the marker or the row start. The
-document checks now give such a finding the words' own column, so a warning
-underlines the words while the click lands before them.
-
 ## A repeated anchor id inside a nested block gets no warning
 
 Package: AdocNet.Parser 1.0.56.
@@ -110,27 +71,3 @@ Impact on Ascolotl: a document check's warning after an `{attribute}` underlines
 the wrong words. The checks keep such a warning on its line when it would end
 past it, so it never underlines the whole line, but they cannot put it back in
 place.
-
-## An AsciiDoc list ends on the first line of its last item
-
-Fixed in the library after 1.0.56; remove this entry once Ascolotl uses that version.
-
-Package: AdocNet.Layout 1.0.56 with AdocNet.Parser 1.0.56.
-
-Input:
-
-```asciidoc
-* a
-b
-
-After.
-```
-
-Expected: the list's source range is lines 1 to 2, as for the same list in
-Markdown.
-
-Actual: it is line 1 alone. `* a`, `+`, `b` on three lines ends on line 1 too.
-An item that isn't the last one keeps its lines.
-
-Impact on Ascolotl: a list opened on the page lacks the last item's other lines.
-They stay in the document, but can be edited only in the source.

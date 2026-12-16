@@ -73,6 +73,14 @@ The path is relative to the document's folder.
 >
 > > Quotes nest, too.
 
+## Notes
+
+> [!NOTE]
+> A note is a quote whose first line is this label.
+
+> [!TIP]
+> The other labels are `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]`.
+
 ## Code
 
 Inline code goes between backticks: `git status`.

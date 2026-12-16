@@ -200,9 +200,8 @@ screen readers, the fonts of macOS and Linux, and a paragraph of many pages.
 
 All are done.
 
-For stage 5, Adoc.Net after 1.0.56 draws the bullet or number in a column of its
-own, so that wrapped lines start under the text. With 1.0.56 the marker is part
-of the item's text: `PageText.Replace` sets it beside the editor while one types.
+For stage 5, Adoc.Net 1.0.57 and later draw the bullet or number in a column of
+its own, so that wrapped lines start under the text.
 
 ## Tests
 

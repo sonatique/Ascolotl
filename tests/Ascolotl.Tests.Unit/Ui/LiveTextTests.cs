@@ -38,6 +38,7 @@ public sealed class LiveTextTests
     [InlineData("A *bold* and _slanted_ `code` #mark# H~2~O x^2^", "A ‹*›bold‹*› and ‹_›slanted‹_› ‹`›code‹`› ‹#›mark‹#› H‹~›2‹~›O x‹^›2‹^›")]
     [InlineData("un**believ**able *bold _both_* `*c*`", "un‹**›believ‹**›able ‹*›bold ‹_›both‹_›‹*› ‹`›‹*›c‹*›‹`›")]
     [InlineData("`+{x}+` [.red]#hi# [#id]*x* [.line-through]#gone#", "‹`+›{x}‹+`› ‹[.red]#›hi‹#› ‹[#id]*›x‹*› ‹[.line-through]#›gone‹#›")]
+    [InlineData("[.underline]#a *b*# [.underline.line-through]#both#", "‹[.underline]#›a ‹*›b‹*›‹#› ‹[.underline.line-through]#›both‹#›")]
     [InlineData("https://a.org[site] link:b[B] https://c.org https://d.org[out^] https://e.org[]", "‹https://a.org[›site‹]› ‹link:b[›B‹]› https://c.org ‹https://d.org[›out‹^]› https://e.org‹[]›")]
     [InlineData("<<id,here>> <<id>> xref:id[there] xref:o.adoc[other]", "‹<<id,›here‹>>› <<id>> ‹xref:id[›there‹]› ‹xref:o.adoc[›other‹]›")]
     [InlineData("{nbsp}x *b* it's -- _i_ \\*no* 2 * 3 * 4 snake_case_name *a", "{nbsp}x ‹*›b‹*› it's -- ‹_›i‹_› \\*no* 2 * 3 * 4 snake_case_name *a")]
@@ -62,6 +63,7 @@ public sealed class LiveTextTests
 
     [Theory]
     [InlineData("A **bold** and *slanted* __b__ _i_ `code` ~~gone~~", "A ‹**›bold‹**› and ‹*›slanted‹*› ‹__›b‹__› ‹_›i‹_› ‹`›code‹`› ‹~~›gone‹~~›")]
+    [InlineData("a <u>b *c*</u> <mark>d</mark> H<sub>2</sub>O x<sup>2</sup>", "a ‹<u>›b ‹*›c‹*›‹</u>› ‹<mark>›d‹</mark>› H‹<sub>›2‹</sub>›O x‹<sup>›2‹</sup>›")]
     [InlineData("***both*** **a *b*** `` a`b ``", "‹*›‹**›both‹**›‹*› ‹**›a ‹*›b‹*›‹**› ‹`` ›a`b‹ ``›")]
     [InlineData("[plain](b.md \"title\") [the *site*](a) <https://d.org> https://e.org [ref][r]", "‹[›plain‹](b.md \"title\")› ‹[›the *site*‹](a)› ‹<›https://d.org‹>› https://e.org [ref][r]")]
     [InlineData("[![i](x.png)](y) ![i](x.png) **c**", "[![i](x.png)](y) ![i](x.png) ‹**›c‹**›")]

@@ -27,11 +27,7 @@ internal static class FormattingMenu
 
         MenuItem Format(FormatCommand command, string header) => Do(header, () => assist.Format(command));
 
-        void AddFormat(FormatCommand command, string header)
-        {
-            if (TextFormatting.Supports(command, assist.Markdown))
-                items.Add(Format(command, header));
-        }
+        void AddFormat(FormatCommand command, string header) => items.Add(Format(command, header));
 
         if (assist.LinkHere?.Invoke() is var (open, remove) && (open ?? remove) is not null)
         {
@@ -85,7 +81,7 @@ internal static class FormattingMenu
         items.Add(new MenuItem
         {
             Header = Strings.FormatMore,
-            ItemsSource = Toolbar.MoreLooks.Where(c => TextFormatting.Supports(c, assist.Markdown)).Select(c => Format(c, Toolbar.Tooltip(c))).ToArray(),
+            ItemsSource = Toolbar.MoreLooks.Select(c => Format(c, Toolbar.Tooltip(c))).ToArray(),
         });
         items.Add(new Separator());
 
@@ -112,11 +108,9 @@ internal static class FormattingMenu
         {
             items.Add(new Separator());
             var insert = new List<Control> { Format(FormatCommand.Image, Strings.FormatImage),
-                Do(Strings.InsertImageFile, assist.PickImages), Format(Table, Strings.InsertTable), Format(CodeBlock, Strings.InsertCodeBlock) };
-            if (TextFormatting.Supports(Note, assist.Markdown))
-                insert.Add(Format(Note, Strings.InsertNote));
-            insert.Add(Format(HorizontalRule, Strings.InsertHorizontalRule));
-            insert.Add(Do(Strings.InsertEmoji, assist.PickEmoji));
+                Do(Strings.InsertImageFile, assist.PickImages), Format(Table, Strings.InsertTable), Format(CodeBlock, Strings.InsertCodeBlock),
+                Format(Note, Strings.InsertNote), Format(HorizontalRule, Strings.InsertHorizontalRule),
+                Do(Strings.InsertEmoji, assist.PickEmoji) };
             items.Add(new MenuItem { Header = Strings.FormatInsertMenu, ItemsSource = insert });
         }
 

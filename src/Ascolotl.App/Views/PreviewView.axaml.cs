@@ -69,8 +69,8 @@ public partial class PreviewView : UserControl
     // which collapses the line map to one marker per top-level AST child, so
     // re-renders reuse unchanged block visuals here instead (TryReuseBlocks).
     private static readonly AvaloniaRenderer _avaloniaRenderer = new() { WrapInScrollViewer = false, StemRenderer = Ascolotl.Export.Formulas.Renderer };
-    // The renderer's own look, restored when no style is active.
-    private static readonly AvaloniaRenderTheme _builtInTheme = _avaloniaRenderer.Theme;
+    // The look when no style is active.
+    private static readonly AvaloniaRenderTheme _builtInTheme = PreviewStyle.LightTheme();
     // The same on the dark page.
     private static readonly AvaloniaRenderTheme _builtInDarkTheme = PreviewStyle.DarkTheme();
     private static readonly LayoutBuilder _layoutBuilder = new();
@@ -188,7 +188,7 @@ public partial class PreviewView : UserControl
         _pages.Children.Add(_textSelection);
         Dress(_formatBar);
         var formats = new StackPanel { Orientation = Orientation.Horizontal };
-        formats.Children.AddRange(Toolbar.TextButtons(command => _activeEdit?.Assist?.Format(command), () => _doc?.IsMarkdown == true));
+        formats.Children.AddRange(Toolbar.TextButtons(command => _activeEdit?.Assist?.Format(command)));
         _formatBar.Child = formats;
         _pages.Children.Add(new Canvas { ZIndex = 2, Children = { _formatBar } });
         InitLink();
@@ -816,13 +816,13 @@ public partial class PreviewView : UserControl
         if (page is not null) (slice, inlines) = ((page.Start, page.Length), page.Inlines);
         else if (block is TableLayout table && TryResolveCell(vis, table, text, default, out _, out var row, out var cell))
             (slice, inlines) = (CellSlice(table, row, cell), table.Rows[row].Cells[cell].Inlines);
-        if (slice is var (at, size) && (text.Inlines is { } drawn ? PageText.MarkerLength(drawn) : 0) is var marker && start >= marker)
+        if (slice is var (at, size))
         {
             var words = source.Substring(at, size);
             var find = MarksOf(words, text, page);
             var marks = find(words, null);
             if (marks.Links.Count > 0 && marks.Known(inlines) is { } known) marks = find(words, known);
-            if (marks.Written(words, shown[marker..], start - marker, start - marker + length, remove) is var (from, to)) return (at + from, at + to);
+            if (marks.Written(words, shown, start, start + length, remove) is var (from, to)) return (at + from, at + to);
         }
 
         // Elsewhere, as in a description list: plain words, where their run is.
@@ -1641,7 +1641,7 @@ public partial class PreviewView : UserControl
                 if (GoesOnIn(text, old[held].Block, blocks[i], i + 1 < blocks.Count ? blocks[i + 1] : null, lines)) goesOn = i;
             if (goesOn < 0) return false;
             // The texts around the open one take the new render's: their place in the source moved with what was typed.
-            if (slot != text.Shell && (RenderBlock(blocks[goesOn], style) is not { } drawn || !SwapAround(slot!, drawn, text.Shell))) return false;
+            if (slot != text.Host && (RenderBlock(blocks[goesOn], style) is not { } drawn || !SwapAround(slot!, drawn, text.Host))) return false;
         }
 
         var map = new List<(Control Vis, BlockLayout Block)>(blocks.Count);
@@ -2247,7 +2247,7 @@ public partial class PreviewView : UserControl
     {
         if (_activeEdit is { Page.Layout: ListItemLayout } open && open.Host.GetVisualParent() == item.GetVisualParent())
             return FormatOnPage(open, FormatCommand.Tick, 0); // the open item's own: it stays open
-        // AdocNet after 1.0.56 draws the marker in a column of its own, the text beside it.
+        // The marker is in a column of its own, the text beside it.
         var shown = item.Inlines!.Any(i => !AvaloniaRenderer.GetSourceRange(i).IsNone) || item.GetVisualParent() is not Panel { Children: [_, TextBlock beside, ..] } ? item : beside;
         var words = shown.Inlines!.Select(AvaloniaRenderer.GetSourceRange).FirstOrDefault(r => !r.IsNone);
         if (_doc is null || words.IsNone) return false;
@@ -2541,13 +2541,13 @@ public partial class PreviewView : UserControl
         // A block between two delimiter lines stays a box too: one of them half typed takes the rest of the document with it.
         var isLive = prose && !asSource && (page is not null || !HasOpenFence(original.Split('\n')[0], _doc.IsMarkdown));
         var (editor, host, live) = BuildInlineEditor(original, shownAs, isLive, prose, page, page?.Inlines);
-        if (PageText.Replace(shownAs, host) is not var (shell, restore)) return false;
+        if (PageText.Replace(shownAs, host) is not { } restore) return false;
 
         BeginEdit(editor, host, live, start, length, original, restore,
             statusHint: CommandKey.Text(isLive ? Strings.StatusEditingText : Strings.StatusEditingBlock)!,
             caretInSlice: caretAt is { } place ? PlaceIn(live, place, start) : null,
             prose: prose && block is not TitleLayout, // a title is plain text, and one line: no formats or blocks in it
-            shell: shell, page: page, number: at, count: texts.Count);
+            page: page, number: at, count: texts.Count);
         return true;
     }
 
@@ -2643,7 +2643,7 @@ public partial class PreviewView : UserControl
             cellControl.GetSelfAndVisualDescendants().OfType<TextBlock>().FirstOrDefault() ?? cellControl, isLive: true, prose: true, inlines: table.Rows[r].Cells[cellIdx].Inlines);
 
         // The renderer wraps each cell in a Border: its child goes, so the grid placement (row/col/spans) is untouched.
-        if (PageText.Replace((cellControl as Border)?.Child ?? cellControl, host) is not var (_, restore)) return false;
+        if (PageText.Replace((cellControl as Border)?.Child ?? cellControl, host) is not { } restore) return false;
 
         BeginEdit(editor, host, live, start, length, original, restore,
             statusHint: CommandKey.Text(Strings.StatusEditingCell)!,
@@ -2656,7 +2656,7 @@ public partial class PreviewView : UserControl
     /// the caret, wire the commit/cancel handlers, focus the editor.</summary>
     private void BeginEdit(TextEditor editor, Control host, LiveText? live, int start, int length,
         string originalSlice, Action restore, string statusHint, int? caretInSlice = null, (int Row, int Cell)? cell = null, bool prose = true,
-        Control? shell = null, PageText? page = null, int number = 0, int count = 0)
+        PageText? page = null, int number = 0, int count = 0)
     {
         ClearSelection();
         if (cell is { } at && _blockMap.FindIndex(b => b.Vis == host || b.Vis.IsVisualAncestorOf(host)) is var table and >= 0)
@@ -2665,7 +2665,6 @@ public partial class PreviewView : UserControl
         {
             Editor = editor,
             Host = host,
-            Shell = shell ?? host,
             Text = live,
             Restore = restore,
             Start = start,
@@ -2807,7 +2806,7 @@ public partial class PreviewView : UserControl
         if (editorLine < 0) return null;
 
         return EditorOffsetFromLineCol(editorLine, sr.Start.Column - 1) is int start
-            ? new(start, Math.Max(0, textPos - pos), Math.Max(0, textPos - PageText.MarkerLength(tb.Inlines)), PageSpelling.ShownText(tb).Length - PageText.MarkerLength(tb.Inlines)) : null;
+            ? new(start, Math.Max(0, textPos - pos), Math.Max(0, textPos), PageSpelling.ShownText(tb).Length) : null;
     }
 
     /// <summary>The texts of a block of the page, their places those in the source of now.</summary>
@@ -3740,7 +3739,7 @@ public partial class PreviewView : UserControl
         items.Add(Cmd(Strings.InsertNumberedList, () => TurnBlockInto(index(), BlockKind.NumberedList)));
         items.Add(Cmd(Strings.FormatQuote, () => TurnBlockInto(index(), BlockKind.Quote)));
         items.Add(Cmd(Strings.InsertCodeBlock, () => TurnBlockInto(index(), BlockKind.CodeBlock)));
-        if (_doc?.IsMarkdown == false) items.Add(Cmd(Strings.InsertNote, () => TurnBlockInto(index(), BlockKind.Note)));
+        items.Add(Cmd(Strings.InsertNote, () => TurnBlockInto(index(), BlockKind.Note)));
         return items;
     }
 
@@ -3748,8 +3747,7 @@ public partial class PreviewView : UserControl
     /// level, a paragraph again. The keyboard stays on it. False for a block that can't be.</summary>
     private bool TurnBlockInto(int i, BlockKind kind)
     {
-        if (_doc is null || i < 0 || i >= _blockMap.Count || !CanTurn(_blockMap[i].Block) || !PanelIsCurrent()
-            || !BlockConversion.Supports(kind, _doc.IsMarkdown))
+        if (_doc is null || i < 0 || i >= _blockMap.Count || !CanTurn(_blockMap[i].Block) || !PanelIsCurrent())
             return false;
         var block = _blockMap[i].Block;
         if (SliceOf(block) is not (int start, int length))
@@ -4226,6 +4224,7 @@ public partial class PreviewView : UserControl
                 Cmd(Strings.InsertImageFile, () => PickImages(insert)),
                 Leaf(Strings.InsertTable, MarkdownBlockSnippets.Table),
                 Leaf(Strings.InsertCodeBlock, MarkdownBlockSnippets.CodeBlock),
+                Leaf(Strings.InsertNote, MarkdownBlockSnippets.Note),
                 Leaf(Strings.InsertHorizontalRule, MarkdownBlockSnippets.ThematicBreak),
             ];
         return
@@ -4417,8 +4416,6 @@ public partial class PreviewView : UserControl
     {
         public required TextEditor Editor { get; init; }
         public required Control Host { get; init; }
-        /// <summary>What stands on the page for the text's control: the host, or with it the item's marker.</summary>
-        public required Control Shell { get; init; }
         /// <summary>The text shown as on the page; null in a box of source.</summary>
         public required LiveText? Text { get; init; }
         /// <summary>Text one types in as on the page, written to the document at each pause; else a box of source, applied or cancelled.</summary>

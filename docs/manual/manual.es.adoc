@@ -55,7 +55,7 @@ En las vistas Dividido y Código, escribe AsciiDoc o Markdown. Los colores sigue
 * `Ctrl+Space` (o `Tab`) completa macros, atributos y plantillas de bloque en AsciiDoc; en Markdown, destinos de enlaces (archivos, títulos, etiquetas de referencia), lenguajes de bloques de código e inicios de bloque.
 * `:` y el principio del nombre de un emoji, como `:smi`, lista los emojis que puede insertar; `:smile:` completo lo da enseguida. Los nombres son los de GitHub, en inglés. *Insertar → Emoji* en el menú del clic derecho los lista todos. El documento recibe el carácter mismo. Un PDF lo dibuja en negro, y muestra `?` en los más recientes.
 * `Ctrl+B`, `Ctrl+I`, `Ctrl+Shift+C` y `Ctrl+K` ponen la selección en negrita, cursiva, código o enlace.
-* La flecha pequeña tras el botón de enlace ofrece más: `Ctrl+Shift+D` tacha la selección, `Ctrl+Shift+H` la resalta y `Ctrl+Shift+M` la convierte en una fórmula; el superíndice y el subíndice no tienen tecla. Markdown no tiene marcas para resaltado, superíndice y subíndice. `Ctrl+Shift+R` borra los formatos que toca la selección y conserva enlaces y fórmulas.
+* La flecha pequeña tras el botón de enlace ofrece más: `Ctrl+U` subraya la selección, `Ctrl+Shift+D` la tacha, `Ctrl+Shift+H` la resalta y `Ctrl+Shift+M` la convierte en una fórmula; el superíndice y el subíndice no tienen tecla. Markdown no tiene marcas para subrayado, resaltado, superíndice y subíndice: allí son etiquetas HTML, como `<u>`. `Ctrl+Shift+R` borra los formatos que toca la selección y conserva enlaces y fórmulas.
 * El texto copiado de una página web, de Word, de Google Docs o de una hoja de cálculo se pega en un documento AsciiDoc con su formato: títulos, listas, tablas, enlaces, negrita y cursiva pasan a AsciiDoc. Las imágenes vienen también cuando tienen una dirección web. `Ctrl+Shift+V` pega el texto sin formato; en código, en una tabla y en un documento Markdown, `Ctrl+V` también.
 * `Ctrl+Shift+1` a `Ctrl+Shift+6` convierten la línea en un título de ese nivel, y `Ctrl+Shift+0` de nuevo en párrafo.
 
@@ -69,7 +69,7 @@ En un párrafo abierto, `Enter` lo divide en dos en el cursor, `Shift+Enter` sal
 
 Un bloque abierto conserva el aspecto que tiene en la página. Las marcas de negrita, código, enlaces y similares solo aparecen alrededor del cursor y en la selección, y las líneas cortadas solo en el código fuente continúan como en la página. Los atributos, las rayas, las notas al pie, las imágenes y las fórmulas también se ven como en la página; ponga el cursor en uno para ver y cambiar lo que está escrito. Seleccione palabras en él, y una pequeña barra ofrece negrita, cursiva, código, enlace y, tras su flecha, los demás formatos. Con el cursor en un enlace, una pequeña barra lo abre, o quita el enlace y conserva sus palabras. El título del documento se abre como cualquier otro bloque. Un clic en la casilla de una tarea la marca, o la desmarca, sin abrir el elemento. `Ctrl+Shift+X` hace lo mismo en la línea del cursor, en el código fuente o en un elemento abierto.
 
-Un bloque cerrado se puede mover (`Ctrl+Shift+↑` y `Ctrl+Shift+↓`), duplicar (`Ctrl+Alt+D`), eliminar (`Delete`) o convertir en título, lista, cita o bloque de código (`Ctrl+/`). Con el ratón, arrástrelo por el tirador que aparece a su lado: una línea muestra adónde irá, y `Esc` lo deja donde estaba. `Shift+F10`, un clic derecho o un clic en el tirador abre el menú del bloque. `Ctrl+C` copia un bloque como código para los editores y con formato para Word, Outlook, Teams o un comentario de GitHub.
+Un bloque cerrado se puede mover (`Ctrl+Shift+↑` y `Ctrl+Shift+↓`), duplicar (`Ctrl+Alt+D`), eliminar (`Delete`) o convertir en título, lista, cita, bloque de código o nota (`Ctrl+/`). Con el ratón, arrástrelo por el tirador que aparece a su lado: una línea muestra adónde irá, y `Esc` lo deja donde estaba. `Shift+F10`, un clic derecho o un clic en el tirador abre el menú del bloque. `Ctrl+C` copia un bloque como código para los editores y con formato para Word, Outlook, Teams o un comentario de GitHub.
 
 Haga clic en la flecha que sigue a un título para contraer su sección, y otra vez para expandirla; con el teclado, `←` y `→` sobre el título cerrado hacen lo mismo. Su menú contrae o expande todas las secciones a la vez. Una sección contraída se mueve, se copia y se elimina como un solo bloque. Encontrar algo en ella, o ir a ella desde el esquema, la expande. Solo afecta a la página: el documento no cambia, y las secciones vuelven a estar expandidas la próxima vez que lo abra.
 
@@ -79,7 +79,7 @@ El texto de la página se selecciona con el ratón como en un procesador de text
 
 La barra de herramientas bajo las pestañas reúne lo que más se usa. De izquierda a derecha: Nuevo documento, Abrir documento (la flecha de al lado lista los archivos recientes) y Guardar; Deshacer y Rehacer; Estilo e Importar, que abren esos menús, luego Exportar como PDF y, bajo su flecha, el menú Exportar.
 
-En las vistas Dividido y WYSIWYG siguen las herramientas de formato, que escriben por usted la sintaxis del archivo: negrita, cursiva, código, enlaces, títulos, listas, citas, bloques de código, imágenes, tablas y, en AsciiDoc, notas. Cada herramienta se aplica a la selección o inserta en el cursor. Las mismas herramientas están en el menú del clic derecho.
+En las vistas Dividido y WYSIWYG siguen las herramientas de formato, que escriben por usted la sintaxis del archivo: negrita, cursiva, código, enlaces, títulos, listas, citas, bloques de código, imágenes, tablas y notas. Cada herramienta se aplica a la selección o inserta en el cursor. Las mismas herramientas están en el menú del clic derecho.
 
 En el extremo derecho, junto a las vistas, están los interruptores de la vista, resaltados cuando están activos: Mostrar título e índice y Vista previa de páginas donde hay una vista previa, Ajustar al ancho con la vista previa de páginas, Desplazamiento sincronizado en Dividido y Mostrar esquema.
 
@@ -95,7 +95,7 @@ En una celda, `Tab` y `Shift+Tab` van a la celda siguiente y anterior, y `Ctrl+E
 
 Pegue una imagen (una captura de pantalla, una imagen copiada de otro programa) en un documento guardado: Ascolotl la guarda como PNG junto al documento, en su `:imagesdir:` o en `images/`, y la inserta. También puede soltar archivos de imagen sobre el texto o la página, o hacer clic derecho y elegir *Imagen desde un archivo…* entre lo que se puede insertar. Un archivo al que el documento ya puede hacer referencia se queda donde está; cualquier otro se copia del mismo modo junto al documento.
 
-En la página, un clic en una imagen la toma; un segundo clic, o `Enter`, abre su código. Al arrastrar su esquina cambia su tamaño, que un documento AsciiDoc guarda en el `width` de la imagen, y *100 %* le devuelve su tamaño original. *Cambiar imagen…* pone otro archivo en su lugar. El menú de la imagen (`Shift+F10`) ofrece también su ancho, para el teclado.
+En la página, un clic en una imagen la toma; un segundo clic, o `Enter`, abre su código. Al arrastrar su esquina cambia su tamaño, que el documento guarda en el `width` de la imagen (en Markdown, la imagen pasa a ser una etiqueta `<img>`), y *100 %* le devuelve su tamaño original. *Cambiar imagen…* pone otro archivo en su lugar. El menú de la imagen (`Shift+F10`) ofrece también su ancho, para el teclado.
 
 Dé a cada imagen una breve descripción, como en `image::ventas.png[Ventas por mes]`. Los lectores de pantalla la leen, y un PDF accesible la necesita.
 
@@ -144,6 +144,8 @@ La barra de estado cuenta los errores y advertencias del documento, y los panele
 La página muestra el documento tal como quedará: imágenes, listas de verificación, citas, texto resaltado, fórmulas, diagramas. Un clic le lleva a ese lugar del código. En la vista Dividido, el código y la página se desplazan juntos mientras *Ver → Desplazamiento sincronizado* está activado.
 
 *Ver → Mostrar título e índice* muestra el título del documento (con un estilo que la tenga, su portada) y un índice encima del texto. Solo cambia lo que usted ve: una exportación tiene índice cuando el documento define `:toc:`.
+
+Un bloque de código que indica su lenguaje se muestra en color: C#, Java, JavaScript, Python, JSON, XML, HTML y SQL. Las exportaciones PDF y HTML también van en color. Los bloques muy largos quedan de un solo color en la página.
 
 === Vista previa de páginas
 
@@ -300,9 +302,9 @@ Las imágenes de un documento importado esperan aparte hasta que guarde. El prim
 
 Un archivo es Markdown cuando su nombre termina en `.md` o `.markdown`. Un documento nuevo es AsciiDoc; guardarlo como `.md` lo convierte en Markdown.
 
-Los archivos Markdown se abren, se previsualizan y se exportan como los AsciiDoc, estilos incluidos. Ascolotl sigue CommonMark con los añadidos de GitHub: tablas, listas de tareas, tachado, enlaces automáticos y notas al pie. El front matter puede definir el título, el autor, la fecha, la versión y el idioma de la ortografía (`lang:`). La página lo muestra encima del título, donde un clic lo edita; la vista previa de páginas y las exportaciones lo omiten.
+Los archivos Markdown se abren, se previsualizan y se exportan como los AsciiDoc, estilos incluidos. Ascolotl sigue CommonMark con los añadidos de GitHub: tablas, listas de tareas, tachado, enlaces automáticos, notas al pie y alertas. Una alerta, una cita cuya primera línea es `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` o `[!CAUTION]`, es una nota en la página y en las exportaciones. El front matter puede definir el título, el autor, la fecha, la versión y el idioma de la ortografía (`lang:`). La página lo muestra encima del título, donde un clic lo edita; la vista previa de páginas y las exportaciones lo omiten.
 
-La barra de herramientas, los menús y `F1` siguen el formato: en Markdown escriben Markdown. Algunas cosas solo existen en AsciiDoc, así que los archivos Markdown no las ofrecen: las notas, las celdas de tabla combinadas y las inclusiones.
+La barra de herramientas, los menús y `F1` siguen el formato: en Markdown escriben Markdown. Algunas cosas solo existen en AsciiDoc, así que los archivos Markdown no las ofrecen: las celdas de tabla combinadas y las inclusiones.
 
 == Su trabajo y sus ajustes
 

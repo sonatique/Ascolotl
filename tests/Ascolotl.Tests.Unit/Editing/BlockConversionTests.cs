@@ -24,6 +24,10 @@ public class BlockConversionTests
     [InlineData("```js\n* a\n```", BlockKind.Quote, true, "> * a")]
     [InlineData("Words.", BlockKind.Note, false, "NOTE: Words.")]
     [InlineData("NOTE: Words.", BlockKind.Heading1, false, "= Words.")]
+    [InlineData("One\r\ntwo", BlockKind.Note, true, "> [!NOTE]\r\n> One\r\n> two")]
+    [InlineData("> [!TIP]\n> One\n> two", BlockKind.Paragraph, true, "One\ntwo")]
+    [InlineData("> [!TIP]\n> One", BlockKind.Note, true, "> [!NOTE]\n> One")]
+    [InlineData("[!NOTE]", BlockKind.Quote, true, "> [!NOTE]")] // only words, no label
     [InlineData("One\ntwo", BlockKind.Heading2, false, "== One two")] // a heading holds one line
     [InlineData("One\r\ntwo", BlockKind.BulletedList, false, "* One\r\n* two")]
     [InlineData("[TOC]", BlockKind.BulletedList, true, "- [TOC]")]

@@ -301,6 +301,9 @@ internal sealed partial class LiveText : VisualLineElementGenerator
                     words.SetForegroundBrush(page.LinkBrush);
                     words.SetTextDecorations(TextDecorations.Underline);
                     break;
+                case UnderlineRun:
+                    words.SetTextDecorations(TextDecorations.Underline);
+                    break;
                 case StrikethroughRun:
                     words.SetTextDecorations(TextDecorations.Strikethrough);
                     break;

@@ -43,64 +43,30 @@ internal sealed partial record PageText(BlockLayout Layout, Control? Shown, IRea
         return finder.Add(block, shown, []) ? finder.Found : [];
     }
 
-    /// <summary>Puts <paramref name="host"/> where <paramref name="shown"/> is on the page. Gives what took that place, and what
-    /// puts the text back; null when it is on no page.</summary>
-    public static (Control Shell, Action Undo)? Replace(Control shown, Control host)
+    /// <summary>Puts <paramref name="host"/> where <paramref name="shown"/> is on the page. Gives what puts the
+    /// text back; null when it is on no page.</summary>
+    public static Action? Replace(Control shown, Control host)
     {
-        var shell = host;
-        Action? unmark = null;
-        // AdocNet up to 1.0.56 draws an item's marker as part of its text: it stays beside the editor.
-        if (shown is TextBlock { Inlines: { } inlines } && Marker(inlines) is > 0 and var marks)
-        {
-            var marker = new TextBlock();
-            Move(inlines, marker.Inlines!, marks);
-            unmark = () => Move(marker.Inlines!, inlines, marks);
-            shell = new Grid { ColumnDefinitions = new("Auto,*"), Children = { marker, host } };
-            Grid.SetColumn(host, 1);
-        }
-        shell.Margin = shown.Margin;
+        host.Margin = shown.Margin;
         switch (shown.GetVisualParent())
         {
             case Decorator parent:
-                parent.Child = shell;
-                return (shell, () => { unmark?.Invoke(); parent.Child = shown; });
+                parent.Child = host;
+                return () => parent.Child = shown;
             case Panel parent:
-                Grid.SetRow(shell, Grid.GetRow(shown));
-                Grid.SetColumn(shell, Grid.GetColumn(shown));
-                Grid.SetRowSpan(shell, Grid.GetRowSpan(shown));
-                Grid.SetColumnSpan(shell, Grid.GetColumnSpan(shown));
-                parent.Children[parent.Children.IndexOf(shown)] = shell;
-                return (shell, () =>
+                Grid.SetRow(host, Grid.GetRow(shown));
+                Grid.SetColumn(host, Grid.GetColumn(shown));
+                Grid.SetRowSpan(host, Grid.GetRowSpan(shown));
+                Grid.SetColumnSpan(host, Grid.GetColumnSpan(shown));
+                parent.Children[parent.Children.IndexOf(shown)] = host;
+                return () =>
                 {
-                    unmark?.Invoke();
-                    if (parent.Children.IndexOf(shell) is >= 0 and var at) parent.Children[at] = shown;
-                });
+                    if (parent.Children.IndexOf(host) is >= 0 and var at) parent.Children[at] = shown;
+                };
             default:
-                unmark?.Invoke();
                 return null;
         }
-
-        static void Move(InlineCollection from, InlineCollection to, int count)
-        {
-            var moved = from.Take(count).ToList();
-            from.RemoveRange(0, count);
-            to.InsertRange(0, moved);
-        }
     }
-
-    /// <summary>How many inlines at the start draw a marker: "• ", "1. ", a box and the space after it.</summary>
-    private static int Marker(InlineCollection inlines)
-    {
-        bool Drawn(int i) => i < inlines.Count && AvaloniaRenderer.GetSourceRange(inlines[i]).IsNone; // not a word of the text
-        var bullet = Drawn(0) && inlines[0] is Run { Text: { } text } && ItemMarker().IsMatch(text) ? 1 : 0;
-        return Drawn(bullet) && inlines[bullet] is InlineUIContainer { Child: Viewbox } && Drawn(bullet + 1) && inlines[bullet + 1] is Run { Text: " " } ? bullet + 2 : bullet;
-    }
-
-    /// <summary>How many characters of the text block they are.</summary>
-    public static int MarkerLength(InlineCollection inlines) => inlines.Take(Marker(inlines)).Sum(i => i is Run { Text: { } text } ? text.Length : 1);
-
-    [GeneratedRegex(@"^(?:•|\d+\.) $")]
-    private static partial Regex ItemMarker();
 
     private sealed partial class Finder(string source, bool markdown, int[] lines)
     {
@@ -149,7 +115,7 @@ internal sealed partial record PageText(BlockLayout Layout, Control? Shown, IRea
         private bool AddItem(ListItemLayout item, Panel? row, bool onPage, BlockLayout[] around)
         {
             if (onPage && row?.Children.Count != item.Blocks.Count + 1) return false;
-            // AdocNet after 1.0.56 draws the marker in a column of its own.
+            // The marker is in a column of its own.
             var text = row?.Children[0] is Panel { Children: [.., var words] } ? words : row?.Children[0];
             if (onPage && text is null) return false;
             if (item.Inlines.Any(i => !i.Source.IsNone) || NextEmptyItem() is not null)

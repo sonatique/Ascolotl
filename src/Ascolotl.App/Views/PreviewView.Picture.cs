@@ -67,12 +67,16 @@ public partial class PreviewView
             Canvas.SetLeft(_pictureBar, block.Right - _pictureBar.Bounds.Width);
             Canvas.SetTop(_pictureBar, Math.Max(block.Y + 4, (PreviewScroll.TranslatePoint(default, _pages)?.Y ?? 0) + 4));
             _ownSize.IsVisible = layout.Width is not null || layout.Height is not null;
-            _sizeHandle.IsVisible = _doc?.IsMarkdown == false; // ponytail: Markdown has no width but in HTML, which AdocNet 1.0.56 doesn't show
+            _sizeHandle.IsVisible = Resizes(layout);
             _pictureBar.IsVisible = true;
         }
         else
             _sizeHandle.IsVisible = _pictureBar.IsVisible = false;
     }
+
+    /// <summary>Not a Markdown <c>![picture][ref]</c>, whose file is written elsewhere.</summary>
+    private bool Resizes(ImageLayout picture) =>
+        SliceOf(picture) is (int start, int length) && PictureEditing.Target(_doc!.SourceText.Substring(start, length), _doc.IsMarkdown) is not null;
 
     /// <summary>A press on a picture's corner: its size goes with the mouse from here. False for a press elsewhere.</summary>
     private bool PressPicture(Visual? src, PointerPressedEventArgs e)
@@ -117,7 +121,7 @@ public partial class PreviewView
 
     /// <summary>Writes how wide the picture of block <paramref name="i"/> shows: a <paramref name="part"/> of its own width, all of it when 1.</summary>
     private bool SetPictureWidth(int i, double part) => ShownPicture(i) is var (vis, _, picture) && OwnWidth(vis, picture) is var own
-        && ChangePicture(i, block => PictureEditing.WithWidth(block, own * part > own - 1 ? null : (int)Math.Round(own * part)));
+        && ChangePicture(i, block => PictureEditing.WithWidth(block, own * part > own - 1 ? null : (int)Math.Round(own * part), _doc!.IsMarkdown));
 
     private bool ChangePicture(int i, Func<string, string?> change)
     {
@@ -149,7 +153,7 @@ public partial class PreviewView
     private IEnumerable<Control> PictureItems(Func<int> index)
     {
         yield return Cmd(Strings.PictureChange, () => ChangePicture(index()));
-        if (_doc?.IsMarkdown != false || ShownPicture(index()) is null) yield break;
+        if (ShownPicture(index()) is not var (_, layout, _) || !Resizes(layout)) yield break;
         yield return new MenuItem
         {
             Header = Strings.PictureWidth,

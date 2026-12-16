@@ -141,10 +141,19 @@ public sealed class PictureToolsTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void MarkdownPicture_HasNoSize()
+    public void MarkdownPicture_HasItsSizeInATag()
     {
-        var (window, _) = OpenPage("![A cat](cat.svg)\n", "doc.md");
+        var (window, vm) = OpenPage("![A cat](cat.svg)\n\n![A dog][dog]\n\n[dog]: cat.svg\n", "doc.md");
         ClickAt(window, Picture(window).Center);
+        Assert.Equal([Strings.PictureChange, Strings.MenuEditSource], Bar(window));
+        Drag(window, -100);
+        Render(window, vm);
+        Assert.StartsWith("<img src=\"cat.svg\" alt=\"A cat\" width=\"300\">\n", vm.SelectedDocument!.SourceText);
+        Assert.Equal(300, Picture(window).Width, 1.0);
+        Assert.Contains("100 %", Bar(window));
+
+        window.KeyPress(Key.Down, RawInputModifiers.None, PhysicalKey.None, null); // its file is written elsewhere
+        Pump(window);
         Assert.Equal([Strings.PictureChange, Strings.MenuEditSource], Bar(window));
         Assert.Null(Handle(window));
     }

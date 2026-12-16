@@ -55,7 +55,7 @@ Nelle viste Divisa e Sorgente scrivi AsciiDoc o Markdown. I colori seguono il fo
 * `Ctrl+Space` (o `Tab`) completa macro, attributi e modelli di blocco in AsciiDoc; in Markdown, destinazioni dei link (file, titoli, etichette di riferimento), linguaggi dei blocchi di codice e inizi di blocco.
 * `:` seguito dall'inizio del nome di un'emoji, come `:smi`, elenca le emoji da inserire; `:smile:` per intero la dà subito. I nomi sono quelli di GitHub, in inglese. *Inserisci → Emoji* nel menu del clic destro le elenca tutte. Il documento riceve il carattere stesso. Un PDF lo disegna in nero, e mostra `?` per le più recenti.
 * `Ctrl+B`, `Ctrl+I`, `Ctrl+Shift+C` e `Ctrl+K` rendono la selezione grassetto, corsivo, codice o un link.
-* La piccola freccia dopo il pulsante del link ne offre altri: `Ctrl+Shift+D` barra la selezione, `Ctrl+Shift+H` la evidenzia e `Ctrl+Shift+M` ne fa una formula; apice e pedice non hanno un tasto. Markdown non ha segni per evidenziato, apice e pedice. `Ctrl+Shift+R` cancella i formati che la selezione tocca e conserva link e formule.
+* La piccola freccia dopo il pulsante del link ne offre altri: `Ctrl+U` sottolinea la selezione, `Ctrl+Shift+D` la barra, `Ctrl+Shift+H` la evidenzia e `Ctrl+Shift+M` ne fa una formula; apice e pedice non hanno un tasto. Markdown non ha segni per sottolineato, evidenziato, apice e pedice: lì sono tag HTML, come `<u>`. `Ctrl+Shift+R` cancella i formati che la selezione tocca e conserva link e formule.
 * Il testo copiato da una pagina web, da Word, da Google Docs o da un foglio di calcolo si incolla in un documento AsciiDoc con la sua formattazione: titoli, elenchi, tabelle, link, grassetto e corsivo diventano AsciiDoc. Le immagini seguono quando hanno un indirizzo web. `Ctrl+Shift+V` incolla il testo semplice; nel codice, in una tabella e in un documento Markdown lo fa anche `Ctrl+V`.
 * `Ctrl+Shift+1`–`Ctrl+Shift+6` trasformano la riga in un titolo di quel livello, e `Ctrl+Shift+0` di nuovo in paragrafo.
 
@@ -69,7 +69,7 @@ In un paragrafo aperto, `Enter` lo divide in due al cursore, `Shift+Enter` va a 
 
 Un blocco aperto mantiene l'aspetto che ha sulla pagina. I segni di grassetto, codice, link e simili compaiono solo intorno al cursore e nella selezione, e le righe interrotte solo nel sorgente proseguono come sulla pagina. Anche attributi, trattini, note a piè di pagina, immagini e formule appaiono come sulla pagina; portaci il cursore per vedere e modificare ciò che è scritto. Selezionaci delle parole, e una piccola barra offre grassetto, corsivo, codice, link e, dietro la sua freccia, gli altri formati. Con il cursore in un link, una piccola barra lo apre, o rimuove il link e ne conserva le parole. Il titolo del documento si apre come ogni altro blocco. Un clic sulla casella di un'attività la spunta, o toglie la spunta, senza aprire la voce. `Ctrl+Shift+X` fa lo stesso sulla riga del cursore, nel sorgente o in una voce aperta.
 
-Un blocco chiuso si può spostare (`Ctrl+Shift+↑` e `Ctrl+Shift+↓`), duplicare (`Ctrl+Alt+D`), eliminare (`Delete`) o trasformare in titolo, elenco, citazione o blocco di codice (`Ctrl+/`). Con il mouse, trascinalo dalla maniglia che compare accanto: una linea mostra dove andrà, ed `Esc` lo lascia dov'era. `Shift+F10`, un clic destro o un clic sulla maniglia apre il menu del blocco. `Ctrl+C` copia un blocco come sorgente per gli editor e formattato per Word, Outlook, Teams o un commento su GitHub.
+Un blocco chiuso si può spostare (`Ctrl+Shift+↑` e `Ctrl+Shift+↓`), duplicare (`Ctrl+Alt+D`), eliminare (`Delete`) o trasformare in titolo, elenco, citazione, blocco di codice o nota (`Ctrl+/`). Con il mouse, trascinalo dalla maniglia che compare accanto: una linea mostra dove andrà, ed `Esc` lo lascia dov'era. `Shift+F10`, un clic destro o un clic sulla maniglia apre il menu del blocco. `Ctrl+C` copia un blocco come sorgente per gli editor e formattato per Word, Outlook, Teams o un commento su GitHub.
 
 Fai clic sulla freccia dopo un titolo per comprimerne la sezione, e di nuovo per espanderla; con la tastiera, `←` e `→` sul titolo chiuso fanno lo stesso. Il suo menu comprime o espande tutte le sezioni insieme. Una sezione compressa si sposta, si copia e si elimina come un solo blocco. Trovarvi qualcosa, o andarci dalla struttura, la espande. Vale solo per la pagina: il documento non cambia, e alla prossima apertura le sezioni sono di nuovo espanse.
 
@@ -79,7 +79,7 @@ Sulla pagina il testo si seleziona con il mouse come in un elaboratore di testi,
 
 La barra degli strumenti sotto le schede raccoglie ciò che usi di più. Da sinistra: Nuovo documento, Apri documento (la freccia accanto elenca i file recenti) e Salva; Annulla e Ripeti; Stile e Importa, che aprono quei menu, poi Esporta in PDF e, sotto la sua freccia, il menu Esporta.
 
-Nelle viste Divisa e WYSIWYG seguono gli strumenti di formattazione, che scrivono per te la sintassi del file: grassetto, corsivo, codice, link, titoli, elenchi, citazioni, blocchi di codice, immagini, tabelle e, in AsciiDoc, note. Ogni strumento si applica alla selezione o inserisce al cursore. Gli stessi strumenti sono nel menu del clic destro.
+Nelle viste Divisa e WYSIWYG seguono gli strumenti di formattazione, che scrivono per te la sintassi del file: grassetto, corsivo, codice, link, titoli, elenchi, citazioni, blocchi di codice, immagini, tabelle e note. Ogni strumento si applica alla selezione o inserisce al cursore. Gli stessi strumenti sono nel menu del clic destro.
 
 All'estremità destra, accanto alle viste, ci sono gli interruttori della vista, evidenziati quando sono attivi: Mostra titolo e indice e Anteprima pagine dove c'è un'anteprima, Adatta alla larghezza con l'anteprima pagine, Scorrimento sincronizzato in Divisa e Mostra struttura.
 
@@ -95,7 +95,7 @@ In una cella, `Tab` e `Shift+Tab` vanno alla cella successiva e precedente, e `C
 
 Incolla un'immagine (una schermata, un'immagine copiata da un altro programma) in un documento salvato: Ascolotl la salva come PNG accanto al documento, nel suo `:imagesdir:` o in `images/`, e la inserisce. Puoi anche rilasciare file di immagine sul testo o sulla pagina, oppure fare clic destro e scegliere *Immagine da file…* tra ciò che si può inserire. Un file a cui il documento può già fare riferimento resta dov'è; ogni altro viene copiato allo stesso modo accanto al documento.
 
-Sulla pagina, un clic su un'immagine la prende; un secondo clic, o `Enter`, ne apre il sorgente. Trascinandone l'angolo ne cambi la dimensione, che un documento AsciiDoc conserva nel `width` dell'immagine, e *100 %* le restituisce la dimensione originale. *Cambia immagine…* mette un altro file al suo posto. Il menu dell'immagine (`Shift+F10`) ne offre la larghezza anche da tastiera.
+Sulla pagina, un clic su un'immagine la prende; un secondo clic, o `Enter`, ne apre il sorgente. Trascinandone l'angolo ne cambi la dimensione, che il documento conserva nel `width` dell'immagine (in Markdown l'immagine diventa un tag `<img>`), e *100 %* le restituisce la dimensione originale. *Cambia immagine…* mette un altro file al suo posto. Il menu dell'immagine (`Shift+F10`) ne offre la larghezza anche da tastiera.
 
 Dai a ogni immagine una breve descrizione, come in `image::vendite.png[Vendite per mese]`. Le leggono gli screen reader, e un PDF accessibile ne ha bisogno.
 
@@ -144,6 +144,8 @@ La barra di stato conta gli errori e gli avvisi del documento, e i pannelli sott
 La pagina mostra il documento come apparirà: immagini, liste di controllo, citazioni, testo evidenziato, formule, diagrammi. Un clic ti porta a quel punto nel sorgente. Nella vista Divisa, sorgente e pagina scorrono insieme finché *Visualizza → Scorrimento sincronizzato* è attivo.
 
 *Visualizza → Mostra titolo e indice* mostra il titolo del documento (con uno stile che ne ha una, la sua pagina del titolo) e un indice sopra il testo. Cambia solo ciò che vedi: un'esportazione ha un indice quando il documento imposta `:toc:`.
+
+Un blocco di codice che indica il suo linguaggio appare a colori: C#, Java, JavaScript, Python, JSON, XML, HTML e SQL. Anche le esportazioni PDF e HTML sono a colori. I blocchi molto lunghi restano di un solo colore sulla pagina.
 
 === Anteprima pagine
 
@@ -300,9 +302,9 @@ Le immagini di un documento importato aspettano da parte finché non salvi. Il p
 
 Un file è Markdown quando il suo nome termina con `.md` o `.markdown`. Un nuovo documento è AsciiDoc; salvarlo come `.md` lo rende Markdown.
 
-I file Markdown si aprono, si visualizzano e si esportano come quelli AsciiDoc, stili compresi. Ascolotl segue CommonMark con le aggiunte di GitHub: tabelle, liste di attività, testo barrato, link automatici e note a piè di pagina. Il front matter può impostare titolo, autore, data, versione e lingua dell'ortografia (`lang:`). La pagina lo mostra sopra il titolo, dove un clic lo modifica; l'anteprima pagine e le esportazioni lo omettono.
+I file Markdown si aprono, si visualizzano e si esportano come quelli AsciiDoc, stili compresi. Ascolotl segue CommonMark con le aggiunte di GitHub: tabelle, liste di attività, testo barrato, link automatici, note a piè di pagina e avvisi. Un avviso, una citazione la cui prima riga è `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` o `[!CAUTION]`, è una nota sulla pagina e nelle esportazioni. Il front matter può impostare titolo, autore, data, versione e lingua dell'ortografia (`lang:`). La pagina lo mostra sopra il titolo, dove un clic lo modifica; l'anteprima pagine e le esportazioni lo omettono.
 
-La barra degli strumenti, i menu e `F1` seguono il formato: in Markdown scrivono Markdown. Alcune cose esistono solo in AsciiDoc, perciò i file Markdown non le offrono: le note, le celle di tabella unite e le inclusioni.
+La barra degli strumenti, i menu e `F1` seguono il formato: in Markdown scrivono Markdown. Alcune cose esistono solo in AsciiDoc, perciò i file Markdown non le offrono: le celle di tabella unite e le inclusioni.
 
 == Il tuo lavoro e le tue impostazioni
 

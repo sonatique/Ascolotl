@@ -26,6 +26,7 @@ public sealed record ShortcutGroup(string Title, IReadOnlyList<Shortcut> Rows)
             [
                 new(Strings.FormatBold, "Ctrl+B"),
                 new(Strings.FormatItalic, "Ctrl+I"),
+                new(Strings.FormatUnderline, "Ctrl+U"),
                 new(Strings.FormatCode, "Ctrl+Shift+C"),
                 new(Strings.FormatLink, "Ctrl+K"),
                 new(Strings.FormatStrikethrough, "Ctrl+Shift+D"),

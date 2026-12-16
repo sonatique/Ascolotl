@@ -722,4 +722,5 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="InsertEmoji" xml:space="preserve"><value>Emoji</value></data>
   <data name="FocusMode" xml:space="preserve"><value>Modo concentración</value></data>
   <data name="TypewriterMode" xml:space="preserve"><value>Modo máquina de escribir</value></data>
+  <data name="FormatUnderline" xml:space="preserve"><value>Subrayado</value></data>
 </root>

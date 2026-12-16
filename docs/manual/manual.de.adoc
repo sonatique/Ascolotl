@@ -55,7 +55,7 @@ In den Ansichten Geteilt und Quelltext tippen Sie AsciiDoc oder Markdown. Die Fa
 * `Ctrl+Space` (oder `Tab`) vervollständigt in AsciiDoc Makros, Attribute und Blockvorlagen; in Markdown Linkziele (Dateien, Überschriften, Referenzbezeichnungen), Sprachen von Codeblöcken und Blockanfänge.
 * `:` und der Anfang eines Emoji-Namens, etwa `:smi`, listet die Emojis zum Einfügen auf; `:smile:` ganz ausgeschrieben ergibt es sofort. Die Namen sind die von GitHub, auf Englisch. *Neu einfügen → Emoji* im Rechtsklickmenü listet alle auf. Das Dokument erhält das Zeichen selbst. Ein PDF zeichnet es schwarz und zeigt für die neuesten ein `?`.
 * `Ctrl+B`, `Ctrl+I`, `Ctrl+Shift+C` und `Ctrl+K` machen die Auswahl fett, kursiv, zu Code oder zu einem Link.
-* Der kleine Pfeil nach der Link-Schaltfläche bietet mehr: `Ctrl+Shift+D` streicht die Auswahl durch, `Ctrl+Shift+H` hebt sie hervor und `Ctrl+Shift+M` macht sie zu einer Formel; hoch- und tiefgestellt haben keine Taste. Markdown hat keine Zeichen für hervorgehoben, hoch- und tiefgestellt. `Ctrl+Shift+R` löscht die Formate, die die Auswahl berührt, und behält Links und Formeln.
+* Der kleine Pfeil nach der Link-Schaltfläche bietet mehr: `Ctrl+U` unterstreicht die Auswahl, `Ctrl+Shift+D` streicht sie durch, `Ctrl+Shift+H` hebt sie hervor und `Ctrl+Shift+M` macht sie zu einer Formel; hoch- und tiefgestellt haben keine Taste. Markdown hat keine Zeichen für unterstrichen, hervorgehoben, hoch- und tiefgestellt: Dort sind es HTML-Tags wie `<u>`. `Ctrl+Shift+R` löscht die Formate, die die Auswahl berührt, und behält Links und Formeln.
 * Text aus einer Webseite, Word, Google Docs oder einer Tabellenkalkulation behält beim Einfügen in ein AsciiDoc-Dokument seine Formatierung: Überschriften, Listen, Tabellen, Links, Fett und Kursiv werden zu AsciiDoc. Bilder kommen mit, wenn sie eine Webadresse haben. `Ctrl+Shift+V` fügt den reinen Text ein; in Code, in einer Tabelle und in einem Markdown-Dokument tut das auch `Ctrl+V`.
 * `Ctrl+Shift+1` bis `Ctrl+Shift+6` machen die Zeile zu einer Überschrift dieser Ebene, `Ctrl+Shift+0` wieder zu einem Absatz.
 
@@ -69,7 +69,7 @@ In einem offenen Absatz teilt `Enter` ihn an der Einfügemarke in zwei, `Shift+E
 
 Ein offener Block sieht aus wie auf der Seite. Die Zeichen für fett, Code, Links und Ähnliches erscheinen nur um die Einfügemarke und in der Auswahl, und Zeilen, die nur im Quelltext umbrochen sind, laufen weiter wie auf der Seite. Auch Attribute, Gedankenstriche, Fußnoten, Bilder und Formeln erscheinen wie auf der Seite; setzen Sie die Einfügemarke darauf, um zu sehen und zu ändern, was dort geschrieben steht. Wählen Sie darin Wörter aus, bietet eine kleine Leiste fett, kursiv, Code, Link und hinter ihrem Pfeil die weiteren Formate an. Steht die Einfügemarke in einem Link, öffnet ihn eine kleine Leiste, oder sie entfernt den Link und behält seine Wörter. Der Titel des Dokuments öffnet sich wie jeder andere Block. Ein Klick auf das Kästchen einer Aufgabe hakt sie ab, oder wieder auf, ohne den Eintrag zu öffnen. `Ctrl+Shift+X` tut dasselbe in der Zeile der Einfügemarke, im Quelltext oder in einem geöffneten Eintrag.
 
-Ein geschlossener Block lässt sich verschieben (`Ctrl+Shift+↑` und `Ctrl+Shift+↓`), duplizieren (`Ctrl+Alt+D`), löschen (`Delete`) oder in eine Überschrift, Liste, ein Zitat oder einen Codeblock umwandeln (`Ctrl+/`). Mit der Maus ziehen Sie ihn am Griff, der neben ihm erscheint: Eine Linie zeigt, wohin er kommt, und `Esc` lässt ihn, wo er war. `Shift+F10`, ein Rechtsklick oder ein Klick auf den Griff öffnet das Menü des Blocks. `Ctrl+C` kopiert einen Block als Quelltext für Editoren und formatiert für Word, Outlook, Teams oder einen GitHub-Kommentar.
+Ein geschlossener Block lässt sich verschieben (`Ctrl+Shift+↑` und `Ctrl+Shift+↓`), duplizieren (`Ctrl+Alt+D`), löschen (`Delete`) oder in eine Überschrift, eine Liste, ein Zitat, einen Codeblock oder einen Hinweis umwandeln (`Ctrl+/`). Mit der Maus ziehen Sie ihn am Griff, der neben ihm erscheint: Eine Linie zeigt, wohin er kommt, und `Esc` lässt ihn, wo er war. `Shift+F10`, ein Rechtsklick oder ein Klick auf den Griff öffnet das Menü des Blocks. `Ctrl+C` kopiert einen Block als Quelltext für Editoren und formatiert für Word, Outlook, Teams oder einen GitHub-Kommentar.
 
 Ein Klick auf den Pfeil nach einer Überschrift klappt ihren Abschnitt ein, ein weiterer klappt ihn aus; mit der Tastatur tun `←` und `→` auf der geschlossenen Überschrift dasselbe. Ihr Menü klappt alle Abschnitte auf einmal ein oder aus. Ein eingeklappter Abschnitt wird wie ein einziger Block verschoben, kopiert und gelöscht. Wird etwas darin gefunden, oder gehen Sie aus der Gliederung dorthin, klappt er aus. Das gilt nur für die Seite: Das Dokument ändert sich nicht, und beim nächsten Öffnen sind die Abschnitte wieder ausgeklappt.
 
@@ -79,7 +79,7 @@ Text auf der Seite wählen Sie mit der Maus aus wie in einer Textverarbeitung, �
 
 Die Symbolleiste unter den Tabs hält bereit, was Sie am häufigsten brauchen. Von links: Neues Dokument, Dokument öffnen (der Pfeil daneben listet die zuletzt geöffneten Dateien) und Speichern; Rückgängig und Wiederholen; Stil und Importieren, die diese Menüs öffnen, dann Als PDF exportieren und, unter seinem Pfeil, das Menü Exportieren.
 
-In den Ansichten Geteilt und WYSIWYG folgen die Formatierungswerkzeuge und schreiben die Syntax der Datei für Sie: fett, kursiv, Code, Links, Überschriften, Listen, Zitate, Codeblöcke, Bilder, Tabellen und, in AsciiDoc, Hinweise. Jedes Werkzeug wirkt auf die Auswahl oder fügt an der Einfügemarke ein. Dieselben Werkzeuge stehen im Kontextmenü.
+In den Ansichten Geteilt und WYSIWYG folgen die Formatierungswerkzeuge und schreiben die Syntax der Datei für Sie: fett, kursiv, Code, Links, Überschriften, Listen, Zitate, Codeblöcke, Bilder, Tabellen und Hinweise. Jedes Werkzeug wirkt auf die Auswahl oder fügt an der Einfügemarke ein. Dieselben Werkzeuge stehen im Kontextmenü.
 
 Am rechten Ende, neben den Ansichten, stehen die Schalter der Ansicht, hervorgehoben, wenn sie an sind: Titel und Inhaltsverzeichnis anzeigen und Seitenvorschau, wo es eine Vorschau gibt, An Breite anpassen mit der Seitenvorschau, Synchrones Scrollen in Geteilt und Gliederung anzeigen.
 
@@ -95,7 +95,7 @@ In einer Zelle gehen `Tab` und `Shift+Tab` zur nächsten und vorigen Zelle, und 
 
 Fügen Sie ein Bild (einen Screenshot, ein aus einem anderen Programm kopiertes Bild) in ein gespeichertes Dokument ein: Ascolotl speichert es als PNG neben dem Dokument, in dessen `:imagesdir:` oder in `images/`, und fügt es ein. Sie können auch Bilddateien auf dem Text oder der Seite ablegen oder mit der rechten Maustaste klicken und unter dem, was sich einfügen lässt, *Bild aus Datei…* wählen. Eine Datei, auf die das Dokument bereits verweisen kann, bleibt, wo sie ist; jede andere wird ebenso neben das Dokument kopiert.
 
-Auf der Seite nimmt ein Klick ein Bild; ein zweiter Klick oder `Enter` öffnet seinen Quelltext. An seiner Ecke ziehen Sie es größer oder kleiner; ein AsciiDoc-Dokument behält das als `width` des Bildes, und *100 %* gibt ihm seine Originalgröße zurück. *Bild ändern…* setzt eine andere Datei an seine Stelle. Das Menü des Bildes (`Shift+F10`) bietet die Breite auch für die Tastatur.
+Auf der Seite nimmt ein Klick ein Bild; ein zweiter Klick oder `Enter` öffnet seinen Quelltext. An seiner Ecke ziehen Sie es größer oder kleiner; das Dokument behält das als `width` des Bildes (in Markdown wird das Bild ein `<img>`-Tag), und *100 %* gibt ihm seine Originalgröße zurück. *Bild ändern…* setzt eine andere Datei an seine Stelle. Das Menü des Bildes (`Shift+F10`) bietet die Breite auch für die Tastatur.
 
 Geben Sie jedem Bild eine kurze Beschreibung, wie in `image::umsatz.png[Umsatz pro Monat]`. Screenreader lesen sie vor, und ein barrierefreies PDF braucht sie.
 
@@ -144,6 +144,8 @@ Die Statusleiste zählt die Fehler und Warnungen des Dokuments, und die Bereiche
 Die Seite zeigt das Dokument so, wie es aussehen wird: Bilder, Checklisten, Zitate, hervorgehobenen Text, Formeln, Diagramme. Ein Klick darauf springt zu dieser Stelle im Quelltext. In der Ansicht Geteilt scrollen Quelltext und Seite gemeinsam, solange *Ansicht → Synchrones Scrollen* eingeschaltet ist.
 
 *Ansicht → Titel und Inhaltsverzeichnis anzeigen* zeigt den Titel des Dokuments (mit einem Stil, der eine hat, seine Titelseite) und ein Inhaltsverzeichnis über dem Text. Das ändert nur, was Sie sehen: Ein Export hat ein Inhaltsverzeichnis, wenn das Dokument `:toc:` setzt.
+
+Ein Codeblock, der seine Sprache nennt, erscheint farbig: C#, Java, JavaScript, Python, JSON, XML, HTML und SQL. Auch PDF- und HTML-Exporte sind farbig. Sehr lange Blöcke bleiben auf der Seite einfarbig.
 
 === Seitenvorschau
 
@@ -300,9 +302,9 @@ Bilder aus einem importierten Dokument warten beiseite, bis Sie speichern. Das e
 
 Eine Datei ist Markdown, wenn ihr Name auf `.md` oder `.markdown` endet. Ein neues Dokument ist AsciiDoc; speichern Sie es als `.md`, wird es zu Markdown.
 
-Markdown-Dateien öffnen, zeigen und exportieren sich wie AsciiDoc-Dateien, Stile eingeschlossen. Ascolotl folgt CommonMark mit den Erweiterungen von GitHub: Tabellen, Aufgabenlisten, Durchstreichen, automatische Links und Fußnoten. Das Front Matter kann Titel, Autor, Datum, Version und Rechtschreibsprache (`lang:`) festlegen. Die Seite zeigt es über dem Titel, wo ein Klick es bearbeitet; die Seitenvorschau und Exporte lassen es weg.
+Markdown-Dateien öffnen, zeigen und exportieren sich wie AsciiDoc-Dateien, Stile eingeschlossen. Ascolotl folgt CommonMark mit den Erweiterungen von GitHub: Tabellen, Aufgabenlisten, Durchstreichen, automatische Links, Fußnoten und Alerts. Ein Alert, ein Zitat mit `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` oder `[!CAUTION]` als erster Zeile, ist auf der Seite und in Exporten ein Hinweis. Das Front Matter kann Titel, Autor, Datum, Version und Rechtschreibsprache (`lang:`) festlegen. Die Seite zeigt es über dem Titel, wo ein Klick es bearbeitet; die Seitenvorschau und Exporte lassen es weg.
 
-Symbolleiste, Menüs und `F1` folgen dem Format: In Markdown schreiben sie Markdown. Einiges gibt es nur in AsciiDoc, Markdown-Dateien bieten es daher nicht an: Hinweise, verbundene Tabellenzellen und Einbindungen.
+Symbolleiste, Menüs und `F1` folgen dem Format: In Markdown schreiben sie Markdown. Einiges gibt es nur in AsciiDoc, Markdown-Dateien bieten es daher nicht an: verbundene Tabellenzellen und Einbindungen.
 
 == Ihre Arbeit und Ihre Einstellungen
 

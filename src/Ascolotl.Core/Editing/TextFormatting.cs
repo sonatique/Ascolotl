@@ -29,6 +29,7 @@ public enum FormatCommand
     Subscript,
     Math,
     Clear,
+    Underline,
 }
 
 /// <summary>Replace <see cref="Length"/> characters at <see cref="Start"/> with the
@@ -43,14 +44,10 @@ public sealed record FormatEdit(int Start, int Length, ParsedSnippet Replacement
 /// </summary>
 public static partial class TextFormatting
 {
-    /// <summary>Admonitions and the looks Markdown has no marks for are AsciiDoc only.</summary>
-    public static bool Supports(FormatCommand command, bool markdown)
-        => !(markdown && command is FormatCommand.Note or FormatCommand.Highlight or FormatCommand.Superscript or FormatCommand.Subscript);
-
     /// <summary>The commands that change words and leave their block as it is.</summary>
     public static bool IsInline(FormatCommand command) => command is FormatCommand.Bold or FormatCommand.Italic or FormatCommand.Code
         or FormatCommand.Link or FormatCommand.Image or FormatCommand.Strikethrough or FormatCommand.Highlight
-        or FormatCommand.Superscript or FormatCommand.Subscript or FormatCommand.Math or FormatCommand.Clear;
+        or FormatCommand.Superscript or FormatCommand.Subscript or FormatCommand.Math or FormatCommand.Clear or FormatCommand.Underline;
 
     /// <summary>The lines the selection touches as headings of <paramref name="level"/> (1 to 6), or as
     /// plain lines for 0; lines at that level already become plain lines too.</summary>
@@ -88,13 +85,14 @@ public static partial class TextFormatting
             FormatCommand.Quote => Block(ctx, "____", "____"),
             FormatCommand.CodeBlock when markdown => Block(ctx, "```", "```"),
             FormatCommand.CodeBlock => Block(ctx, "[source]" + ctx.Nl + "----", "----"),
-            FormatCommand.Note => Note(ctx),
+            FormatCommand.Note => markdown ? Alert(ctx) : Note(ctx),
             FormatCommand.Table => Insert(ctx, Table(ctx, size ?? (2, 2))),
             FormatCommand.Tick => Tick(ctx),
             FormatCommand.Strikethrough => markdown ? Inline(ctx, "~~", "~~", ["~~"]) : Marked(ctx, "line-through"),
-            FormatCommand.Highlight => Marked(ctx, null),
-            FormatCommand.Superscript => Inline(ctx, "^", "^", ["^"], instead: "~"),
-            FormatCommand.Subscript => Inline(ctx, "~", "~", ["~"], instead: "^"),
+            FormatCommand.Underline => markdown ? Tagged(ctx, "u") : Marked(ctx, "underline"),
+            FormatCommand.Highlight => markdown ? Tagged(ctx, "mark") : Marked(ctx, null),
+            FormatCommand.Superscript => markdown ? Tagged(ctx, "sup", instead: "sub") : Inline(ctx, "^", "^", ["^"], instead: "~"),
+            FormatCommand.Subscript => markdown ? Tagged(ctx, "sub", instead: "sup") : Inline(ctx, "~", "~", ["~"], instead: "^"),
             FormatCommand.Math => markdown ? Inline(ctx, "$", "$", ["$$", "$"]) : Stem(ctx),
             FormatCommand.Clear => Clear(ctx),
             FormatCommand.HorizontalRule => Insert(ctx, new Out().Text(markdown ? "---" : "'''").Stop(0)),
@@ -182,6 +180,31 @@ public static partial class TextFormatting
         else if (!marked || !open.Groups["roles"].Value.Split('.').Contains(role)) roles.Add(role);
         var look = roles.Count > 0 ? "[." + string.Join('.', roles) + "]" : "";
         return new FormatEdit(from, to - from, new Out().Text(look + mark).Stop(1, inner).Text(mark).Build());
+    }
+
+    /// <summary>A look Markdown has no marks for is an HTML tag there.</summary>
+    /// <param name="instead">The tag it takes the place of.</param>
+    private static FormatEdit Tagged(Context c, string tag, string? instead = null)
+    {
+        var (s, e) = Trimmed(c);
+        foreach (var name in new[] { tag, instead })
+        {
+            if (name is null) continue;
+            var (open, close) = ($"<{name}>", $"</{name}>");
+            var (from, to) = (s, e);
+            // The tags sit just outside the selection, or are part of it.
+            if (c.Text[..s].EndsWith(open, StringComparison.OrdinalIgnoreCase) && c.Text[e..].StartsWith(close, StringComparison.OrdinalIgnoreCase))
+                (from, to) = (s - open.Length, e + close.Length);
+            else if (e - s < open.Length + close.Length || !c.Text[s..e].StartsWith(open, StringComparison.OrdinalIgnoreCase)
+                || c.Text.IndexOf(close, s, StringComparison.OrdinalIgnoreCase) != e - close.Length)
+                continue;
+            var words = c.Text[(from + open.Length)..(to - close.Length)];
+            return name == tag ? Select(from, to - from, words) : Wrapped(from, to, words);
+        }
+        return Wrapped(s, e, c.Text[s..e]);
+
+        FormatEdit Wrapped(int from, int to, string words) =>
+            new(from, to - from, new Out().Text($"<{tag}>").Stop(1, words).Text($"</{tag}>").Build());
     }
 
     /// <summary>A formula; a closing bracket in it is written <c>\]</c>.</summary>
@@ -397,6 +420,25 @@ public static partial class TextFormatting
         return EachLine(c, lines => [.. lines.Select(l => l.StartsWith("NOTE: ", StringComparison.Ordinal) ? l[6..] : "NOTE: " + l)]);
     }
 
+    /// <summary>GitHub's alert, the lines quoted under a [!NOTE] label. A quote the selection touches becomes
+    /// one whole, and an alert its lines again.</summary>
+    private static FormatEdit Alert(Context c)
+    {
+        var (first, last) = Lines(c);
+        if (first < c.Text.Length && c.Text[first] == '>')
+        {
+            while (first > 0 && LineStart(c.Text, first - 1) is var above && c.Text[above] == '>') first = above;
+            while (c.Text.IndexOf('\n', last) + 1 is > 0 and var next && next < c.Text.Length && c.Text[next] == '>') last = LineEnd(c.Text, next);
+            c = c with { Start = first, End = last };
+        }
+        return EachLine(c, lines =>
+        {
+            var words = lines.Select(l => MarkdownQuote().Replace(l, "")).ToArray();
+            return MarkdownAlert().IsMatch(words[0]) ? words[1..]
+                : ["> [!NOTE]", .. words.Select(l => l.Length > 0 || words.Length == 1 ? "> " + l : ">")];
+        });
+    }
+
     private static Out Table(Context c, (int Rows, int Columns) size)
     {
         string Cells(string text) => string.Join(" ", Enumerable.Repeat("| " + text, size.Columns)) + (c.Markdown ? " |" : "");
@@ -513,6 +555,10 @@ public static partial class TextFormatting
 
     /// <summary>Words that are an address: a link by themselves.</summary>
     public static bool IsAddress(string words) => UrlLike().IsMatch(words);
+
+    /// <summary>The first line of a GitHub alert, past its quote mark.</summary>
+    [GeneratedRegex(@"^\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    internal static partial Regex MarkdownAlert();
 
     [GeneratedRegex(@"^(?:[a-z][a-z0-9+.-]*://|mailto:)\S+$", RegexOptions.IgnoreCase)]
     private static partial Regex UrlLike();

@@ -39,8 +39,10 @@ its source beside the page.
 
 - **AsciiDoc and Markdown:** open, edit, preview and export `.adoc` and `.md`
   files. Markdown follows CommonMark, with GitHub's tables, task lists,
-  strikethrough, autolinks and footnotes. Syntax colouring follows each file's
-  format, and the toolbar and menus write its syntax.
+  strikethrough, autolinks, footnotes and alerts (`> [!NOTE]`). Syntax colouring
+  follows each file's format, and the toolbar and menus write its syntax. Code
+  blocks in C#, Java, JavaScript, Python, JSON, XML, HTML and SQL are coloured on
+  the page and in PDF and HTML exports.
 - **Four views:** Read, WYSIWYG, Split (source and live preview side by side)
   and Source. Switch from the toolbar's right end or with `Ctrl+1` to
   `Ctrl+4`. Each tab keeps its own view. Files open in WYSIWYG, and in Read when
@@ -61,8 +63,8 @@ its source beside the page.
 - **Toolbar:** New, Open (with the recent files) and Save; Undo and Redo; the
   Style and Import menus, Export as PDF and the Export menu. In Split and
   WYSIWYG, the formatting tools follow: bold, italic, code, links and, behind
-  an arrow, strikethrough, highlight, super- and subscript and formulas; headings,
-  lists, quotes, code blocks, images, tables and, in AsciiDoc, notes, each
+  an arrow, underline, strikethrough, highlight, super- and subscript and formulas; headings,
+  lists, quotes, code blocks, images, tables and notes, each
   applied to the selection or inserted at the caret; the right-click menu offers
   them too. At the right end, beside the views, the view's switches: Show Title
   & TOC, Page Preview, Fit Width, Sync Scrolling and the Outline, lit when on.
@@ -85,7 +87,7 @@ its source beside the page.
   file…** in the right-click menu. It is saved beside the saved document, in its
   `:imagesdir:` or `images/`; a file the document can already refer to stays
   where it is. On the page, a click on an image takes it: drag its corner for
-  another size (AsciiDoc), or change its file; `Shift+F10` has its width too.
+  another size, or change its file; `Shift+F10` has its width too.
 - **Table editing:** pick a new table's size on the toolbar; insert and delete
   rows and columns and align a column left, center or right, from the toolbar or
   a right-click, in the source, in the preview or while editing a cell; move rows
@@ -270,7 +272,7 @@ On a Mac, `Cmd` stands for `Ctrl` in these keys, except in `Ctrl+Tab` and `Ctrl+
 | Syntax reference (AsciiDoc or Markdown) | `F1` |
 | Toggle outline | `Ctrl+Shift+L` |
 | Focus mode / typewriter mode | `Ctrl+Shift+J` / `Ctrl+Shift+G` |
-| Bold / italic / inline code / link (in the source or an open block) | `Ctrl+B` / `Ctrl+I` / `Ctrl+Shift+C` / `Ctrl+K` |
+| Bold / italic / underline / inline code / link (in the source or an open block) | `Ctrl+B` / `Ctrl+I` / `Ctrl+U` / `Ctrl+Shift+C` / `Ctrl+K` |
 | Strikethrough / highlight / formula / clear formatting (there too) | `Ctrl+Shift+D` / `Ctrl+Shift+H` / `Ctrl+Shift+M` / `Ctrl+Shift+R` |
 | Tick or clear the checkbox on the caret's line (in the source or an open block) | `Ctrl+Shift+X` |
 | Paste formatted text (a web page, Word, a spreadsheet) as AsciiDoc / as plain text | `Ctrl+V` / `Ctrl+Shift+V` |

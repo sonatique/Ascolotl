@@ -1,9 +1,12 @@
+using Ascolotl.App.Views.Assist;
 using Ascolotl.Core.Models;
 using Ascolotl.Export;
 using AdocNet.Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using static Ascolotl.Tests.Unit.Ui.PreviewEditingTests;
 
@@ -43,18 +46,40 @@ public sealed class MarkdownPreviewTests
         Assert.Equal("Some *word* here.", editor.Text.TrimEnd());
     }
 
+    [AvaloniaFact]
+    public void GitHubAlert_IsANote_AndTurnsIntoAnotherBlock()
+    {
+        var (window, vm) = Open("> [!TIP]\n> Keep *it* cold.\n", EditorMode.Wysiwyg);
+        vm.SelectedDocument!.FilePath = Path.Combine(Path.GetTempPath(), "notes.md");
+        PumpRender(window);
+        string[] Page() => [.. Preview(window).GetVisualDescendants().OfType<TextBlock>().Select(t => PageSpelling.ShownText(t)).Where(t => t.Length > 0)];
+        Assert.Equal(["TIP", "Keep it cold."], Page());
+
+        var editor = OpenInlineEditor(window);
+        Assert.Equal("Keep *it* cold.", editor.Text.TrimEnd()); // its words alone
+
+        window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+        Pump(window);
+        window.KeyPress(Key.D2, Command | RawInputModifiers.Shift, PhysicalKey.Digit2, null);
+        PumpRender(window);
+        Assert.Equal("## Keep *it* cold.\n", vm.SelectedDocument.SourceText);
+    }
+
     [Fact]
     public async Task MarkdownExport_UsesTheMarkdownParser()
     {
         var path = Path.Combine(Path.GetTempPath(), $"ascolotl-md-{Guid.NewGuid():N}.html");
         try
         {
-            var result = await new ExportService().ExportAsync("# Notes\n\nSome *word* and ~~gone~~.\n", true, null, path,
+            var result = await new ExportService().ExportAsync("# Notes\n\nSome *word* and ~~gone~~.\n\n> [!TIP]\n> Cold.\n\n```csharp\nvar x = 1;\n```\n", true, null, path,
                 ExportFormat.Html, ExportTheme.Asciidoctor, null, null, CancellationToken.None);
             Assert.True(result.IsSuccess, result.ErrorMessage);
             var html = await File.ReadAllTextAsync(path);
             Assert.Contains("<em>word</em>", html);
             Assert.DoesNotContain("*word*", html);
+            Assert.Contains("admonitionblock tip", html);
+            Assert.DoesNotContain("[!TIP]", html);
+            Assert.Contains("<span class=\"hl-kw\">var</span>", html); // coloured, as on the page
         }
         finally
         {

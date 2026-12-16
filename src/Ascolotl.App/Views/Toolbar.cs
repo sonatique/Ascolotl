@@ -23,16 +23,6 @@ namespace Ascolotl.App.Views;
 /// </summary>
 public sealed class Toolbar : Border
 {
-    public static readonly StyledProperty<bool> MarkdownProperty =
-        AvaloniaProperty.Register<Toolbar, bool>(nameof(Markdown));
-
-    /// <summary>Hides the commands Markdown doesn't have.</summary>
-    public bool Markdown
-    {
-        get => GetValue(MarkdownProperty);
-        set => SetValue(MarkdownProperty, value);
-    }
-
     public static readonly StyledProperty<bool> FormattingShownProperty =
         AvaloniaProperty.Register<Toolbar, bool>(nameof(FormattingShown));
 
@@ -86,7 +76,6 @@ public sealed class Toolbar : Border
     private readonly StackPanel _editActions;
     private readonly StackPanel _tableTools;
     private readonly List<StackPanel> _formatGroups = [];
-    private readonly Dictionary<FormatCommand, Button> _buttons = [];
     private readonly MenuFlyout _recent = new();
     private readonly MenuFlyout _style = new();
     private readonly MenuFlyout _import = new();
@@ -179,8 +168,8 @@ public sealed class Toolbar : Border
         {
             var buttons = new List<Control>();
             foreach (var (command, icon) in group)
-                buttons.Add(_buttons[command] = command == Table ? TableButton(icon) : FormatButton(command, icon, c => FormatRequested?.Invoke(c)));
-            if (group == Groups[0]) buttons.Add(MoreButton(c => FormatRequested?.Invoke(c), () => Markdown));
+                buttons.Add(command == Table ? TableButton(icon) : FormatButton(command, icon, c => FormatRequested?.Invoke(c)));
+            if (group == Groups[0]) buttons.Add(MoreButton(c => FormatRequested?.Invoke(c)));
             var formatGroup = Group(true, [.. buttons]);
             _formatGroups.Add(formatGroup);
             _strip.Children.Add(formatGroup);
@@ -345,23 +334,22 @@ public sealed class Toolbar : Border
     }
 
     /// <summary>Bold, italic, code, link and the menu of more, for the bar over a selection on the page.</summary>
-    public static IEnumerable<Button> TextButtons(Action<FormatCommand> apply, Func<bool> markdown) =>
-        Groups[0].Select(b => FormatButton(b.Command, b.Icon, apply)).Append(MoreButton(apply, markdown));
+    public static IEnumerable<Button> TextButtons(Action<FormatCommand> apply) =>
+        Groups[0].Select(b => FormatButton(b.Command, b.Icon, apply)).Append(MoreButton(apply));
 
     /// <summary>The looks of words that have no button of their own.</summary>
-    public static readonly FormatCommand[] MoreLooks = [Strikethrough, Highlight, Superscript, Subscript, FormatCommand.Math, Clear];
+    public static readonly FormatCommand[] MoreLooks = [FormatCommand.Underline, Strikethrough, Highlight, Superscript, Subscript, FormatCommand.Math, Clear];
 
     /// <summary>On the menu of <see cref="MoreButton"/>: opening it leaves the text on the page open.</summary>
     public const string LooksClass = "looks";
 
-    private static Button MoreButton(Action<FormatCommand> apply, Func<bool> markdown)
+    private static Button MoreButton(Action<FormatCommand> apply)
     {
         var menu = new MenuFlyout { FlyoutPresenterClasses = { LooksClass } };
         foreach (var command in MoreLooks)
         {
             var item = new MenuItem { Header = Tooltip(command), InputGesture = KeyFor(command) };
             item.Click += (_, _) => apply(command);
-            menu.Opening += (_, _) => item.IsVisible = TextFormatting.Supports(command, markdown());
             menu.Items.Add(item);
         }
         return ArrowButton(menu, Strings.FormatMore);
@@ -446,6 +434,7 @@ public sealed class Toolbar : Border
         Heading2 => new KeyGesture(Key.D2, KeyModifiers.Control | KeyModifiers.Shift),
         Heading3 => new KeyGesture(Key.D3, KeyModifiers.Control | KeyModifiers.Shift),
         Tick => new KeyGesture(Key.X, KeyModifiers.Control | KeyModifiers.Shift),
+        FormatCommand.Underline => new KeyGesture(Key.U, KeyModifiers.Control),
         Strikethrough => new KeyGesture(Key.D, KeyModifiers.Control | KeyModifiers.Shift),
         Highlight => new KeyGesture(Key.H, KeyModifiers.Control | KeyModifiers.Shift),
         FormatCommand.Math => new KeyGesture(Key.M, KeyModifiers.Control | KeyModifiers.Shift),
@@ -469,6 +458,7 @@ public sealed class Toolbar : Border
         FormatCommand.Image => Strings.FormatImage,
         Table => Strings.InsertTable,
         Note => Strings.InsertNote,
+        FormatCommand.Underline => Strings.FormatUnderline,
         Strikethrough => Strings.FormatStrikethrough,
         Highlight => Strings.FormatHighlight,
         Superscript => Strings.FormatSuperscript,
@@ -482,15 +472,13 @@ public sealed class Toolbar : Border
     {
         foreach (var group in _formatGroups)
             group.IsVisible = FormattingShown;
-        foreach (var (command, button) in _buttons)
-            button.IsVisible = TextFormatting.Supports(command, Markdown);
         _tableTools.IsVisible = FormattingShown && InTable;
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == MarkdownProperty || change.Property == FormattingShownProperty || change.Property == InTableProperty)
+        if (change.Property == FormattingShownProperty || change.Property == InTableProperty)
             UpdateFormatting();
         else if (change.Property == EditOpenProperty)
             _editActions.IsVisible = EditOpen;

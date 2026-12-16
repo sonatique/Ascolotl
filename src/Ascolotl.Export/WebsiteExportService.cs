@@ -54,11 +54,11 @@ public sealed class WebsiteExportService : IWebsiteExportService
                 if (ExportService.FirstNetworkImage(parsed.Document, Path.GetDirectoryName(sourcePath)) is { } image)
                     return ExportResult.Failure(string.Format(Strings.ExportNetworkImage, image));
                 await ExportService.DrawDiagramsAsync(parsed.Document, embed: true, cancellationToken);
-                ExportService.KeepWords(parsed.Document, ExportFormat.Html);
 
                 var html = new HtmlRenderer().RenderToString(parsed.Document, new HtmlRenderOptions
                 {
                     FullDocument = true,
+                    EnableSyntaxHighlighting = true,
                     Theme = HtmlTheme.Asciidoctor,
                     StemRenderer = Formulas.Renderer,
                 });

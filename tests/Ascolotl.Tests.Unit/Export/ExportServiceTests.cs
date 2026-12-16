@@ -154,45 +154,13 @@ public class ExportServiceTests
         Assert.Empty(plain.Warnings);
     }
 
-    /// <summary>The PDF and EPUB renderers draw none of these: each is replaced by what they do draw.</summary>
-    [Theory]
-    [InlineData("A #marked *bold* word# and [.line-through]#gone# end", "B(bold)|B(marked B(bold) word)|I(gone)")]
-    [InlineData("== Title #marked#\n\nText", "B(marked)")]
-    [InlineData("* item #a#\n\nterm #b#:: text #c#\n\n|===\n|cell #d#\n\na|* #e#\n|===\n\nNOTE: note #f#\n\nx.footnote:[note #g#]", "B(a)|B(b)|B(c)|B(d)|B(e)|B(f)|B(g)")]
-    [InlineData("----\ncode <1>\n----\n<1> callout #h#", "B(h)")]
-    [InlineData("The ((term)), *a #b#* and xref:other.adoc[Other] or xref:more.adoc[].", "B(a B(b))|B(b)|Other|more.adoc|term")]
-    [InlineData("The ((knights, round table)) met.", "knights, round table")]
-    public void KeepWords_LeavesNothingThePdfWouldDrop(string source, string expected)
-    {
-        var document = DocumentParser.Parse(source, false, null).Document;
-        var words = Words(document);
-        ExportService.KeepWords(document, ExportFormat.Pdf);
-        var all = Inlines(document).ToList();
-        Assert.DoesNotContain(all, i => i is HighlightInlineNode or IndexTermNode or InterDocumentXrefNode);
-        Assert.Equal(words, Words(document));
-        Assert.Equal(expected.Split('|'), all.Where(i => i is StrongInlineNode or EmphasisInlineNode || i is TextInlineNode { Value: "Other" or "more.adoc" or "term" or "knights, round table" })
-            .Select(Shown).Distinct().Order(StringComparer.Ordinal));
-
-        static string Words(AstNode node) => string.Concat(Inlines(node).Select(i => i switch
-        {
-            TextInlineNode t => t.Value, IndexTermNode t => string.Join(", ", t.Terms), InterDocumentXrefNode x => x.Label ?? x.Path, _ => "",
-        }));
-        static string Shown(AstNode node) => node switch
-        {
-            StrongInlineNode s => $"B({string.Concat(s.Children.Select(Shown))})",
-            EmphasisInlineNode e => $"I({string.Concat(e.Children.Select(Shown))})",
-            TextInlineNode t => t.Value,
-            _ => "",
-        };
-    }
-
     /// <summary>A strike and an underline are tags, which show without a style sheet, in a paste too.</summary>
     [Theory]
     [InlineData("a [.line-through]#b *c*# d", false, "a <span class=\"line-through\"><s>b <strong>c</strong></s></span> d")]
     [InlineData("a [.underline.line-through]#b# #c#", false, "a <span class=\"underline line-through\"><s><u>b</u></s></span> <mark>c</mark>")]
     [InlineData("a [.red]#b#", false, "a <span class=\"red\">b</span>")]
     [InlineData("a ~~b **c**~~ d", true, "a <span class=\"line-through\"><s>b <strong>c</strong></s></span> d")]
-    public void KeepWords_StrikesAndUnderlinesInHtml(string source, bool markdown, string expected) =>
+    public void Clipboard_StrikesAndUnderlines(string source, bool markdown, string expected) =>
         Assert.Contains($"<p>{expected}</p>", ClipboardHtml.Fragment(source, markdown, null));
 
     [Fact]
@@ -207,25 +175,12 @@ public class ExportServiceTests
             using var book = System.IO.Compression.ZipFile.OpenRead(path);
             var pages = book.Entries.Where(e => e.Name.EndsWith(".xhtml", StringComparison.Ordinal))
                 .Select(e => { using var page = new StreamReader(e.Open()); return page.ReadToEnd(); });
-            Assert.Contains(pages, p => p.Contains("A <s>gone</s> <mark>mark one</mark> term end.", StringComparison.Ordinal));
+            Assert.Contains(pages, p => p.Contains("A <span class=\"line-through\">gone</span> <mark>mark one</mark> term end.", StringComparison.Ordinal));
         }
         finally
         {
             File.Delete(path);
         }
-    }
-
-    /// <summary>Every inline node of <paramref name="node"/>, wherever its block keeps it.</summary>
-    private static IEnumerable<AstNode> Inlines(AstNode node)
-    {
-        var lists = node.GetType().GetProperties().Where(p => p.GetIndexParameters().Length == 0).Select(p => p.GetValue(node))
-            .SelectMany(v => v switch
-            {
-                IEnumerable<AstNode> nodes => nodes,
-                IEnumerable<CalloutEntry> entries => entries.SelectMany(e => e.Inlines),
-                _ => [],
-            }).Distinct(ReferenceEqualityComparer.Instance).Cast<AstNode>();
-        return lists.SelectMany(n => Inlines(n).Prepend(n)).Where(n => n is InlineNode);
     }
 
     [Fact]

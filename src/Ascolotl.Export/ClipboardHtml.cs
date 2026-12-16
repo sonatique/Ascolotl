@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using AdocNet;
+using AdocNet.Ast;
 using AdocNet.Converters.Html;
 using Ascolotl.Core.Models;
 using Ascolotl.Core.Services;
@@ -18,7 +19,7 @@ public static partial class ClipboardHtml
     public static string Fragment(string source, bool markdown, string? basePath)
     {
         var parsed = DocumentParser.Parse(source, markdown, basePath);
-        ExportService.KeepWords(parsed.Document, ExportFormat.Html);
+        TagLooks(parsed.Document);
         var html = new HtmlRenderer().RenderToString(parsed.Document, new HtmlRenderOptions
         {
             BaseDirectory = basePath,
@@ -26,6 +27,36 @@ public static partial class ClipboardHtml
         });
         html = TableTag().Replace(html, TableAttributes);
         return (markdown ? "" : SourceMark) + CellTag().Replace(html, m => $"<{m.Groups[1].Value} {CellAttributes}");
+    }
+
+    /// <summary>A strike and an underline get tags: the style sheet that has their classes doesn't travel with a paste.</summary>
+    private static void TagLooks(AstNode node)
+    {
+        IReadOnlyList<IReadOnlyList<AstNode>> texts = node switch
+        {
+            SectionNode n => [n.TitleInlines],
+            ParagraphNode n => [n.Inlines],
+            ListItemNode n => [n.Inlines],
+            DescriptionItemNode n => [n.TermInlines, .. n.AllTermInlines ?? [], n.DescriptionInlines],
+            AdmonitionNode n => [n.Inlines],
+            TableCellNode n => [n.Inlines],
+            DelimitedBlockNode n => [n.Inlines, .. (n.Callouts ?? []).Select(c => c.Inlines)],
+            BibliographyEntryNode n => [n.Inlines],
+            StrongInlineNode n => [n.Children],
+            EmphasisInlineNode n => [n.Children],
+            MonospaceInlineNode n => [n.Children],
+            HighlightInlineNode n => [n.Children],
+            FootnoteInlineNode n => [n.Inlines],
+            _ => [],
+        };
+        foreach (var child in texts.SelectMany(t => t).Concat(node.Children).Distinct().ToList()) TagLooks(child); // a term may be there twice
+        if (node is not HighlightInlineNode { Roles: { } roles, Children: List<InlineNode> words }) return;
+        foreach (var (role, tag) in new[] { ("underline", "u"), ("line-through", "s") })
+            if (roles.Contains(role))
+            {
+                words.Insert(0, new PassthroughInlineNode { Content = $"<{tag}>" });
+                words.Add(new PassthroughInlineNode { Content = $"</{tag}>" });
+            }
     }
 
     /// <summary>Says that the text beside this HTML is its AsciiDoc source, to paste as it is.</summary>
