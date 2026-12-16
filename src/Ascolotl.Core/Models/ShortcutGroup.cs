@@ -47,6 +47,7 @@ public sealed record ShortcutGroup(string Title, IReadOnlyList<Shortcut> Rows)
                 new(Strings.MenuNewParagraph, "Ctrl+Shift+N"),
                 new(Strings.MenuTurnInto, "Ctrl+/"),
                 new(Strings.FindOnPage, "Ctrl+F"),
+                new(Strings.ReplaceOnPage, OperatingSystem.IsMacOS() ? "Ctrl+Alt+F" : "Ctrl+H"), // as the source's editor has it
                 new(Strings.KeysLeavePage, "Tab / Shift+Tab"),
             ]),
             new(Strings.KeysGroupBlock,

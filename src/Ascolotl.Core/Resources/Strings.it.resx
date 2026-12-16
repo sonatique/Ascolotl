@@ -688,4 +688,11 @@ Questo file esiste ma non è stato possibile leggerlo. Forse è bloccato da un a
   <data name="PrintFailed" xml:space="preserve"><value>Impossibile aprire il PDF per la stampa: {0}</value></data>
   <data name="StatusAutoSaved" xml:space="preserve"><value>{0} salvato automaticamente</value></data>
   <data name="NoProjectForSearch" xml:space="preserve"><value>Apri una cartella per cercare nei suoi file.</value></data>
+  <data name="ReplaceOnPage" xml:space="preserve"><value>Sostituisci nella pagina</value></data>
+  <data name="ReplaceWith" xml:space="preserve"><value>Sostituisci con</value></data>
+  <data name="ReplaceOne" xml:space="preserve"><value>Sostituisci</value></data>
+  <data name="ReplaceAll" xml:space="preserve"><value>Sostituisci tutto</value></data>
+  <data name="StatusReplaced" xml:space="preserve"><value>Sostituzioni: {0}</value></data>
+  <data name="StatusReplacedSome" xml:space="preserve"><value>Sostituzioni: {0}. Lasciate come sono: {1}, che vengono da un attributo, dal numero di una nota o da un file incluso</value></data>
+  <data name="StatusNotReplaced" xml:space="preserve"><value>Non sostituito: viene da un attributo, dal numero di una nota o da un file incluso</value></data>
 </root>

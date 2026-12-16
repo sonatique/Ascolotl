@@ -23,7 +23,7 @@
                             Margin="20,16,20,0" />
         </ScrollViewer>
 
-        <!-- Find on the page (Ctrl+F): the matches are marked in the rendered text. -->
+        <!-- Find and replace on the page (Ctrl+F, Ctrl+H): the matches are marked in the rendered text. -->
         <Border x:Name="FindBar"
                 IsVisible="False"
                 HorizontalAlignment="Right"
@@ -34,14 +34,26 @@
                 BorderThickness="1"
                 BorderBrush="{DynamicResource ForgeBorderBrush}"
                 Background="{DynamicResource ForgeBgSurfaceBrush}">
-            <StackPanel Orientation="Horizontal" Spacing="6">
-                <TextBox x:Name="FindBox" Width="200" />
-                <TextBlock x:Name="FindCount" VerticalAlignment="Center" MinWidth="64"
-                           Foreground="{DynamicResource ForgeTextMutedBrush}" />
-                <Button x:Name="FindPreviousButton" Content="↑" />
-                <Button x:Name="FindNextButton" Content="↓" />
-                <Button x:Name="FindCloseButton" Content="✕" />
-            </StackPanel>
+            <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="4">
+                <ToggleButton x:Name="ReplaceToggle" Classes="format" Content="⌄" />
+                <TextBox x:Name="FindBox" Grid.Column="1" Width="200" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2">
+                    <ToggleButton x:Name="FindCaseButton" Classes="format" />
+                    <ToggleButton x:Name="FindWordButton" Classes="format" Width="34" />
+                    <TextBlock x:Name="FindCount" VerticalAlignment="Center" MinWidth="64" Margin="6,0"
+                               Foreground="{DynamicResource ForgeTextMutedBrush}" />
+                    <Button x:Name="FindPreviousButton" Classes="format" Content="↑" />
+                    <Button x:Name="FindNextButton" Classes="format" Content="↓" />
+                    <Button x:Name="FindCloseButton" Classes="format" Content="✕" />
+                </StackPanel>
+                <TextBox x:Name="ReplaceBox" Grid.Row="1" Grid.Column="1" Width="200" Margin="0,6,0,0"
+                         IsVisible="{Binding #ReplaceToggle.IsChecked}" />
+                <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="0,6,0,0"
+                            IsVisible="{Binding #ReplaceToggle.IsChecked}">
+                    <Button x:Name="ReplaceButton" Classes="format-action" />
+                    <Button x:Name="ReplaceAllButton" Classes="format-action" />
+                </StackPanel>
+            </Grid>
         </Border>
 
         <!-- Error overlay — shown instead of preview on render error -->

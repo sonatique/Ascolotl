@@ -143,6 +143,8 @@ its source beside the page.
 - **Command palette** (`Ctrl+Shift+P`) to reach every command by name,
   including the problems filters, the spelling pane and switching the sidebar
   between the Files and Outline sections.
+- **Find and replace on the page:** `Ctrl+F` and `Ctrl+H` work on the rendered
+  text; words are replaced where they are written in the source, their marks kept.
 - **Find in Files, Quick Open and Go to Line:** `Ctrl+Shift+F` searches every
   `.adoc`, `.asciidoc`, `.md` and `.markdown` file in the open folder, with match case, whole word and
   regular expression options; `Ctrl+P` opens a file by typing part of its path;
@@ -274,6 +276,7 @@ On the WYSIWYG page (and the page in Split), one block at a time has the keyboar
 | Heading level 1 to 6 / back to a paragraph (also in the source) | `Ctrl+Shift+1`…`6` / `Ctrl+Shift+0` |
 | Undo / redo (also in the Edit menu; a new paragraph and its text are one step) | `Ctrl+Z` / `Ctrl+Y` or `Ctrl+Shift+Z` |
 | Find on the page (next / previous: `Enter` or `F3` / with `Shift`) | `Ctrl+F` |
+| Replace on the page (next: `Enter`, all: `Ctrl+Enter`) | `Ctrl+H` |
 | Leave the page | `Tab` / `Shift+Tab` |
 
 While a block is open, an arrow that can't move further inside it

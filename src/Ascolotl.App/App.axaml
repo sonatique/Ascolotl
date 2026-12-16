@@ -311,6 +311,7 @@
         </Style>
         <Style Selector="ToggleButton.format:checked /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource ForgeHighlightBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ForgeAccentTextBrush}" />
         </Style>
         <Style Selector="ToggleButton.format:checked Path.icon">
             <Setter Property="Stroke" Value="{DynamicResource ForgeAccentTextBrush}" />

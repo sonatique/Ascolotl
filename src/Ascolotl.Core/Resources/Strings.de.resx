@@ -688,4 +688,11 @@ Diese Datei existiert, konnte aber nicht gelesen werden. Vielleicht ist sie durc
   <data name="PrintFailed" xml:space="preserve"><value>PDF konnte nicht zum Drucken geöffnet werden: {0}</value></data>
   <data name="StatusAutoSaved" xml:space="preserve"><value>{0} automatisch gespeichert</value></data>
   <data name="NoProjectForSearch" xml:space="preserve"><value>Öffnen Sie einen Ordner, um seine Dateien zu durchsuchen.</value></data>
+  <data name="ReplaceOnPage" xml:space="preserve"><value>Auf der Seite ersetzen</value></data>
+  <data name="ReplaceWith" xml:space="preserve"><value>Ersetzen durch</value></data>
+  <data name="ReplaceOne" xml:space="preserve"><value>Ersetzen</value></data>
+  <data name="ReplaceAll" xml:space="preserve"><value>Alle ersetzen</value></data>
+  <data name="StatusReplaced" xml:space="preserve"><value>Ersetzt: {0}</value></data>
+  <data name="StatusReplacedSome" xml:space="preserve"><value>Ersetzt: {0}. Unverändert: {1}, die aus einem Attribut, einer Fußnotennummer oder einer eingebundenen Datei stammen</value></data>
+  <data name="StatusNotReplaced" xml:space="preserve"><value>Nicht ersetzt: Das stammt aus einem Attribut, einer Fußnotennummer oder einer eingebundenen Datei</value></data>
 </root>

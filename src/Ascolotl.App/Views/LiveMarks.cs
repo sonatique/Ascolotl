@@ -94,6 +94,78 @@ internal sealed partial record LiveMarks(IReadOnlyList<LiveMarks.Run> Runs, IRea
         }
     }
 
+    /// <summary>What the page shows for <paramref name="text"/> from <paramref name="at"/> on, piece after piece: where each is
+    /// in the source, and its words; none for a mark.</summary>
+    /// <param name="drawn">The words a swap is drawn as.</param>
+    public IEnumerable<(int Start, int End, string Words)> Walk(string text, int at, Func<Swap, string> drawn)
+    {
+        var prefixes = Prefixes.ToDictionary(p => p.Start, p => p.Length);
+        while (at < text.Length)
+        {
+            var (end, words) = Next(at);
+            yield return (at, end, words);
+            at = end;
+        }
+
+        (int End, string Words) Next(int from)
+        {
+            if (Breaks.FirstOrDefault(b => b.Start == from) is { End: > 0 } kept) return (kept.End + prefixes.GetValueOrDefault(kept.End), Environment.NewLine);
+            foreach (var run in Runs)
+                if (run.Start == from && run.TextStart > from) return (run.TextStart, "");
+                else if (run.TextEnd == from && run.End > from) return (run.End, "");
+            if (Swaps.FirstOrDefault(s => s.Start == from) is { End: > 0 } swap) return (swap.End, drawn(swap));
+            var end = from + (from + 1 < text.Length && text[from] == '\r' && text[from + 1] == '\n' ? 2 : 1);
+            return (end + prefixes.GetValueOrDefault(end), text[from] is '\r' or '\n' ? " " : text[from].ToString());
+        }
+    }
+
+    /// <summary>Where the words from <paramref name="start"/> to <paramref name="end"/> in <paramref name="shown"/>, what the page has for
+    /// all of <paramref name="text"/>, are written in it. Null where they can't be changed for themselves: they are part of a value or a
+    /// footnote's number, or one of the marks around other words is among them.</summary>
+    /// <param name="remove">They go: with the marks that are left around nothing.</param>
+    public (int Start, int End)? Written(string text, string shown, int start, int end, bool remove)
+    {
+        var (from, to) = (-1, -1);
+        var page = new StringBuilder();
+        foreach (var (at, next, words) in Walk(text, 0, s => string.Concat(s.Pieces.Select(p => p.Object is null ? p.Text : " "))))
+        {
+            if (words.Length == 0) continue;
+            if (page.Length == start) from = at;
+            page.Append(words);
+            if (page.Length == end) to = next;
+        }
+        if (from < 0 || to < 0 || page.ToString().TrimEnd() != shown.TrimEnd()
+            || Swaps.Any(s => s.Start < to && s.End > from && (s.Pieces is not [{ Object: null }] || text.AsSpan(s.Start, s.End - s.Start).IndexOfAny("[{<") >= 0))
+            // The words of a Markdown [link] say where it leads, too.
+            || Runs.Any(r => r.Look is LinkRun && text[r.Start] == '[' && r.End == r.TextEnd + 1 && r.TextStart <= from && to <= r.TextEnd))
+            return null;
+        for (var grown = true; grown;)
+        {
+            grown = false;
+            foreach (var run in Runs)
+            {
+                var opens = run.TextStart > run.Start && run.Start >= from && run.TextStart <= to;
+                var closes = run.End > run.TextEnd && run.TextEnd >= from && run.End <= to;
+                if (run.Start >= from && run.End <= to) continue;
+                var (first, last) = (run.TextStart == from, run.TextEnd == to);
+                if (!opens && !closes && !(remove && first && last)) continue;
+                if (!first && !last) return null;
+                (from, to, grown) = (first ? run.Start : from, last ? run.End : to, true);
+            }
+        }
+        return (from, to);
+    }
+
+    /// <summary>What the page has for each of the <see cref="Links"/>, where it is <paramref name="inlines"/>; null when they aren't as many.</summary>
+    public Dictionary<string, InlineLayout>? Known(IEnumerable<InlineLayout> inlines)
+    {
+        var known = LinksIn(inlines).ToList();
+        if (known.Count != Links.Count) return null;
+        var page = new Dictionary<string, InlineLayout>();
+        foreach (var (written, link) in Links.Zip(known)) page[written] = link;
+        return page;
+    }
+
     /// <summary>The links and footnotes among <paramref name="inlines"/>, as in <see cref="Links"/>.</summary>
     public static IEnumerable<InlineLayout> LinksIn(IEnumerable<InlineLayout> inlines) =>
         inlines.SelectMany(i => IsLink(i) ? [i] : LinksIn(Children(i)));

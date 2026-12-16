@@ -68,50 +68,21 @@ internal sealed partial class LiveText : VisualLineElementGenerator
     /// <paramref name="start"/>, or into all there is.</summary>
     public (int Offset, int Shown) OffsetOf(int start, int shown)
     {
-        var text = _editor.Document;
         var at = Math.Max(0, start); // a click on an item's bullet
         var passed = 0;
-        while (at < text.TextLength)
+        foreach (var (from, end, words) in _marks.Walk(_editor.Document.Text, at, swap => string.Concat(Parts(swap).Select(p => p.Words))))
         {
-            var (end, length) = Next(at);
-            if (passed + length > shown) return (at, passed); // the character, or what stands for several
-            (at, passed) = (end, passed + length);
-            if (passed == shown && !Goes(at)) break; // past the last one: before the marks that close it
+            if (words.Length == 0) continue;
+            if (passed + words.Length > shown) return (from, passed); // the character, or what stands for several
+            (at, passed) = (end, passed + words.Length);
         }
-        return (Math.Min(at, text.TextLength), passed);
-
-        // Whether anything shows from there on.
-        bool Goes(int from)
-        {
-            while (from < text.TextLength)
-            {
-                var (end, length) = Next(from);
-                if (length > 0) return true;
-                from = end;
-            }
-            return false;
-        }
-
-        // Where the next thing in the source ends, and how many characters of the page it is.
-        (int End, int Length) Next(int from)
-        {
-            if (_marks.Breaks.FirstOrDefault(b => b.Start == from) is { End: > 0 } kept) return (kept.End + _prefixes.GetValueOrDefault(kept.End), Environment.NewLine.Length);
-            foreach (var run in _marks.Runs)
-                if (run.Start == from && run.TextStart > from) return (run.TextStart, 0);
-                else if (run.TextEnd == from && run.End > from) return (run.End, 0);
-            if (_marks.Swaps.FirstOrDefault(s => s.Start == from) is { End: > 0 } swap) return (swap.End, Parts(swap).Sum(p => p.Words.Length));
-            var end = from + (from + 1 < text.TextLength && text.GetCharAt(from) == '\r' && text.GetCharAt(from + 1) == '\n' ? 2 : 1);
-            return (end + _prefixes.GetValueOrDefault(end), 1);
-        }
+        return (passed < shown ? _editor.Document.TextLength : at, passed); // past the last one: before the marks that close it
     }
 
     /// <summary>The text is on the page now, which has <paramref name="inlines"/> for it: the numbers of its footnotes, the titles its links lead to.</summary>
     public void Know(IEnumerable<InlineLayout> inlines)
     {
-        var known = LiveMarks.LinksIn(inlines).ToList();
-        if (known.Count != _marks.Links.Count) return;
-        var page = new Dictionary<string, InlineLayout>();
-        foreach (var (written, link) in _marks.Links.Zip(known)) page[written] = link;
+        if (_marks.Known(inlines) is not { } page) return;
         _page = page;
         if (page.Count > 0) Read();
     }

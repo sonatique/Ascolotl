@@ -688,4 +688,11 @@ Ce fichier existe mais n'a pas pu être lu. Il est peut-être verrouillé par un
   <data name="PrintFailed" xml:space="preserve"><value>Impossible d'ouvrir le PDF pour l'impression : {0}</value></data>
   <data name="StatusAutoSaved" xml:space="preserve"><value>{0} enregistré automatiquement</value></data>
   <data name="NoProjectForSearch" xml:space="preserve"><value>Ouvrez un dossier pour rechercher dans ses fichiers.</value></data>
+  <data name="ReplaceOnPage" xml:space="preserve"><value>Remplacer dans la page</value></data>
+  <data name="ReplaceWith" xml:space="preserve"><value>Remplacer par</value></data>
+  <data name="ReplaceOne" xml:space="preserve"><value>Remplacer</value></data>
+  <data name="ReplaceAll" xml:space="preserve"><value>Tout remplacer</value></data>
+  <data name="StatusReplaced" xml:space="preserve"><value>Remplacements : {0}</value></data>
+  <data name="StatusReplacedSome" xml:space="preserve"><value>Remplacements : {0}. Laissés tels quels : {1}, qui viennent d'un attribut, d'un numéro de note ou d'un fichier inclus</value></data>
+  <data name="StatusNotReplaced" xml:space="preserve"><value>Pas remplacé : cela vient d'un attribut, d'un numéro de note ou d'un fichier inclus</value></data>
 </root>

@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Text;
 using System.Text.RegularExpressions;
 using AdocNet;
 using AdocNet.Ast;
@@ -562,7 +563,7 @@ public partial class PreviewView : UserControl
     }
 
     // ── Find on the page ──────────────────────────────────────────────────
-    // ponytail: the rendered text block by block: a match across two styles or blocks isn't found.
+    // ponytail: the rendered text block by block: a match across two blocks isn't found.
 
     private readonly Canvas _findLayer = new();
     private readonly PageSpelling _spelling = new();
@@ -572,15 +573,34 @@ public partial class PreviewView : UserControl
     private int _findIndex = -1;
     private (Rect, Rect, List<(TextBlock, int, int)>, int) _findPlaced;
 
+    private string? _replaced; // what a replacement did: told, and the next match brought into view, with the page drawn again
+
     private void InitFind()
     {
-        FindBox.Watermark = Strings.FindOnPage;
-        AutomationProperties.SetName(FindBox, Strings.FindOnPage);
-        foreach (var (button, name) in new[] { (FindPreviousButton, Strings.FindPrevious), (FindNextButton, Strings.FindNext), (FindCloseButton, Strings.FindClose) })
+        foreach (var (box, name) in new[] { (FindBox, Strings.FindOnPage), (ReplaceBox, Strings.ReplaceWith) })
+        {
+            box.Watermark = name;
+            AutomationProperties.SetName(box, name);
+        }
+        foreach (var (button, name) in new (Button, string)[] { (FindPreviousButton, Strings.FindPrevious), (FindNextButton, Strings.FindNext), (FindCloseButton, Strings.FindClose),
+            (ReplaceToggle, Strings.ReplaceOnPage), (FindCaseButton, Strings.FindMatchCase), (FindWordButton, Strings.FindWholeWord) })
         {
             ToolTip.SetTip(button, name);
             AutomationProperties.SetName(button, name);
         }
+        (ReplaceButton.Content, ReplaceAllButton.Content) = (Strings.ReplaceOne, Strings.ReplaceAll);
+        (FindCaseButton.Content, FindWordButton.Content) = ("Aa", "|ab|"); // signs, the same in every language
+        ReplaceButton.Click += (_, _) => Replace(all: false);
+        ReplaceAllButton.Click += (_, _) => Replace(all: true);
+        FindCaseButton.IsCheckedChanged += (_, _) => FindMatches(keepPlace: false);
+        FindWordButton.IsCheckedChanged += (_, _) => FindMatches(keepPlace: false);
+        ReplaceBox.AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Key == Key.Escape) CloseFind();
+            else if (e.Key == Key.Enter) Replace(all: CommandKey.AsWritten(e.KeyModifiers).HasFlag(KeyModifiers.Control));
+            else return;
+            e.Handled = true;
+        }, RoutingStrategies.Tunnel);
         FindBox.TextChanged += (_, _) => FindMatches(keepPlace: false);
         FindPreviousButton.Click += (_, _) => FindStep(-1);
         FindNextButton.Click += (_, _) => FindStep(1);
@@ -592,22 +612,26 @@ public partial class PreviewView : UserControl
             else return;
             e.Handled = true;
         }, RoutingStrategies.Tunnel);
-        // Ctrl+F anywhere on the page, an open block's editor included; F3 on to the next match.
+        // Ctrl+F or Ctrl+H anywhere on the page, an open block's editor included; F3 on to the next match.
         AddHandler(KeyDownEvent, (_, e) =>
         {
-            if (e.Key == Key.F && CommandKey.AsWritten(e.KeyModifiers) == KeyModifiers.Control) OpenFind();
+            if (Hotkey(e, ApplicationCommands.Replace)) OpenFind(replace: true);
+            else if (e.Key == Key.F && CommandKey.AsWritten(e.KeyModifiers) == KeyModifiers.Control) OpenFind();
             else if (e.Key == Key.F3 && FindBar.IsVisible) FindStep(e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1);
             else return;
             e.Handled = true;
         }, RoutingStrategies.Tunnel);
     }
 
-    private void OpenFind()
+    private void OpenFind(bool replace = false)
     {
         if (_activeEdit is not null) CommitBlockEdit(); // an open block shows its source, not its text
         FindBar.IsVisible = true;
-        FindBox.Focus();
-        FindBox.SelectAll();
+        if (replace) ReplaceToggle.IsChecked = CanReplace;
+        // With the words to find already there, what is left to type is what to put in their place.
+        var box = replace && CanReplace && FindBox.IsKeyboardFocusWithin && FindBox.Text is { Length: > 0 } ? ReplaceBox : FindBox;
+        box.Focus();
+        box.SelectAll();
         FindMatches(keepPlace: false);
     }
 
@@ -623,29 +647,50 @@ public partial class PreviewView : UserControl
         if (!FocusBlock(block >= 0 ? block : CurrentInView())) PreviewScroll.Focus();
     }
 
-    /// <summary>Every place the find text occurs in the rendered text, case aside. The current one:
+    private bool CanReplace => !Reading && _mainVm?.PagePreview != true; // pages aren't edited
+
+    /// <summary>Where <paramref name="query"/> occurs in <paramref name="text"/>.</summary>
+    private IEnumerable<int> Occurrences(string query, string text)
+    {
+        var comparison = FindCaseButton.IsChecked == true ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+        for (var i = text.IndexOf(query, comparison); i >= 0; i = text.IndexOf(query, i + query.Length, comparison))
+            if (FindWordButton.IsChecked != true || !(InWord(i - 1) && InWord(i)) && !(InWord(i + query.Length - 1) && InWord(i + query.Length)))
+                yield return i;
+
+        bool InWord(int i) => i >= 0 && i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] == '_');
+    }
+
+    /// <summary>Every place the find text occurs in the rendered text. The current one:
     /// the first in view, or after a re-render the same number as before.</summary>
     private void FindMatches(bool keepPlace)
     {
+        ReplaceToggle.IsVisible = CanReplace; // the view may have changed
+        if (!CanReplace) ReplaceToggle.IsChecked = false;
         var query = FindBar.IsVisible ? FindBox.Text ?? "" : "";
         var matches = new List<(TextBlock, int, int)>();
         var paged = _mainVm?.PagePreview == true;
         if (query.Length > 0 && (paged ? Shown : _renderedRoot) is { } root)
             foreach (var text in root.GetVisualDescendants().OfType<TextBlock>())
             {
-                var shown = PageSpelling.ShownText(text);
-                for (var i = shown.IndexOf(query, StringComparison.OrdinalIgnoreCase); i >= 0;
-                     i = shown.IndexOf(query, i + query.Length, StringComparison.OrdinalIgnoreCase))
+                foreach (var i in Occurrences(query, PageSpelling.ShownText(text)))
                     if (!paged || OnItsPage(text, i, query.Length, root))
                         matches.Add((text, i, query.Length));
             }
         _findMatches = matches;
         _findIndex = matches.Count == 0 ? -1
+            : keepPlace && _replaced is not null ? _findIndex % matches.Count // past the last one: round to the first
             : keepPlace ? Math.Clamp(_findIndex, 0, matches.Count - 1)
             : Math.Max(0, matches.FindIndex(m => m.Item1.TranslatePoint(default, PreviewScroll) is { Y: >= 0 }));
-        ShowFindCount(query);
+        ShowFindCount(query, tell: !keepPlace);
         PlaceFindMarks();
         if (!keepPlace) BringMatchIntoView();
+        else if (_replaced is { } done)
+            Dispatcher.UIThread.Post(() =>
+            {
+                BringMatchIntoView();
+                if (_mainVm is not null) _mainVm.StatusText = done;
+            }, DispatcherPriority.Background); // once the page is back in place
+        _replaced = null;
     }
 
     /// <summary>A Page Preview match on the part of the page that shows it: a block cut by a page
@@ -669,11 +714,90 @@ public partial class PreviewView : UserControl
         BringMatchIntoView();
     }
 
-    private void ShowFindCount(string query)
+    /// <summary>Puts the words of the second box in place of the current match, or of every one in one undo step.</summary>
+    private void Replace(bool all)
+    {
+        if (_activeEdit is not null) CommitBlockEdit();
+        if (_doc is null || _mainVm is null || _findIndex < 0 || _findIndex >= _findMatches.Count || !CanReplace || !PanelIsCurrent()) return;
+        var (source, words) = (_doc.SourceText, ReplaceBox.Text ?? "");
+        // Not the table of contents: it follows the headings.
+        var written = (all ? _findMatches.Where(m => BlockOf(m.Text) >= 0) : [_findMatches[_findIndex]])
+            .Select(m => Written(m.Text, m.Start, m.Length, remove: words.Length == 0)).ToList();
+        var text = new StringBuilder(source);
+        var (replaced, from) = (0, source.Length + 1);
+        foreach (var (start, end) in written.OfType<(int Start, int End)>().OrderByDescending(p => p.Start))
+        {
+            if (end > from) continue;
+            // At the start of a line, the space after the words goes with them: it would make the line a literal one.
+            var space = words.Length == 0 && (start == 0 || source[start - 1] == '\n') && end < source.Length && source[end] == ' ' ? 1 : 0;
+            text.Remove(start, end + space - start).Insert(start, words);
+            (replaced, from) = (replaced + 1, start);
+        }
+        if (replaced == 0)
+        {
+            if (!all) FindStep(1);
+            _mainVm.StatusText = Strings.StatusNotReplaced;
+            return;
+        }
+        _replaced = replaced == written.Count ? string.Format(Strings.StatusReplaced, replaced)
+            : string.Format(Strings.StatusReplacedSome, replaced, written.Count - replaced);
+        _findIndex = all ? 0 : _findIndex + Occurrences(FindBox.Text ?? "", words).Count(); // not the words just put there
+        _doc.SourceText = text.ToString();
+        _mainVm.RequestRender(immediate: true);
+    }
+
+    /// <summary>The place in the block map of the block that <paramref name="text"/> is in; -1 when it is in none.</summary>
+    private int BlockOf(Visual text) =>
+        text.GetSelfAndVisualAncestors().TakeWhile(a => a != _renderedRoot).LastOrDefault() is var vis ? _blockMap.FindIndex(b => b.Vis == vis) : -1;
+
+    /// <summary>Where <paramref name="length"/> characters of the page, from <paramref name="start"/> on in <paramref name="text"/>, are
+    /// written in the document. Null where they can't be changed there for themselves: part of an attribute's value, from an included file.</summary>
+    /// <param name="remove">They go, so do the marks around them.</param>
+    private (int Start, int End)? Written(TextBlock text, int start, int length, bool remove)
+    {
+        var i = BlockOf(text);
+        if (_doc is null || i < 0 || SliceOf(_blockMap[i].Block) is null) return null;
+        var (vis, block) = _blockMap[i];
+        var (source, shown) = (_doc.SourceText, PageSpelling.ShownText(text));
+
+        (int Start, int Length)? slice = null;
+        IReadOnlyList<InlineLayout> inlines = [];
+        var page = PageText.Of(block, vis, source, _doc.IsMarkdown, _astToEditor).FirstOrDefault(t => t.IsProse && t.Shown is { } on && IsAncestorOrSelf(on, text));
+        if (page is not null) (slice, inlines) = ((page.Start, page.Length), page.Inlines);
+        else if (block is TableLayout table && TryResolveCell(vis, table, text, default, out _, out var row, out var cell))
+            (slice, inlines) = (CellSlice(table, row, cell), table.Rows[row].Cells[cell].Inlines);
+        if (slice is var (at, size) && (text.Inlines is { } drawn ? PageText.MarkerLength(drawn) : 0) is var marker && start >= marker)
+        {
+            var words = source.Substring(at, size);
+            var find = MarksOf(words, text, page);
+            var marks = find(words, null);
+            if (marks.Links.Count > 0 && marks.Known(inlines) is { } known) marks = find(words, known);
+            if (marks.Written(words, shown[marker..], start - marker, start - marker + length, remove) is var (from, to)) return (at + from, at + to);
+        }
+
+        // Elsewhere, as in a description list: plain words, where their run is.
+        if (PlaceOf(text, start) is { } place && place.Offset + place.Shown is var first && string.CompareOrdinal(source, first, shown, start, length) == 0)
+            return (first, first + length);
+
+        // Code and titles: whole lines of the source around there, but for what is before them, as the dot of a title or an indent in a list.
+        var top = i > 0 && SliceOf(_blockMap[i - 1].Block) is (int s, int l) ? s + l : 0;
+        var bottom = i + 1 < _blockMap.Count && SliceOf(_blockMap[i + 1].Block) is (int below, _) ? below : source.Length;
+        if (bottom < top) return null;
+        var lines = shown.ReplaceLineEndings("\n").Split('\n');
+        var all = source[top..bottom].Split('\n');
+        var tops = Enumerable.Range(0, Math.Max(0, all.Length - lines.Length + 1)).Where(at => !lines.Where((line, k) => !all[at + k].TrimEnd('\r').EndsWith(line, StringComparison.Ordinal)).Any()).ToList();
+        if (tops is not [var only]) return null;
+        var above = shown.AsSpan(0, start).Count('\n');
+        var here = all[only + above].TrimEnd('\r');
+        var found = top + all.Take(only + above).Sum(line => line.Length + 1) + here.Length - lines[above].Length + start - (shown.AsSpan(0, start).LastIndexOf('\n') + 1);
+        return (found, found + length);
+    }
+
+    private void ShowFindCount(string query, bool tell = true)
     {
         FindCount.Text = _findMatches.Count > 0 ? string.Format(Strings.FindCount, _findIndex + 1, _findMatches.Count)
             : query.Length > 0 ? Strings.FindNoMatch : "";
-        if (_mainVm is not null && FindCount.Text.Length > 0) _mainVm.StatusText = FindCount.Text; // read out too
+        if (tell && _mainVm is not null && FindCount.Text.Length > 0) _mainVm.StatusText = FindCount.Text; // read out too
     }
 
     private void BringMatchIntoView()
@@ -2339,8 +2463,7 @@ public partial class PreviewView : UserControl
         var prose = page?.IsProse ?? block is DescriptionListLayout or ListLayout or QuoteLayout or AdmonitionLayout or ExampleLayout or SidebarLayout;
         // A block between two delimiter lines stays a box too: one of them half typed takes the rest of the document with it.
         var isLive = prose && !asSource && (page is not null || !HasOpenFence(original.Split('\n')[0], _doc.IsMarkdown));
-        var (editor, host, live) = BuildInlineEditor(original, shownAs, isLive, prose,
-            keepLines: page is not null && page.Inlines.OfType<LineBreakRun>().Count() is > 0 and var breaks && breaks == original.Count('\n'), page, page?.Inlines);
+        var (editor, host, live) = BuildInlineEditor(original, shownAs, isLive, prose, page, page?.Inlines);
         if (PageText.Replace(shownAs, host) is not var (shell, restore)) return false;
 
         BeginEdit(editor, host, live, start, length, original, restore,
@@ -2549,7 +2672,15 @@ public partial class PreviewView : UserControl
     }
 
     /// <summary>The lines of a Markdown document that say where a <c>[ref]</c> link leads, or what a <c>[^1]</c> footnote says.</summary>
-    private string Definitions() => string.Join('\n', Definition().Matches(_doc?.SourceText ?? "").Select(m => m.Value.TrimEnd('\r')));
+    private string Definitions()
+    {
+        var source = _doc?.SourceText ?? "";
+        if (!ReferenceEquals(source, _definitions.Source)) // asked for each text of the page, on a replacement
+            _definitions = (source, string.Join('\n', Definition().Matches(source).Select(m => m.Value.TrimEnd('\r'))));
+        return _definitions.Found;
+    }
+
+    private (string? Source, string Found) _definitions;
 
     [GeneratedRegex(@"^ {0,3}\[[^\]\r\n]+\]:.*$", RegexOptions.Multiline)]
     private static partial Regex Definition();
@@ -2569,17 +2700,20 @@ public partial class PreviewView : UserControl
     {
         // By its place: beside the letters, as past the end of a line, the pointer is over no text.
         var tb = block.GetSelfAndVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => new Rect(t.Bounds.Size).Contains(e.GetPosition(t)));
-        if (tb is null || tb.Inlines is not { Count: > 0 }) return null;
-
-        int textPos;
+        if (tb is null) return null;
         try
         {
             var hit = tb.TextLayout.HitTestPoint(e.GetPosition(tb));
             // Past a wrapped line: its end, not the start of the next one.
-            textPos = hit.TextPosition - (hit.IsTrailing && tb.TextLayout.TextLines is [.., var last] && hit.TextPosition <= last.FirstTextSourceIndex ? 1 : 0);
+            return PlaceOf(tb, hit.TextPosition - (hit.IsTrailing && tb.TextLayout.TextLines is [.., var last] && hit.TextPosition <= last.FirstTextSourceIndex ? 1 : 0));
         }
         catch { return null; }
+    }
 
+    /// <summary>The character at <paramref name="textPos"/> in <paramref name="tb"/>, or the end of the one before it; null when its inline isn't mapped.</summary>
+    private Place? PlaceOf(TextBlock tb, int textPos)
+    {
+        if (tb.Inlines is not { Count: > 0 }) return null;
         var pos = 0;
         if (!TryFindInlineRange(tb.Inlines, ref pos, textPos, SourceRange.None, out var sr))
         {
@@ -2633,15 +2767,13 @@ public partial class PreviewView : UserControl
     /// page with a caret in it. A box of source has a highlighted border, Apply and Cancel in its corner.
     /// The text takes the look of <paramref name="shown"/>, what it stands in for; the code font when it isn't <paramref name="prose"/>.
     /// </summary>
-    /// <param name="keepLines">Every line break shows on the page.</param>
     /// <param name="page">The text of the page it is, for what its further lines start with.</param>
     /// <param name="inlines">What the page has for the text.</param>
-    private (TextEditor Editor, Border Host, LiveText? Live) BuildInlineEditor(string slice, Control shown, bool isLive, bool prose, bool keepLines = false,
+    private (TextEditor Editor, Border Host, LiveText? Live) BuildInlineEditor(string slice, Control shown, bool isLive, bool prose,
         PageText? page = null, IReadOnlyList<InlineLayout>? inlines = null)
     {
         var theme = _frame?.Theme ?? _avaloniaRenderer.Theme;
         var markdown = _doc?.IsMarkdown == true;
-        int? quotes = markdown && page is { In.Count: > 0 } ? page.Prefix.Count(c => c == '>') : page?.Layout is ListItemLayout ? 0 : null;
         var editor = new AccessibleTextEditor(Strings.ModeSource)
         {
             Document = new TextDocument(slice),
@@ -2661,16 +2793,8 @@ public partial class PreviewView : UserControl
         LiveText? live = null;
         if (isLive)
         {
-            // A text whose marks the page shows ([subs=none]) is as written; in AsciiDoc a title too, but for its attributes.
-            var title = page?.Layout is TitleLayout && !markdown;
-            var asWritten = title || shown.GetSelfAndVisualDescendants().OfType<TextBlock>().FirstOrDefault() is { } text
-                && PageSpelling.ShownText(text) == slice.ReplaceLineEndings(" ") && Marks(slice) is var all && (all.Swaps.Count > 0 || all.Runs.Any(r => r.TextStart > r.Start));
-            live = new LiveText(editor, (source, known) => Marks(source, known) is var found && !asWritten ? found
-                : found with { Runs = [], Swaps = [.. found.Swaps.Where(s => title && source[s.Start] == '{')] }, DrawInline, theme, colours.MarkColour);
+            live = new LiveText(editor, MarksOf(slice, shown, page), DrawInline, theme, colours.MarkColour);
             live.Know(inlines ?? []);
-
-            LiveMarks Marks(string source, IReadOnlyDictionary<string, InlineLayout>? known = null) =>
-                LiveMarks.Find(source, markdown, _doc?.RenderedDocument?.Attributes, keepLines, quotes, markdown ? Definitions() : "", known);
         }
         // As in the source editor: the system's selection colour hides the text.
         editor.TextArea.Bind(TextArea.SelectionBrushProperty, this.GetResourceObservable("ForgeAccentLightBrush"));
@@ -2687,6 +2811,25 @@ public partial class PreviewView : UserControl
         };
         host.Child = new Grid { Children = { editor, EditChip(host) } };
         return (editor, host, null);
+    }
+
+    /// <summary>What finds the marks of a text of the page, and of what it is changed to: <paramref name="slice"/> in the source,
+    /// which <paramref name="shown"/> draws.</summary>
+    private Func<string, IReadOnlyDictionary<string, InlineLayout>?, LiveMarks> MarksOf(string slice, Control shown, PageText? page)
+    {
+        var markdown = _doc?.IsMarkdown == true;
+        int? quotes = markdown && page is { In.Count: > 0 } ? page.Prefix.Count(c => c == '>') : page?.Layout is ListItemLayout ? 0 : null;
+        // Every line break shows on the page (%hardbreaks).
+        var keepLines = page is not null && page.Inlines.OfType<LineBreakRun>().Count() is > 0 and var breaks && breaks == slice.Count('\n');
+        // A text whose marks the page shows ([subs=none]) is as written; in AsciiDoc a title too, but for its attributes.
+        var title = page?.Layout is TitleLayout && !markdown;
+        var asWritten = title || shown.GetSelfAndVisualDescendants().OfType<TextBlock>().FirstOrDefault() is { } text
+            && PageSpelling.ShownText(text) == slice.ReplaceLineEndings(" ") && Marks(slice) is var all && (all.Swaps.Count > 0 || all.Runs.Any(r => r.TextStart > r.Start));
+        return (source, known) => Marks(source, known) is var found && !asWritten ? found
+            : found with { Runs = [], Swaps = [.. found.Swaps.Where(s => title && source[s.Start] == '{')] };
+
+        LiveMarks Marks(string source, IReadOnlyDictionary<string, InlineLayout>? known = null) =>
+            LiveMarks.Find(source, markdown, _doc?.RenderedDocument?.Attributes, keepLines, quotes, markdown ? Definitions() : "", known);
     }
 
     /// <summary>Apply and Cancel across the open block's top edge, which leaves its text the page's width. They never take the keyboard, so pressing one does not commit first (see <see cref="OnBlockEditLostFocus"/>).</summary>

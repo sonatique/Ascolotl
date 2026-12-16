@@ -262,13 +262,17 @@ public static class BlockSourceEditing
             + sourceText.Substring(a.Start, a.Length) + sourceText[(b.Start + b.Length)..];
     }
 
-    /// <summary>Where each line of <paramref name="text"/> starts.</summary>
+    private static Tuple<string, List<int>>? _lastStarts; // the same text is asked for block after block
+
+    /// <summary>Where each line of <paramref name="text"/> starts. Not to be changed: the next caller gets the same list.</summary>
     public static List<int> LineStarts(string text)
     {
+        if (_lastStarts is { } last && ReferenceEquals(last.Item1, text)) return last.Item2;
         var starts = new List<int> { 0 };
         for (var i = 0; i < text.Length; i++)
             if (text[i] == '\n')
                 starts.Add(i + 1);
+        _lastStarts = Tuple.Create(text, starts);
         return starts;
     }
 }

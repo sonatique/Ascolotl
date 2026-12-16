@@ -688,4 +688,11 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="PrintFailed" xml:space="preserve"><value>Could not open the PDF for printing: {0}</value></data>
   <data name="StatusAutoSaved" xml:space="preserve"><value>Saved {0} automatically</value></data>
   <data name="NoProjectForSearch" xml:space="preserve"><value>Open a folder to search its files.</value></data>
+  <data name="ReplaceOnPage" xml:space="preserve"><value>Replace on the page</value></data>
+  <data name="ReplaceWith" xml:space="preserve"><value>Replace with</value></data>
+  <data name="ReplaceOne" xml:space="preserve"><value>Replace</value></data>
+  <data name="ReplaceAll" xml:space="preserve"><value>Replace all</value></data>
+  <data name="StatusReplaced" xml:space="preserve"><value>Replaced: {0}</value></data>
+  <data name="StatusReplacedSome" xml:space="preserve"><value>Replaced: {0}. Left as they are: {1}, which come from an attribute, a footnote's number or an included file</value></data>
+  <data name="StatusNotReplaced" xml:space="preserve"><value>Not replaced: this comes from an attribute, a footnote's number or an included file</value></data>
 </root>

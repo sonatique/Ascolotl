@@ -688,4 +688,11 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="PrintFailed" xml:space="preserve"><value>No se pudo abrir el PDF para imprimir: {0}</value></data>
   <data name="StatusAutoSaved" xml:space="preserve"><value>{0} guardado automáticamente</value></data>
   <data name="NoProjectForSearch" xml:space="preserve"><value>Abra una carpeta para buscar en sus archivos.</value></data>
+  <data name="ReplaceOnPage" xml:space="preserve"><value>Reemplazar en la página</value></data>
+  <data name="ReplaceWith" xml:space="preserve"><value>Reemplazar con</value></data>
+  <data name="ReplaceOne" xml:space="preserve"><value>Reemplazar</value></data>
+  <data name="ReplaceAll" xml:space="preserve"><value>Reemplazar todo</value></data>
+  <data name="StatusReplaced" xml:space="preserve"><value>Reemplazos: {0}</value></data>
+  <data name="StatusReplacedSome" xml:space="preserve"><value>Reemplazos: {0}. Sin cambiar: {1}, que vienen de un atributo, del número de una nota o de un archivo incluido</value></data>
+  <data name="StatusNotReplaced" xml:space="preserve"><value>Sin reemplazar: viene de un atributo, del número de una nota o de un archivo incluido</value></data>
 </root>
