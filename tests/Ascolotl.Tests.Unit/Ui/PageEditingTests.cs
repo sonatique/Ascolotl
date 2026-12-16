@@ -549,6 +549,27 @@ public sealed class PageEditingTests
         Assert.StartsWith("Text.\n\nword +\n/h3", vm.SelectedDocument!.SourceText);
     }
 
+    /// <summary>The page drawn at a pause after a line break doesn't count that in its paragraph: Enter, before the next pause, does.</summary>
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "\n", " +")]
+    [InlineData("doc.adoc", "\r\n", " +")]
+    [InlineData("doc.md", "\n", "\\")]
+    public void Enter_RightAfterWordsOnANewLine_GoesBelowAllOfThem(string file, string newLine, string mark)
+    {
+        var (window, vm) = Open(string.Join(newLine, "word", "", "End.", ""), EditorMode.Wysiwyg, debounceMs: 60_000);
+        vm.SelectedDocument!.FilePath = Path.Combine(Path.GetTempPath(), file);
+        vm.RequestRender(immediate: true);
+        PumpRender(window);
+        OpenAt(window, "word").CaretOffset = 4;
+        window.KeyPress(Key.Enter, RawInputModifiers.Shift, PhysicalKey.None, null);
+        vm.RequestRender(immediate: true); // the pause
+        PumpRender(window);
+        Type(window, "more words");
+        window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.None, null);
+        Pump(window);
+        Assert.Equal(string.Join(newLine, "word" + mark, "more words", "", "New paragraph.", "", "End.", ""), vm.SelectedDocument.SourceText);
+    }
+
     [AvaloniaFact]
     public void Slash_InATableCell_IsASlash()
     {

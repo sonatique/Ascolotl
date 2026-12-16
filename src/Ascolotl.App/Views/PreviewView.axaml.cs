@@ -3807,8 +3807,12 @@ public partial class PreviewView : UserControl
             if (_mainVm is not null) _mainVm.StatusText = Strings.StatusBlockFromIncludeCannotModify;
             return null;
         }
-        if (_activeEdit is { } open && i == _current && _panelSource is not null) // what is typed in it is not in its range yet
-            (s, len) = (Math.Min(s, open.Start), len + text.Length - _panelSource.Length);
+        if (_activeEdit is { } open && i == _current && _panelSource is not null)
+        {
+            // What is typed in it is not in its range yet, and a line break that ended it when the page was drawn never is.
+            s = Math.Min(s, open.Start);
+            len = Math.Max(len + text.Length - _panelSource.Length, open.Start + open.Length - s);
+        }
         if (_doc.IsMarkdown) return (s, len); // no such lines; one may be a paragraph of its own
         var above = i > 0 && SliceOf(_blockMap[i - 1].Block) is (int ps, int pl) ? ps + pl : 0;
         return BlockSourceEditing.WithHeader(text, s, len, above);
