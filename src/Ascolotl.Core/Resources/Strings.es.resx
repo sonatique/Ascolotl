@@ -707,4 +707,8 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="TableAlignRight" xml:space="preserve"><value>Alinear la columna a la derecha</value></data>
   <data name="StatusColumnAligned" xml:space="preserve"><value>Columna alineada</value></data>
   <data name="DragHandleTip" xml:space="preserve"><value>Arrastrar para mover, hacer clic para el menú</value></data>
+  <data name="PictureSizeTip" xml:space="preserve"><value>Arrastrar para cambiar el tamaño</value></data>
+  <data name="PictureChange" xml:space="preserve"><value>Cambiar imagen…</value></data>
+  <data name="PictureOwnSize" xml:space="preserve"><value>Tamaño original de la imagen</value></data>
+  <data name="PictureWidth" xml:space="preserve"><value>Ancho</value></data>
 </root>

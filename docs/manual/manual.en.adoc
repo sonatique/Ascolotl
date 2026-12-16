@@ -89,6 +89,8 @@ In a cell, `Tab` and `Shift+Tab` go to the next and previous cell, and `Ctrl+Ent
 
 Paste an image (a screenshot, a picture copied from another program) into a saved document: Ascolotl saves it as a PNG beside the document, in its `:imagesdir:` or in `images/`, and inserts it. You can also drop image files on the text or on the page, or right-click and choose *Image from file…* among what there is to insert. A file the document can already refer to stays where it is; any other is copied beside the document in the same way.
 
+On the page, click an image to take it; a second click, or `Enter`, opens its source. Its corner drags its size, which an AsciiDoc document keeps as the image's `width`, and *100 %* gives it its own size back. *Change image…* puts another file in its place. The image's menu (`Shift+F10`) has its width too, for the keyboard.
+
 Give each image a short description, as in `image::chart.png[Sales by month]`. Screen readers read it, and an accessible PDF needs it.
 
 === Includes

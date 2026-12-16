@@ -186,17 +186,18 @@ public partial class PreviewView : UserControl
         _selectionBox.Bind(Border.BackgroundProperty, this.GetResourceObservable("ForgeAccentBrush"));
         _pages.Children.Add(_spelling);
         _pages.Children.Add(_textSelection);
-        _formatBar.Bind(Border.BackgroundProperty, this.GetResourceObservable("ForgeBgSurfaceBrush"));
-        _formatBar.Bind(Border.BorderBrushProperty, this.GetResourceObservable("ForgeBorderBrush"));
+        Dress(_formatBar);
         var formats = new StackPanel { Orientation = Orientation.Horizontal };
         formats.Children.AddRange(Toolbar.TextButtons(command => _activeEdit?.Assist?.Format(command), () => _doc?.IsMarkdown == true));
         _formatBar.Child = formats;
         _pages.Children.Add(new Canvas { ZIndex = 2, Children = { _formatBar } });
+        InitPicture();
         InitHandles();
         PreviewScroll.LayoutUpdated += (_, _) =>
         {
             PlaceOutline();
             PlaceFormatBar();
+            PlacePicture();
             PlaceHandles();
             _spelling.Place(_renderedRoot, _activeEdit);
             _textSelection.Place();
@@ -280,7 +281,7 @@ public partial class PreviewView : UserControl
         // Read view: the text selection follows the mouse while its button is down, scrolling at the edges.
         PreviewScroll.AddHandler(InputElement.PointerMovedEvent, (_, e) =>
         {
-            if (DragOn(e)) return;
+            if (DragOn(e) || SizeOn(e)) return;
             var mouse = e.GetCurrentPoint(PreviewScroll);
             _pointer = mouse.Pointer.Type == PointerType.Touch || mouse.Properties.IsLeftButtonPressed ? null : mouse.Position;
             PlaceHandles();
@@ -291,7 +292,7 @@ public partial class PreviewView : UserControl
         }, RoutingStrategies.Bubble, handledEventsToo: true);
         PreviewScroll.AddHandler(InputElement.PointerReleasedEvent, (_, e) =>
         {
-            if (DropDrag(e) || !_selectingText) return;
+            if (DropDrag(e) || DropSize(e) || !_selectingText) return;
             _selectingText = false;
             e.Pointer.Capture(null);
         }, RoutingStrategies.Bubble, handledEventsToo: true);
@@ -542,10 +543,27 @@ public partial class PreviewView : UserControl
     }
 
     // Over the text selected in an open block: bold, italic, code and link, at hand.
-    private readonly Border _formatBar = new()
+    private readonly Border _formatBar = Bar();
+
+    /// <summary>A small bar of tools over what they are for on the page.</summary>
+    private static Border Bar() => new()
     {
         Height = 30, Padding = new Thickness(3), CornerRadius = new CornerRadius(6), BorderThickness = new Thickness(1), IsVisible = false,
     };
+
+    private void Dress(Border bar)
+    {
+        bar.Bind(Border.BackgroundProperty, this.GetResourceObservable("ForgeBgSurfaceBrush"));
+        bar.Bind(Border.BorderBrushProperty, this.GetResourceObservable("ForgeBorderBrush"));
+    }
+
+    /// <summary>A button of such a bar: it never takes the keyboard from the page.</summary>
+    private static Button BarButton(string words, Action action)
+    {
+        var button = new Button { Classes = { "format-action" }, Focusable = false, Content = words };
+        button.Click += (_, _) => action();
+        return button;
+    }
 
     /// <summary>Puts the format bar above the selected text, or below it at the top of the view. Not over a new
     /// paragraph's own words or a snippet's field, selected to be typed over.</summary>
@@ -932,9 +950,10 @@ public partial class PreviewView : UserControl
         // The page or one of its blocks: keys typed in the in-place editor are its own.
         var on = _blockMap.FindIndex(b => b.Vis == e.Source);
         if (e.Source != PreviewScroll && on < 0) return;
-        if (_drag is not null && e.Key == Key.Escape)
+        if ((_drag is not null || _sizing is not null) && e.Key == Key.Escape)
         {
             EndDrag();
+            EndSizing();
             e.Handled = true;
             return;
         }
@@ -2074,7 +2093,7 @@ public partial class PreviewView : UserControl
     private void OnPreviewPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         var src = e.Source as Visual;
-        if (PressHandle(src, e)) return;
+        if (PressPicture(src, e) || PressHandle(src, e)) return;
         var clickPoint = e.GetPosition(PreviewScroll);
         var right = e.GetCurrentPoint(this).Properties.IsRightButtonPressed;
         var hit = _activeEdit is null && TryHitBlock(src, clickPoint, out var hitVis, out _) ? _blockMap.FindIndex(b => b.Vis == hitVis) : -1;
@@ -2155,6 +2174,12 @@ public partial class PreviewView : UserControl
             JumpToSource(src, e);
         if (TryHitBlock(src, clickPoint, out var vis, out var block))
         {
+            // A picture has no text to put the caret in: a click takes it, for its tools, and a second one opens its source.
+            if (src is Image && block is ImageLayout && e.ClickCount == 1)
+            {
+                e.Handled = FocusBlock(_blockMap.FindIndex(b => b.Vis == vis), bringIntoView: false);
+                return;
+            }
             var entered = block is TableLayout table
                 ? EnterCellEdit(vis, table, src, clickPoint, ClickedText(vis, e))
                 : ClickedText(vis, e) is { } at ? EnterBlockEdit(vis, block, at) : EnterBlockEdit(vis, block, NearestText(vis, block, clickPoint));
@@ -3940,12 +3965,13 @@ public partial class PreviewView : UserControl
         }
         else
         {
-            var editItem = new MenuItem { Header = string.Format(Strings.MenuEditBlock, gesture) };
+            var editItem = new MenuItem { Header = block is ImageLayout ? Strings.MenuEditSource : string.Format(Strings.MenuEditBlock, gesture) };
             editItem.Click += (_, _) => EnterBlockEdit(blockVis, block, NearestText(blockVis, block, pointInScroll));
             items.Add(editItem);
             // Its delimiters, its credit and the like are on no text of the page.
             if (block is ListLayout or QuoteLayout or AdmonitionLayout or ExampleLayout or SidebarLayout)
                 items.Add(Cmd(Strings.MenuEditSource, () => EnterBlockEdit(blockVis, block, asSource: true)));
+            if (block is ImageLayout) items.AddRange(PictureItems(Index));
             if (CanTurn(block))
                 items.Add(new MenuItem { Header = Strings.MenuTurnInto, InputGesture = CommandKey.OnPlatform(new KeyGesture(Key.Oem2, KeyModifiers.Control)), ItemsSource = TurnIntoItems(Index) });
         }

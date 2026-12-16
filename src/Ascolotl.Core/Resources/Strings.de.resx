@@ -707,4 +707,8 @@ Diese Datei existiert, konnte aber nicht gelesen werden. Vielleicht ist sie durc
   <data name="TableAlignRight" xml:space="preserve"><value>Spalte rechtsbündig</value></data>
   <data name="StatusColumnAligned" xml:space="preserve"><value>Spalte ausgerichtet</value></data>
   <data name="DragHandleTip" xml:space="preserve"><value>Ziehen zum Verschieben, Klick für das Menü</value></data>
+  <data name="PictureSizeTip" xml:space="preserve"><value>Ziehen, um die Größe zu ändern</value></data>
+  <data name="PictureChange" xml:space="preserve"><value>Bild ändern…</value></data>
+  <data name="PictureOwnSize" xml:space="preserve"><value>Originalgröße des Bildes</value></data>
+  <data name="PictureWidth" xml:space="preserve"><value>Breite</value></data>
 </root>

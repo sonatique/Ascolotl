@@ -84,7 +84,8 @@ its source beside the page.
   app), drop image files on the text or the page, or pick them with **Image from
   file…** in the right-click menu. It is saved beside the saved document, in its
   `:imagesdir:` or `images/`; a file the document can already refer to stays
-  where it is.
+  where it is. On the page, a click on an image takes it: drag its corner for
+  another size (AsciiDoc), or change its file; `Shift+F10` has its width too.
 - **Table editing:** pick a new table's size on the toolbar; insert and delete
   rows and columns and align a column left, center or right, from the toolbar or
   a right-click, in the source, in the preview or while editing a cell; move rows

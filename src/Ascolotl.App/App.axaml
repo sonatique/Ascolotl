@@ -344,6 +344,16 @@
             <Setter Property="Fill" Value="{DynamicResource ForgeAccentBrush}" />
             <Setter Property="Opacity" Value="1" />
         </Style>
+        <!-- The corner that drags a picture's size. -->
+        <Style Selector="Border.size-handle">
+            <Setter Property="Width" Value="12" />
+            <Setter Property="Height" Value="12" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Background" Value="{DynamicResource ForgeAccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ForgeBgSurfaceBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Cursor" Value="BottomRightCorner" />
+        </Style>
         <!-- About box links: accent text, no chrome. -->
         <Style Selector="HyperlinkButton.about">
             <Setter Property="Foreground" Value="{DynamicResource ForgeAccentTextBrush}" />

@@ -707,4 +707,8 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="TableAlignRight" xml:space="preserve"><value>Align column right</value></data>
   <data name="StatusColumnAligned" xml:space="preserve"><value>Column aligned</value></data>
   <data name="DragHandleTip" xml:space="preserve"><value>Drag to move, click for the menu</value></data>
+  <data name="PictureSizeTip" xml:space="preserve"><value>Drag to change the size</value></data>
+  <data name="PictureChange" xml:space="preserve"><value>Change image…</value></data>
+  <data name="PictureOwnSize" xml:space="preserve"><value>The image’s own size</value></data>
+  <data name="PictureWidth" xml:space="preserve"><value>Width</value></data>
 </root>

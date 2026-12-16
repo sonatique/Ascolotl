@@ -187,6 +187,27 @@ public class DocxExportTests
         Assert.Contains("40", rows[1].Elements(W + "tc").SelectMany(cell => cell.Descendants(W + "t")).Select(t => t.Value));
     }
 
+    [Theory]
+    [InlineData("Cat", 9525)]
+    [InlineData("Cat,width=300", 300 * 9525)]
+    [InlineData("Cat,200px", 200 * 9525)]
+    [InlineData("Cat,width=50%", 9525)]      // a part of the page: not known here
+    [InlineData("Cat,width=90000", 6 * 914400)] // the page is no wider
+    public void AnImage_IsAsWideAsItIsGiven(string attributes, long expected)
+    {
+        var folder = Directory.CreateTempSubdirectory("docx-").FullName;
+        try
+        {
+            File.WriteAllBytes(Path.Combine(folder, "pic.png"), OnePixelPng);
+            var extent = Xml(Package($"image::pic.png[{attributes}]\n", folder), "word/document.xml").Descendants(WP + "extent").Single();
+            Assert.Equal((expected, expected), ((long)extent.Attribute("cx")!, (long)extent.Attribute("cy")!));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     [Fact]
     public void AnImage_TravelsInThePackage_WithItsRelationship()
     {

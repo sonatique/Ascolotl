@@ -171,7 +171,7 @@ public sealed class DocxWriter
                     break;
 
                 case BlockImageNode image:
-                    AddImage(parent, image.Target, image.Alt, imageBase, images);
+                    AddImage(parent, image, imageBase, images);
                     if (image.Title is { Length: > 0 } caption)
                         parent.Add(Paragraph([new(caption, Italic: true)], "Caption"));
                     break;
@@ -383,8 +383,9 @@ public sealed class DocxWriter
         new(W + side, new XAttribute(W + "val", "single"), new XAttribute(W + "sz", "4"),
             new XAttribute(W + "space", "0"), new XAttribute(W + "color", "auto"));
 
-    private static void AddImage(XElement parent, string target, string alt, string? imageBase, List<ImagePart> images)
+    private static void AddImage(XElement parent, BlockImageNode image, string? imageBase, List<ImagePart> images)
     {
+        var (target, alt) = (image.Target, image.Alt);
         var path = Resolve(target, imageBase);
         var extension = path is null ? null : Extension(path);
         if (extension is null || !TryRead(path!, out var bytes))
@@ -397,8 +398,13 @@ public sealed class DocxWriter
         var id = $"rId{images.Count + 3}"; // rId1 styles, rId2 numbering
         images.Add(new ImagePart(id, name, bytes, extension));
         // The drawing id is a number, and the package's own: Word rejects a text one.
-        parent.Add(new XElement(W + "p", new XElement(W + "r", Drawing(id, images.Count, name, bytes, alt))));
+        parent.Add(new XElement(W + "p", new XElement(W + "r", Drawing(id, images.Count, name, bytes, image))));
     }
+
+    /// <summary>The width a picture is given, a plain number of pixels; null for a part of the page and other units.</summary>
+    private static int? Pixels(string? size) =>
+        int.TryParse(size?.Trim() is { } s && s.EndsWith("px", StringComparison.OrdinalIgnoreCase) ? s[..^2] : size, NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out var pixels) && pixels > 0
+            ? pixels : null;
 
     private static string ImageText(string alt, string target) => "[Image: " + (alt.Length > 0 ? alt : target) + "]";
 
@@ -429,11 +435,12 @@ public sealed class DocxWriter
         }
     }
 
-    private static XElement Drawing(string id, int number, string name, byte[] bytes, string alt)
+    private static XElement Drawing(string id, int number, string name, byte[] bytes, BlockImageNode image)
     {
+        var alt = image.Alt;
         var (width, height) = Size(bytes);
         const long maxWidth = 6L * 914400; // six inches
-        var cx = Math.Min(maxWidth, (long)width * 9525); // 96 dpi
+        var cx = Math.Min(maxWidth, (Pixels(image.Width) ?? width) * 9525L); // 96 dpi
         var cy = (long)Math.Max(1, height) * cx / Math.Max(1, width);
 
         var blipFill = new XElement(PIC + "blipFill",

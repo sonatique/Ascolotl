@@ -90,6 +90,8 @@ In una cella, `Tab` e `Shift+Tab` vanno alla cella successiva e precedente, e `C
 
 Incolla un'immagine (una schermata, un'immagine copiata da un altro programma) in un documento salvato: Ascolotl la salva come PNG accanto al documento, nel suo `:imagesdir:` o in `images/`, e la inserisce. Puoi anche rilasciare file di immagine sul testo o sulla pagina, oppure fare clic destro e scegliere *Immagine da file…* tra ciò che si può inserire. Un file a cui il documento può già fare riferimento resta dov'è; ogni altro viene copiato allo stesso modo accanto al documento.
 
+Sulla pagina, un clic su un'immagine la prende; un secondo clic, o `Enter`, ne apre il sorgente. Trascinandone l'angolo ne cambi la dimensione, che un documento AsciiDoc conserva nel `width` dell'immagine, e *100 %* le restituisce la dimensione originale. *Cambia immagine…* mette un altro file al suo posto. Il menu dell'immagine (`Shift+F10`) ne offre la larghezza anche da tastiera.
+
 Dai a ogni immagine una breve descrizione, come in `image::vendite.png[Vendite per mese]`. Le leggono gli screen reader, e un PDF accessibile ne ha bisogno.
 
 === Inclusioni

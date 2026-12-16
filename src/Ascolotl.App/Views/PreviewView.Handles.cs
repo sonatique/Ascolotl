@@ -65,7 +65,11 @@ public partial class PreviewView
             _pointer = null;
             PlaceHandles();
         };
-        PreviewScroll.PointerCaptureLost += (_, _) => EndDrag();
+        PreviewScroll.PointerCaptureLost += (_, _) =>
+        {
+            EndDrag();
+            EndSizing();
+        };
     }
 
     private Rect? OnPages(Visual v) => v.TranslatePoint(default, _pages) is { } a
@@ -81,7 +85,7 @@ public partial class PreviewView
 
     private void PlaceHandles()
     {
-        if (_drag is not null || _blockHandle.IsPointerOver || _rowHandle.IsPointerOver || _columnHandle.IsPointerOver) return;
+        if (_drag is not null || _sizing is not null || _blockHandle.IsPointerOver || _rowHandle.IsPointerOver || _columnHandle.IsPointerOver) return;
         Point? block = null, row = null, column = null;
         _handled = (-1, -1, -1);
         if (_pointer is { } at && !Reading && _mainVm?.PagePreview != true && _renderedRoot is { } root && PreviewScroll.TranslatePoint(at, root) is { } on
