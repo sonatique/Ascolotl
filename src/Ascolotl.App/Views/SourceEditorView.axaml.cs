@@ -4,11 +4,13 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
+using AvaloniaEdit.Rendering;
 using AvaloniaEdit.Search;
 using Ascolotl.App.Views.Assist;
 using Ascolotl.Core.Editing;
@@ -37,6 +39,7 @@ public partial class SourceEditorView : UserControl
         Editor.Options.LineHeightFactor = 1.35 / 1.32; // 1.35 times the font size, from JetBrains Mono's own 1.32
         Avalonia.Automation.AutomationProperties.SetName(Editor.TextArea, Ascolotl.Core.Resources.Strings.ModeSource);
         Editor.TextArea.TextView.BackgroundRenderers.Add(_diagnosticRenderer);
+        InitWriting();
         Editor.TextArea.TextView.PointerMoved += OnEditorPointerMoved;
         Editor.TextArea.TextView.ScrollOffsetChanged += OnEditorScrolled;
 
@@ -59,6 +62,50 @@ public partial class SourceEditorView : UserControl
 
         // Colours for the current theme (light or dark)
         OnThemeChanged(null, EventArgs.Empty);
+    }
+
+    private MainWindowViewModel? MainVm => (TopLevel.GetTopLevel(this) as Window)?.DataContext as MainWindowViewModel;
+
+    /// <summary>Focus mode and typewriter mode: see <see cref="PreviewView"/>, which has them on the page.</summary>
+    private void InitWriting()
+    {
+        // In Split the page may be where one writes.
+        Editor.TextArea.TextView.BackgroundRenderers.Add(new FocusRenderer(Editor, () =>
+            MainVm is { FocusMode: true } vm && (vm.EditorMode == EditorMode.Source || Editor.TextArea.IsKeyboardFocusWithin)));
+        Editor.TextArea.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsKeyboardFocusWithinProperty) ShowWriting();
+        };
+        Editor.TextArea.Caret.PositionChanged += (_, _) => ShowWriting();
+
+        // Only what is typed, not a click or a tab shown again, brings the caret's line to the middle.
+        var was = 0;
+        Editor.AddHandler(KeyDownEvent, (_, _) => was = Editor.CaretOffset, RoutingStrategies.Tunnel, handledEventsToo: true);
+        Editor.AddHandler(TextInputEvent, (_, _) => was = Editor.CaretOffset, RoutingStrategies.Tunnel, handledEventsToo: true);
+        Editor.AddHandler(KeyDownEvent, (_, _) => CentreCaret(was), RoutingStrategies.Bubble, handledEventsToo: true);
+        Editor.AddHandler(TextInputEvent, (_, _) => CentreCaret(was), RoutingStrategies.Bubble, handledEventsToo: true);
+    }
+
+    /// <summary>The caret moved, or a mode was turned on or off.</summary>
+    public void ShowWriting()
+    {
+        Editor.Options.AllowScrollBelowDocument = MainVm?.TypewriterMode == true; // room for the last line to come up to the middle
+        if (MainVm?.FocusMode == true || _veiled) Editor.TextArea.TextView.InvalidateLayer(KnownLayer.Caret);
+        _veiled = MainVm?.FocusMode == true;
+    }
+
+    private bool _veiled;
+
+    private void CentreCaret(int was)
+    {
+        if (MainVm?.TypewriterMode != true || Editor.CaretOffset == was) return;
+        Dispatcher.UIThread.Post(() =>
+        {
+            var view = Editor.TextArea.TextView;
+            view.EnsureVisualLines();
+            if (Editor.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault() is { } scroll)
+                scroll.Offset = scroll.Offset.WithY(view.GetVisualPosition(Editor.TextArea.Caret.Position, VisualYPosition.LineMiddle).Y - scroll.Viewport.Height / 2);
+        }, DispatcherPriority.Background);
     }
 
     private readonly AsciiDocColorizer _colorizer = new();

@@ -30,6 +30,8 @@ Source (`Ctrl+4`):: La source seule.
 
 Chaque onglet garde sa propre vue. Dans toutes les vues, le texte source est le document : la page en est tirée, et rien n'est conservé ailleurs.
 
+Deux modes du menu *Affichage* aident à écrire, sur la page et dans la source. *Mode concentration* (`Ctrl+Shift+J`) estompe tout sauf le paragraphe où vous êtes. *Mode machine à écrire* (`Ctrl+Shift+G`) garde la ligne que vous tapez au milieu de la vue ; un clic laisse le texte en place. Les deux restent actifs jusqu'à ce que vous les désactiviez.
+
 === Le plan et les dossiers de projet
 
 Le plan, à droite, liste les sections du document ; un clic vous y emmène. *Affichage → Afficher le plan* (`Ctrl+Shift+L`) l'affiche ou le masque, et vous pouvez tirer son bord pour l'élargir. La section où se trouve le curseur reste mise en évidence pendant que vous écrivez.
@@ -353,6 +355,7 @@ Les raccourcis les plus utiles :
 | Quitter un texte de la page / y aller à la ligne | `Esc` / `Shift+Enter`
 | Appliquer / annuler une modification dans un cadre de source | `Ctrl+Enter` / `Esc`
 | Afficher ou masquer le plan | `Ctrl+Shift+L`
+| Mode concentration / mode machine à écrire | `Ctrl+Shift+J` / `Ctrl+Shift+G`
 | Problème ou mot suivant / précédent, dans la dernière liste utilisée | `F8` / `Shift+F8`
 |===
 

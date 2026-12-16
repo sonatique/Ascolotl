@@ -720,4 +720,6 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="StatusSectionFolded" xml:space="preserve"><value>Sección contraída</value></data>
   <data name="StatusSectionUnfolded" xml:space="preserve"><value>Sección expandida</value></data>
   <data name="InsertEmoji" xml:space="preserve"><value>Emoji</value></data>
+  <data name="FocusMode" xml:space="preserve"><value>Modo concentración</value></data>
+  <data name="TypewriterMode" xml:space="preserve"><value>Modo máquina de escribir</value></data>
 </root>

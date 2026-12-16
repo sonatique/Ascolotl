@@ -11,6 +11,12 @@ public sealed class AppSettings
     /// <summary>Misspellings marked in the editors.</summary>
     public bool CheckSpelling { get; set; } = true;
 
+    /// <summary>All but the paragraph at work is dimmed.</summary>
+    public bool FocusMode { get; set; }
+
+    /// <summary>The caret's line stays in the middle of the view.</summary>
+    public bool TypewriterMode { get; set; }
+
     /// <summary>Save dirty files to disk on each autosave tick, not only a recovery copy.</summary>
     public bool AutoSave { get; set; }
 

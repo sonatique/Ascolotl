@@ -245,6 +245,16 @@
                   Command="{Binding ToggleEditorWordWrapCommand}"
                   ToggleType="CheckBox"
                   IsChecked="{Binding EditorWordWrap, Mode=OneWay}" />
+        <MenuItem Header="{x:Static res:Strings.FocusMode}"
+                  Command="{Binding ToggleFocusModeCommand}"
+                  InputGesture="Ctrl+Shift+J"
+                  ToggleType="CheckBox"
+                  IsChecked="{Binding FocusMode, Mode=OneWay}" />
+        <MenuItem Header="{x:Static res:Strings.TypewriterMode}"
+                  Command="{Binding ToggleTypewriterModeCommand}"
+                  InputGesture="Ctrl+Shift+G"
+                  ToggleType="CheckBox"
+                  IsChecked="{Binding TypewriterMode, Mode=OneWay}" />
         <MenuItem Header="{x:Static res:Strings.ToggleOutline}"
                   Command="{Binding ToggleOutlinePaneCommand}"
                   InputGesture="Ctrl+Shift+L"

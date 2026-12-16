@@ -29,6 +29,8 @@ Source (`Ctrl+4`):: The source alone.
 
 Each tab keeps its own view. In every view the source text is the document: the page is drawn from it, and nothing is kept anywhere else.
 
+Two modes of the *View* menu help you write, on the page and in the source. *Focus Mode* (`Ctrl+Shift+J`) dims everything but the paragraph you are in. *Typewriter Mode* (`Ctrl+Shift+G`) keeps the line you type on in the middle of the view; a click leaves the text where it is. Both stay on until you turn them off.
+
 === The outline and project folders
 
 The outline on the right lists the document's sections; click one to go there. *View → Toggle Outline* (`Ctrl+Shift+L`) shows or hides it, and you can drag its edge to make it wider. The section the caret is in stays highlighted as you write.
@@ -352,6 +354,7 @@ The keys you reach for most:
 | Leave a text on the page / break its line | `Esc` / `Shift+Enter`
 | Apply / cancel an edit in a box of source | `Ctrl+Enter` / `Esc`
 | Toggle the outline | `Ctrl+Shift+L`
+| Focus mode / typewriter mode | `Ctrl+Shift+J` / `Ctrl+Shift+G`
 | Next / previous problem or misspelling, in the list last used | `F8` / `Shift+F8`
 |===
 

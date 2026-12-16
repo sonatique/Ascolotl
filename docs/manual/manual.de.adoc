@@ -30,6 +30,8 @@ Quelltext (`Ctrl+4`):: Nur der Quelltext.
 
 Jeder Tab behält seine eigene Ansicht. In jeder Ansicht ist der Quelltext das Dokument: Die Seite wird daraus gezeichnet, und nichts wird anderswo aufbewahrt.
 
+Zwei Modi im Menü *Ansicht* helfen beim Schreiben, auf der Seite und im Quelltext. *Fokusmodus* (`Ctrl+Shift+J`) blendet alles außer dem Absatz ab, in dem Sie sind. *Schreibmaschinenmodus* (`Ctrl+Shift+G`) hält die Zeile, in der Sie tippen, in der Mitte der Ansicht; ein Klick lässt den Text, wo er ist. Beide bleiben an, bis Sie sie ausschalten.
+
 === Die Gliederung und Projektordner
 
 Die Gliederung rechts listet die Abschnitte des Dokuments; ein Klick führt Sie dorthin. *Ansicht → Gliederung anzeigen* (`Ctrl+Shift+L`) blendet sie ein oder aus, und Sie können ihren Rand ziehen, um sie breiter zu machen. Der Abschnitt, in dem die Einfügemarke steht, bleibt beim Schreiben hervorgehoben.
@@ -353,6 +355,7 @@ Die Tasten, die Sie am häufigsten brauchen:
 | Einen Text auf der Seite verlassen / seine Zeile umbrechen | `Esc` / `Shift+Enter`
 | Änderung in einem Quelltext-Rahmen übernehmen / verwerfen | `Ctrl+Enter` / `Esc`
 | Gliederung ein- oder ausblenden | `Ctrl+Shift+L`
+| Fokusmodus / Schreibmaschinenmodus | `Ctrl+Shift+J` / `Ctrl+Shift+G`
 | Nächstes / voriges Problem oder Wort, in der zuletzt benutzten Liste | `F8` / `Shift+F8`
 |===
 

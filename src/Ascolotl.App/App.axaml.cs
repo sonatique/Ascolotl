@@ -123,6 +123,8 @@ public class App : Application
                 ShowTitleAndToc = _settings.ShowTitleAndToc,
                 SyncScrolling = _settings.SyncScrolling,
                 CheckSpelling = _settings.CheckSpelling,
+                FocusMode = _settings.FocusMode,
+                TypewriterMode = _settings.TypewriterMode,
                 AutoSave = _settings.AutoSave,
                 AutoSaveIntervalSeconds = _settings.AutoSaveIntervalSeconds,
                 ShowOutlinePane = _settings.ShowOutlinePane,
@@ -165,6 +167,11 @@ public class App : Application
                 else if (e.PropertyName == nameof(MainWindowViewModel.SyncScrolling))
                 {
                     _settings.SyncScrolling = _viewModel.SyncScrolling;
+                    SaveSettings();
+                }
+                else if (e.PropertyName is nameof(MainWindowViewModel.FocusMode) or nameof(MainWindowViewModel.TypewriterMode))
+                {
+                    (_settings.FocusMode, _settings.TypewriterMode) = (_viewModel.FocusMode, _viewModel.TypewriterMode);
                     SaveSettings();
                 }
                 else if (e.PropertyName == nameof(MainWindowViewModel.CheckSpelling))

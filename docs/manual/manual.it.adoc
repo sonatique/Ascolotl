@@ -30,6 +30,8 @@ Sorgente (`Ctrl+4`):: Solo il sorgente.
 
 Ogni scheda conserva la sua vista. In ogni vista il testo sorgente è il documento: la pagina nasce da lì, e nulla viene conservato altrove.
 
+Due modalità del menu *Visualizza* aiutano a scrivere, sulla pagina e nel sorgente. *Modalità concentrazione* (`Ctrl+Shift+J`) attenua tutto tranne il paragrafo in cui sei. *Modalità macchina da scrivere* (`Ctrl+Shift+G`) tiene la riga su cui scrivi al centro della vista; un clic lascia il testo dov'è. Restano attive finché non le disattivi.
+
 === La struttura e le cartelle di progetto
 
 La struttura a destra elenca le sezioni del documento; un clic ti porta lì. *Visualizza → Mostra struttura* (`Ctrl+Shift+L`) la mostra o la nasconde, e puoi trascinarne il bordo per allargarla. La sezione in cui si trova il cursore resta evidenziata mentre scrivi.
@@ -353,6 +355,7 @@ I tasti che usi più spesso:
 | Lascia un testo della pagina / vai a capo nel testo | `Esc` / `Shift+Enter`
 | Applica / annulla una modifica in un riquadro di sorgente | `Ctrl+Enter` / `Esc`
 | Mostra o nascondi la struttura | `Ctrl+Shift+L`
+| Modalità concentrazione / modalità macchina da scrivere | `Ctrl+Shift+J` / `Ctrl+Shift+G`
 | Problema o parola successivo / precedente, nell'ultima lista usata | `F8` / `Shift+F8`
 |===
 

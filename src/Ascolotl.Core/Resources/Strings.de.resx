@@ -720,4 +720,6 @@ Diese Datei existiert, konnte aber nicht gelesen werden. Vielleicht ist sie durc
   <data name="StatusSectionFolded" xml:space="preserve"><value>Abschnitt eingeklappt</value></data>
   <data name="StatusSectionUnfolded" xml:space="preserve"><value>Abschnitt ausgeklappt</value></data>
   <data name="InsertEmoji" xml:space="preserve"><value>Emoji</value></data>
+  <data name="FocusMode" xml:space="preserve"><value>Fokusmodus</value></data>
+  <data name="TypewriterMode" xml:space="preserve"><value>Schreibmaschinenmodus</value></data>
 </root>

@@ -99,6 +99,9 @@ its source beside the page.
   under it, and shows it again. A folded section is moved, copied or deleted as
   one block; finding something in it, or going to it from the outline, unfolds
   it. The document itself doesn't change.
+- **Focus and typewriter modes** (View menu), on the page and in the source:
+  focus mode dims all but the paragraph you are in, typewriter mode keeps the
+  line you type on in the middle of the view.
 - **Live preview** with images, checklists, quotes and highlighted text. Click
   the preview to jump to the source, and scrolling stays in sync.
 - **Math and diagrams:** formulas (`stem:[]`, `latexmath:[]`, `asciimath:[]`,
@@ -266,6 +269,7 @@ On a Mac, `Cmd` stands for `Ctrl` in these keys, except in `Ctrl+Tab` and `Ctrl+
 | Read / WYSIWYG / Split / Source | `Ctrl+1` / `Ctrl+2` / `Ctrl+3` / `Ctrl+4` |
 | Syntax reference (AsciiDoc or Markdown) | `F1` |
 | Toggle outline | `Ctrl+Shift+L` |
+| Focus mode / typewriter mode | `Ctrl+Shift+J` / `Ctrl+Shift+G` |
 | Bold / italic / inline code / link (in the source or an open block) | `Ctrl+B` / `Ctrl+I` / `Ctrl+Shift+C` / `Ctrl+K` |
 | Strikethrough / highlight / formula / clear formatting (there too) | `Ctrl+Shift+D` / `Ctrl+Shift+H` / `Ctrl+Shift+M` / `Ctrl+Shift+R` |
 | Tick or clear the checkbox on the caret's line (in the source or an open block) | `Ctrl+Shift+X` |

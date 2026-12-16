@@ -195,6 +195,7 @@ public partial class PreviewView : UserControl
         InitPicture();
         InitHandles();
         _pages.Children.Add(_foldLayer);
+        InitWriting();
         PreviewScroll.LayoutUpdated += (_, _) =>
         {
             PlaceOutline();
@@ -203,6 +204,7 @@ public partial class PreviewView : UserControl
             PlacePicture();
             PlaceHandles();
             PlaceFolds();
+            PlaceWriting();
             _spelling.Place(_renderedRoot, _activeEdit);
             _textSelection.Place();
         };
@@ -329,6 +331,7 @@ public partial class PreviewView : UserControl
             if (e.Property != IsKeyboardFocusWithinProperty) return;
             ShowPageKeys();
             PlaceOutline();
+            PlaceWriting();
             if (e.NewValue is false) RefocusSoon(); // it checks, once settled, that the keyboard went nowhere
         };
     }
@@ -1202,6 +1205,11 @@ public partial class PreviewView : UserControl
     private void OnMainVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(MainWindowViewModel.PagePreview) or nameof(MainWindowViewModel.EditorMode)) ShowPageKeys();
+        if (e.PropertyName is nameof(MainWindowViewModel.FocusMode) or nameof(MainWindowViewModel.TypewriterMode) or nameof(MainWindowViewModel.EditorMode))
+        {
+            PlaceWriting();
+            CentreCaret();
+        }
         if (e.PropertyName == nameof(MainWindowViewModel.EditorMode))
         {
             PlaceOutline(); // no edit outline to read
@@ -2730,6 +2738,8 @@ public partial class PreviewView : UserControl
         if (_mainVm is not null)
             _mainVm.StatusText = edit.NewParagraph is null ? statusHint : CommandKey.Text(Strings.StatusNewParagraph)!;
         editor.TextArea.SelectionChanged += (_, _) => PlaceFormatBar();
+        editor.TextArea.Caret.PositionChanged += (_, _) => CentreCaret();
+        CentreCaret();
     }
 
     /// <summary>A picture or a formula as the page draws it in a line; the words it has in its place when it can't.</summary>

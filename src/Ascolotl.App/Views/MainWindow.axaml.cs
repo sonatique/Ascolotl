@@ -318,6 +318,9 @@ public partial class MainWindow : Window
                 Dispatcher.UIThread.Post(HookEditorScroll, DispatcherPriority.Loaded);
         }
 
+        if (e.PropertyName is nameof(MainWindowViewModel.FocusMode) or nameof(MainWindowViewModel.TypewriterMode) or nameof(MainWindowViewModel.EditorMode))
+            FindDescendant<SourceEditorView>(EditorPane)?.ShowWriting();
+
         if (e.PropertyName == nameof(MainWindowViewModel.ShowOutlinePane))
         {
             UpdateSidebarColumn();

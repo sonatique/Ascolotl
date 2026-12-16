@@ -30,6 +30,8 @@ Código (`Ctrl+4`):: Solo el código.
 
 Cada pestaña conserva su propia vista. En todas las vistas, el texto fuente es el documento: la página se dibuja a partir de él, y no se guarda nada en otro lugar.
 
+Dos modos del menú *Ver* ayudan a escribir, en la página y en el código fuente. *Modo concentración* (`Ctrl+Shift+J`) atenúa todo menos el párrafo en el que está. *Modo máquina de escribir* (`Ctrl+Shift+G`) mantiene la línea que escribe en el centro de la vista; un clic deja el texto donde está. Ambos siguen activos hasta que los desactive.
+
 === El esquema y las carpetas de proyecto
 
 El esquema, a la derecha, lista las secciones del documento; un clic le lleva allí. *Ver → Mostrar esquema* (`Ctrl+Shift+L`) lo muestra u oculta, y puede arrastrar su borde para ensancharlo. La sección en la que está el cursor queda resaltada mientras escribe.
@@ -353,6 +355,7 @@ Las teclas que más usará:
 | Salir de un texto de la página / saltar de línea en él | `Esc` / `Shift+Enter`
 | Aplicar / cancelar una edición en un recuadro de código | `Ctrl+Enter` / `Esc`
 | Mostrar u ocultar el esquema | `Ctrl+Shift+L`
+| Modo concentración / modo máquina de escribir | `Ctrl+Shift+J` / `Ctrl+Shift+G`
 | Problema o palabra siguiente / anterior, en la última lista usada | `F8` / `Shift+F8`
 |===
 

@@ -147,6 +147,14 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool _editorWordWrap = true;
 
+    /// <summary>All but the paragraph at work is dimmed, on the page and in the source.</summary>
+    [ObservableProperty]
+    private bool _focusMode;
+
+    /// <summary>The caret's line stays in the middle of the view while one types.</summary>
+    [ObservableProperty]
+    private bool _typewriterMode;
+
     /// <summary>Print-like page preview: the preview pane flows content into
     /// fixed A4 pages (matching the PDF export's geometry) instead of a
     /// continuous column.</summary>
@@ -2117,6 +2125,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private void ToggleEditorWordWrap() => EditorWordWrap = !EditorWordWrap;
 
     [RelayCommand]
+    private void ToggleFocusMode() => FocusMode = !FocusMode;
+
+    [RelayCommand]
+    private void ToggleTypewriterMode() => TypewriterMode = !TypewriterMode;
+
+    [RelayCommand]
     private void TogglePreviewFitWidth() => PreviewFitWidth = !PreviewFitWidth;
 
     // --- Sidebar panes ---
@@ -2749,6 +2763,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             new(Strings.CommandToggleTitleTOC, null, Strings.CommandCategoryView, () => ToggleShowTitleAndTocCommand.Execute(null)),
             new(Strings.CommandToggleSyncScrolling, null, Strings.CommandCategoryView, () => ToggleSyncScrollingCommand.Execute(null)),
             new(Strings.CommandToggleEditorWordWrap, null, Strings.CommandCategoryView, () => ToggleEditorWordWrapCommand.Execute(null)),
+            new(Strings.FocusMode, "Ctrl+Shift+J", Strings.CommandCategoryView, () => ToggleFocusModeCommand.Execute(null)),
+            new(Strings.TypewriterMode, "Ctrl+Shift+G", Strings.CommandCategoryView, () => ToggleTypewriterModeCommand.Execute(null)),
             new(Strings.CommandTogglePagePreview, null, Strings.CommandCategoryView, () => TogglePagePreviewCommand.Execute(null)),
             new(Strings.CommandToggleOutlinePane, "Ctrl+Shift+L", Strings.CommandCategoryView, () => ToggleOutlinePaneCommand.Execute(null)),
             new(Strings.CommandToggleProblemsPane, null, Strings.CommandCategoryView, () => ToggleProblemsPaneCommand.Execute(null)),
