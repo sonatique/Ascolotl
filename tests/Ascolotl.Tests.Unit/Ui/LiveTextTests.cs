@@ -1090,7 +1090,7 @@ public sealed class LiveTextTests
             else if (random.Next(3) == 0)
             {
                 var (key, mods) = keys[random.Next(keys.Length)];
-                if (Editor(window) is null && key == Key.Tab) continue; // out of the page
+                if (Editor(window) is null && key is Key.Tab or Key.Left) continue; // out of the page, or a section folded
                 log.Add($"{mods}+{key}");
                 if (random.Next(2) == 0) Press(window, key, mods);
                 else window.KeyPress(key, mods, PhysicalKey.None, null);

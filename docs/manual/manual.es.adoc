@@ -68,6 +68,8 @@ Un bloque abierto conserva el aspecto que tiene en la página. Las marcas de neg
 
 Un bloque cerrado se puede mover (`Ctrl+Shift+↑` y `Ctrl+Shift+↓`), duplicar (`Ctrl+Alt+D`), eliminar (`Delete`) o convertir en título, lista, cita o bloque de código (`Ctrl+/`). Con el ratón, arrástrelo por el tirador que aparece a su lado: una línea muestra adónde irá, y `Esc` lo deja donde estaba. `Shift+F10`, un clic derecho o un clic en el tirador abre el menú del bloque. `Ctrl+C` copia un bloque como código para los editores y con formato para Word, Outlook, Teams o un comentario de GitHub.
 
+Haga clic en la flecha que sigue a un título para contraer su sección, y otra vez para expandirla; con el teclado, `←` y `→` sobre el título cerrado hacen lo mismo. Su menú contrae o expande todas las secciones a la vez. Una sección contraída se mueve, se copia y se elimina como un solo bloque. Encontrar algo en ella, o ir a ella desde el esquema, la expande. Solo afecta a la página: el documento no cambia, y las secciones vuelven a estar expandidas la próxima vez que lo abra.
+
 El texto de la página se selecciona con el ratón como en un procesador de textos, a través de párrafos y celdas de tabla. Los enlaces a páginas web y direcciones de correo se abren en su navegador o su programa de correo.
 
 === La barra de herramientas

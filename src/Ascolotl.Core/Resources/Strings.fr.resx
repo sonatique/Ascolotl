@@ -713,4 +713,10 @@ Ce fichier existe mais n'a pas pu être lu. Il est peut-être verrouillé par un
   <data name="PictureWidth" xml:space="preserve"><value>Largeur</value></data>
   <data name="LinkOpen" xml:space="preserve"><value>Ouvrir le lien</value></data>
   <data name="LinkRemove" xml:space="preserve"><value>Retirer le lien</value></data>
+  <data name="MenuFold" xml:space="preserve"><value>Replier la section</value></data>
+  <data name="MenuUnfold" xml:space="preserve"><value>Déplier la section</value></data>
+  <data name="MenuFoldAll" xml:space="preserve"><value>Replier toutes les sections</value></data>
+  <data name="MenuUnfoldAll" xml:space="preserve"><value>Déplier toutes les sections</value></data>
+  <data name="StatusSectionFolded" xml:space="preserve"><value>Section repliée</value></data>
+  <data name="StatusSectionUnfolded" xml:space="preserve"><value>Section dépliée</value></data>
 </root>

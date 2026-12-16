@@ -68,6 +68,8 @@ Un bloc ouvert garde l'aspect qu'il a sur la page. Les marques du gras, du code,
 
 Un bloc fermé peut être déplacé (`Ctrl+Shift+↑` et `Ctrl+Shift+↓`), dupliqué (`Ctrl+Alt+D`), supprimé (`Delete`) ou transformé en titre, liste, citation ou bloc de code (`Ctrl+/`). À la souris, faites-le glisser par la poignée qui apparaît à côté : un trait montre où il ira, et `Esc` le laisse à sa place. `Shift+F10`, un clic droit ou un clic sur la poignée ouvre le menu du bloc. `Ctrl+C` copie un bloc en source pour les éditeurs, et mis en forme pour Word, Outlook, Teams ou un commentaire GitHub.
 
+Cliquez sur la flèche après un titre pour replier sa section, et à nouveau pour la déplier ; au clavier, `←` et `→` font de même sur le titre fermé. Son menu replie ou déplie toutes les sections d'un coup. Une section repliée se déplace, se copie et se supprime comme un seul bloc. Y trouver quelque chose, ou y aller depuis le plan, la déplie. Le repli ne concerne que la page : le document ne change pas, et les sections sont dépliées à sa prochaine ouverture.
+
 Sur la page, le texte se sélectionne à la souris comme dans un traitement de texte, à travers paragraphes et cellules de tableau. Les liens vers des pages web et des adresses e-mail s'ouvrent dans votre navigateur ou votre messagerie.
 
 === La barre d'outils

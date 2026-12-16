@@ -44,6 +44,7 @@ public sealed record ShortcutGroup(string Title, IReadOnlyList<Shortcut> Rows)
                 new(Strings.KeysFirstLast, "Home / End"),
                 new(Strings.KeysEditBlock, "Enter / F2"),
                 new(Strings.KeysBlockMenu, "Shift+F10"),
+                new($"{Strings.MenuFold} / {Strings.MenuUnfold}", "← / →"),
                 new(Strings.KeysSelectBlocks, "Shift+↑ / Shift+↓ / Ctrl+A"),
                 new($"{Strings.MenuCopy} / {Strings.MenuCut} / {Strings.MenuPaste}", "Ctrl+C / Ctrl+X / Ctrl+V"),
                 new($"{Strings.MenuMoveUp} / {Strings.MenuMoveDown}", "Ctrl+Shift+↑ / Ctrl+Shift+↓"),

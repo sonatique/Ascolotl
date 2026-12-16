@@ -713,4 +713,10 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="PictureWidth" xml:space="preserve"><value>Ancho</value></data>
   <data name="LinkOpen" xml:space="preserve"><value>Abrir enlace</value></data>
   <data name="LinkRemove" xml:space="preserve"><value>Quitar enlace</value></data>
+  <data name="MenuFold" xml:space="preserve"><value>Contraer la sección</value></data>
+  <data name="MenuUnfold" xml:space="preserve"><value>Expandir la sección</value></data>
+  <data name="MenuFoldAll" xml:space="preserve"><value>Contraer todas las secciones</value></data>
+  <data name="MenuUnfoldAll" xml:space="preserve"><value>Expandir todas las secciones</value></data>
+  <data name="StatusSectionFolded" xml:space="preserve"><value>Sección contraída</value></data>
+  <data name="StatusSectionUnfolded" xml:space="preserve"><value>Sección expandida</value></data>
 </root>

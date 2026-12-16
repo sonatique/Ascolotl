@@ -68,6 +68,8 @@ Un blocco aperto mantiene l'aspetto che ha sulla pagina. I segni di grassetto, c
 
 Un blocco chiuso si può spostare (`Ctrl+Shift+↑` e `Ctrl+Shift+↓`), duplicare (`Ctrl+Alt+D`), eliminare (`Delete`) o trasformare in titolo, elenco, citazione o blocco di codice (`Ctrl+/`). Con il mouse, trascinalo dalla maniglia che compare accanto: una linea mostra dove andrà, ed `Esc` lo lascia dov'era. `Shift+F10`, un clic destro o un clic sulla maniglia apre il menu del blocco. `Ctrl+C` copia un blocco come sorgente per gli editor e formattato per Word, Outlook, Teams o un commento su GitHub.
 
+Fai clic sulla freccia dopo un titolo per comprimerne la sezione, e di nuovo per espanderla; con la tastiera, `←` e `→` sul titolo chiuso fanno lo stesso. Il suo menu comprime o espande tutte le sezioni insieme. Una sezione compressa si sposta, si copia e si elimina come un solo blocco. Trovarvi qualcosa, o andarci dalla struttura, la espande. Vale solo per la pagina: il documento non cambia, e alla prossima apertura le sezioni sono di nuovo espanse.
+
 Sulla pagina il testo si seleziona con il mouse come in un elaboratore di testi, attraverso paragrafi e celle di tabella. I link a pagine web e indirizzi e-mail si aprono nel browser o nel programma di posta.
 
 === La barra degli strumenti

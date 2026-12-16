@@ -64,6 +64,7 @@ public partial class PreviewView
         {
             _pointer = null;
             PlaceHandles();
+            PlaceFolds();
         };
         PreviewScroll.PointerCaptureLost += (_, _) =>
         {
@@ -83,13 +84,16 @@ public partial class PreviewView
         (slot as Grid ?? FindDescendantGrid(slot)) is { } grid && table.Rows.Count > 0 && grid.Children.Count == table.Rows.Count * table.Rows[0].Cells.Count
             && table.Rows.All(r => r.Cells.Count == table.Rows[0].Cells.Count && r.Cells.All(c => c is { ColSpan: 1, RowSpan: 1 })) ? grid : null;
 
+    /// <summary>The block the pointer is level with; -1 for none.</summary>
+    private int PointedBlock() => _pointer is { } at && _mainVm?.PagePreview != true && _renderedRoot is { } root && PreviewScroll.TranslatePoint(at, root) is { } on
+        ? Enumerable.Range(0, _blockMap.Count).FirstOrDefault(i => SlotAt(i) is { IsVisible: true } v && v.Bounds.Bottom + 6 >= on.Y, -1) : -1;
+
     private void PlaceHandles()
     {
         if (_drag is not null || _sizing is not null || _blockHandle.IsPointerOver || _rowHandle.IsPointerOver || _columnHandle.IsPointerOver) return;
         Point? block = null, row = null, column = null;
         _handled = (-1, -1, -1);
-        if (_pointer is { } at && !Reading && _mainVm?.PagePreview != true && _renderedRoot is { } root && PreviewScroll.TranslatePoint(at, root) is { } on
-            && Enumerable.Range(0, _blockMap.Count).FirstOrDefault(i => SlotAt(i) is { IsVisible: true } v && v.Bounds.Bottom + 6 >= on.Y, -1) is >= 0 and var i
+        if (_pointer is { } at && !Reading && _renderedRoot is { } root && PointedBlock() is >= 0 and var i
             && SlotAt(i) is var slot && OnPages(slot) is { } box && root.TranslatePoint(default, _pages) is { } edge)
         {
             _handled = (i, -1, -1);
@@ -185,11 +189,11 @@ public partial class PreviewView
         foreach (var (index, box) in items)
         {
             var (from, to) = drag.What == Dragged.Column ? (box!.Value.Left, box.Value.Right) : (box!.Value.Top, box.Value.Bottom);
-            drag.Places.Add(((end + from) / 2 ?? from, index));
+            if (drag.What != Dragged.Block || index == drag.First || EndsFold(drag.Last, index)) drag.Places.Add(((end + from) / 2 ?? from, index));
             end = to;
             if (index >= drag.First && index <= drag.Last) taken = taken?.Union(box.Value) ?? box;
         }
-        drag.Places.Add((end!.Value, items[^1].Index + 1));
+        drag.Places.Add((end!.Value, drag.What == Dragged.Block ? _blockMap.Count : items[^1].Index + 1)); // below all that is folded too
         if (taken is { } t)
         {
             if (drag.What == Dragged.Column) t = t.WithHeight(within.Height);

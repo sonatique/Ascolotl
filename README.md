@@ -95,6 +95,10 @@ its source beside the page.
 - **Dragging blocks:** on the page, the handle beside the block under the pointer
   drags it, or the selected blocks, to another place; a click on it opens the
   block's menu.
+- **Folding sections:** on the page, the arrow after a heading hides what is
+  under it, and shows it again. A folded section is moved, copied or deleted as
+  one block; finding something in it, or going to it from the outline, unfolds
+  it. The document itself doesn't change.
 - **Live preview** with images, checklists, quotes and highlighted text. Click
   the preview to jump to the source, and scrolling stays in sync.
 - **Math and diagrams:** formulas (`stem:[]`, `latexmath:[]`, `asciimath:[]`,
@@ -274,6 +278,7 @@ On the WYSIWYG page (and the page in Split), one block at a time has the keyboar
 | First / last block | `Home` / `End` |
 | Edit the block (a table: its first cell) | `Enter` or `F2` |
 | Block menu | `Shift+F10` or the Menu key |
+| On a heading: fold / unfold its section (with the mouse: the arrow after it) | `←` / `→` |
 | Select several blocks / all of them (`Esc`: none; with the mouse: `Shift`+click) | `Shift+↑` / `Shift+↓` / `Ctrl+A` |
 | Copy / cut the block or the selected blocks: as source in editors, formatted in Teams, Outlook, Word or a GitHub comment | `Ctrl+C` / `Ctrl+X` |
 | Paste text or an image as new blocks after the block | `Ctrl+V` |

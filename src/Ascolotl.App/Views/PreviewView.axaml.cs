@@ -194,6 +194,7 @@ public partial class PreviewView : UserControl
         InitLink();
         InitPicture();
         InitHandles();
+        _pages.Children.Add(_foldLayer);
         PreviewScroll.LayoutUpdated += (_, _) =>
         {
             PlaceOutline();
@@ -201,6 +202,7 @@ public partial class PreviewView : UserControl
             PlaceLinkBar();
             PlacePicture();
             PlaceHandles();
+            PlaceFolds();
             _spelling.Place(_renderedRoot, _activeEdit);
             _textSelection.Place();
         };
@@ -287,6 +289,7 @@ public partial class PreviewView : UserControl
             var mouse = e.GetCurrentPoint(PreviewScroll);
             _pointer = mouse.Pointer.Type == PointerType.Touch || mouse.Properties.IsLeftButtonPressed ? null : mouse.Position;
             PlaceHandles();
+            PlaceFolds();
             PreviewScroll.Cursor = !Reading && _mainVm?.PagePreview != true && CheckboxAt(e.Source as Visual, e) is not null ? BoxCursor : null;
             if (!_selectingText) return;
             _textSelection.Extend(e.GetPosition(_textSelection));
@@ -395,6 +398,7 @@ public partial class PreviewView : UserControl
         var text = shown.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t =>
             t.Inlines?.Select(AvaloniaRenderer.GetSourceRange).FirstOrDefault(r => !r.IsNone) is { IsNone: false } range
             && CurrentRange(t, range).Start.Line >= line);
+        if (text is not null) Reveal(BlockOf(text));
         if (text?.TranslatePoint(default, PreviewScroll) is { } at)
             PreviewScroll.Offset = new Vector(PreviewScroll.Offset.X, PreviewScroll.Offset.Y + at.Y);
     }
@@ -478,12 +482,12 @@ public partial class PreviewView : UserControl
             {
                 Cmd(Strings.MenuCopy, () => { if (!CopySelectedText()) CopyBlocks(Index(), cut: false); }, ApplicationCommands.Copy.Gesture),
                 Cmd(string.Format(Strings.MenuEditBlock, Strings.GestureEnter), () => EditFromReading(Index())),
-            },
+            }.Concat(FoldItems(Index)).ToList(),
         }.Open(vis);
     }
 
     private bool InView(Control vis) =>
-        vis.TranslatePoint(default, PreviewScroll) is { } top && top.Y < PreviewScroll.Viewport.Height
+        vis.IsVisible && vis.TranslatePoint(default, PreviewScroll) is { } top && top.Y < PreviewScroll.Viewport.Height
         && vis.TranslatePoint(new Point(0, vis.Bounds.Height), PreviewScroll) is { Y: > 0 };
 
     /// <summary>The current block (the last one, when it was below that), or the first one in view once it has scrolled out of sight; -1 when none is.</summary>
@@ -494,6 +498,7 @@ public partial class PreviewView : UserControl
     private bool FocusBlock(int i, bool bringIntoView = true)
     {
         if (i < 0 || i >= _blockMap.Count || _mainVm?.PagePreview == true) return false;
+        Reveal(i);
         var (vis, block) = _blockMap[i];
         _current = i;
         vis.Focusable = true;
@@ -501,6 +506,7 @@ public partial class PreviewView : UserControl
         vis.FocusAdorner = null; // see PlaceOutline
         vis.Classes.Add(FocusBlockClass);
         Describe(vis, block);
+        AutomationProperties.SetHelpText(vis, IsFolded(i) ? Strings.StatusSectionFolded : null);
         if (!vis.Focus(NavigationMethod.Directional)) return false;
         if (bringIntoView) vis.BringIntoView();
         return true;
@@ -532,7 +538,7 @@ public partial class PreviewView : UserControl
         {
             Rect? all = null;
             for (var i = first; i <= last; i++)
-                if (OnPages(_blockMap[i].Vis) is { } one) all = all?.Union(one) ?? one;
+                if (!IsHidden(i) && OnPages(_blockMap[i].Vis) is { } one) all = all?.Union(one) ?? one;
             if (all is { Width: > 0 } around)
             {
                 Canvas.SetLeft(_selectionBox, around.X - 7);
@@ -721,7 +727,7 @@ public partial class PreviewView : UserControl
         _findIndex = matches.Count == 0 ? -1
             : keepPlace && _replaced is not null ? _findIndex % matches.Count // past the last one: round to the first
             : keepPlace ? Math.Clamp(_findIndex, 0, matches.Count - 1)
-            : Math.Max(0, matches.FindIndex(m => m.Item1.TranslatePoint(default, PreviewScroll) is { Y: >= 0 }));
+            : Math.Max(0, matches.FindIndex(m => m.Item1.IsEffectivelyVisible && m.Item1.TranslatePoint(default, PreviewScroll) is { Y: >= 0 }));
         ShowFindCount(query, tell: !keepPlace);
         PlaceFindMarks();
         if (!keepPlace) BringMatchIntoView();
@@ -845,6 +851,7 @@ public partial class PreviewView : UserControl
     {
         if (_findIndex < 0 || _findIndex >= _findMatches.Count) return;
         var (text, start, length) = _findMatches[_findIndex];
+        Reveal(BlockOf(text));
         if (text.TextLayout.HitTestTextRange(start, length).FirstOrDefault() is { Width: > 0 } r)
             text.BringIntoView(r.Translate(new Vector(text.Padding.Left, text.Padding.Top)).Inflate(24));
     }
@@ -886,7 +893,7 @@ public partial class PreviewView : UserControl
     private readonly Border _selectionBox = new() { CornerRadius = new CornerRadius(4), Opacity = 0.15, IsVisible = false };
 
     private (int First, int Last)? Selection => _selectAnchor >= 0 && _selectAnchor < _blockMap.Count && _current < _blockMap.Count
-        ? (Math.Min(_selectAnchor, _current), Math.Max(_selectAnchor, _current)) : null;
+        ? (Math.Min(_selectAnchor, _current), LastWith(Math.Max(_selectAnchor, _current))) : null;
 
     private void Select(int anchor)
     {
@@ -911,7 +918,9 @@ public partial class PreviewView : UserControl
 
     private void MakeCurrent(Control vis)
     {
-        if (_blockMap.FindIndex(b => b.Vis == vis) is var i and >= 0) _current = i;
+        if (_blockMap.FindIndex(b => b.Vis == vis) is not (>= 0 and var i)) return;
+        Reveal(i);
+        _current = i;
     }
 
     private static void Describe(Control vis, BlockLayout block)
@@ -1009,14 +1018,14 @@ public partial class PreviewView : UserControl
         if (on >= 0 && mods == KeyModifiers.Shift && e.Key is Key.Up or Key.Down)
         {
             if (_selectAnchor < 0) _selectAnchor = on;
-            FocusBlock(Math.Clamp(on + (e.Key == Key.Up ? -1 : 1), 0, _blockMap.Count - 1));
+            if (Beside(on, e.Key == Key.Up ? -1 : 1) is >= 0 and var to && to < _blockMap.Count) FocusBlock(to);
             Select(_selectAnchor);
             e.Handled = true;
             return;
         }
         if (on >= 0 && Hotkey(e, ApplicationCommands.SelectAll))
         {
-            FocusBlock(_blockMap.Count - 1, bringIntoView: false);
+            FocusBlock(Beside(_blockMap.Count, -1), bringIntoView: false);
             Select(0);
             e.Handled = true;
             return;
@@ -1035,14 +1044,14 @@ public partial class PreviewView : UserControl
         if (e.Key is Key.Home or Key.End && mods is KeyModifiers.None or KeyModifiers.Control)
         {
             if (e.Key == Key.Home) PreviewScroll.ScrollToHome(); else PreviewScroll.ScrollToEnd();
-            FocusBlock(e.Key == Key.Home ? 0 : _blockMap.Count - 1, bringIntoView: false);
+            FocusBlock(e.Key == Key.Home ? 0 : Beside(_blockMap.Count, -1), bringIntoView: false);
             e.Handled = true;
             return;
         }
         // The block itself: moved, duplicated, deleted, or a new paragraph after it. Ctrl+Z undoes it.
         if (on >= 0 && (e.Key, mods) switch
             {
-                (Key.Up or Key.Down, KeyModifiers.Control | KeyModifiers.Shift) => MoveBlock(on, e.Key == Key.Up ? -1 : 1),
+                (Key.Up or Key.Down, KeyModifiers.Control | KeyModifiers.Shift) => MovePast(on, e.Key == Key.Up ? -1 : 1),
                 (Key.D, KeyModifiers.Control | KeyModifiers.Alt) => DuplicateBlock(on),
                 (Key.Delete, KeyModifiers.None) => DeleteBlock(on),
                 _ when Hotkey(e, ApplicationCommands.Copy) => CopyBlocks(on, cut: false),
@@ -1061,6 +1070,11 @@ public partial class PreviewView : UserControl
             return;
         }
         if (mods != KeyModifiers.None) return;
+        if (e.Key is Key.Left or Key.Right && on >= 0)
+        {
+            e.Handled = Fold(on, e.Key == Key.Left);
+            return;
+        }
         if (e.Key is Key.Up or Key.Down)
         {
             var step = e.Key == Key.Up ? -1 : 1;
@@ -1070,8 +1084,8 @@ public partial class PreviewView : UserControl
             }
             else if (on < 0 || !InView(_blockMap[on].Vis))
                 FocusBlock(CurrentInView());
-            else if (on + step >= 0 && on + step < _blockMap.Count)
-                FocusBlock(on + step);
+            else if (Beside(on, step) is >= 0 and var next && next < _blockMap.Count)
+                FocusBlock(next);
             else if (step < 0) PreviewScroll.ScrollToHome(); // up to the title
             // Below the last block: the rest of it first, then a new paragraph.
             else if (_doc is null || _blockMap[on].Vis.TranslatePoint(new Point(0, _blockMap[on].Vis.Bounds.Height), PreviewScroll)
@@ -1852,6 +1866,7 @@ public partial class PreviewView : UserControl
     private void MapAfterNextLayout((Control Text, double Y)? keep = null)
     {
         _lineMap = null;
+        ApplyFolds();
         var inText = keep is not null || _pendingReentry is { Around: true }; // one types in it, or did a moment ago
         EventHandler? handler = null;
         handler = (s, e) =>
@@ -1936,7 +1951,7 @@ public partial class PreviewView : UserControl
                 {
                     SuppressReverseSync = true;
                     if (_doc.TopLine > 0)
-                        ScrollToSourceLine(_doc.TopLine, SourceLineCount(_doc));
+                        ScrollToLine(_doc.TopLine, SourceLineCount(_doc));
                     else
                         PreviewScroll.Offset = new Vector(PreviewScroll.Offset.X, 0);
                     Dispatcher.UIThread.Post(
@@ -2107,7 +2122,7 @@ public partial class PreviewView : UserControl
     private void OnPreviewPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         var src = e.Source as Visual;
-        if (PressPicture(src, e) || PressHandle(src, e)) return;
+        if (PressPicture(src, e) || PressHandle(src, e) || PressFold(src, e)) return;
         var clickPoint = e.GetPosition(PreviewScroll);
         var right = e.GetCurrentPoint(this).Properties.IsRightButtonPressed;
         var hit = _activeEdit is null && TryHitBlock(src, clickPoint, out var hitVis, out _) ? _blockMap.FindIndex(b => b.Vis == hitVis) : -1;
@@ -2445,7 +2460,7 @@ public partial class PreviewView : UserControl
 
         foreach (var (v, b) in _blockMap)
         {
-            if (PreviewScroll.TranslatePoint(pointInScroll, v) is Point local
+            if (v.IsVisible && PreviewScroll.TranslatePoint(pointInScroll, v) is Point local
                 && new Rect(v.Bounds.Size).Contains(local))
             {
                 vis = v;
@@ -2468,15 +2483,14 @@ public partial class PreviewView : UserControl
         var text = _doc.SourceText;
         var line = text.AsSpan(0, Math.Min(offset, text.Length)).Count('\n');
         ScrollToSourceLine(line, SourceLineCount(_doc));
-        var found = -1;
-        for (var i = 0; i < _blockMap.Count; i++)
-        {
-            var start = IncludeExpansionMap.AstLineToEditor(_astToEditor, _blockMap[i].Block.Source.Start.Line - 1, fallback: -1);
-            if (start >= 0 && start <= line) found = i;
-        }
+        var found = BlockAtLine(line);
         if (found < 0 || _blockMap[found].Block is TableLayout) return;
         EnterBlockEdit(_blockMap[found].Vis, _blockMap[found].Block, new Place(offset));
     }
+
+    /// <summary>The last block that starts at or above this 0-based line of the source; -1 for none.</summary>
+    private int BlockAtLine(int line) =>
+        _blockMap.FindLastIndex(b => IncludeExpansionMap.AstLineToEditor(_astToEditor, b.Block.Source.Start.Line - 1, fallback: -1) is >= 0 and var start && start <= line);
 
     /// <summary>
     /// Swap one text of a rendered block (a paragraph, a list item, a paragraph of
@@ -3299,7 +3313,7 @@ public partial class PreviewView : UserControl
     private bool LeaveBlock(int step)
     {
         if (_doc is null || _activeEdit is not { } edit) return false;
-        var target = _current + step;
+        var target = Beside(_current, step);
         if (target < 0) return false;
         if (target >= _blockMap.Count)
         {
@@ -3775,7 +3789,17 @@ public partial class PreviewView : UserControl
     }
 
     // Block i, or the selected blocks when i is the one the keyboard is on.
-    private (int First, int Last) BlocksAt(int i) => Selection is { } s && i >= s.First && i <= s.Last ? s : (i, i);
+    private (int First, int Last) BlocksAt(int i) => Selection is { } s && i >= s.First && i <= s.Last ? s : (i, LastWith(i));
+
+    /// <summary>Moves block <paramref name="i"/> one block of the page up (-1) or down (1). A folded section goes past whole sections.</summary>
+    private bool MovePast(int i, int step)
+    {
+        var (first, last) = BlocksAt(i);
+        var to = step < 0 ? Beside(first, -1) : LastWith(last + 1);
+        if (step < 0) while (to >= 0 && !EndsFold(last, to)) to--;
+        else while (to < _blockMap.Count && !EndsFold(last, to + 1)) to++;
+        return to >= 0 && MoveBlock(i, step < 0 ? to - first : to - last);
+    }
 
     /// <param name="step">How many blocks it goes past, up when negative.</param>
     private bool MoveBlock(int i, int step)
@@ -3821,7 +3845,9 @@ public partial class PreviewView : UserControl
     /// the keyboard on the first. The image is saved beside the document; formatted text becomes AsciiDoc.</summary>
     private bool PasteBlocks(int i, bool textOnly = false)
     {
+        i = LastWith(i);
         if (_doc is null || WholeBlock(i) is not { } after || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return false;
+        _current = i;
         PasteAfter(_doc, clipboard, InsertionPoint(_blockMap[i].Block, after.Start + after.Length), textOnly);
         return true;
     }
@@ -3876,6 +3902,7 @@ public partial class PreviewView : UserControl
 
     private bool NewParagraphAfter(int i)
     {
+        i = LastWith(i);
         if (WholeBlock(i) is not { } a) return false;
         OpenNewParagraph(InsertionPoint(_blockMap[i].Block, a.Start + a.Length));
         return true;
@@ -3987,6 +4014,7 @@ public partial class PreviewView : UserControl
             if (block is ListLayout or QuoteLayout or AdmonitionLayout or ExampleLayout or SidebarLayout)
                 items.Add(Cmd(Strings.MenuEditSource, () => EnterBlockEdit(blockVis, block, asSource: true)));
             if (block is ImageLayout) items.AddRange(PictureItems(Index));
+            items.AddRange(FoldItems(Index));
             if (CanTurn(block))
                 items.Add(new MenuItem { Header = Strings.MenuTurnInto, InputGesture = CommandKey.OnPlatform(new KeyGesture(Key.Oem2, KeyModifiers.Control)), ItemsSource = TurnIntoItems(Index) });
         }
@@ -4001,8 +4029,8 @@ public partial class PreviewView : UserControl
         items.Add(Cmd(Strings.MenuPaste, () => PasteBlocks(Index()), ApplicationCommands.Paste.Gesture));
         items.Add(new Separator());
         var (first, _) = BlocksAt(Index());
-        var moveUp = Cmd(Strings.MenuMoveUp, () => MoveBlock(Index(), -1), CommandKey.OnPlatform(new KeyGesture(Key.Up, KeyModifiers.Control | KeyModifiers.Shift)));
-        var moveDown = Cmd(Strings.MenuMoveDown, () => MoveBlock(Index(), 1), CommandKey.OnPlatform(new KeyGesture(Key.Down, KeyModifiers.Control | KeyModifiers.Shift)));
+        var moveUp = Cmd(Strings.MenuMoveUp, () => MovePast(Index(), -1), CommandKey.OnPlatform(new KeyGesture(Key.Up, KeyModifiers.Control | KeyModifiers.Shift)));
+        var moveDown = Cmd(Strings.MenuMoveDown, () => MovePast(Index(), 1), CommandKey.OnPlatform(new KeyGesture(Key.Down, KeyModifiers.Control | KeyModifiers.Shift)));
         var duplicate = Cmd(Strings.MenuDuplicateBlock, () => DuplicateBlock(Index()), CommandKey.OnPlatform(new KeyGesture(Key.D, KeyModifiers.Control | KeyModifiers.Alt)));
         moveUp.IsEnabled = !StaysOnTop(Math.Max(0, first - 1));
         moveDown.IsEnabled = duplicate.IsEnabled = !StaysOnTop(first);
@@ -4013,7 +4041,8 @@ public partial class PreviewView : UserControl
         items.Add(new Separator());
         var markdown = _doc.IsMarkdown;
         var top = WholeBlock(Index())?.Start ?? start; // above its title and attribute lines too
-        var below = InsertionPoint(block, start + length);
+        var end = LastWith(Index());
+        var below = WholeBlock(end) is { } to ? InsertionPoint(_blockMap[end].Block, to.Start + to.Length) : InsertionPoint(block, start + length);
         if (block is not (FrontMatterLayout or TitleLayout))
             items.Add(BuildInsertSubmenu(Strings.MenuInsertAbove, markdown,
                 snippet => { if (_doc is not null) _doc.SourceText = BlockInsertion.InsertBefore(_doc.SourceText, top, snippet); }));
@@ -4532,7 +4561,13 @@ public partial class PreviewView : UserControl
     /// touching the Split sync state (a later re-render must not snap back).
     /// Without a line map (Page Preview) the position is proportional.
     /// </summary>
-    public void ScrollToSourceLine(int sourceLine, int totalSourceLines) =>
+    public void ScrollToSourceLine(int sourceLine, int totalSourceLines)
+    {
+        Reveal(BlockAtLine(sourceLine));
+        ScrollToLine(sourceLine, totalSourceLines);
+    }
+
+    private void ScrollToLine(int sourceLine, int totalSourceLines) =>
         PreviewScroll.Offset = new Vector(PreviewScroll.Offset.X, ScrollSyncCalculator.ComputePreviewOffset(
             sourceLine, 0, _lineMap, PreviewScroll.Extent.Height, PreviewScroll.Viewport.Height, totalSourceLines));
 
@@ -4552,6 +4587,7 @@ public partial class PreviewView : UserControl
             if (v is Control c)
             {
                 var bl = c.TranslatePoint(new Point(0, c.Bounds.Height), root);
+                if (!c.IsVisible) continue; // in a folded section
                 if (bl is not null && bl.Value.Y > max) max = bl.Value.Y;
             }
             foreach (var child in v.GetVisualChildren())
@@ -4594,7 +4630,7 @@ public partial class PreviewView : UserControl
 
         var map = new SortedList<int, double>();
 
-        foreach (var (vis, block) in _blockMap)
+        foreach (var (vis, block) in _blockMap.Where(b => b.Vis.IsVisible))
         {
             AddAbsMarker(map, block.Source, vis, astToEditor);
 

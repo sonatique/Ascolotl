@@ -67,6 +67,8 @@ An open block looks as it does on the page. The marks of bold, code, links and t
 
 A closed block can be moved (`Ctrl+Shift+↑` and `Ctrl+Shift+↓`), duplicated (`Ctrl+Alt+D`), deleted (`Delete`) or turned into a heading, list, quote or code block (`Ctrl+/`). With the mouse, drag it by the handle that shows beside it: a line shows where it goes, and `Esc` leaves it where it was. `Shift+F10`, a right-click or a click on the handle opens the block's menu. `Ctrl+C` copies a block as source for editors and formatted for Word, Outlook, Teams or a GitHub comment.
 
+Click the arrow after a heading to fold its section, and again to unfold it; with the keyboard, `←` and `→` on the closed heading do the same. Its menu folds or unfolds all sections at once. A folded section moves, copies and is deleted as one block. Finding something in it, or going to it from the outline, unfolds it. Folding is for the page only: the document doesn't change, and the sections are open again the next time you open it.
+
 Text on the page is selected with the mouse as in a word processor, across paragraphs and table cells. Links to web pages and mail addresses open in your browser or mail program.
 
 === The toolbar

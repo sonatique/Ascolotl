@@ -713,4 +713,10 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="PictureWidth" xml:space="preserve"><value>Width</value></data>
   <data name="LinkOpen" xml:space="preserve"><value>Open link</value></data>
   <data name="LinkRemove" xml:space="preserve"><value>Remove link</value></data>
+  <data name="MenuFold" xml:space="preserve"><value>Fold the section</value></data>
+  <data name="MenuUnfold" xml:space="preserve"><value>Unfold the section</value></data>
+  <data name="MenuFoldAll" xml:space="preserve"><value>Fold all sections</value></data>
+  <data name="MenuUnfoldAll" xml:space="preserve"><value>Unfold all sections</value></data>
+  <data name="StatusSectionFolded" xml:space="preserve"><value>Section folded</value></data>
+  <data name="StatusSectionUnfolded" xml:space="preserve"><value>Section unfolded</value></data>
 </root>

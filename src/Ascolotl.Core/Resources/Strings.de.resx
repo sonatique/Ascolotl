@@ -713,4 +713,10 @@ Diese Datei existiert, konnte aber nicht gelesen werden. Vielleicht ist sie durc
   <data name="PictureWidth" xml:space="preserve"><value>Breite</value></data>
   <data name="LinkOpen" xml:space="preserve"><value>Link öffnen</value></data>
   <data name="LinkRemove" xml:space="preserve"><value>Link entfernen</value></data>
+  <data name="MenuFold" xml:space="preserve"><value>Abschnitt einklappen</value></data>
+  <data name="MenuUnfold" xml:space="preserve"><value>Abschnitt ausklappen</value></data>
+  <data name="MenuFoldAll" xml:space="preserve"><value>Alle Abschnitte einklappen</value></data>
+  <data name="MenuUnfoldAll" xml:space="preserve"><value>Alle Abschnitte ausklappen</value></data>
+  <data name="StatusSectionFolded" xml:space="preserve"><value>Abschnitt eingeklappt</value></data>
+  <data name="StatusSectionUnfolded" xml:space="preserve"><value>Abschnitt ausgeklappt</value></data>
 </root>
