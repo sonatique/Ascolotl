@@ -189,7 +189,7 @@ public partial class PreviewView : UserControl
         _formatBar.Bind(Border.BackgroundProperty, this.GetResourceObservable("ForgeBgSurfaceBrush"));
         _formatBar.Bind(Border.BorderBrushProperty, this.GetResourceObservable("ForgeBorderBrush"));
         var formats = new StackPanel { Orientation = Orientation.Horizontal };
-        formats.Children.AddRange(Toolbar.TextButtons(command => _activeEdit?.Assist?.Format(command)));
+        formats.Children.AddRange(Toolbar.TextButtons(command => _activeEdit?.Assist?.Format(command), () => _doc?.IsMarkdown == true));
         _formatBar.Child = formats;
         _pages.Children.Add(new Canvas { ZIndex = 2, Children = { _formatBar } });
         PreviewScroll.LayoutUpdated += (_, _) =>
@@ -3191,8 +3191,7 @@ public partial class PreviewView : UserControl
     /// False for what changes its words alone.</summary>
     private bool FormatOnPage(BlockEditState edit, FormatCommand? command, int level)
     {
-        if (_doc is null || _activeEdit != edit || edit.Page is not { } page || command is FormatCommand.Bold or FormatCommand.Italic
-                or FormatCommand.Code or FormatCommand.Link or FormatCommand.Image)
+        if (_doc is null || _activeEdit != edit || edit.Page is not { } page || command is { } look && TextFormatting.IsInline(look))
             return false;
         if (edit.Count == 1 && (command == FormatCommand.Quote && page.In is [QuoteLayout] || command == FormatCommand.Note && page.In is [AdmonitionLayout]))
             return Unwrap(edit);
@@ -3348,8 +3347,9 @@ public partial class PreviewView : UserControl
             if (edit is null) return;
             var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
             if (focused is not null && IsAncestorOrSelf(edit.Host, focused)) return;
-            // The editor's right-click menu holds the keyboard while it is open.
+            // The editor's right-click menu holds the keyboard while it is open, and so does the menu of looks.
             if (focused?.FindAncestorOfType<ContextMenu>(includeSelf: true) is not null) return;
+            if (focused?.FindAncestorOfType<MenuFlyoutPresenter>(includeSelf: true) is { } menu && menu.Classes.Contains(Toolbar.LooksClass)) return;
             CommitBlockEdit();
         });
     }

@@ -407,6 +407,46 @@ public sealed class PageEditingTests
         Assert.Equal($"Above.\n\nAbove too.\n\n{expected}\n", vm.SelectedDocument!.SourceText);
     }
 
+    /// <summary>The menu at the bar's end: the text stays open while it is, closed without a choice too.</summary>
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "A [.line-through]#long# word.", 6)]
+    [InlineData("doc.md", "A ~~long~~ word.", 3)]
+    public void FormatBar_OffersMoreLooks(string file, string expected, int looks)
+    {
+        var (window, vm) = OpenPage("Above.\n\nAbove too.\n\nA long word.\n", file);
+        var editor = OpenAt(window, "A long word.");
+        editor.Select(2, 4);
+        Pump(window);
+        var more = FormatBar(window)[^1];
+        Assert.Equal(Strings.FormatMore, AutomationProperties.GetName(more));
+        FormattingTests.Click(window, more);
+        Pump(window);
+        var menu = (MenuFlyout)more.Flyout!;
+        Assert.True(menu.IsOpen);
+        var items = menu.Items.OfType<MenuItem>().Where(i => i.IsVisible).ToList();
+        Assert.Equal(looks, items.Count);
+        Assert.True(editor.IsEffectivelyVisible);
+        items[0].Focus(); // where the menu puts the keyboard
+        Pump(window);
+        menu.Hide();
+        Pump(window);
+        Assert.True(editor.IsEffectivelyVisible);
+        Assert.Equal("long", editor.SelectedText);
+
+        FormattingTests.Click(window, FormatBar(window)[^1]);
+        Pump(window);
+        items[0].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        menu.Hide();
+        Pump(window);
+        Assert.Equal(expected, editor.Text.TrimEnd());
+        Assert.Equal("long", editor.SelectedText);
+        Press(window, Key.R, Command | RawInputModifiers.Shift);
+        Assert.Equal("A long word.", editor.Text.TrimEnd());
+        Press(window, Key.D, Command | RawInputModifiers.Shift);
+        Press(window, Key.Enter, Command);
+        Assert.Equal($"Above.\n\nAbove too.\n\n{expected}\n", vm.SelectedDocument!.SourceText);
+    }
+
     [AvaloniaFact]
     public void FormatBar_StaysInView()
     {

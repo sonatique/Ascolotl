@@ -695,4 +695,11 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="StatusReplaced" xml:space="preserve"><value>Replaced: {0}</value></data>
   <data name="StatusReplacedSome" xml:space="preserve"><value>Replaced: {0}. Left as they are: {1}, which come from an attribute, a footnote's number or an included file</value></data>
   <data name="StatusNotReplaced" xml:space="preserve"><value>Not replaced: this comes from an attribute, a footnote's number or an included file</value></data>
+  <data name="FormatStrikethrough" xml:space="preserve"><value>Strikethrough</value></data>
+  <data name="FormatHighlight" xml:space="preserve"><value>Highlight</value></data>
+  <data name="FormatSuperscript" xml:space="preserve"><value>Superscript</value></data>
+  <data name="FormatSubscript" xml:space="preserve"><value>Subscript</value></data>
+  <data name="FormatMath" xml:space="preserve"><value>Formula</value></data>
+  <data name="FormatClear" xml:space="preserve"><value>Clear formatting</value></data>
+  <data name="FormatMore" xml:space="preserve"><value>More formats</value></data>
 </root>

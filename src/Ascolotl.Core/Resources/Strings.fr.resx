@@ -695,4 +695,11 @@ Ce fichier existe mais n'a pas pu être lu. Il est peut-être verrouillé par un
   <data name="StatusReplaced" xml:space="preserve"><value>Remplacements : {0}</value></data>
   <data name="StatusReplacedSome" xml:space="preserve"><value>Remplacements : {0}. Laissés tels quels : {1}, qui viennent d'un attribut, d'un numéro de note ou d'un fichier inclus</value></data>
   <data name="StatusNotReplaced" xml:space="preserve"><value>Pas remplacé : cela vient d'un attribut, d'un numéro de note ou d'un fichier inclus</value></data>
+  <data name="FormatStrikethrough" xml:space="preserve"><value>Barré</value></data>
+  <data name="FormatHighlight" xml:space="preserve"><value>Surligné</value></data>
+  <data name="FormatSuperscript" xml:space="preserve"><value>Exposant</value></data>
+  <data name="FormatSubscript" xml:space="preserve"><value>Indice</value></data>
+  <data name="FormatMath" xml:space="preserve"><value>Formule</value></data>
+  <data name="FormatClear" xml:space="preserve"><value>Effacer la mise en forme</value></data>
+  <data name="FormatMore" xml:space="preserve"><value>Autres formats</value></data>
 </root>

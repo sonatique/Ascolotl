@@ -60,7 +60,8 @@ its source beside the page.
   `Ctrl+Enter` applies it, `Esc` cancels it. The source text stays the single source of truth.
 - **Toolbar:** New, Open (with the recent files) and Save; Undo and Redo; the
   Style and Import menus, Export as PDF and the Export menu. In Split and
-  WYSIWYG, the formatting tools follow: bold, italic, code, links, headings,
+  WYSIWYG, the formatting tools follow: bold, italic, code, links and, behind
+  an arrow, strikethrough, highlight, super- and subscript and formulas; headings,
   lists, quotes, code blocks, images, tables and, in AsciiDoc, notes, each
   applied to the selection or inserted at the caret; the right-click menu offers
   them too. At the right end, beside the views, the view's switches: Show Title
@@ -252,6 +253,7 @@ On a Mac, `Cmd` stands for `Ctrl` in these keys, except in `Ctrl+Tab` and `Ctrl+
 | Syntax reference (AsciiDoc or Markdown) | `F1` |
 | Toggle outline | `Ctrl+Shift+L` |
 | Bold / italic / inline code / link (in the source or an open block) | `Ctrl+B` / `Ctrl+I` / `Ctrl+Shift+C` / `Ctrl+K` |
+| Strikethrough / highlight / formula / clear formatting (there too) | `Ctrl+Shift+D` / `Ctrl+Shift+H` / `Ctrl+Shift+M` / `Ctrl+Shift+R` |
 | Tick or clear the checkbox on the caret's line (in the source or an open block) | `Ctrl+Shift+X` |
 | Paste formatted text (a web page, Word, a spreadsheet) as AsciiDoc / as plain text | `Ctrl+V` / `Ctrl+Shift+V` |
 | Zoom in / out / reset | `Ctrl++` / `Ctrl+-` / `Ctrl+0` |

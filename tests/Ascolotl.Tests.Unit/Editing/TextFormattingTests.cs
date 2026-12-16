@@ -48,6 +48,52 @@ public sealed class TextFormattingTests
         => Assert.Equal(after, Run(command, markdown, before));
 
     [Theory]
+    [InlineData(Strikethrough, false, "a «word» b", "a [.line-through]#«word»# b")]
+    [InlineData(Strikethrough, false, "un«believ»able", "un[.line-through]##«believ»##able")]
+    [InlineData(Strikethrough, false, "a [.line-through]#«word»# b", "a «word» b")]
+    [InlineData(Strikethrough, false, "a «[.line-through]##word##» b", "a «word» b")]
+    [InlineData(Strikethrough, false, "a #«word»# b", "a [.line-through]#«word»# b")]
+    [InlineData(Strikethrough, false, "a [.red]#«word»# b", "a [.red.line-through]#«word»# b")]
+    [InlineData(Strikethrough, false, "a [.red.line-through]#«word»# b", "a [.red]#«word»# b")]
+    [InlineData(Strikethrough, true, "a «word» b", "a ~~«word»~~ b")]
+    [InlineData(Strikethrough, true, "a ~~«word»~~ b", "a «word» b")]
+    [InlineData(Highlight, false, "a «word» b", "a #«word»# b")]
+    [InlineData(Highlight, false, "a‸b", "a##‸##b")]
+    [InlineData(Highlight, false, "a ##«word»##s", "a «word»s")]
+    [InlineData(Highlight, false, "a [.line-through]#«word»# b", "a #«word»# b")]
+    [InlineData(Highlight, false, "a «#one# and #two#» b", "a #«#one# and #two#»# b")]
+    [InlineData(Superscript, false, "x«2»", "x^«2»^")]
+    [InlineData(Superscript, false, "x^«2»^", "x«2»")]
+    [InlineData(Superscript, false, "x~«2»~", "x^«2»^")]
+    [InlineData(Subscript, false, "H«2»O", "H~«2»~O")]
+    [InlineData(FormatCommand.Math, false, "a «x^2» b", "a stem:[«x^2»] b")]
+    [InlineData(FormatCommand.Math, false, "a «x[1]» b", "a stem:[«x[1\\]»] b")]
+    [InlineData(FormatCommand.Math, false, "a stem:[«x[1\\]»] b", "a «x[1]» b")]
+    [InlineData(FormatCommand.Math, false, "a «latexmath:[x]» b", "a «x» b")]
+    [InlineData(FormatCommand.Math, false, "a ‸ b", "a stem:[‸] b")]
+    [InlineData(FormatCommand.Math, true, "a «x^2» b", "a $«x^2»$ b")]
+    [InlineData(FormatCommand.Math, true, "a $«x^2»$ b", "a «x^2» b")]
+    public void MoreLooks_GoOnAndOff(FormatCommand command, bool markdown, string before, string after)
+        => Assert.Equal(after, Run(command, markdown, before));
+
+    [Theory]
+    [InlineData(false, "a *«word»* b", "a «word» b")]
+    [InlineData(false, "a «*bold _both_* `code`» and *more*", "a «bold both code» and *more*")]
+    [InlineData(false, "un**belie‸v**able", "unbelie‸vable")]
+    [InlineData(false, "«[.line-through]#gone# #mark# H~2~O x^2^»", "«gone mark H2O x2»")]
+    [InlineData(false, "* one *t‸wo* three\n* *four*", "* one t‸wo three\n* *four*")]
+    [InlineData(false, "*one\n«two»*\n\n*three*", "one\n«two»\n\n*three*")]
+    [InlineData(false, "«see link:a_b_c[here] stem:[x_1] 2 * 3 * 4 \\*no* snake_case_name»", "«see link:a_b_c[here] stem:[x_1] 2 * 3 * 4 \\*no* snake_case_name»")]
+    [InlineData(false, "«****\n*a*\n****»", "«****\na\n****»")]
+    [InlineData(false, "a ‸ *b*", "a ‸ *b*")]
+    [InlineData(true, "a **«word»** b", "a «word» b")]
+    [InlineData(true, "«***a** b* ~~c~~ _d_ __e__ <u>f</u> [g](h_i_j)»", "«a b c d e f [g](h_i_j)»")]
+    [InlineData(true, "«`*a*` and $x$»", "«\\*a\\* and $x$»")]
+    [InlineData(true, "**a *b‸* c**", "a b‸ c")]
+    public void Clear_TakesTheMarksAndLeavesTheWords(bool markdown, string before, string after)
+        => Assert.Equal(after, Run(Clear, markdown, before));
+
+    [Theory]
     [InlineData(true, "see «docs» now", "see [docs](«url») now")]
     [InlineData(false, "see «docs» now", "see link:«url»[docs] now")]
     [InlineData(true, "«https://x.org»", "[«text»](https://x.org)")]
@@ -112,12 +158,11 @@ public sealed class TextFormattingTests
         => Assert.Equal(after, Run(FormatCommand.Note, false, before));
 
     [Fact]
-    public void Note_IsAsciiDocOnly()
+    public void WhatMarkdownHasNoMarksFor_IsAsciiDocOnly()
     {
-        Assert.False(TextFormatting.Supports(FormatCommand.Note, markdown: true));
-        Assert.True(TextFormatting.Supports(FormatCommand.Note, markdown: false));
-        Assert.All(Enum.GetValues<FormatCommand>().Where(c => c != FormatCommand.Note),
-            c => Assert.True(TextFormatting.Supports(c, markdown: true)));
+        var all = Enum.GetValues<FormatCommand>();
+        Assert.All(all, c => Assert.True(TextFormatting.Supports(c, markdown: false)));
+        Assert.Equal([FormatCommand.Note, Highlight, Superscript, Subscript], all.Where(c => !TextFormatting.Supports(c, markdown: true)));
     }
 
     [Fact]

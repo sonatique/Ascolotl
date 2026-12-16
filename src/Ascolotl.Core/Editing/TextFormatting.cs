@@ -23,6 +23,12 @@ public enum FormatCommand
     Note,
     HorizontalRule,
     Tick,
+    Strikethrough,
+    Highlight,
+    Superscript,
+    Subscript,
+    Math,
+    Clear,
 }
 
 /// <summary>Replace <see cref="Length"/> characters at <see cref="Start"/> with the
@@ -37,9 +43,14 @@ public sealed record FormatEdit(int Start, int Length, ParsedSnippet Replacement
 /// </summary>
 public static partial class TextFormatting
 {
-    /// <summary>Admonitions are AsciiDoc only.</summary>
+    /// <summary>Admonitions and the looks Markdown has no marks for are AsciiDoc only.</summary>
     public static bool Supports(FormatCommand command, bool markdown)
-        => !(markdown && command == FormatCommand.Note);
+        => !(markdown && command is FormatCommand.Note or FormatCommand.Highlight or FormatCommand.Superscript or FormatCommand.Subscript);
+
+    /// <summary>The commands that change words and leave their block as it is.</summary>
+    public static bool IsInline(FormatCommand command) => command is FormatCommand.Bold or FormatCommand.Italic or FormatCommand.Code
+        or FormatCommand.Link or FormatCommand.Image or FormatCommand.Strikethrough or FormatCommand.Highlight
+        or FormatCommand.Superscript or FormatCommand.Subscript or FormatCommand.Math or FormatCommand.Clear;
 
     /// <summary>The lines the selection touches as headings of <paramref name="level"/> (1 to 6), or as
     /// plain lines for 0; lines at that level already become plain lines too.</summary>
@@ -79,6 +90,12 @@ public static partial class TextFormatting
             FormatCommand.Note => Note(ctx),
             FormatCommand.Table => Insert(ctx, Table(ctx)),
             FormatCommand.Tick => Tick(ctx),
+            FormatCommand.Strikethrough => markdown ? Inline(ctx, "~~", "~~", ["~~"]) : Marked(ctx, "line-through"),
+            FormatCommand.Highlight => Marked(ctx, null),
+            FormatCommand.Superscript => Inline(ctx, "^", "^", ["^"], instead: "~"),
+            FormatCommand.Subscript => Inline(ctx, "~", "~", ["~"], instead: "^"),
+            FormatCommand.Math => markdown ? Inline(ctx, "$", "$", ["$$", "$"]) : Stem(ctx),
+            FormatCommand.Clear => Clear(ctx),
             FormatCommand.HorizontalRule => Insert(ctx, new Out().Text(markdown ? "---" : "'''").Stop(0)),
             _ => throw new ArgumentOutOfRangeException(nameof(command)),
         };
@@ -118,9 +135,13 @@ public static partial class TextFormatting
     /// <param name="midWord">The one added when a word continues on either side
     /// (AsciiDoc's single markers only work at word boundaries).</param>
     /// <param name="markers">Markers that unwrap, longest first.</param>
-    private static FormatEdit Inline(Context c, string add, string midWord, string[] markers)
+    /// <param name="instead">The marker of a look that the words can't have as well: the new one takes its place.</param>
+    private static FormatEdit Inline(Context c, string add, string midWord, string[] markers, string? instead = null)
     {
         var (s, e) = Trimmed(c);
+        if (instead is not null && s >= instead.Length && string.CompareOrdinal(c.Text, s - instead.Length, instead, 0, instead.Length) == 0
+            && string.CompareOrdinal(c.Text, e, instead, 0, instead.Length) == 0)
+            return new FormatEdit(s - instead.Length, e - s + 2 * instead.Length, new Out().Text(add).Stop(1, c.Text[s..e]).Text(add).Build());
         foreach (var m in markers)
         {
             // The markers sit just outside the selection, or are part of it.
@@ -138,6 +159,74 @@ public static partial class TextFormatting
         if (IsWordChar(c.Text, s - 1) || IsWordChar(c.Text, e))
             add = midWord;
         return new FormatEdit(s, e - s, new Out().Text(add).Stop(1, c.Text[s..e]).Text(add).Build());
+    }
+
+    /// <summary>AsciiDoc's # marks: alone they highlight, with roles before them (<c>[.line-through]#</c>) the roles say
+    /// the look. Around one text there is one pair, so a role goes in or out of its roles, and the highlight replaces them.</summary>
+    private static FormatEdit Marked(Context c, string? role)
+    {
+        var (s, e) = Trimmed(c);
+        var (text, inner, from, to) = (c.Text, c.Text[s..e], s, e);
+        var open = OpenMark().Match(text[LineStart(text, s)..s]);
+        if (open.Success && string.CompareOrdinal(text, e, open.Groups["mark"].Value, 0, open.Groups["mark"].Length) == 0)
+            (from, to) = (s - open.Length, e + open.Groups["mark"].Length);
+        else if (WholeMark().Match(inner) is { Success: true } whole) // the marks are in the selection
+            (open, inner) = (whole, whole.Groups["words"].Value);
+        var marked = to - from > inner.Length;
+        var mark = marked ? open.Groups["mark"].Value : IsWordChar(text, s - 1) || IsWordChar(text, e) ? "##" : "#";
+        var roles = marked ? open.Groups["roles"].Value.Split('.', StringSplitOptions.RemoveEmptyEntries).ToList() : [];
+        if (marked && (role is null ? roles.Count == 0 : roles.Remove(role) && roles.Count == 0))
+            return Select(from, to - from, inner);
+        if (role is null) roles.Clear();
+        else if (!marked || !open.Groups["roles"].Value.Split('.').Contains(role)) roles.Add(role);
+        var look = roles.Count > 0 ? "[." + string.Join('.', roles) + "]" : "";
+        return new FormatEdit(from, to - from, new Out().Text(look + mark).Stop(1, inner).Text(mark).Build());
+    }
+
+    /// <summary>A formula; a closing bracket in it is written <c>\]</c>.</summary>
+    private static FormatEdit Stem(Context c)
+    {
+        var (s, e) = Trimmed(c);
+        var open = OpenStem().Match(c.Text[LineStart(c.Text, s)..s]);
+        return open.Success && e < c.Text.Length && c.Text[e] == ']'
+            ? Select(s - open.Length, e - s + open.Length + 1, c.Text[s..e].Replace("\\]", "]"))
+            : WholeStem().Match(c.Text[s..e]) is { Success: true } whole
+            ? Select(s, e - s, whole.Groups["words"].Value.Replace("\\]", "]"))
+            : new FormatEdit(s, e - s, new Out().Text("stem:[").Stop(1, c.Text[s..e].Replace("]", "\\]")).Text("]").Build());
+    }
+
+    /// <summary>Takes away the marks of every look that the selection touches, or the caret without one: bold, italic, code,
+    /// struck, highlighted, raised, lowered. Links, pictures, formulas and the words stay.</summary>
+    // ponytail: found by their marks and not by the parser, and a look is taken from all its words, the ones outside the selection too.
+    private static FormatEdit Clear(Context c)
+    {
+        var (s, e) = Trimmed(c);
+        // The paragraph around: no look goes past it.
+        var first = LineStart(c.Text, s);
+        while (first > 0 && LineText(c.Text, LineStart(c.Text, first - 1)).Trim().Length > 0) first = LineStart(c.Text, first - 1);
+        var last = LineEnd(c.Text, e);
+        while (c.Text.IndexOf('\n', last) is >= 0 and var nl && LineText(c.Text, nl + 1).Trim().Length > 0) last = LineEnd(c.Text, nl + 1);
+        var text = c.Text[first..last];
+        (s, e) = (s - first, e - first);
+        for (var again = true; again;)
+        {
+            again = false;
+            foreach (var look in c.Markdown ? new[] { MarkdownCode(), MarkdownLook(), HtmlLook() } : [AsciiDocLook(), AsciiDocWordLook(), AsciiDocRaised()])
+                while (look.Matches(text).FirstOrDefault(m => m.Index <= e && m.Index + m.Length >= s
+                           && (s == e || m.Index < e && m.Index + m.Length > s)) is { } m)
+                {
+                    var words = m.Groups["words"];
+                    // What is in Markdown code is no mark: it stays none.
+                    var plain = look == MarkdownCode() ? MarkdownMark().Replace(words.Value, @"\$&") : words.Value;
+                    int At(int at) => at <= words.Index ? Math.Min(at, m.Index)
+                        : at >= words.Index + words.Length ? Math.Max(at - m.Length, m.Index) + plain.Length
+                        : at - words.Index + m.Index;
+                    (s, e) = (At(s), At(e));
+                    text = text.Remove(m.Index, m.Length).Insert(m.Index, plain);
+                    again = true;
+                }
+        }
+        return new FormatEdit(first, last - first, new Out().Text(text[..s]).Stop(1, text[s..e]).Text(text[e..]).Build());
     }
 
     /// <summary>The selection without its surrounding whitespace.</summary>
@@ -360,6 +449,40 @@ public static partial class TextFormatting
         return new ParsedSnippet(head + block.Text,
             [.. block.Stops.Select(s => s with { Start = s.Start + head.Length })]);
     }
+
+    [GeneratedRegex(@"(?:\[(?<roles>(?:\.[\w-]+)+)\])?(?<!#)(?<mark>##?)$")]
+    private static partial Regex OpenMark();
+
+    [GeneratedRegex(@"^(?:\[(?<roles>(?:\.[\w-]+)+)\])?(?<mark>##?)(?!#)(?<words>[^#]+)\k<mark>$")]
+    private static partial Regex WholeMark();
+
+    [GeneratedRegex(@"\b(?:stem|latexmath|asciimath):\[$")]
+    private static partial Regex OpenStem();
+
+    [GeneratedRegex(@"^(?:stem|latexmath|asciimath):\[(?<words>(?:\\\]|[^\]])*)\]$")]
+    private static partial Regex WholeStem();
+
+    // The looks, marks and words: two marks hold anywhere, one at the edges of words only.
+    [GeneratedRegex(@"(?<!\\)(?:\[[^\[\]\n]*\])?(?<![*_`#\\])(?<m>[*_`#])\k<m>(?!\k<m>)(?<words>.+?)(?<!\k<m>)\k<m>\k<m>(?!\k<m>)", RegexOptions.Singleline)]
+    private static partial Regex AsciiDocLook();
+
+    [GeneratedRegex(@"(?<![\w\\+])(?:\[[^\[\]\n]*\])?(?<![*_`#\\+]|\w)(?<m>[*_`#])(?!\k<m>|\s)(?<words>.+?)(?<!\k<m>|\s)\k<m>(?!\w|\k<m>)", RegexOptions.Singleline)]
+    private static partial Regex AsciiDocWordLook();
+
+    [GeneratedRegex(@"(?<!\\)(?<m>[\^~])(?!\k<m>|\s)(?<words>[^\^~\n]+?)(?<!\s)\k<m>")]
+    private static partial Regex AsciiDocRaised();
+
+    [GeneratedRegex(@"(?<![`\\])(?<m>`+)(?!`)(?<words>.+?)(?<!`)\k<m>(?!`)", RegexOptions.Singleline)]
+    private static partial Regex MarkdownCode();
+
+    [GeneratedRegex(@"(?<!\\)(?<m>\*{1,3})(?![*\s])(?<words>.+?)(?<![*\s\\])\k<m>(?!\*)|(?<![\w\\])(?<m>_{1,3})(?![_\s])(?<words>.+?)(?<![_\s\\])\k<m>(?!\w)|(?<![~\\])(?<m>~~)(?![~\s])(?<words>.+?)(?<![~\s\\])~~(?!~)", RegexOptions.Singleline)]
+    private static partial Regex MarkdownLook();
+
+    [GeneratedRegex(@"<(?<m>b|strong|i|em|u|ins|s|del|mark|sub|sup|code)>(?<words>.+?)</\k<m>>", RegexOptions.Singleline | RegexOptions.IgnoreCase)]
+    private static partial Regex HtmlLook();
+
+    [GeneratedRegex(@"[*_~`$\\<\[]")]
+    private static partial Regex MarkdownMark();
 
     [GeneratedRegex(@"^(=+)[ \t]+(?=\S)")]
     private static partial Regex AsciiDocHeading();

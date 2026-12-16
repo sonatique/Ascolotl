@@ -695,4 +695,11 @@ Diese Datei existiert, konnte aber nicht gelesen werden. Vielleicht ist sie durc
   <data name="StatusReplaced" xml:space="preserve"><value>Ersetzt: {0}</value></data>
   <data name="StatusReplacedSome" xml:space="preserve"><value>Ersetzt: {0}. Unverändert: {1}, die aus einem Attribut, einer Fußnotennummer oder einer eingebundenen Datei stammen</value></data>
   <data name="StatusNotReplaced" xml:space="preserve"><value>Nicht ersetzt: Das stammt aus einem Attribut, einer Fußnotennummer oder einer eingebundenen Datei</value></data>
+  <data name="FormatStrikethrough" xml:space="preserve"><value>Durchgestrichen</value></data>
+  <data name="FormatHighlight" xml:space="preserve"><value>Hervorgehoben</value></data>
+  <data name="FormatSuperscript" xml:space="preserve"><value>Hochgestellt</value></data>
+  <data name="FormatSubscript" xml:space="preserve"><value>Tiefgestellt</value></data>
+  <data name="FormatMath" xml:space="preserve"><value>Formel</value></data>
+  <data name="FormatClear" xml:space="preserve"><value>Formatierung löschen</value></data>
+  <data name="FormatMore" xml:space="preserve"><value>Weitere Formate</value></data>
 </root>

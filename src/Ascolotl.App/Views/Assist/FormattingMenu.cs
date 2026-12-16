@@ -75,6 +75,11 @@ internal static class FormattingMenu
         AddFormat(Italic, Strings.FormatItalic);
         AddFormat(Code, Strings.FormatCode);
         AddFormat(Link, Strings.FormatLink);
+        items.Add(new MenuItem
+        {
+            Header = Strings.FormatMore,
+            ItemsSource = Toolbar.MoreLooks.Where(c => TextFormatting.Supports(c, assist.Markdown)).Select(c => Format(c, Toolbar.Tooltip(c))).ToArray(),
+        });
         items.Add(new Separator());
 
         items.Add(new MenuItem

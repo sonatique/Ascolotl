@@ -174,6 +174,7 @@ public sealed class Toolbar : Border
             var buttons = new List<Control>();
             foreach (var (command, icon) in group)
                 buttons.Add(_buttons[command] = FormatButton(command, icon, c => FormatRequested?.Invoke(c)));
+            if (group == Groups[0]) buttons.Add(MoreButton(c => FormatRequested?.Invoke(c), () => Markdown));
             var formatGroup = Group(true, [.. buttons]);
             _formatGroups.Add(formatGroup);
             _strip.Children.Add(formatGroup);
@@ -324,8 +325,28 @@ public sealed class Toolbar : Border
         return button;
     }
 
-    /// <summary>Bold, italic, code and link, for the bar over a selection on the page.</summary>
-    public static IEnumerable<Button> TextButtons(Action<FormatCommand> apply) => Groups[0].Select(b => FormatButton(b.Command, b.Icon, apply));
+    /// <summary>Bold, italic, code, link and the menu of more, for the bar over a selection on the page.</summary>
+    public static IEnumerable<Button> TextButtons(Action<FormatCommand> apply, Func<bool> markdown) =>
+        Groups[0].Select(b => FormatButton(b.Command, b.Icon, apply)).Append(MoreButton(apply, markdown));
+
+    /// <summary>The looks of words that have no button of their own.</summary>
+    public static readonly FormatCommand[] MoreLooks = [Strikethrough, Highlight, Superscript, Subscript, FormatCommand.Math, Clear];
+
+    /// <summary>On the menu of <see cref="MoreButton"/>: opening it leaves the text on the page open.</summary>
+    public const string LooksClass = "looks";
+
+    private static Button MoreButton(Action<FormatCommand> apply, Func<bool> markdown)
+    {
+        var menu = new MenuFlyout { FlyoutPresenterClasses = { LooksClass } };
+        foreach (var command in MoreLooks)
+        {
+            var item = new MenuItem { Header = Tooltip(command), InputGesture = KeyFor(command) };
+            item.Click += (_, _) => apply(command);
+            menu.Opening += (_, _) => item.IsVisible = TextFormatting.Supports(command, markdown());
+            menu.Items.Add(item);
+        }
+        return ArrowButton(menu, Strings.FormatMore);
+    }
 
     /// <summary>A view setting, on or off: the button shows which, to the eye and to a screen reader.</summary>
     private static ToggleButton ViewToggle(string icon, string name)
@@ -403,10 +424,14 @@ public sealed class Toolbar : Border
         Heading2 => new KeyGesture(Key.D2, KeyModifiers.Control | KeyModifiers.Shift),
         Heading3 => new KeyGesture(Key.D3, KeyModifiers.Control | KeyModifiers.Shift),
         Tick => new KeyGesture(Key.X, KeyModifiers.Control | KeyModifiers.Shift),
+        Strikethrough => new KeyGesture(Key.D, KeyModifiers.Control | KeyModifiers.Shift),
+        Highlight => new KeyGesture(Key.H, KeyModifiers.Control | KeyModifiers.Shift),
+        FormatCommand.Math => new KeyGesture(Key.M, KeyModifiers.Control | KeyModifiers.Shift),
+        Clear => new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift),
         _ => null,
     };
 
-    private static string Tooltip(FormatCommand command) => command switch
+    public static string Tooltip(FormatCommand command) => command switch
     {
         Bold => Strings.FormatBold,
         Italic => Strings.FormatItalic,
@@ -422,6 +447,12 @@ public sealed class Toolbar : Border
         FormatCommand.Image => Strings.FormatImage,
         Table => Strings.InsertTable,
         Note => Strings.InsertNote,
+        Strikethrough => Strings.FormatStrikethrough,
+        Highlight => Strings.FormatHighlight,
+        Superscript => Strings.FormatSuperscript,
+        Subscript => Strings.FormatSubscript,
+        FormatCommand.Math => Strings.FormatMath,
+        Clear => Strings.FormatClear,
         _ => command.ToString(),
     };
 

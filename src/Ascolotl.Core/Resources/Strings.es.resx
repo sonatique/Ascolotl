@@ -695,4 +695,11 @@ Este archivo existe, pero no se pudo leer. Puede que otro programa lo tenga bloq
   <data name="StatusReplaced" xml:space="preserve"><value>Reemplazos: {0}</value></data>
   <data name="StatusReplacedSome" xml:space="preserve"><value>Reemplazos: {0}. Sin cambiar: {1}, que vienen de un atributo, del número de una nota o de un archivo incluido</value></data>
   <data name="StatusNotReplaced" xml:space="preserve"><value>Sin reemplazar: viene de un atributo, del número de una nota o de un archivo incluido</value></data>
+  <data name="FormatStrikethrough" xml:space="preserve"><value>Tachado</value></data>
+  <data name="FormatHighlight" xml:space="preserve"><value>Resaltado</value></data>
+  <data name="FormatSuperscript" xml:space="preserve"><value>Superíndice</value></data>
+  <data name="FormatSubscript" xml:space="preserve"><value>Subíndice</value></data>
+  <data name="FormatMath" xml:space="preserve"><value>Fórmula</value></data>
+  <data name="FormatClear" xml:space="preserve"><value>Borrar formato</value></data>
+  <data name="FormatMore" xml:space="preserve"><value>Más formatos</value></data>
 </root>

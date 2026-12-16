@@ -695,4 +695,11 @@ Questo file esiste ma non è stato possibile leggerlo. Forse è bloccato da un a
   <data name="StatusReplaced" xml:space="preserve"><value>Sostituzioni: {0}</value></data>
   <data name="StatusReplacedSome" xml:space="preserve"><value>Sostituzioni: {0}. Lasciate come sono: {1}, che vengono da un attributo, dal numero di una nota o da un file incluso</value></data>
   <data name="StatusNotReplaced" xml:space="preserve"><value>Non sostituito: viene da un attributo, dal numero di una nota o da un file incluso</value></data>
+  <data name="FormatStrikethrough" xml:space="preserve"><value>Barrato</value></data>
+  <data name="FormatHighlight" xml:space="preserve"><value>Evidenziato</value></data>
+  <data name="FormatSuperscript" xml:space="preserve"><value>Apice</value></data>
+  <data name="FormatSubscript" xml:space="preserve"><value>Pedice</value></data>
+  <data name="FormatMath" xml:space="preserve"><value>Formula</value></data>
+  <data name="FormatClear" xml:space="preserve"><value>Cancella formattazione</value></data>
+  <data name="FormatMore" xml:space="preserve"><value>Altri formati</value></data>
 </root>
