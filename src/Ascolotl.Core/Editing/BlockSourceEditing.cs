@@ -58,6 +58,7 @@ public static class BlockSourceEditing
         var endLineEnd = editorEnd + 1 < lineStarts.Count
             ? lineStarts[editorEnd + 1] - 1            // position of the '\n'
             : editorText.Length;
+        if (endLineEnd > lineStarts[editorEnd] && editorText[endLineEnd - 1] == '\r') endLineEnd--; // half a line break is no text
         if (start < 0 || start > editorText.Length) return null;
         if (endInclusive >= endLineEnd) endInclusive = endLineEnd - 1;
         if (endInclusive >= editorText.Length) endInclusive = editorText.Length - 1;

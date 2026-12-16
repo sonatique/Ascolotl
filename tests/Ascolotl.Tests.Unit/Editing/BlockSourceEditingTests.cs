@@ -89,15 +89,17 @@ public class BlockSourceEditingTests
         Assert.Null(BlockSourceEditing.ResolveEditorSlice("text\n", SourceRange.None, IdentityMap(1)));
     }
 
-    [Fact]
-    public void Resolve_OverlongEndColumn_ClampsToLineEnd()
+    [Theory]
+    [InlineData("abc\ndef\n")]
+    [InlineData("abc\ndef\nx")]
+    [InlineData("abc\r\ndef\r\n")]
+    public void Resolve_OverlongEndColumn_ClampsToLineEnd(string text)
     {
-        var text = "abc\ndef\n";
         // End column 99 on line 2 — clamp to the line's last char.
         var slice = BlockSourceEditing.ResolveEditorSlice(text, Range(1, 1, 2, 99), IdentityMap(2));
 
         Assert.NotNull(slice);
-        Assert.Equal("abc\ndef", text.Substring(slice.Value.Start, slice.Value.Length));
+        Assert.Equal("abc\ndef", text.Substring(slice.Value.Start, slice.Value.Length).ReplaceLineEndings("\n"));
     }
 
     [Fact]
