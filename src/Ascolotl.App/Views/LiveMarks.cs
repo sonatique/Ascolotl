@@ -94,6 +94,19 @@ internal sealed partial record LiveMarks(IReadOnlyList<LiveMarks.Run> Runs, IRea
         }
     }
 
+    /// <summary>For a table's cell: the page shows its <c>\|</c> as a bar.</summary>
+    public LiveMarks WithBars(string text, bool markdown)
+    {
+        var swaps = Swaps.ToList();
+        for (var at = text.IndexOf("\\|", StringComparison.Ordinal); at >= 0; at = text.IndexOf("\\|", at + 2, StringComparison.Ordinal))
+        {
+            // Markdown's own \ is found already, and in code the page shows it.
+            if (swaps.RemoveAll(s => s.Start >= at && s.End <= at + 2) == 0 && markdown || swaps.Any(s => s.Start < at + 2 && s.End > at)) continue;
+            swaps.Add(new(at, at + 2, [new("|", [])]));
+        }
+        return this with { Swaps = [.. swaps.OrderBy(s => s.Start)] };
+    }
+
     /// <summary>What the page shows for <paramref name="text"/> from <paramref name="at"/> on, piece after piece: where each is
     /// in the source, and its words; none for a mark.</summary>
     /// <param name="drawn">The words a swap is drawn as.</param>

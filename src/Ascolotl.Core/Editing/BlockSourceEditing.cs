@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AdocNet;
 
 namespace Ascolotl.Core.Editing;
@@ -16,7 +17,7 @@ namespace Ascolotl.Core.Editing;
 /// originates in — or straddles — an <c>include::</c>d file) is reported as
 /// not editable rather than risking a corrupting splice.</para>
 /// </summary>
-public static class BlockSourceEditing
+public static partial class BlockSourceEditing
 {
     /// <summary>
     /// Resolve <paramref name="range"/> (1-based, inclusive end, in
@@ -84,6 +85,13 @@ public static class BlockSourceEditing
         // ponytail: the default separator only; a table with its own (separator=;) still shows the separator.
         return at == lineEnd || editorText[at] is '|' or '\r' ? (at, 0) : (at, 1);
     }
+
+    /// <summary>A bar that ends the cell it is in, as <c>\|</c> doesn't.</summary>
+    [GeneratedRegex(@"(?<!\\)\|")]
+    public static partial Regex CellEnd();
+
+    /// <summary>Whether a <c>|</c> ends the cell whose words start at <paramref name="start"/>: not in an AsciiDoc table of comma-separated values.</summary>
+    public static bool EndsAtBar(string text, int start, bool markdown) => markdown || text.AsSpan(0, start).TrimEnd().EndsWith("|");
 
     /// <summary>
     /// An empty Markdown cell, which AdocNet gives no range, nor a row all empty: the empty slice

@@ -79,6 +79,12 @@ public sealed class ReplaceOnPageTests
     // Where the page opens no text: a description list, code in a list, a table's cells.
     [InlineData("doc.adoc", "cat:: A cat, a *cat*.\ndog:: One.\n\n* item\n+\n----\nlet cat = cat\n----\n\n.A cat table\n|===\n|cat |b\n\n|*cat*\n|2+ cat\n|===\n", "cat", "cow",
         "cow:: A cow, a *cow*.\ndog:: One.\n\n* item\n+\n----\nlet cow = cow\n----\n\n.A cow table\n|===\n|cow |b\n\n|*cow*\n|2+ cow\n|===\n")]
+    // A bar ends a cell: in one it is written \|, and as it is elsewhere.
+    [InlineData("doc.adoc", "A cat.\n\n.A cat\n|===\n|a |cat\n|===\n", "cat", "x|y", "A x|y.\n\n.A x|y\n|===\n|a |x\\|y\n|===\n")]
+    [InlineData("doc.md", "| a | cat |\n|---|---|\n| b | c |\n", "cat", "x|y\\|z", "| a | x\\|y\\|z |\n|---|---|\n| b | c |\n")]
+    [InlineData("doc.adoc", "|===\n|a\\|b cat |c\n|===\n", "cat", "dog", "|===\n|a\\|b dog |c\n|===\n")]
+    [InlineData("doc.adoc", "|===\n|a\\|b |c\n|===\n", "|", "/", "|===\n|a/b |c\n|===\n")]
+    [InlineData("doc.md", "| a\\|b | c |\n|---|---|\n| b | c |\n", "|", "/", "| a/b | c |\n|---|---|\n| b | c |\n")]
     public void ReplaceAll_ChangesTheWordsWhereTheyAreWritten_InOneStep(string file, string source, string words, string replacement, string expected)
     {
         var (window, vm) = OpenPage(source, file);

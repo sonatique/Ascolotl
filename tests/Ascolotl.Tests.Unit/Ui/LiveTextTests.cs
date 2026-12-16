@@ -1165,6 +1165,77 @@ public sealed class LiveTextTests
         Assert.Contains("twox", Page(window));
     }
 
+    /// <summary>A bar ends a cell: one typed or pasted in it is written \|, and the cell stays one.</summary>
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "|===\n|one |two\n\n|three |four\n|===\n")]
+    [InlineData("doc.md", "| one | two |\n|---|---|\n| three | four |\n")]
+    public void ABarTypedInACell_StaysInIt(string file, string table)
+    {
+        var (window, vm) = OpenPage(table, file);
+        var editor = OpenAt(window, "one", 3);
+        foreach (var c in "a|b\\|") Type(window, c.ToString());
+        Assert.Same(editor, Editor(window));
+        editor.SelectedText = "c|d|e"; // as a paste
+        PumpRender(window);
+        Type(window, "f");
+        Assert.Equal(table.Replace("one", "onea\\|b\\|c\\|d\\|ef"), Source(vm));
+        Press(window, Key.Escape);
+        Assert.Contains("onea|b|c|d|ef", Page(window));
+        Assert.Contains("four", Page(window));
+
+        while (vm.SelectedDocument!.SourceText != table)
+        {
+            var before = Source(vm);
+            vm.UndoCommand.Execute(null);
+            PumpRender(window);
+            Assert.NotEqual(before, Source(vm));
+        }
+    }
+
+    /// <summary>The \ that keeps a bar in its cell shows at the caret only, as any mark.</summary>
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "|===\n|one a\\|b *c\\|d* `e\\|f` |two\n|===\n")]
+    [InlineData("doc.md", "| one a\\|b **c\\|d** e\\|f | two |\n|---|---|\n| three | four |\n")]
+    public void TheMarkOfABar_ShowsAtTheCaretOnly(string file, string table)
+    {
+        var (window, vm) = OpenPage(table, file);
+        var page = Lines(Text(window, "one"));
+        Assert.Contains("a|b c|d e|f", string.Concat(page));
+        var editor = OpenAt(window, "one", 1);
+        Assert.Equal(page, Lines(editor));
+        editor.CaretOffset = editor.Text.IndexOf('|');
+        PumpRender(window);
+        Assert.Contains("a\\|b c|d e|f", string.Concat(Lines(editor)));
+        Press(window, Key.Escape);
+        Assert.Equal("one a\\|b", OpenAt(window, "one", "one a|b".Length).Text.Trim()[..Editor(window)!.CaretOffset].Trim()); // a click past it
+        Assert.Equal(table, Source(vm));
+    }
+
+    [AvaloniaFact]
+    public void ABar_IsWrittenAsItIs_WhereCommasEndTheCells()
+    {
+        var (window, vm) = OpenPage("[format=csv]\n|===\none,two\n|===\n");
+        OpenAt(window, "one", 3);
+        Type(window, "|b");
+        Assert.Equal("[format=csv]\n|===\none|b,two\n|===\n", Source(vm));
+
+        (window, _) = OpenPage("[format=csv]\n|===\none\\|b,two\n|===\n");
+        var page = Lines(Text(window, "one"));
+        Assert.Equal(["one\\|b"], page);
+        Assert.Equal(page, Lines(OpenAt(window, "one", 1)));
+    }
+
+    /// <summary>An undo that brings two cells together shows both in the open text: their bar is the table's.</summary>
+    [AvaloniaFact]
+    public void ABarOfTheTable_StaysAsItIs_WhenAnUndoBringsItIntoTheOpenText()
+    {
+        var (window, vm) = OpenPage("| a | b |\n|---|---|\n| c | d |\n", "doc.md");
+        OpenAt(window, "c", 1);
+        vm.SelectedDocument!.SourceText = "| a | b |\n|---|---|\n| x | y |\n";
+        PumpRender(window);
+        Assert.Equal("| a | b |\n|---|---|\n| x | y |\n", Source(vm));
+    }
+
     [AvaloniaFact]
     public void ClickFromOneTextToAnother_PutsTheCaretWhereClicked()
     {

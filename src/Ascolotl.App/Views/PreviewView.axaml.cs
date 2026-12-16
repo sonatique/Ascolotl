@@ -772,15 +772,16 @@ public partial class PreviewView : UserControl
         var (source, words) = (_doc.SourceText, ReplaceBox.Text ?? "");
         // Not the table of contents: it follows the headings.
         var written = (all ? _findMatches.Where(m => BlockOf(m.Text) >= 0) : [_findMatches[_findIndex]])
-            .Select(m => Written(m.Text, m.Start, m.Length, remove: words.Length == 0)).ToList();
+            .Select(m => Written(m.Text, m.Start, m.Length, remove: words.Length == 0) is var (at, to)
+                ? (at, to, EndsAtBar(m.Text) ? BlockSourceEditing.CellEnd().Replace(words, @"\|") : words) : ((int Start, int End, string Words)?)null).ToList();
         var text = new StringBuilder(source);
         var (replaced, from) = (0, source.Length + 1);
-        foreach (var (start, end) in written.OfType<(int Start, int End)>().OrderByDescending(p => p.Start))
+        foreach (var (start, end, put) in written.OfType<(int Start, int End, string Words)>().OrderByDescending(p => p.Start))
         {
             if (end > from) continue;
             // At the start of a line, the space after the words goes with them: it would make the line a literal one.
             var space = words.Length == 0 && (start == 0 || source[start - 1] == '\n') && end < source.Length && source[end] == ' ' ? 1 : 0;
-            text.Remove(start, end + space - start).Insert(start, words);
+            text.Remove(start, end + space - start).Insert(start, put);
             (replaced, from) = (replaced + 1, start);
         }
         if (replaced == 0)
@@ -795,6 +796,12 @@ public partial class PreviewView : UserControl
         _doc.SourceText = text.ToString();
         _mainVm.RequestRender(immediate: true);
     }
+
+    /// <summary>Whether <paramref name="text"/> is in a table's cell that a <c>|</c> would end.</summary>
+    private bool EndsAtBar(TextBlock text) => _doc is not null && BlockOf(text) is >= 0 and var i && _blockMap[i] is (var vis, TableLayout table)
+        && (vis as Grid ?? FindDescendantGrid(vis)) is { } grid && FindGridDirectChild(grid, text) is not null
+        && TryResolveCell(vis, table, text, default, out _, out var row, out var cell)
+        && CellSlice(table, row, cell) is var (start, _) && BlockSourceEditing.EndsAtBar(_doc.SourceText, start, _doc.IsMarkdown);
 
     /// <summary>The place in the block map of the block that <paramref name="text"/> is in; -1 when it is in none.</summary>
     private int BlockOf(Visual text) =>
@@ -2706,9 +2713,16 @@ public partial class PreviewView : UserControl
         // Typed-but-uncommitted text is a change: closing must prompt for it,
         // and a crash snapshot must hold it.
         var doc = _doc;
+        var endsAtBar = cell is not null && doc is not null && BlockSourceEditing.EndsAtBar(doc.SourceText, start, doc.IsMarkdown);
         editor.TextChanged += (_, _) =>
         {
             if (doc is null || _activeEdit != edit) return;
+            // A bar typed or pasted in a cell is a word of it. One in the slice is the table's: an undo brought two cells together.
+            if (endsAtBar && !BlockSourceEditing.CellEnd().IsMatch(edit.Slice) && BlockSourceEditing.CellEnd().Matches(editor.Text) is { Count: > 0 } bars)
+            {
+                foreach (var bar in bars.Reverse()) editor.Document.Insert(bar.Index, "\\");
+                return; // each raises this again
+            }
             if (Typed(edit) == edit.Slice) doc.UnappliedEdit = null;
             else
             {
@@ -2925,7 +2939,9 @@ public partial class PreviewView : UserControl
         var title = page?.Layout is TitleLayout && !markdown;
         var asWritten = title || shown.GetSelfAndVisualDescendants().OfType<TextBlock>().FirstOrDefault() is { } text
             && PageSpelling.ShownText(text) == slice.ReplaceLineEndings(" ") && Marks(slice) is var all && (all.Swaps.Count > 0 || all.Runs.Any(r => r.TextStart > r.Start));
-        return (source, known) => Marks(source, known) is var found && !asWritten ? found
+        // A cell's \| is a bar, but in a table of comma-separated values.
+        var bars = page is null && (markdown || !shown.GetSelfAndVisualDescendants().OfType<TextBlock>().Any(t => PageSpelling.ShownText(t).Contains("\\|")));
+        return (source, known) => Marks(source, known) is var found && !asWritten ? bars ? found.WithBars(source, markdown) : found
             : found with { Runs = [], Swaps = [.. found.Swaps.Where(s => title && source[s.Start] == '{')] };
 
         LiveMarks Marks(string source, IReadOnlyDictionary<string, InlineLayout>? known = null) =>
