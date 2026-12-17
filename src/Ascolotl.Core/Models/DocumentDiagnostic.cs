@@ -77,7 +77,7 @@ public sealed record DocumentDiagnostic(
     // e.g. "...expected 6 cell(s) but found 1...". We parse those two numbers to
     // turn the diagnostic into a concrete edit the user can act on.
     private static readonly Regex IncompleteRowCells =
-        new(@"expected (\d+) cell\(s\) but found (\d+)", RegexOptions.Compiled);
+        new(@"expected (\d+) cell\(s\) but found (\d+)"); // few matches: compiling it costs more, at startup
 
     private sealed class HintCache
     {

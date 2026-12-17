@@ -70,8 +70,6 @@ public class App : Application
             Core.Spelling.Speller.Personal.Load(Path.Combine(data, "words.txt"));
             Core.Spelling.SpellCheck.Enabled = _settings.CheckSpelling;
 
-            Export.Formulas.WarmUp();
-
             // Before any window is built: views read their texts once, when created.
             UiLanguage.Apply(_settings.Language);
             ApplyTheme(_settings.Theme);
@@ -294,6 +292,10 @@ public class App : Application
 
                 _viewModel.StartAutosave();
 
+                // The formulas' fonts slow the start down: after the first page, unless it has formulas.
+                var math = _viewModel.SelectedDocument?.SourceText is { } text && (text.Contains("stem:") || text.Contains("math") || text.Contains('$'));
+                if (math) Formulas.WarmUp();
+
                 // Startup timing, for spotting regressions: logged once the first
                 // preview has had its layout pass (background priority runs after it).
                 await _viewModel.PendingRenderTask;
@@ -301,6 +303,7 @@ public class App : Application
                     () => _log?.Info($"Startup: window {windowShown} ms, session {sessionRestored} ms, " +
                                      $"first preview {SinceStart()} ms after launch"),
                     DispatcherPriority.Background);
+                if (!math) Dispatcher.UIThread.Post(Formulas.WarmUp, DispatcherPriority.Background);
             };
 
             var forceClose = false;

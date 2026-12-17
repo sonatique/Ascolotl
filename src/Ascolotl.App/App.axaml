@@ -7,6 +7,10 @@
     <Application.Resources>
         <!-- Dark theme colors -->
         <ResourceDictionary>
+            <!-- Digits of one width. Written as "tnum=1", it costs a regular expression, compiled at startup. -->
+            <FontFeatureCollection x:Key="TabularFigures">
+                <FontFeature Tag="tnum" Value="1" />
+            </FontFeatureCollection>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Dark">
                     <!-- Fluent system accent: Ascolotl rose -->

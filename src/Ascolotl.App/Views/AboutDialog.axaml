@@ -35,7 +35,7 @@
                     <TextBlock Text="{x:Static res:Strings.AboutTagline}"
                                Foreground="{DynamicResource ForgeTextMutedBrush}" />
                     <SelectableTextBlock x:Name="VersionText"
-                                         FontFeatures="tnum=1"
+                                         FontFeatures="{StaticResource TabularFigures}"
                                          Foreground="{DynamicResource ForgeTextMutedBrush}" />
                 </StackPanel>
             </Grid>
