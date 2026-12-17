@@ -76,7 +76,9 @@ public partial class PreviewView
 
     /// <summary>Not a Markdown <c>![picture][ref]</c>, whose file is written elsewhere.</summary>
     private bool Resizes(ImageLayout picture) =>
-        SliceOf(picture) is (int start, int length) && PictureEditing.Target(_doc!.SourceText.Substring(start, length), _doc.IsMarkdown) is not null;
+        (_panelSource ?? _doc!.SourceText) is var drawn // the text of now may be shorter, after an undo say
+        && BlockSourceEditing.ResolveEditorSlice(drawn, picture.Source, _astToEditor) is (int start, int length)
+        && PictureEditing.Target(drawn.Substring(start, length), _doc!.IsMarkdown) is not null;
 
     /// <summary>A press on a picture's corner: its size goes with the mouse from here. False for a press elsewhere.</summary>
     private bool PressPicture(Visual? src, PointerPressedEventArgs e)

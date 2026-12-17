@@ -140,6 +140,25 @@ public sealed class PictureToolsTests : IDisposable
         Assert.DoesNotContain(Strings.PictureChange, Bar(window));
     }
 
+    [AvaloniaTheory]
+    [InlineData("image::cat.svg[A cat]\n", "doc.adoc")]
+    [InlineData("Text.\n\n![A cat](cat.svg)\n", "doc.md")]
+    public void UndoOfASize_AtTheEndOfTheDocument_GivesItBack(string text, string file)
+    {
+        var (window, vm) = OpenPage(text, file);
+        ClickAt(window, Picture(window).Center);
+        Drag(window, -100);
+        Render(window, vm);
+        Assert.Equal(300, Picture(window).Width, 1.0);
+
+        window.KeyPress(Key.Z, OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control, PhysicalKey.None, null);
+        PumpRender(window);
+        Render(window, vm);
+        Assert.Equal(text, vm.SelectedDocument!.SourceText);
+        Assert.Equal(400, Picture(window).Width, 1.0);
+        Assert.NotNull(Handle(window));
+    }
+
     [AvaloniaFact]
     public void MarkdownPicture_HasItsSizeInATag()
     {
