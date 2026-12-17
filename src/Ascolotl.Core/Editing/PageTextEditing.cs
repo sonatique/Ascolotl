@@ -83,8 +83,8 @@ public static partial class PageTextEditing
             (level, command) = (command.Value - FormatCommand.Heading1 + 1, null);
         var at = start;
         if (heading > 0) (text, at) = HeadingToParagraph(text, start, end);
-        // What an AsciiDoc item can't hold in its text.
-        else if (item && (command is null || !markdown && (command == FormatCommand.Note || selection.Length > 0)))
+        // What an AsciiDoc item can't hold in its text; without words it can't hold a block either.
+        else if (item && (command is null || !markdown && (command == FormatCommand.Note || selection.Length > 0 || string.IsNullOrWhiteSpace(words))))
         {
             (text, at) = ItemToParagraph(text, start, end, markdown, words);
             item = false;

@@ -87,6 +87,10 @@ public sealed class PageTextEditingTests
     [InlineData("* a\n* «b|c»\n* d", false, null, 2, "* a\n\n== b|c\n\n* d")]
     [InlineData("- a\n- «b|c»", true, null, 2, "- a\n\n## b|c")]
     [InlineData("> «o|ne\n> two»", true, FormatCommand.BulletedList, 0, "> - o|ne\n> two")] // as a paragraph: the line the caret is on
+    [InlineData("* a\n* «|»\n\nb", false, FormatCommand.HorizontalRule, 0, "* a\n\n'''|\n\nb")] // an item can't start with a block
+    [InlineData("* a\n* «|»\n* b", false, FormatCommand.CodeBlock, 0, "* a\n\n[source]\n----\n|\n----\n\n* b")]
+    [InlineData("* «one|»", false, FormatCommand.HorizontalRule, 0, "* one\n+\n'''|")]
+    [InlineData("* «one|»", false, FormatCommand.CodeBlock, 0, "* one\n+\n[source]\n----\n|\n----")]
     public void Format(string source, bool markdown, FormatCommand? command, int level, string expected)
     {
         var (text, start, caret, end) = Read(source);
