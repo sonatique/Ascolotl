@@ -361,4 +361,4 @@ Las teclas que más usará:
 | Problema o palabra siguiente / anterior, en la última lista usada | `F8` / `Shift+F8`
 |===
 
-En un Mac, `Cmd` sustituye a `Ctrl`, salvo en `Ctrl+Tab` y `Ctrl+Space`.
+En un Mac, `Cmd` sustituye a `Ctrl`, salvo en `Ctrl+Tab` y `Ctrl+Space`. Para reemplazar texto se usa `Cmd+Alt+F`, no `Cmd+H`.

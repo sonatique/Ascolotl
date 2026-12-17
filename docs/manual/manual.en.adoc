@@ -360,4 +360,4 @@ The keys you reach for most:
 | Next / previous problem or misspelling, in the list last used | `F8` / `Shift+F8`
 |===
 
-On a Mac, `Cmd` stands for `Ctrl`, except in `Ctrl+Tab` and `Ctrl+Space`.
+On a Mac, `Cmd` stands for `Ctrl`, except in `Ctrl+Tab` and `Ctrl+Space`. Replace is `Cmd+Alt+F` there, not `Cmd+H`.

@@ -361,4 +361,4 @@ Les raccourcis les plus utiles :
 | Problème ou mot suivant / précédent, dans la dernière liste utilisée | `F8` / `Shift+F8`
 |===
 
-Sur Mac, `Cmd` remplace `Ctrl`, sauf dans `Ctrl+Tab` et `Ctrl+Space`.
+Sur Mac, `Cmd` remplace `Ctrl`, sauf dans `Ctrl+Tab` et `Ctrl+Space`. Pour remplacer du texte, c'est `Cmd+Alt+F`, et non `Cmd+H`.

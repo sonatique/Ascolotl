@@ -252,7 +252,7 @@ update-desktop-database ~/.local/share/applications
 
 ## Keyboard shortcuts
 
-On a Mac, `Cmd` stands for `Ctrl` in these keys, except in `Ctrl+Tab` and `Ctrl+Space`.
+On a Mac, `Cmd` stands for `Ctrl` in these keys, except in `Ctrl+Tab` and `Ctrl+Space`. Replace is `Cmd+Alt+F` there, not `Cmd+H`.
 
 | Action | Shortcut |
 |---|---|

@@ -361,4 +361,4 @@ Die Tasten, die Sie am häufigsten brauchen:
 | Nächstes / voriges Problem oder Wort, in der zuletzt benutzten Liste | `F8` / `Shift+F8`
 |===
 
-Auf dem Mac steht `Cmd` für `Ctrl`, außer in `Ctrl+Tab` und `Ctrl+Space`.
+Auf dem Mac steht `Cmd` für `Ctrl`, außer in `Ctrl+Tab` und `Ctrl+Space`. Ersetzen ist dort `Cmd+Alt+F`, nicht `Cmd+H`.

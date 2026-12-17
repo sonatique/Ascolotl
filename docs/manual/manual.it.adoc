@@ -361,4 +361,4 @@ I tasti che usi più spesso:
 | Problema o parola successivo / precedente, nell'ultima lista usata | `F8` / `Shift+F8`
 |===
 
-Su Mac, `Cmd` sostituisce `Ctrl`, tranne in `Ctrl+Tab` e `Ctrl+Space`.
+Su Mac, `Cmd` sostituisce `Ctrl`, tranne in `Ctrl+Tab` e `Ctrl+Space`. Per sostituire il testo si usa `Cmd+Alt+F`, non `Cmd+H`.
