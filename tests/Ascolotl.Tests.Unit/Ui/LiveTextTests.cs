@@ -224,6 +224,53 @@ public sealed class LiveTextTests
         }
     }
 
+    /// <summary>A centred cell, or one set to the right, stays so while it is edited, on each of its lines; a click lands on the character under it.</summary>
+    [AvaloniaTheory]
+    [InlineData("doc.adoc", "[cols=\"<,^,>\"]\n|===\n|Left |Centred |Right\n|a |Some *words* in the middle that go on for three lines or so in here |Other _words_ at the end that go on for three lines or so in here\n|===\n")]
+    [InlineData("doc.md", "| Left | Centred | Right |\n|:--|:-:|--:|\n| a | Some **words** in the middle that go on for three lines or so in here | Other *words* at the end that go on for three lines or so in here |\n")]
+    public void OpenCell_KeepsItsAlignment(string file, string source)
+    {
+        foreach (var words in new[] { "Left", "Centred", "Right", "Some ", "Other " })
+        {
+            var (window, _) = OpenPage(source, file, 600);
+            var text = Text(window, words);
+            var left = text.TranslatePoint(default, window)!.Value.X;
+            var page = text.TextLayout.TextLines.Select(l => left + l.Start).ToList();
+            var lines = Lines(text);
+            if (words.EndsWith(' ')) Assert.True(page.Count > 1);
+            var second = text.TextLayout.HitTestTextPosition(2);
+            var next = text.TextLayout.HitTestTextPosition(3); // maybe on the next line
+            var third = text.TranslatePoint(new Point(next.X + 1, next.Center.Y), window)!.Value;
+
+            Click(window, text, new Point(second.X + 1, second.Center.Y));
+            var editor = Editor(window)!;
+            var view = editor.TextArea.TextView;
+            double X(int offset) => view.TranslatePoint(view.GetVisualPosition(new TextViewPosition(editor.Document.GetLocation(offset)), VisualYPosition.LineMiddle), window)!.Value.X;
+
+            Assert.Equal(lines, Lines(editor));
+            Assert.Equal(2, editor.CaretOffset);
+            Assert.Equal(left + second.X, X(2), 0.5);
+            var open = view.VisualLines.SelectMany(l => l.TextLines).Select(l => view.TranslatePoint(new Point(l.Start, 0), window)!.Value.X).ToList();
+            Assert.Equal(page.Count, open.Count);
+            for (var i = 0; i < page.Count; i++) Assert.Equal(page[i], open[i], 0.5);
+            editor.CaretOffset = editor.Document.TextLength; // at the very edge, to the right: seen all the same
+            PumpRender(window);
+            Assert.InRange(editor.TextArea.Caret.CalculateCaretRectangle().Right, 0, view.Bounds.Width);
+            editor.CaretOffset = 2;
+
+            // What is under a place of the page is what is under it now, and what is typed moves the line.
+            Assert.Equal(3, editor.Document.GetOffset(view.GetPosition(window.TranslatePoint(third, view)!.Value)!.Value.Location));
+            if (words == "Centred")
+            {
+                var before = X(0);
+                window.KeyTextInput("mmmm");
+                PumpRender(window);
+                Assert.True(X(0) < before - 4, $"{before} to {X(0)}");
+            }
+            window.Close();
+        }
+    }
+
     /// <summary>As the parser and the page have it, whatever stands for something else.</summary>
     [AvaloniaTheory]
     [InlineData("doc.adoc", "It's {app} -- *well*... (C) -> \"`quoted`\" '`so`' \\*no*, *{app}* `{app}` {unknown} a &amp; b &#167;, {shout} {none}and.")]

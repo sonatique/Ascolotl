@@ -2934,13 +2934,15 @@ public partial class PreviewView : UserControl
         {
             live = new LiveText(editor, MarksOf(slice, shown, page), DrawInline, theme, colours.MarkColour);
             live.Know(inlines ?? []);
+            if (shown is TextBlock { TextAlignment: TextAlignment.Center or TextAlignment.Right } aligned)
+                AlignedText.Align(editor, aligned.TextAlignment);
         }
         // As in the source editor: the system's selection colour hides the text.
         editor.TextArea.Bind(TextArea.SelectionBrushProperty, this.GetResourceObservable("ForgeAccentLightBrush"));
         editor.TextArea.SelectionForeground = null;
         editor.TextArea.Caret.CaretBrush = this.FindResource(ActualThemeVariant, "ForgeAccentBrush") as IBrush;
 
-        if (live is not null) return (editor, new LiveHost { Child = editor }, live);
+        if (live is not null) return (editor, new LiveHost { Child = editor, AtRight = shown is TextBlock { TextAlignment: TextAlignment.Right } }, live);
         var host = new Border
         {
             Background = new SolidColorBrush(Color.Parse(IsDarkTheme ? "#2E2A1C" : "#FFFBE6")),
@@ -2956,12 +2958,27 @@ public partial class PreviewView : UserControl
     /// leaves a fraction of one, and a word that just fits on the page would go to the next line.</summary>
     private sealed class LiveHost : Border
     {
+        private double _width;
+
         protected override Type StyleKeyOverride => typeof(Border);
+
+        /// <summary>The text ends at the right edge.</summary>
+        public bool AtRight { get; init; }
 
         protected override Size MeasureOverride(Size availableSize)
         {
             var scale = LayoutHelper.GetLayoutScale(this);
-            return base.MeasureOverride(LayoutHelper.RoundLayoutSizeUp(availableSize, scale, scale));
+            var size = LayoutHelper.RoundLayoutSizeUp(availableSize, scale, scale);
+            _width = size.Width;
+            return base.MeasureOverride(size);
+        }
+
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            // A table's column can get a pixel less than it was measured with.
+            if (!AtRight || _width <= finalSize.Width || double.IsInfinity(_width)) return base.ArrangeOverride(finalSize);
+            Child?.Arrange(new Rect(finalSize.Width - _width, 0, _width, finalSize.Height));
+            return finalSize;
         }
     }
 
