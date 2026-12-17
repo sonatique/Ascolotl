@@ -12,6 +12,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
 using AvaloniaEdit.Rendering;
@@ -168,6 +169,28 @@ public sealed class PageEditingTests
         window.MouseUp(p, MouseButton.Left);
         Pump(window);
         Assert.StartsWith("typed ", Editor(window)!.Text);
+    }
+
+    /// <summary>A scroll not laid out yet when the page is drawn again counts: the page doesn't go back.</summary>
+    [AvaloniaFact]
+    public void ScrolledAsThePageIsDrawnAgain_StaysWhereItWent()
+    {
+        var (window, vm) = OpenPage(string.Concat(Enumerable.Range(1, 100).Select(i => $"Paragraph {i}.\n\n")));
+        OpenAt(window, "Paragraph 1.");
+        Type(window, "typed");
+        var scroll = Preview(window).FindControl<ScrollViewer>("PreviewScroll")!;
+        Assert.Equal(0, scroll.Offset.Y);
+        vm.SelectedDocument!.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(DocumentViewModel.WordCountText)) scroll.Offset = new Vector(0, 1000); // told just before the page is drawn
+        };
+        Type(window, " "); // closes the suggestions, which the page waits for
+        PumpRender(window);
+        Assert.Equal(1000, scroll.Offset.Y);
+
+        scroll.Offset = new Vector(0, 500);
+        Press(window, Key.Escape); // the paragraph is drawn again
+        Assert.Equal(500, scroll.Offset.Y);
     }
 
     // ── The title ──

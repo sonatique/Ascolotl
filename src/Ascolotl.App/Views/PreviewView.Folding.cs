@@ -140,7 +140,7 @@ public partial class PreviewView
         if (IsHidden(_current)) _current = Beside(_current, -1);
         if (_renderedRoot is Panel panel) panel.MinHeight = 0; // as tall as its blocks again
         keep ??= _pages;
-        MapAfterNextLayout((keep, keep.TranslatePoint(default, PreviewScroll)?.Y ?? 0));
+        MapAfterNextLayout((keep, TopInView(keep) ?? 0));
     }
 
     private bool Fold(int i, bool fold)

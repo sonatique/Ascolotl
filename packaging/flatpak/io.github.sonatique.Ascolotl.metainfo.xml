@@ -86,6 +86,7 @@
           <li>A block deleted or cut on the page leaves no empty lines behind in files with Windows line ends.</li>
           <li>A Markdown picture keeps its address when it is resized, also with an encoded ampersand in it.</li>
           <li>"Change picture" asks for one file only.</li>
+          <li>The page stays where you scroll it when it is drawn again at that moment.</li>
         </ul>
       </description>
     </release>

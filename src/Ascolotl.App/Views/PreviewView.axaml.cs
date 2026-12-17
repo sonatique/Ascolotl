@@ -1422,7 +1422,7 @@ public partial class PreviewView : UserControl
             bool Reused()
             {
                 if (!reuseBlocks || frame != shownFrame) return false;
-                (Control, double)? keep = _activeEdit is { } text && text.Host.TranslatePoint(default, PreviewScroll) is { } at ? (text.Host, at.Y) : null;
+                (Control, double)? keep = _activeEdit is { } text && TopInView(text.Host) is { } at ? (text.Host, at) : null;
                 if (!TryReuseBlocks(layout, style)) return false;
                 _frame = frame;
                 _panelSource = doc.RenderedSource;
@@ -1774,7 +1774,7 @@ public partial class PreviewView : UserControl
         if (_renderedRoot is not Panel panel || _blockMap.FindIndex(b => b.Vis == slot) is not (>= 0 and var i)
             || RenderBlock(_blockMap[i].Block, _frame?.Style) is not { } drawn)
             return;
-        (Control, double)? keep = slot.TranslatePoint(default, PreviewScroll) is { } at ? (drawn, at.Y) : null;
+        (Control, double)? keep = TopInView(slot) is { } at ? (drawn, at) : null;
         panel.Children[panel.Children.IndexOf(slot)] = drawn;
         _blockMap[i] = (drawn, _blockMap[i].Block);
         _spelling.InvalidateTextCache();
@@ -1881,7 +1881,7 @@ public partial class PreviewView : UserControl
     /// — we attach once and detach inside the handler so it only fires for
     /// the next layout pass.
     /// </summary>
-    /// <param name="keep">What the reader looks at, and how far down the view it was: the page scrolls to leave it there.</param>
+    /// <param name="keep">What the reader looks at, and how far down the view it was (<see cref="TopInView"/>): the page scrolls to leave it there.</param>
     private void MapAfterNextLayout((Control Text, double Y)? keep = null)
     {
         _lineMap = null;
@@ -1904,7 +1904,7 @@ public partial class PreviewView : UserControl
             }
 
             _lineMap = BuildLineMap();
-            if (keep is var (text, was) && text.TranslatePoint(default, PreviewScroll)?.Y is { } y && Math.Abs(y - was) > 0.5)
+            if (keep is var (text, was) && TopInView(text) is { } y && Math.Abs(y - was) > 0.5)
             {
                 SuppressReverseSync = true;
                 PreviewScroll.Offset += new Vector(0, y - was);
@@ -1981,6 +1981,9 @@ public partial class PreviewView : UserControl
         PreviewScroll.LayoutUpdated += handler;
         if (_pendingReentry is not null) UpdateLayout(); // a text opens there: before the next key
     }
+
+    /// <summary>How far down the view <paramref name="shown"/> is, a scroll not laid out yet counted in.</summary>
+    private double? TopInView(Control shown) => shown.TranslatePoint(default, PreviewHost)?.Y - PreviewScroll.Offset.Y;
 
     private static int SourceLineCount(DocumentViewModel doc) => doc.SourceText.AsSpan().Count('\n') + 1;
 
