@@ -217,7 +217,7 @@ public sealed partial class TableGrid
     // ---- Operations -------------------------------------------------------
 
     /// <summary>Merge the cell with the explicit cell to its right (same row),
-    /// growing its column span. Requires matching row spans.</summary>
+    /// growing its column span and taking its text. Requires matching row spans.</summary>
     public bool MergeRight(int row, int cell)
     {
         if (!Valid(row, cell) || cell + 1 >= Rows[row].Count) return false;
@@ -227,12 +227,13 @@ public sealed partial class TableGrid
         var (logicalCol, _, _) = BuildLayout();
         if (a.RowSpan != b.RowSpan || logicalCol[row][cell + 1] != logicalCol[row][cell] + a.ColSpan) return false;
         a.ColSpan += b.ColSpan;
+        a.Content = $"{a.Content} {b.Content}".Trim();
         Rows[row].RemoveAt(cell + 1);
         return true;
     }
 
     /// <summary>Merge the cell with the one directly below it, growing its row
-    /// span. Requires matching column spans and alignment.</summary>
+    /// span and taking its text. Requires matching column spans and alignment.</summary>
     public bool MergeDown(int row, int cell)
     {
         if (!Valid(row, cell)) return false;
@@ -250,7 +251,9 @@ public sealed partial class TableGrid
         var b = Rows[belowRow][bk];
         if (b.ColSpan != a.ColSpan) return false;
         a.RowSpan += b.RowSpan;
+        a.Content = $"{a.Content} {b.Content}".Trim();
         Rows[belowRow].RemoveAt(bk);
+        if (Rows[belowRow].Count == 0) DeleteRow(belowRow); // AsciiDoc has no row without cells: all below it would be lost
         return true;
     }
 

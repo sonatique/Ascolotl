@@ -103,7 +103,7 @@ public class TableGridTests
     {
         var g = Parse("| a | b | c");
         Assert.True(g.MergeRight(0, 1));
-        Assert.Equal(new[] { "| a 2+| b" }, g.ToLines());
+        Assert.Equal(new[] { "| a 2+| b c" }, g.ToLines());
         Assert.Equal(3, g.ColumnCount);
     }
 
@@ -123,11 +123,34 @@ public class TableGridTests
     }
 
     [Fact]
-    public void MergeDown_GrowsRowSpanAndDropsBelow()
+    public void MergeDown_GrowsRowSpanAndKeepsTheTextBelow()
     {
         var g = Parse("| a | b", "| c | d");
         Assert.True(g.MergeDown(0, 0));
-        Assert.Equal(new[] { ".2+| a | b", "| d" }, g.ToLines());
+        Assert.Equal(new[] { ".2+| a c | b", "| d" }, g.ToLines());
+    }
+
+    [Fact]
+    public void MergeDown_LeavingARowWithoutCells_RemovesIt()
+    {
+        var one = Parse("| a", "| b", "| c");
+        Assert.True(one.MergeDown(0, 0));
+        Assert.Equal(new[] { "| a b", "| c" }, one.ToLines());
+
+        var two = Parse(".2+| a | b", "| c", "| d | e");
+        Assert.True(two.MergeDown(0, 1));
+        Assert.Equal(new[] { "| a | b c", "| d | e" }, two.ToLines());
+    }
+
+    [Theory]
+    [InlineData("| a |", "2+| a")]
+    [InlineData("| | b", "2+| b")]
+    [InlineData("| |", "2+|")]
+    public void Merge_WithAnEmptyCell_AddsNoSpace(string row, string expected)
+    {
+        var g = Parse(row);
+        Assert.True(g.MergeRight(0, 0));
+        Assert.Equal(new[] { expected }, g.ToLines());
     }
 
     [Fact]
@@ -137,7 +160,7 @@ public class TableGridTests
         var g = Parse("| a | b | c", "| d | e | f");
         Assert.True(g.MergeRight(0, 0));          // a spans cols 0-1
         Assert.True(g.MergeRight(0, 0));          // a spans cols 0-2
-        Assert.Equal(new[] { "3+| a", "| d | e | f" }, g.ToLines());
+        Assert.Equal(new[] { "3+| a b c", "| d | e | f" }, g.ToLines());
     }
 
     // ---- Split ----
