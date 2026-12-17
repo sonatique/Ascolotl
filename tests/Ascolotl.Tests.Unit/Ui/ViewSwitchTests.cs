@@ -469,6 +469,32 @@ public sealed class ViewSwitchTests
         Assert.Equal(source, vm.SelectedDocument!.SourceText); // nothing changed
     }
 
+    [AvaloniaTheory]
+    [InlineData("One.\n", nameof(Strings.MenuDuplicateBlock), null, "One.\n\nOne.\n")]
+    [InlineData("One.\n", nameof(Strings.MenuTurnInto), nameof(Strings.InsertCodeBlock), "[source]\n----\nOne.\n----\n")]
+    [InlineData("|===\n| a | b\n| c | d\n|===\n", nameof(Strings.MenuRow), nameof(Strings.MenuInsertBelow), "|===\n| a | b\n| |\n| c | d\n|===\n")]
+    [InlineData("[cols=\"1,1\"]\n|===\n| a | b\n\n| c | d\n|===\n", nameof(Strings.MenuColumn), nameof(Strings.MenuInsertRight), "[cols=\"1,1,1\"]\n|===\n| a | | b\n\n| c | | d\n|===\n")]
+    [InlineData("|===\n| a | b\n| c | d\n|===\n", nameof(Strings.MenuMerge), nameof(Strings.MenuMergeRight), "|===\n2+| a b\n| c | d\n|===\n")]
+    public void BlockMenu_KeepsWindowsLineEnds(string source, string menu, string? command, string expected)
+    {
+        static string Header(string name) => (string)typeof(Strings).GetProperty(name)!.GetValue(null)!;
+        var (window, vm) = Open(source.ReplaceLineEndings("\r\n"), EditorMode.Wysiwyg);
+        Preview(window).FocusPage();
+        Pump(window);
+        ContextMenu? opened = null;
+        using (ContextMenu.OpenedEvent.AddClassHandler<ContextMenu>((m, _) => opened = m))
+        {
+            Press(window, Key.F10, RawInputModifiers.Shift);
+            window.KeyRelease(Key.F10, RawInputModifiers.Shift, PhysicalKey.None, null);
+            Pump(window);
+        }
+        var item = opened!.Items.OfType<MenuItem>().Single(m => (string?)m.Header == Header(menu));
+        if (command is not null) item = item.Items.OfType<MenuItem>().Single(m => (string?)m.Header == Header(command));
+        item.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        Pump(window);
+        Assert.Equal(expected.ReplaceLineEndings("\r\n"), vm.SelectedDocument!.SourceText);
+    }
+
     [AvaloniaFact]
     public void TableMenu_FromTheKeyboard_ActsOnTheCellLastEdited()
     {

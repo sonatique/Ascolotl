@@ -26,7 +26,8 @@ public static class BlockInsertion
         return l + newLine + newLine + r;
     }
 
-    private static string NewLine(string source) => source.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+    /// <summary>The line end a text is written with.</summary>
+    public static string NewLine(string source) => source.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
 
     // Between two parts of a document, with its line ends.
     private static string Insert(string above, string snippet, string below)

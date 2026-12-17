@@ -25,9 +25,9 @@ public enum BlockKind
 /// </summary>
 public static partial class BlockConversion
 {
-    public static string TurnInto(string block, BlockKind kind, bool markdown)
+    public static string TurnInto(string block, BlockKind kind, bool markdown, string? newLine = null)
     {
-        var nl = block.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        var nl = newLine ?? BlockInsertion.NewLine(block);
         var lines = Words(block, markdown);
         var text = string.Join(nl, lines);
         return kind switch

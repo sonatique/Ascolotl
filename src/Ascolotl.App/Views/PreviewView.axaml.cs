@@ -3854,7 +3854,7 @@ public partial class PreviewView : UserControl
         (start, length) = WithStyleLine(text, block, start, length);
         _current = i;
         _refocusCurrent = true;
-        _doc.SourceText = text.Remove(start, length).Insert(start, BlockConversion.TurnInto(text.Substring(start, length), kind, _doc.IsMarkdown));
+        _doc.SourceText = text.Remove(start, length).Insert(start, BlockConversion.TurnInto(text.Substring(start, length), kind, _doc.IsMarkdown, BlockInsertion.NewLine(text)));
         return true;
     }
 
@@ -3926,12 +3926,13 @@ public partial class PreviewView : UserControl
         var (first, last) = BlocksAt(i);
         if (_doc is null || StaysOnTop(first) || Blocks(first, last) is not { } range) return false;
         var text = _doc.SourceText;
+        var blank = AsInDocument("\n\n");
         // Each block of the copy without its ID: the document mustn't hold one twice.
         var copy = _doc.IsMarkdown ? text.Substring(range.Start, range.Length)
-            : string.Join("\n\n", Enumerable.Range(first, last - first + 1).Select(k => WholeBlock(k)).OfType<(int Start, int Length)>()
+            : string.Join(blank, Enumerable.Range(first, last - first + 1).Select(k => WholeBlock(k)).OfType<(int Start, int Length)>()
                 .Select(b => BlockSourceEditing.WithoutBlockId(text.Substring(b.Start, b.Length))));
         ClearSelection();
-        _doc.SourceText = text.Insert(range.Start + range.Length, "\n\n" + copy);
+        _doc.SourceText = text.Insert(range.Start + range.Length, blank + copy);
         return true;
     }
 
@@ -4441,7 +4442,7 @@ public partial class PreviewView : UserControl
                 }
                 if (!op(grid)) return;
 
-                var newBody = grid.ToLines();
+                var newBody = grid.ToLines().Select(line => lines[open].EndsWith('\r') ? line + "\r" : line).ToList();
                 lines.RemoveRange(open + 1, close - open - 1);
                 lines.InsertRange(open + 1, newBody);
 
