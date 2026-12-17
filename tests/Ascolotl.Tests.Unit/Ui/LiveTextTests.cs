@@ -199,6 +199,31 @@ public sealed class LiveTextTests
         }
     }
 
+    /// <summary>A theme's text is as wide as its paper leaves it, not a whole number of pixels: the page rounds that up.</summary>
+    [AvaloniaFact]
+    public void OpenItem_BreaksItsLinesAsThePage_WhateverTheMarginsOfTheTheme()
+    {
+        var dir = Directory.CreateTempSubdirectory("ascolotl-margins-").FullName;
+        try
+        {
+            for (var margin = 60; margin < 90; margin++)
+            {
+                var theme = Path.Combine(dir, margin + ".yml");
+                File.WriteAllText(theme, $"extends: default\npage:\n  margin: [40, {margin}.3, 40, {margin}]\n");
+                var (window, vm) = OpenPage("* Plain words first, then *bold ones* and some more of them, until\nthe line is full, and on to the next one, which is as long as that, so that it has three.\n");
+                vm.StylePath = theme;
+                PumpRender(window);
+                var page = Lines(Text(window, "Plain"));
+                Assert.Equal(page, Lines(OpenAt(window, "Plain")));
+                window.Close();
+            }
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
     /// <summary>As the parser and the page have it, whatever stands for something else.</summary>
     [AvaloniaTheory]
     [InlineData("doc.adoc", "It's {app} -- *well*... (C) -> \"`quoted`\" '`so`' \\*no*, *{app}* `{app}` {unknown} a &amp; b &#167;, {shout} {none}and.")]

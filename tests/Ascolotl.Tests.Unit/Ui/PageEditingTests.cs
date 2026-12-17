@@ -3,6 +3,7 @@ using Ascolotl.App.Views.Assist;
 using Ascolotl.Core.Models;
 using Ascolotl.Core.Resources;
 using Ascolotl.Core.ViewModels;
+using Ascolotl.Tests.Unit.Mocks;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -191,6 +192,100 @@ public sealed class PageEditingTests
         scroll.Offset = new Vector(0, 500);
         Press(window, Key.Escape); // the paragraph is drawn again
         Assert.Equal(500, scroll.Offset.Y);
+    }
+
+    // ── The border of the block the keyboard is on ──
+
+    private static Border Outline(Window window) => Preview(window).GetVisualDescendants().OfType<Border>()
+        .Single(b => b is { BorderThickness: { Left: 2, Top: 2 }, CornerRadius.TopLeft: 4, Parent: Canvas });
+
+    /// <summary>The window goes to the back, as the system tells it.</summary>
+    private static void Leave(Window window)
+    {
+        var system = window.PlatformImpl!;
+        foreach (var tells in new[] { "LostFocus", "Deactivated" })
+            ((Action?)system.GetType().GetProperty(tells)!.GetValue(system))?.Invoke();
+        PumpRender(window);
+    }
+
+    private static void ClickBelow(Window window)
+    {
+        var p = new Point(window.Width / 2, window.Height - 120);
+        window.MouseDown(p, MouseButton.Left);
+        window.MouseUp(p, MouseButton.Left);
+        PumpRender(window);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)] // the page takes the keyboard before it has a block
+    public void DocumentOpened_HasTheKeyboard_ButNoBorder_UntilAKeyIsPressed(bool drawnLater)
+    {
+        var drawn = new TaskCompletionSource();
+        if (!drawnLater) drawn.SetResult();
+        var (window, _) = Open("---\nname: x\n---\n\nOne.\n\nTwo.\n", EditorMode.Wysiwyg, render: new MockRenderService { Held = drawn.Task });
+        drawn.TrySetResult();
+        PumpRender(window);
+        Assert.Contains("focus-block", ((Control)window.FocusManager!.GetFocusedElement()!).Classes);
+        Assert.False(Outline(window).IsVisible);
+
+        Press(window, Key.Down);
+        Assert.True(Outline(window).IsVisible);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)] // with a text open: it closes
+    public void WindowLeft_PutsNoBorderOnThePage_UntilAKeyIsPressed(bool editing)
+    {
+        var (window, _) = OpenPage("One.\n\nTwo.\n\nThree.\n");
+        OpenAt(window, "Two.");
+        if (editing) Type(window, "x ");
+        else ClickBelow(window);
+        Leave(window);
+        Assert.Null(Editor(window));
+        Assert.False(Outline(window).IsVisible);
+
+        Press(window, Key.LeftAlt, RawInputModifiers.Alt); // on the way to another window
+        Assert.False(Outline(window).IsVisible);
+        Press(window, Key.Down);
+        Assert.True(Outline(window).IsVisible);
+        Leave(window); // the keyboard's block keeps it
+        Assert.True(Outline(window).IsVisible);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("One.\n\nTwo.\n", "")]
+    [InlineData("One.\n\nTwo.\n", "x ")]
+    [InlineData("* One.\n* Two.\n", "")]
+    [InlineData("* One.\n* Two.\n", "x ")]
+    public void ClickFromOneTextToAnother_ShowsNoBorderInBetween(string source, string typed)
+    {
+        var render = new MockRenderService();
+        var (window, _) = Open(source, EditorMode.Wysiwyg, render: render);
+        foreach (var each in new[] { "Two.", "One." }) // a block the keyboard was on once
+        {
+            OpenAt(window, each);
+            Press(window, Key.Escape);
+        }
+        OpenAt(window, "One.");
+        var drawn = new TaskCompletionSource();
+        render.Held = drawn.Task; // a page takes a moment to draw
+        Type(window, typed);
+        var shown = 0;
+        Outline(window).PropertyChanged += (_, e) => { if (e.Property == Visual.IsVisibleProperty && e.NewValue is true) shown++; };
+        var two = Text(window, "Two.");
+        var p = two.TranslatePoint(new Point(3, two.Bounds.Height / 2), window)!.Value;
+        // On the text itself, as on the screen: without one, the test's press finds only what is behind it.
+        two.RaiseEvent(new PointerPressedEventArgs(two, new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true), window, p, 0,
+            new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed), KeyModifiers.None));
+        Pump(window);
+        drawn.SetResult();
+        PumpRender(window);
+        Assert.Equal("Two.", Editor(window)!.Text.Trim());
+        Assert.Equal(0, shown);
+        Press(window, Key.Escape); // the keyboard is on the block: there it shows
+        Assert.True(Outline(window).IsVisible);
     }
 
     // ── The title ──

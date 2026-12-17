@@ -309,6 +309,14 @@ public partial class PreviewView : UserControl
         // between blocks, Enter edits one, Shift+F10 or the Menu key opens its menu.
         // Handled keys too: the scroll viewer takes Page Up/Down first.
         PreviewScroll.AddHandler(InputElement.KeyDownEvent, OnPageKeyDown, RoutingStrategies.Bubble, handledEventsToo: true);
+        // Before the press moves the keyboard, and before the key acts.
+        PreviewScroll.AddHandler(InputElement.PointerPressedEvent, (_, _) => _noOutline = true, RoutingStrategies.Tunnel);
+        PreviewScroll.AddHandler(InputElement.KeyDownEvent, (_, e) =>
+        {
+            if (!_noOutline || IsModifier(e.Key)) return;
+            _noOutline = false;
+            PlaceOutline();
+        }, RoutingStrategies.Tunnel);
         // Shift+F10's menu opens as F10 is let go: let go in the menu, F10 would close it at once (it toggles menus).
         PreviewScroll.AddHandler(InputElement.KeyUpEvent, (_, e) =>
         {
@@ -329,10 +337,11 @@ public partial class PreviewView : UserControl
         PreviewScroll.PropertyChanged += (_, e) =>
         {
             if (e.Property != IsKeyboardFocusWithinProperty) return;
+            var outlined = _outline.IsVisible;
             ShowPageKeys();
             PlaceOutline();
             PlaceWriting();
-            if (e.NewValue is false) RefocusSoon(); // it checks, once settled, that the keyboard went nowhere
+            if (e.NewValue is false) RefocusSoon(outlined); // it checks, once settled, that the keyboard went nowhere
         };
     }
 
@@ -360,16 +369,21 @@ public partial class PreviewView : UserControl
     private IInputElement? FocusedElement => TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
 
     /// <summary>Puts the keyboard back on a block once the page's blocks have settled.</summary>
-    private void RefocusSoon() => Dispatcher.UIThread.Post(() =>
+    /// <param name="outlined">The block it was on had its outline, which stays when the window is left.</param>
+    private void RefocusSoon(bool outlined = false) => Dispatcher.UIThread.Post(() =>
     {
         if (_activeEdit is null && FocusedElement is var f && (f is null || f == PreviewScroll || f is Visual { IsEffectivelyVisible: false }))
-            FocusPage();
+            FocusPage(outline: !_noOutline && (outlined || TopLevel.GetTopLevel(this) is not WindowBase { IsActive: false }));
     }, DispatcherPriority.Background);
 
     /// <summary>Gives the page the keyboard, e.g. once the source it was in is hidden.</summary>
-    public void FocusPage()
+    public void FocusPage() => FocusPage(outline: true);
+
+    /// <param name="outline">False when no key asked for it: the block shows its outline at the first one.</param>
+    public void FocusPage(bool outline)
     {
-        if (Reading || !FocusBlock(CurrentInView())) // to read, the page itself: no block to edit
+        _noOutline = !outline; // kept for the blocks to come, when there are none yet
+        if (Reading || !FocusBlock(CurrentInView(), outline: outline)) // to read, the page itself: no block to edit
             PreviewScroll.Focus(NavigationMethod.Tab);
     }
 
@@ -498,7 +512,7 @@ public partial class PreviewView : UserControl
         Math.Min(_current, _blockMap.Count - 1) is >= 0 and var i && InView(_blockMap[i].Vis) ? i : _blockMap.FindIndex(b => InView(b.Vis));
 
     /// <summary>Puts the keyboard on block <paramref name="i"/>, named for screen readers. False when it can't take it.</summary>
-    private bool FocusBlock(int i, bool bringIntoView = true)
+    private bool FocusBlock(int i, bool bringIntoView = true, bool outline = true)
     {
         if (i < 0 || i >= _blockMap.Count || _mainVm?.PagePreview == true) return false;
         Reveal(i);
@@ -510,7 +524,9 @@ public partial class PreviewView : UserControl
         vis.Classes.Add(FocusBlockClass);
         Describe(vis, block);
         AutomationProperties.SetHelpText(vis, IsFolded(i) ? Strings.StatusSectionFolded : null);
+        _noOutline = !outline;
         if (!vis.Focus(NavigationMethod.Directional)) return false;
+        PlaceOutline(); // the press that took a picture gave it the keyboard already
         if (bringIntoView) vis.BringIntoView();
         return true;
     }
@@ -521,9 +537,12 @@ public partial class PreviewView : UserControl
     // page, under the scroll viewer's clip: a focus adorner is clipped to the block itself.
     private readonly Border _outline = new() { BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(4), IsVisible = false };
 
+    // The keyboard came to the block by a click, as a document was opened or as the window was left: no outline until a key is pressed.
+    private bool _noOutline;
+
     private void PlaceOutline()
     {
-        if (!Reading && PreviewScroll.IsKeyboardFocusWithin && FocusedElement is Control vis && vis.Classes.Contains(FocusBlockClass)
+        if (!_noOutline && !Reading && PreviewScroll.IsKeyboardFocusWithin && FocusedElement is Control vis && vis.Classes.Contains(FocusBlockClass)
             && OnPages(vis) is { } box)
         {
             Canvas.SetLeft(_outline, box.X - 7);
@@ -978,6 +997,9 @@ public partial class PreviewView : UserControl
         return (tableVis as Grid ?? FindDescendantGrid(tableVis))?.Children.ElementAtOrDefault(flat) as Control;
     }
 
+    private static bool IsModifier(Key key) =>
+        key is Key.LeftShift or Key.RightShift or Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin;
+
     private void OnPageKeyDown(object? sender, KeyEventArgs e)
     {
         // The page or one of its blocks: keys typed in the in-place editor are its own.
@@ -1047,7 +1069,7 @@ public partial class PreviewView : UserControl
             return;
         }
         // Any other key ends the selection, but a modifier alone and those acting on it.
-        if (e.Key is not (Key.LeftShift or Key.RightShift or Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt)
+        if (!IsModifier(e.Key)
             && (e.Key, mods) is not ((Key.Up or Key.Down, KeyModifiers.Control | KeyModifiers.Shift) or (Key.D, KeyModifiers.Control | KeyModifiers.Alt)
                 or (Key.Delete, KeyModifiers.None)) && !Hotkey(e, ApplicationCommands.Copy) && !Hotkey(e, ApplicationCommands.Cut))
             ClearSelection();
@@ -2918,7 +2940,7 @@ public partial class PreviewView : UserControl
         editor.TextArea.SelectionForeground = null;
         editor.TextArea.Caret.CaretBrush = this.FindResource(ActualThemeVariant, "ForgeAccentBrush") as IBrush;
 
-        if (live is not null) return (editor, new Border { Child = editor }, live);
+        if (live is not null) return (editor, new LiveHost { Child = editor }, live);
         var host = new Border
         {
             Background = new SolidColorBrush(Color.Parse(IsDarkTheme ? "#2E2A1C" : "#FFFBE6")),
@@ -2928,6 +2950,19 @@ public partial class PreviewView : UserControl
         };
         host.Child = new Grid { Children = { editor, EditChip(host) } };
         return (editor, host, null);
+    }
+
+    /// <summary>Gives the open text the width the page's text has, which is rounded up to the screen's pixels: a theme's paper
+    /// leaves a fraction of one, and a word that just fits on the page would go to the next line.</summary>
+    private sealed class LiveHost : Border
+    {
+        protected override Type StyleKeyOverride => typeof(Border);
+
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            var scale = LayoutHelper.GetLayoutScale(this);
+            return base.MeasureOverride(LayoutHelper.RoundLayoutSizeUp(availableSize, scale, scale));
+        }
     }
 
     /// <summary>What finds the marks of a text of the page, and of what it is changed to: <paramref name="slice"/> in the source,

@@ -1192,7 +1192,7 @@ public partial class MainWindow : Window
     {
         if (_viewModel is { EditorMode: EditorMode.Wysiwyg or EditorMode.Read, SelectedDocument: not null }
             && FocusManager?.GetFocusedElement() is null or TopLevel or Button or Visual { IsEffectivelyVisible: false })
-            FindDescendant<PreviewView>(PreviewPane)?.FocusPage();
+            FindDescendant<PreviewView>(PreviewPane)?.FocusPage(outline: false);
     }
 
     /// <summary>The views in the order Ctrl+1 to 4 switch to them, as the toolbar and the View menu list them.</summary>
