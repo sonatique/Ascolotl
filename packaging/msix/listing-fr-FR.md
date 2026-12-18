@@ -37,7 +37,7 @@ Ascolotl est un logiciel libre et open source, sous licence GNU General Public L
 
 ## What's new in this version
 
-Version 1.0.8. Leave the field empty if this is the app's first submission.
+Version 1.0.9. Leave the field empty if this is the app's first submission.
 
 - Écrivez dans la page : cliquez sur un paragraphe, un titre, un élément de liste, une note ou une cellule de tableau et tapez, avec l'aspect de la page. Le document suit au fur et à mesure, et l'annulation vaut à la fois pour la page et la source.
 - Plus de mises en forme : souligné, barré, surligné, exposant, indice et formules, dans la barre d'outils, le menu du clic droit et une barre au-dessus de la sélection.

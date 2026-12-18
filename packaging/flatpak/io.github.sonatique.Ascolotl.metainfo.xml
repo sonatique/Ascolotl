@@ -42,11 +42,11 @@
   <screenshots>
     <screenshot type="default">
       <caption>Split view: AsciiDoc source, live preview and the outline</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.8/docs/screenshots/split.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.9/docs/screenshots/split.png</image>
     </screenshot>
     <screenshot>
       <caption>WYSIWYG view: edit the rendered page</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.8/docs/screenshots/wysiwyg.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.9/docs/screenshots/wysiwyg.png</image>
     </screenshot>
   </screenshots>
 
@@ -77,6 +77,21 @@
   </branding>
 
   <releases>
+    <release version="1.0.9" date="2026-12-18">
+      <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.9</url>
+      <description>
+        <ul>
+          <li>AsciiDoc tables: a cell marked as centred or right-aligned is shown so, also while it is edited. A cell holding a single letter no longer changes the style of the next cell.</li>
+          <li>A checklist inside a numbered list shows its boxes.</li>
+          <li>Merging two cells keeps the text of both.</li>
+          <li>Undoing the new size of a picture no longer closes the app.</li>
+          <li>A block asked for in an empty AsciiDoc list item goes below the list.</li>
+          <li>Changing a block or a table from the menu keeps Windows line ends.</li>
+          <li>The border of the open block no longer flashes or stays when nothing is edited.</li>
+          <li>The first page shows a little sooner.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.8" date="2026-12-17">
       <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.8</url>
       <description>

@@ -37,7 +37,7 @@ Ascolotl es software libre y de código abierto, con licencia GNU General Public
 
 ## What's new in this version
 
-Version 1.0.8. Leave the field empty if this is the app's first submission.
+Version 1.0.9. Leave the field empty if this is the app's first submission.
 
 - Escriba en la página: haga clic en un párrafo, un título, un elemento de lista, una nota o una celda de tabla y teclee, con el aspecto de la página. El documento se actualiza sobre la marcha, y deshacer vale para la página y el código a la vez.
 - Más formatos: subrayado, tachado, resaltado, superíndice, subíndice y fórmulas, en la barra de herramientas, el menú del clic derecho y una barra sobre la selección.
