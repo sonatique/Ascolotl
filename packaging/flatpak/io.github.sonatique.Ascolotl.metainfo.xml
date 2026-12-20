@@ -42,11 +42,11 @@
   <screenshots>
     <screenshot type="default">
       <caption>Split view: AsciiDoc source, live preview and the outline</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.9/docs/screenshots/split.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.10/docs/screenshots/split.png</image>
     </screenshot>
     <screenshot>
       <caption>WYSIWYG view: edit the rendered page</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.9/docs/screenshots/wysiwyg.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.10/docs/screenshots/wysiwyg.png</image>
     </screenshot>
   </screenshots>
 
@@ -77,6 +77,19 @@
   </branding>
 
   <releases>
+    <release version="1.0.10" date="2026-12-20">
+      <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.10</url>
+      <description>
+        <ul>
+          <li>A wide table stays on the page: its text gets smaller, then its long words break.</li>
+          <li>AsciiDoc description lists: a horizontal list shows each term beside its description. Two lists separated by an attribute line, a title or a comment stay two lists.</li>
+          <li>PDF export: tables have their title and number, a cell over several rows is drawn as one, and a cell with a footnote keeps its links and formatting.</li>
+          <li>Links in a table header are readable.</li>
+          <li>Importing a PDF keeps a line that ends one page and starts the next.</li>
+          <li>The About dialog links to the Microsoft Store page.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.9" date="2026-12-18">
       <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.9</url>
       <description>
