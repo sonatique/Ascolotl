@@ -37,7 +37,7 @@ public sealed class LayoutEquality
             (QuoteLayout x, QuoteLayout y) => x.Attribution == y.Attribution && x.Citation == y.Citation && Blocks(x.Blocks, y.Blocks),
             (ImageLayout x, ImageLayout y) => x.Target == y.Target && x.Alt == y.Alt && x.Title == y.Title
                 && x.Width == y.Width && x.Height == y.Height && x.Alignment == y.Alignment,
-            (DescriptionListLayout x, DescriptionListLayout y) => All(x.Items, y.Items,
+            (DescriptionListLayout x, DescriptionListLayout y) => x.Style == y.Style && All(x.Items, y.Items,
                 (i, j) => Inlines(i.Term, j.Term) && Inlines(i.Description, j.Description)),
             (TableLayout x, TableLayout y) => x.Title == y.Title && x.HasHeader == y.HasHeader
                 && x.HasFooter == y.HasFooter && All(x.Rows, y.Rows, Row),

@@ -30,6 +30,7 @@ public sealed class LayoutEqualityTests
         Assert.False(LayoutEquality.Same(Blocks("NOTE: Wet.")[0], Blocks(":note-caption: Hinweis\n\nNOTE: Wet.")[0]));
         Assert.False(LayoutEquality.Same(Blocks("[cols=\"<,<\"]\n|===\n| a | b\n|===")[0], Blocks("[cols=\"<,>\"]\n|===\n| a | b\n|===")[0]));
         Assert.False(LayoutEquality.Same(Blocks("An image:a.png[x,48] here.")[0], Blocks("An image:a.png[x,64] here.")[0]));
+        Assert.False(LayoutEquality.Same(Blocks("[horizontal]\na:: b")[0], Blocks("[unknown123]\na:: b")[0]));
         const string code = "[source]\n----\nx // <1>\n----\n<1> ";
         Assert.False(LayoutEquality.Same(Blocks(code + "One.")[0], Blocks(code + "Two.")[0]));
     }
@@ -59,7 +60,7 @@ public sealed class LayoutEqualityTests
             "CalloutLayout.Inlines", "CalloutLayout.Line", "CalloutLayout.Number",
             "CodeBlockLayout.Callouts", "CodeBlockLayout.Language", "CodeBlockLayout.Source", "CodeBlockLayout.Text",
             "DescriptionItemLayout.Description", "DescriptionItemLayout.Term",
-            "DescriptionListLayout.Items", "DescriptionListLayout.Source",
+            "DescriptionListLayout.Items", "DescriptionListLayout.Source", "DescriptionListLayout.Style",
             "ExampleLayout.Blocks", "ExampleLayout.Source", "ExampleLayout.Title",
             "HeadingLayout.Inlines", "HeadingLayout.Level", "HeadingLayout.Source",
             "HighlightRun.Children", "HighlightRun.Source",
