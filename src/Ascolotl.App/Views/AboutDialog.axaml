@@ -40,14 +40,14 @@
                 </StackPanel>
             </Grid>
 
-            <!-- Where Ascolotl lives; a link appears once it has an address. -->
+            <!-- Where Ascolotl lives. -->
             <WrapPanel>
                 <HyperlinkButton x:Name="SourceLink"
                                  Content="{x:Static res:Strings.AboutSourceLink}"
                                  NavigateUri="{x:Static views:AppLinks.Source}"
                                  Classes="about" />
-                <HyperlinkButton x:Name="StoreLink"
-                                 Content="{x:Static res:Strings.AboutStoreLink}"
+                <HyperlinkButton Content="{x:Static res:Strings.AboutStoreLink}"
+                                 NavigateUri="{x:Static views:AppLinks.Store}"
                                  Classes="about" />
                 <HyperlinkButton Content="{x:Static res:Strings.AboutLicenseLink}"
                                  NavigateUri="{x:Static views:AppLinks.License}"

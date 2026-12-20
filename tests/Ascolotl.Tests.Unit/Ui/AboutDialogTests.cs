@@ -24,14 +24,14 @@ public sealed class AboutDialogTests
         => Assert.Equal(label, AboutDialog.VersionLabel(informational));
 
     [AvaloniaFact]
-    public void Links_SourceAndSponsor_StoreOnlyOnceListed()
+    public void Links_Source_Store_AndSponsor()
     {
         var dialog = new AboutDialog();
         dialog.Show();
         var links = dialog.GetLogicalDescendants().OfType<HyperlinkButton>().ToList();
 
         Assert.Contains(links, l => l.NavigateUri == AppLinks.Source && l.IsVisible);
-        Assert.Equal(AppLinks.Store is not null, links.Single(l => l.Name == "StoreLink").IsVisible);
+        Assert.Contains(links, l => l.NavigateUri?.ToString() == "https://apps.microsoft.com/detail/9P7D87ZZK47D" && l.IsVisible);
         Assert.Contains(dialog.GetLogicalDescendants().OfType<Button>(), b => b.Content as string == Strings.AboutSponsorLink);
         // GPL: an interactive program shows its copyright, licence and lack of warranty.
         Assert.Contains(Strings.AboutLicenseNotice,

@@ -186,7 +186,11 @@ its source beside the page.
 
 ## Install
 
-Download the archive for your system from the
+On Windows, the simplest way is the
+[Microsoft Store](https://apps.microsoft.com/detail/9P7D87ZZK47D): it keeps
+Ascolotl up to date and registers `.adoc` and `.md` files.
+
+Or download the archive for your system from the
 [Releases](https://github.com/sonatique/Ascolotl/releases) page. Each build is
 self-contained, so you don't need to install .NET.
 

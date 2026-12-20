@@ -8,7 +8,7 @@ using Ascolotl.Core.Resources;
 
 namespace Ascolotl.App.Views;
 
-/// <summary>Where Ascolotl lives on the web. A null address hides its link.</summary>
+/// <summary>Where Ascolotl lives on the web.</summary>
 public static class AppLinks
 {
     public static readonly Uri Source = new("https://github.com/sonatique/Ascolotl");
@@ -16,10 +16,7 @@ public static class AppLinks
     /// <summary>Buy Me a Coffee: tips by card or PayPal, no account needed (GitHub Sponsors needs one).</summary>
     public static readonly Uri Sponsor = new("https://buymeacoffee.com/sonatique");
     public static readonly Uri Issues = new("https://github.com/sonatique/Ascolotl/issues");
-
-    /// <summary>The Store listing: https://apps.microsoft.com/detail/ followed by the
-    /// product ID from Partner Center (Product management &gt; Product identity).</summary>
-    public static readonly Uri? Store = null;
+    public static readonly Uri Store = new("https://apps.microsoft.com/detail/9P7D87ZZK47D");
 }
 
 /// <summary>Name, version, links, the sponsor page, and the GPL's legal notice.</summary>
@@ -32,8 +29,6 @@ public partial class AboutDialog : Window
         VersionText.Text = string.Format(Strings.AboutVersion,
             VersionLabel(assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion));
         LegalText.Text = $"{assembly.GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright}\n{Strings.AboutLicenseNotice}";
-        StoreLink.NavigateUri = AppLinks.Store;
-        StoreLink.IsVisible = AppLinks.Store is not null;
     }
 
     /// <summary>"0.0.1+&lt;commit&gt;" (the build appends the commit) as "0.0.1 (abc1234)".</summary>
