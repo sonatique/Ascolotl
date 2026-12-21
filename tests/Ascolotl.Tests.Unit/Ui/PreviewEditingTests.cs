@@ -443,9 +443,15 @@ public sealed class PreviewEditingTests
         Assert.Equal(Ascolotl.Core.Resources.Strings.StatusPagePreviewReadOnly, vm.StatusText);
 
         Click(window, p);
-        Pump(window);
         Assert.False(vm.PagePreview);
-        var editor = Preview(window).GetVisualDescendants().OfType<TextEditor>().Single();
+        // As for the pages, wait for the block: a slow machine (macOS in CI) needed more than one pump once.
+        TextEditor? editor = null;
+        for (var i = 0; i < 100 && (editor = Preview(window).GetVisualDescendants().OfType<TextEditor>().SingleOrDefault()) is null; i++)
+        {
+            Thread.Sleep(20);
+            Pump(window);
+        }
+        Assert.True(editor is not null, $"No block opened. Status: '{vm.StatusText}', focus: {window.FocusManager?.GetFocusedElement()?.GetType().Name ?? "none"}");
         Assert.Equal("First paragraph.", editor.Document.Text.Trim());
     }
 
