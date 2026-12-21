@@ -120,8 +120,12 @@ its source beside the page.
   narrows it by name; the
   folders you expand are kept for the next start.
 - **Problems panel:** under the outline, the document's syntax errors and
-  warnings with their lines; click one to go there, or step through them with
-  `F8` and `Shift+F8`. A funnel filters it to errors
+  warnings with their lines; step through them with `F8` and `Shift+F8`. Click
+  one to open it in place: its whole message, what to do about it, Show in
+  source and, when the change is certain, a Fix button that makes it in one
+  undo step. On the page, a warning mark beside each block with a problem opens
+  it, and the cell, row or block it is about gets an amber outline. A funnel
+  filters it to errors
   or warnings alone, and the filter is remembered for the next start; the empty
   list says No errors, No warnings or No problems. Its top edge drags to resize
   it, and its height is kept for the next start; right-click a row to copy its
