@@ -37,20 +37,16 @@ Ascolotl ist freie Open-Source-Software unter der GNU General Public License v3.
 
 ## What's new in this version
 
-Version 1.0.9. Leave the field empty if this is the app's first submission.
+Version 1.0.11. Leave the field empty if this is the app's first submission.
 
-- Schreiben Sie auf der Seite: Klicken Sie auf einen Absatz, eine Überschrift, einen Listeneintrag, einen Hinweis oder eine Tabellenzelle und tippen Sie, im Aussehen der Seite. Das Dokument folgt laufend, und Rückgängig gilt für Seite und Quelltext.
-- Mehr Formate: unterstrichen, durchgestrichen, hervorgehoben, hoch- und tiefgestellt und Formeln, in der Symbolleiste, im Rechtsklickmenü und in einer Leiste über der Auswahl.
-- In einer leeren Zeile listet / die Blöcke auf, die Sie einfügen können. Ziehen Sie einen Block an seinem Griff, und klappen Sie einen Abschnitt mit dem Pfeil nach seiner Überschrift ein.
-- Tab und Shift+Tab rücken einen Listeneintrag eine Ebene ein und wieder aus, und ein Klick hakt ein Kästchen ab.
-- Tabellen: Größe wählen, Spalten ausrichten, Zeilen und Spalten ziehen.
-- Bilder: Dateien hineinziehen oder auswählen, und die Größe an der Ecke ändern.
-- Text aus einer Webseite, Word, Google Docs oder einer Tabellenkalkulation behält beim Einfügen in ein AsciiDoc-Dokument seine Formatierung.
-- Ctrl+H ersetzt Text auf der Seite, auch nur ganze Wörter oder mit Groß-/Kleinschreibung.
-- Der Fokusmodus blendet alles außer dem aktuellen Absatz ab; der Schreibmaschinenmodus hält die Zeile, in der Sie tippen, in der Mitte.
-- :smile: ergibt ein Emoji.
-- Hinweise in Markdown (> [!NOTE]) erscheinen als Hinweise, und das Front Matter steht über dem Titel.
-- Codeblöcke sind auf der Seite und in PDF- und HTML-Exporten farbig.
+- Problemliste: Klicken Sie auf ein Problem, um es zu öffnen, mit dem, was zu tun ist, Im Quelltext zeigen und, wenn die Änderung sicher ist, einer Schaltfläche zum Beheben.
+- Auf der Seite öffnet ein Zeichen neben einem Block mit einem Problem dieses Problem, und ein Rahmen zeigt die Zelle, Zeile oder den Block, um den es geht.
+- Eine Tabellenzelle, die mehr Zeilen überspannt, als ihre Tabelle hat, wird dort gemeldet, wo sie steht, mit einer Korrektur.
+- Breite Tabellen bleiben auf der Seite: Ihr Text wird kleiner, dann werden lange Wörter umbrochen.
+- Eine horizontale Beschreibungsliste zeigt jeden Begriff neben seiner Beschreibung.
+- PDF-Export: Tabellen haben ihren Titel und ihre Nummer, und eine Zelle über mehrere Zeilen wird als eine gezeichnet.
+- Beim Import eines PDF bleibt eine Zeile erhalten, die eine Seite beendet und die nächste beginnt.
+- Speichern unter in eine neue Datei funktioniert.
 
 ## Product features
 

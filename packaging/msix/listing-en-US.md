@@ -36,20 +36,16 @@ Ascolotl is free and open source under the GNU General Public License v3.0: http
 
 ## What's new in this version
 
-Version 1.0.9. Leave the field empty if this is the app's first submission.
+Version 1.0.11. Leave the field empty if this is the app's first submission.
 
-- Type in the page: click a paragraph, heading, list item, note or table cell and write, in the page's own look. The document follows as you go, with one undo for the page and the source.
-- More formats: underline, strikethrough, highlight, superscript, subscript and formulas, in the toolbar, the right-click menu and a bar over the selection.
-- On an empty line, / lists the blocks you can insert. Drag a block by its handle, and fold a section with the arrow after its heading.
-- Tab and Shift+Tab move a list item a level in and back, and a click ticks a checkbox.
-- Tables: choose the size, align columns, and drag rows and columns.
-- Images: drop or pick image files, and drag a corner to resize them.
-- Text pasted from a web page, Word, Google Docs or a spreadsheet keeps its formatting in an AsciiDoc document.
-- Ctrl+H replaces text on the page, with match case and whole words.
-- Focus Mode dims all but the paragraph you are in; Typewriter Mode keeps the line you type in the middle.
-- Type :smile: for an emoji.
-- Markdown notes (> [!NOTE]) show as notes, and the front matter shows above the title.
-- Code blocks show in color on the page and in PDF and HTML exports.
+- Problems list: click a problem to open it, with what to do, Show in source and, when the change is certain, a Fix button.
+- On the page, a mark beside a block with a problem opens it, and an outline shows the cell, row or block it is about.
+- A table cell that spans more rows than its table has is reported where it is written, with a fix.
+- Wide tables stay on the page: their text gets smaller, then long words break.
+- A horizontal description list shows each term beside its description.
+- PDF export: tables have their title and number, and a cell over several rows is drawn as one.
+- Importing a PDF keeps a line that ends one page and starts the next.
+- Save As to a new file works.
 
 ## Product features
 

@@ -37,20 +37,16 @@ Ascolotl es software libre y de código abierto, con licencia GNU General Public
 
 ## What's new in this version
 
-Version 1.0.9. Leave the field empty if this is the app's first submission.
+Version 1.0.11. Leave the field empty if this is the app's first submission.
 
-- Escriba en la página: haga clic en un párrafo, un título, un elemento de lista, una nota o una celda de tabla y teclee, con el aspecto de la página. El documento se actualiza sobre la marcha, y deshacer vale para la página y el código a la vez.
-- Más formatos: subrayado, tachado, resaltado, superíndice, subíndice y fórmulas, en la barra de herramientas, el menú del clic derecho y una barra sobre la selección.
-- En una línea vacía, / lista los bloques que puede insertar. Arrastre un bloque por su tirador, y contraiga una sección con la flecha que sigue a su título.
-- Tab y Shift+Tab bajan un elemento de lista un nivel y lo devuelven, y un clic marca una casilla.
-- Tablas: elija el tamaño, alinee columnas y arrastre filas y columnas.
-- Imágenes: suelte o elija archivos de imagen, y cambie su tamaño arrastrando una esquina.
-- El texto pegado desde una página web, Word, Google Docs o una hoja de cálculo conserva su formato en un documento AsciiDoc.
-- Ctrl+H reemplaza texto en la página, si lo desea solo palabras completas o distinguiendo mayúsculas y minúsculas.
-- El Modo concentración atenúa todo menos el párrafo en el que está; el Modo máquina de escribir mantiene en el centro la línea que escribe.
-- Escriba :smile: para un emoji.
-- Las notas de Markdown (> [!NOTE]) se muestran como notas, y el front matter encima del título.
-- Los bloques de código van en color en la página y en las exportaciones a PDF y HTML.
+- Lista de problemas: haga clic en un problema para abrirlo, con lo que hay que hacer, Ver en el código fuente y, cuando el cambio es seguro, un botón para corregirlo.
+- En la página, una marca junto a un bloque con un problema lo abre, y un contorno muestra la celda, la fila o el bloque al que se refiere.
+- Una celda de tabla que abarca más filas de las que tiene su tabla se indica donde está escrita, con una corrección.
+- Las tablas anchas se quedan en la página: su texto se hace más pequeño y luego se cortan las palabras largas.
+- Una lista de descripciones horizontal muestra cada término junto a su descripción.
+- Exportación a PDF: las tablas tienen su título y su número, y una celda de varias filas se dibuja como una sola.
+- Al importar un PDF se conserva la línea que termina una página y empieza la siguiente.
+- Guardar como en un archivo nuevo funciona.
 
 ## Product features
 

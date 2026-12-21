@@ -37,20 +37,16 @@ Ascolotl est un logiciel libre et open source, sous licence GNU General Public L
 
 ## What's new in this version
 
-Version 1.0.9. Leave the field empty if this is the app's first submission.
+Version 1.0.11. Leave the field empty if this is the app's first submission.
 
-- Écrivez dans la page : cliquez sur un paragraphe, un titre, un élément de liste, une note ou une cellule de tableau et tapez, avec l'aspect de la page. Le document suit au fur et à mesure, et l'annulation vaut à la fois pour la page et la source.
-- Plus de mises en forme : souligné, barré, surligné, exposant, indice et formules, dans la barre d'outils, le menu du clic droit et une barre au-dessus de la sélection.
-- Sur une ligne vide, / liste les blocs à insérer. Faites glisser un bloc par sa poignée, et repliez une section avec la flèche après son titre.
-- Tab et Shift+Tab descendent un élément de liste d'un niveau et le remontent, et un clic coche une case.
-- Tableaux : choisissez la taille, alignez les colonnes, faites glisser lignes et colonnes.
-- Images : déposez ou choisissez des fichiers image, et changez leur taille en tirant un coin.
-- Un texte collé depuis une page web, Word, Google Docs ou un tableur garde sa mise en forme dans un document AsciiDoc.
-- Ctrl+H remplace du texte dans la page, en respectant la casse ou par mots entiers si vous le voulez.
-- Le Mode concentration estompe tout sauf le paragraphe où vous êtes ; le Mode machine à écrire garde la ligne que vous tapez au milieu.
-- Tapez :smile: pour un émoji.
-- Les notes Markdown (> [!NOTE]) s'affichent comme des notes, et l'en-tête YAML au-dessus du titre.
-- Les blocs de code sont en couleur dans la page et dans les exports PDF et HTML.
+- Liste des problèmes : cliquez sur un problème pour l'ouvrir, avec ce qu'il faut faire, Voir dans la source et, quand la modification est sûre, un bouton pour le corriger.
+- Dans la page, une marque à côté d'un bloc qui a un problème l'ouvre, et un contour montre la cellule, la ligne ou le bloc concerné.
+- Une cellule de tableau qui s'étend sur plus de lignes que n'en a son tableau est signalée là où elle est écrite, avec une correction.
+- Les tableaux larges restent dans la page : leur texte rapetisse, puis les mots longs sont coupés.
+- Une liste de définitions horizontale montre chaque terme à côté de sa définition.
+- Export PDF : les tableaux ont leur titre et leur numéro, et une cellule sur plusieurs lignes est dessinée d'un seul tenant.
+- L'import d'un PDF garde une ligne qui termine une page et commence la suivante.
+- Enregistrer sous dans un nouveau fichier fonctionne.
 
 ## Product features
 
