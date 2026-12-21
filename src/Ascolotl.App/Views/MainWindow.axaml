@@ -627,7 +627,8 @@
                                                                 </Button>
                                                                 <Button Content="{x:Static res:Strings.ProblemShowInSource}"
                                                                         Command="{Binding DataContext.ShowProblemInSourceCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                                                        IsVisible="{Binding !IsUnanchored}" />
+                                                                        IsVisible="{Binding !IsUnanchored}"
+                                                                        Margin="0,0,0,6" />
                                                             </WrapPanel>
                                                         </StackPanel>
                                                         <TextBlock Grid.Column="2"

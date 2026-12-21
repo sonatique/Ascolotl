@@ -110,7 +110,16 @@ public partial class MainWindow : Window
 
         // A click on an outline row goes to its section; a problem row to its line.
         OutlineList.Tapped += OnOutlineItemTapped;
-        ProblemsList.Tapped += OnProblemItemTapped;
+        // On the press, not the tap: a press on another row while one is open would select it and open it
+        // there with the old problem's buttons, and that change under the pointer cancels the tap.
+        ProblemsList.AddHandler(PointerPressedEvent, OnProblemItemPressed, RoutingStrategies.Tunnel);
+        ProblemsList.SelectionChanged += (_, _) =>
+        {
+            // The keys moved the selection away from the open problem: its buttons must not go with it.
+            if (_viewModel is { IsProblemOpen: true, CurrentProblem: { } open } vm && ProblemsList.SelectedIndex >= 0
+                && MainWindowViewModel.IndexOfProblem(vm.Problems, open) != ProblemsList.SelectedIndex)
+                vm.CloseProblemCommand.Execute(null);
+        };
         SpellingList.Tapped += OnSpellingItemTapped;
 
         // A sidebar dragged wide stays inside a narrower window, and widens again with it.
@@ -1443,11 +1452,14 @@ public partial class MainWindow : Window
             _viewModel.NavigateToOutlineItemCommand.Execute(item);
     }
 
-    private void OnProblemItemTapped(object? sender, TappedEventArgs e)
+    private void OnProblemItemPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (_viewModel is not null && (e.Source as StyledElement)?.DataContext is DocumentDiagnostic problem
-            && (e.Source as Visual)?.FindAncestorOfType<Button>(includeSelf: true) is null) // its buttons do their own thing
-            _viewModel.ToggleProblemCommand.Execute(problem);
+        if (_viewModel is null || !e.GetCurrentPoint(ProblemsList).Properties.IsLeftButtonPressed
+            || (e.Source as StyledElement)?.DataContext is not DocumentDiagnostic problem
+            || (e.Source as Visual)?.FindAncestorOfType<Button>(includeSelf: true) is not null) return; // its buttons do their own thing
+        SetSpellingInFront(false); // F8 follows the list the user is acting on, focused or not
+        _viewModel.ToggleProblemCommand.Execute(problem);
+        e.Handled = true; // the selection follows the problem; the list does not take the keyboard from where it went
     }
 
     private void OnSpellingItemTapped(object? sender, TappedEventArgs e)

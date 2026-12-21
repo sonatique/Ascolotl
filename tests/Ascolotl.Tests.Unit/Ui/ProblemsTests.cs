@@ -403,6 +403,46 @@ public sealed class ProblemsTests
     }
 
     [AvaloniaFact]
+    public void OneClickOnAnotherRow_WhileOneIsOpen_OpensThatOne()
+    {
+        var (window, vm) = OpenLongSpan();
+        Click(window, Row(window, "incomplete row"));
+        var span = Row(window, "past the end");
+        span.BringIntoView(); // the open row may have pushed it below the list's edge
+        Pump(window);
+
+        // The press and the release apart, as a hand makes them: what the press changes is laid out between.
+        var p = span.TranslatePoint(new Point(span.Bounds.Width / 2, span.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(p, MouseButton.Left);
+        Pump(window);
+        window.MouseUp(p, MouseButton.Left);
+        Pump(window);
+
+        Assert.True(vm.IsProblemOpen);
+        Assert.Contains("past the end", vm.CurrentProblem!.Message);
+        // Side by side they are level; in a narrow panel the second goes under the first.
+        var (fix, source) = (Box(window, Shown(span, string.Format(Strings.FixChangeSpan, ".5+", ".3+"))!), Box(window, Shown(span, Strings.ProblemShowInSource)!));
+        if (source.X > fix.X) Assert.Equal(fix.Y, source.Y, 0.5);
+        else Assert.True(source.Y >= fix.Bottom);
+    }
+
+    [AvaloniaFact]
+    public void MovingTheSelection_ClosesTheOpenProblem_ItsButtonsDoNotFollow()
+    {
+        var (window, vm) = OpenLongSpan();
+        var span = Row(window, "past the end");
+        Click(window, span);
+        span.Focus();
+        Pump(window);
+
+        window.KeyPress(Key.Up, RawInputModifiers.None, PhysicalKey.ArrowUp, null);
+        Pump(window);
+
+        Assert.False(vm.IsProblemOpen);
+        Assert.DoesNotContain(window.FindControl<ListBox>("ProblemsList")!.GetVisualDescendants().OfType<Button>(), b => b.IsEffectivelyVisible);
+    }
+
+    [AvaloniaFact]
     public void Fix_ChangesTheSpan_AndOneUndoBringsItBack()
     {
         var (window, vm) = OpenLongSpan();
