@@ -42,11 +42,11 @@
   <screenshots>
     <screenshot type="default">
       <caption>Split view: AsciiDoc source, live preview and the outline</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.10/docs/screenshots/split.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.11/docs/screenshots/split.png</image>
     </screenshot>
     <screenshot>
       <caption>WYSIWYG view: edit the rendered page</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.10/docs/screenshots/wysiwyg.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.11/docs/screenshots/wysiwyg.png</image>
     </screenshot>
   </screenshots>
 
@@ -77,6 +77,18 @@
   </branding>
 
   <releases>
+    <release version="1.0.11" date="2026-12-21">
+      <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.11</url>
+      <description>
+        <ul>
+          <li>A click on a problem in the Problems list opens it: the whole message, what to do, Show in source and, when the change is certain, a Fix button.</li>
+          <li>On the page, a mark beside each block with a problem opens it, and an outline shows the cell, row or block it is about.</li>
+          <li>A table cell spanning more rows than the table has is reported on its own text, with a fix.</li>
+          <li>Save As to a file that does not exist yet works. It failed with “Could not find file”.</li>
+          <li>Saving, opening, exporting or importing at a place that is not a folder on this computer says so instead of doing nothing.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.10" date="2026-12-20">
       <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.10</url>
       <description>
