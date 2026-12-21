@@ -569,8 +569,8 @@
                                                           AutomationProperties.Name="{Binding AccessibleName}">
                                                         <Panel Grid.Column="0"
                                                                Width="12" Height="12"
-                                                               Margin="0,0,7,0"
-                                                               VerticalAlignment="Center">
+                                                               Margin="0,2,7,0"
+                                                               VerticalAlignment="Top">
                                                             <Path Classes="icon spelling"
                                                                   Data="{StaticResource IconSpellingGeometry}"
                                                                   IsVisible="{Binding IsSpelling}"
@@ -589,18 +589,54 @@
                                                                   IsVisible="{Binding IsInfo}"
                                                                   Width="12" Height="12" />
                                                         </Panel>
+                                                        <!-- Closed: the message on one line. Open: all of it, what to do, and the buttons. -->
                                                         <TextBlock Grid.Column="1"
                                                                    Text="{Binding Message}"
                                                                    FontSize="12"
                                                                    TextTrimming="CharacterEllipsis"
-                                                                   VerticalAlignment="Center" />
+                                                                   VerticalAlignment="Center">
+                                                            <TextBlock.IsVisible>
+                                                                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                                                    <Binding Path="!IsSelected" RelativeSource="{RelativeSource AncestorType=ListBoxItem}" />
+                                                                    <Binding Path="!DataContext.IsProblemOpen" RelativeSource="{RelativeSource AncestorType=ListBox}" />
+                                                                </MultiBinding>
+                                                            </TextBlock.IsVisible>
+                                                        </TextBlock>
+                                                        <StackPanel Grid.Column="1" Spacing="6" Margin="0,0,0,6">
+                                                            <StackPanel.IsVisible>
+                                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                                    <Binding Path="IsSelected" RelativeSource="{RelativeSource AncestorType=ListBoxItem}" />
+                                                                    <Binding Path="DataContext.IsProblemOpen" RelativeSource="{RelativeSource AncestorType=ListBox}" />
+                                                                </MultiBinding>
+                                                            </StackPanel.IsVisible>
+                                                            <TextBlock Text="{Binding Message}"
+                                                                       FontSize="12"
+                                                                       TextWrapping="Wrap" />
+                                                            <TextBlock Text="{Binding Hint}"
+                                                                       IsVisible="{Binding Hint, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                                       FontSize="12"
+                                                                       TextWrapping="Wrap"
+                                                                       Foreground="{DynamicResource ForgeTextMutedBrush}" />
+                                                            <WrapPanel>
+                                                                <!-- Its label names the change, which can be longer than the panel is wide. -->
+                                                                <Button Command="{Binding DataContext.ApplyProblemFixCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                                        IsVisible="{Binding DataContext.CurrentProblemFix, RelativeSource={RelativeSource AncestorType=ListBox}, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                                        Margin="0,0,6,6">
+                                                                    <TextBlock Text="{Binding DataContext.CurrentProblemFix.Label, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                                               TextWrapping="Wrap" />
+                                                                </Button>
+                                                                <Button Content="{x:Static res:Strings.ProblemShowInSource}"
+                                                                        Command="{Binding DataContext.ShowProblemInSourceCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                                        IsVisible="{Binding !IsUnanchored}" />
+                                                            </WrapPanel>
+                                                        </StackPanel>
                                                         <TextBlock Grid.Column="2"
                                                                    Text="{Binding Location}"
                                                                    Margin="8,0,0,0"
                                                                    FontSize="11"
                                                                    FontFeatures="{StaticResource TabularFigures}"
                                                                    Foreground="{DynamicResource ForgeTextMutedBrush}"
-                                                                   VerticalAlignment="Center" />
+                                                                   VerticalAlignment="Top" />
                                                     </Grid>
                                                 </DataTemplate>
                                             </ListBox.ItemTemplate>

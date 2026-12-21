@@ -88,6 +88,14 @@ public partial class PreviewView
     private int PointedBlock() => _pointer is { } at && _mainVm?.PagePreview != true && _renderedRoot is { } root && PreviewScroll.TranslatePoint(at, root) is { } on
         ? Enumerable.Range(0, _blockMap.Count).FirstOrDefault(i => SlotAt(i) is { IsVisible: true } v && v.Bounds.Bottom + 6 >= on.Y, -1) : -1;
 
+    /// <summary>The height of <paramref name="slot"/>'s first line, whatever its size, on the pages.</summary>
+    private double FirstLineMiddle(Control slot, Rect box)
+    {
+        var text = slot.GetSelfAndVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.IsEffectivelyVisible);
+        return text?.TextLayout.TextLines is [{ } line, ..] && text.TranslatePoint(new Point(0, text.Padding.Top + line.Height / 2), _pages) is { } p
+            ? p.Y : box.Top + Math.Min(box.Height, 24) / 2;
+    }
+
     private void PlaceHandles()
     {
         if (_drag is not null || _sizing is not null || _blockHandle.IsPointerOver || _rowHandle.IsPointerOver || _columnHandle.IsPointerOver) return;
@@ -99,11 +107,7 @@ public partial class PreviewView
             _handled = (i, -1, -1);
             if (!StaysOnTop(i))
             {
-                // Level with the first line, whatever its size.
-                var text = slot.GetSelfAndVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.IsEffectivelyVisible);
-                var middle = text?.TextLayout.TextLines is [{ } line, ..] && text.TranslatePoint(new Point(0, text.Padding.Top + line.Height / 2), _pages) is { } p
-                    ? p.Y : box.Top + Math.Min(box.Height, 24) / 2;
-                block = new Point(edge.X - 19, middle - _blockHandle.Height / 2);
+                block = new Point(edge.X - 19, FirstLineMiddle(slot, box) - _blockHandle.Height / 2);
             }
             if (_blockMap[i].Block is TableLayout table && PlainGrid(slot, table) is { } grid && PreviewScroll.TranslatePoint(at, grid) is { } inGrid)
             {

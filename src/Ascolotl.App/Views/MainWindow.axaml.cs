@@ -125,7 +125,23 @@ public partial class MainWindow : Window
         SidebarOutlineTab.KeyDown += (_, e) => OnSidebarKey(e, () => SetSidebarFilesActive(false), space: true);
         SidebarFilesTab.KeyDown += (_, e) => OnSidebarKey(e, () => SetSidebarFilesActive(true), space: true);
         OutlineList.KeyDown += (_, e) => OnSidebarKey(e, () => _viewModel?.NavigateToOutlineItemCommand.Execute(OutlineList.SelectedItem));
-        ProblemsList.KeyDown += (_, e) => OnSidebarKey(e, () => _viewModel?.NavigateToProblemCommand.Execute(ProblemsList.SelectedItem));
+        ProblemsList.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && _viewModel is { IsProblemOpen: true } vm)
+            {
+                vm.CloseProblemCommand.Execute(null); // Esc closes the open problem first, then leaves the list
+                e.Handled = true;
+            }
+            else
+                OnSidebarKey(e, () =>
+                {
+                    _viewModel?.ToggleProblemCommand.Execute(ProblemsList.SelectedItem);
+                    // Opened from the keyboard: it stays in the list, for the row's menu (its fix) and Esc.
+                    if (_viewModel?.IsProblemOpen == true)
+                        Dispatcher.UIThread.Post(() => (ProblemsList.ContainerFromItem(ProblemsList.SelectedItem!) as Control)?.Focus(),
+                            DispatcherPriority.ApplicationIdle);
+                });
+        };
         ProblemsList.ContextRequested += OnProblemsContextRequested;
         SpellingList.KeyDown += (_, e) => OnSidebarKey(e, () => _viewModel?.NavigateToSpellingCommand.Execute(SpellingList.SelectedItem));
         SpellingList.ContextRequested += OnProblemsContextRequested;
@@ -341,6 +357,10 @@ public partial class MainWindow : Window
             UpdateStatusBarExtras();
             Dispatcher.UIThread.Post(GiveThePageAnIdleKeyboard, DispatcherPriority.Background);
         }
+
+        if (e.PropertyName is nameof(MainWindowViewModel.IsProblemOpen) or nameof(MainWindowViewModel.CurrentProblemFix)
+            or nameof(MainWindowViewModel.CurrentProblem))
+            Dispatcher.UIThread.Post(FitOpenProblem, DispatcherPriority.Loaded);
 
         // Keep the selected tab in view when the tabs overflow.
         if (e.PropertyName == nameof(MainWindowViewModel.SelectedDocument) && _viewModel.SelectedDocument is { } shown)
@@ -582,6 +602,20 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>An open problem is taller than a row: the list grows to show all of it, up to the room
+    /// the sidebar has, and goes back to its height once it closes.</summary>
+    private void FitOpenProblem()
+    {
+        ProblemsPane.MinHeight = 0;
+        if (_viewModel is not { IsProblemOpen: true } || ProblemsList.SelectedItem is not { } open
+            || ProblemsList.ContainerFromItem(open) is not ListBoxItem row) return;
+        UpdateLayout();
+        var around = ProblemsPane.Bounds.Height - ProblemsList.Bounds.Height;
+        ProblemsPane.MinHeight = Math.Min(around + row.Bounds.Height + 2, MaxPaneHeight(ProblemsPane));
+        UpdateLayout();
+        row.BringIntoView();
+    }
+
     // The outline keeps its own room, however small the window, and the other
     // list keeps the height it was given.
     private double MaxPaneHeight(Border pane)
@@ -685,6 +719,19 @@ public partial class MainWindow : Window
             ignore.Click += (_, _) => Speller.Personal.Ignore(word, language);
             items.Add(new Separator());
             items.AddRange([add, ignore, new Separator()]);
+        }
+
+        if (!problem.IsSpelling && !problem.IsUnanchored && _viewModel is { SelectedDocument: { } shown } window)
+        {
+            if (ProblemAdvice.Fix(problem, shown.SourceText) is { } fix)
+            {
+                var apply = new MenuItem { Header = fix.Label, FontWeight = FontWeight.SemiBold };
+                apply.Click += (_, _) => window.ApplyProblemFixCommand.Execute(problem);
+                items.Add(apply);
+            }
+            var source = new MenuItem { Header = Strings.ProblemShowInSource };
+            source.Click += (_, _) => window.ShowProblemInSourceCommand.Execute(problem);
+            items.AddRange([source, new Separator()]);
         }
 
         var message = new MenuItem { Header = Strings.CopyProblemMessage };
@@ -1398,8 +1445,9 @@ public partial class MainWindow : Window
 
     private void OnProblemItemTapped(object? sender, TappedEventArgs e)
     {
-        if (_viewModel is not null && (e.Source as StyledElement)?.DataContext is DocumentDiagnostic problem)
-            _viewModel.NavigateToProblemCommand.Execute(problem);
+        if (_viewModel is not null && (e.Source as StyledElement)?.DataContext is DocumentDiagnostic problem
+            && (e.Source as Visual)?.FindAncestorOfType<Button>(includeSelf: true) is null) // its buttons do their own thing
+            _viewModel.ToggleProblemCommand.Execute(problem);
     }
 
     private void OnSpellingItemTapped(object? sender, TappedEventArgs e)

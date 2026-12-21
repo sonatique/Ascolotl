@@ -283,6 +283,11 @@
   <data name="HintQuoteDelimiter" xml:space="preserve"><value>Delimitador de cita</value></data>
   <data name="HintRowMissingCells" xml:space="preserve"><value>Esta fila llena {0} de las {1} celdas que la cuadrícula necesita aquí. Añada {2} celdas más (escriba {2} "|" más) a esta fila — o reduzca una combinación de filas demasiado grande (una celda ".N+") encima.</value></data>
   <data name="HintRowMissingOneCell" xml:space="preserve"><value>Esta fila llena {0} de las {1} celdas que la cuadrícula necesita aquí. Añada 1 celda más (escriba 1 "|" más) a esta fila — o reduzca una combinación de filas demasiado grande (una celda ".N+") encima.</value></data>
+  <data name="HintRowSpanPastEnd" xml:space="preserve"><value>La combinación {0} cuenta con más filas de las que tiene la tabla, así que las celdas que la siguen caen en columnas equivocadas. Acórtela para que termine en su última fila.</value></data>
+  <data name="HintFixSpanFirst" xml:space="preserve"><value>Una combinación de celdas de esta tabla va más allá de su final (vea el aviso en su línea). Corrija primero la combinación: después esta fila quizá esté completa.</value></data>
+  <data name="FixChangeSpan" xml:space="preserve"><value>Corregir: cambiar {0} por {1}</value></data>
+  <data name="FixRemoveSpan" xml:space="preserve"><value>Corregir: quitar {0}</value></data>
+  <data name="ProblemShowInSource" xml:space="preserve"><value>Ver en el código fuente</value></data>
   <data name="HintSectionHeading" xml:space="preserve"><value>Título de sección (nivel {0})</value></data>
   <data name="HintSidebarDelimiter" xml:space="preserve"><value>Delimitador de recuadro lateral</value></data>
   <data name="HintSourceAttributes" xml:space="preserve"><value>Atributos del bloque de código — [source,lenguaje]</value></data>

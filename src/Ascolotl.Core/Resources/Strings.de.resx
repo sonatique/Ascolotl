@@ -283,6 +283,11 @@
   <data name="HintQuoteDelimiter" xml:space="preserve"><value>Begrenzer für Zitatblock</value></data>
   <data name="HintRowMissingCells" xml:space="preserve"><value>Diese Zeile füllt {0} der {1} Zellen, die das Raster hier braucht. Fügen Sie {2} weitere Zellen hinzu ({2} weitere „|“ tippen) — oder verkleinern Sie eine zu große Zeilenverbindung (eine „.N+“-Zelle) darüber.</value></data>
   <data name="HintRowMissingOneCell" xml:space="preserve"><value>Diese Zeile füllt {0} der {1} Zellen, die das Raster hier braucht. Fügen Sie 1 weitere Zelle hinzu (1 weiteres „|“ tippen) — oder verkleinern Sie eine zu große Zeilenverbindung (eine „.N+“-Zelle) darüber.</value></data>
+  <data name="HintRowSpanPastEnd" xml:space="preserve"><value>Die Verbindung {0} rechnet mit mehr Zeilen, als die Tabelle hat, daher landen die Zellen danach in den falschen Spalten. Kürzen Sie sie, sodass sie in ihrer letzten Zeile endet.</value></data>
+  <data name="HintFixSpanFirst" xml:space="preserve"><value>Eine Zellverbindung dieser Tabelle reicht über ihr Ende hinaus (siehe die Warnung in ihrer Zeile). Korrigieren Sie zuerst die Verbindung: Danach ist diese Zeile vielleicht vollständig.</value></data>
+  <data name="FixChangeSpan" xml:space="preserve"><value>Korrigieren: {0} durch {1} ersetzen</value></data>
+  <data name="FixRemoveSpan" xml:space="preserve"><value>Korrigieren: {0} entfernen</value></data>
+  <data name="ProblemShowInSource" xml:space="preserve"><value>Im Quelltext zeigen</value></data>
   <data name="HintSectionHeading" xml:space="preserve"><value>Abschnittsüberschrift (Ebene {0})</value></data>
   <data name="HintSidebarDelimiter" xml:space="preserve"><value>Begrenzer für Seitenleiste</value></data>
   <data name="HintSourceAttributes" xml:space="preserve"><value>Attribute des Quelltextblocks — [source,sprache]</value></data>

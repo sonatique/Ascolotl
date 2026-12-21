@@ -2270,6 +2270,68 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private DocumentDiagnostic? _currentProblem;
 
+    /// <summary>The current problem is open in its row: its advice and buttons show.</summary>
+    [ObservableProperty]
+    private bool _isProblemOpen;
+
+    /// <summary>The fix the open problem offers; null when it has none.</summary>
+    [ObservableProperty]
+    private ProblemFix? _currentProblemFix;
+
+    partial void OnCurrentProblemChanged(DocumentDiagnostic? value) => RefreshProblemFix();
+
+    partial void OnIsProblemOpenChanged(bool value) => RefreshProblemFix();
+
+    // Found by parsing the table again for each span tried: only for the problem open.
+    private void RefreshProblemFix() => CurrentProblemFix = IsProblemOpen && CurrentProblem is { } problem && SelectedDocument is { } doc
+        ? ProblemAdvice.Fix(problem, doc.SourceText) : null;
+
+    /// <summary>A click on a problem row: opens it, and goes to its line; a click on the open one closes it.</summary>
+    [RelayCommand]
+    private void ToggleProblem(DocumentDiagnostic? problem)
+    {
+        if (problem is null) return;
+        if (IsProblemOpen && CurrentProblem is { } open && (ReferenceEquals(open, problem) || open.Equals(problem)))
+        {
+            IsProblemOpen = false;
+            return;
+        }
+        NavigateToProblem(problem);
+        IsProblemOpen = CurrentProblem is not null;
+    }
+
+    [RelayCommand]
+    private void CloseProblem() => IsProblemOpen = false;
+
+    /// <summary>A click on a problem's mark on the page: the Problems list shows it, open.</summary>
+    [RelayCommand]
+    private void OpenProblem(DocumentDiagnostic? problem)
+    {
+        if (problem is null) return;
+        ShowOutlinePane = ShowProblemsPane = true;
+        NavigateToProblem(problem);
+        IsProblemOpen = CurrentProblem is not null;
+    }
+
+    /// <summary>Makes the fix of <paramref name="problem"/>, by default the open one, found again on the text as it is now: one undo step.</summary>
+    [RelayCommand]
+    private void ApplyProblemFix(DocumentDiagnostic? problem)
+    {
+        if ((problem ?? CurrentProblem) is not { } chosen || SelectedDocument is not { } doc || ProblemAdvice.Fix(chosen, doc.SourceText) is not { } fix) return;
+        IsProblemOpen = false;
+        doc.ChangeSource(ProblemAdvice.Apply(doc.SourceText, fix), UndoJoin.NewStep);
+        RequestRender();
+    }
+
+    /// <summary><paramref name="problem"/>, by default the open one, in the source: Split view when the source is hidden, the caret where it starts.</summary>
+    [RelayCommand]
+    private void ShowProblemInSource(DocumentDiagnostic? problem)
+    {
+        if ((problem ?? CurrentProblem) is not { IsUnanchored: false } shown) return;
+        if (!IsSourceShown) EditorMode = EditorMode.Split;
+        NavigateToLineColumnRequested?.Invoke(shown.Line, Math.Max(1, shown.StartColumn));
+    }
+
     /// <summary>The misspelling F8 or a row click went to last, for its list's highlight.</summary>
     [ObservableProperty]
     private DocumentDiagnostic? _currentSpelling;
@@ -2460,6 +2522,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         if (oldValue is not null)
             oldValue.PropertyChanged -= OnSelectedDocumentPropertyChanged;
 
+        IsProblemOpen = false;
         CurrentProblem = null;
         CurrentSpelling = null;
         ActiveOutlineItem = null;
@@ -2523,6 +2586,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(HasProblems));
             OnPropertyChanged(nameof(SpellingProblems));
             OnPropertyChanged(nameof(HasSpellingProblems));
+            // A problem an edit took away closes; one still there may have moved in the text.
+            if (IsProblemOpen && CurrentProblem is { } open && sender is DocumentViewModel { Diagnostics: var now } && IndexOfProblem(now, open) < 0)
+                IsProblemOpen = false;
+            else
+                RefreshProblemFix();
         }
 
         if (e.PropertyName == nameof(DocumentViewModel.CursorLine))

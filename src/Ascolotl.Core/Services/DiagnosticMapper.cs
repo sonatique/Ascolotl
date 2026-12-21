@@ -59,6 +59,11 @@ public static class DiagnosticMapper
                 line, startCol, endCol, Map(d.Severity), d.Message ?? string.Empty,
                 sourceFile, sourceFileLine));
         }
+        // AdocNet reports a table's incomplete row first, then that table's spans past its end.
+        for (int i = 0; i + 1 < result.Count; i++)
+            if (result[i].Message.Contains("incomplete row", StringComparison.Ordinal)
+                && DocumentDiagnostic.SpanPastTheEnd.IsMatch(result[i + 1].Message))
+                result[i] = result[i] with { FollowsLongSpan = true };
         return result;
     }
 

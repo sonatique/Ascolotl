@@ -283,6 +283,11 @@
   <data name="HintQuoteDelimiter" xml:space="preserve"><value>Delimitatore di citazione</value></data>
   <data name="HintRowMissingCells" xml:space="preserve"><value>Questa riga riempie {0} delle {1} celle necessarie alla griglia. Aggiungi altre {2} celle (digita altri {2} "|") a questa riga — oppure riduci un'unione di righe troppo grande (una cella ".N+") sopra.</value></data>
   <data name="HintRowMissingOneCell" xml:space="preserve"><value>Questa riga riempie {0} delle {1} celle necessarie alla griglia. Aggiungi 1 altra cella (digita 1 altro "|") a questa riga — oppure riduci un'unione di righe troppo grande (una cella ".N+") sopra.</value></data>
+  <data name="HintRowSpanPastEnd" xml:space="preserve"><value>L’unione {0} conta su più righe di quelle che la tabella ha, quindi le celle che la seguono finiscono nelle colonne sbagliate. Accorciala in modo che finisca sulla sua ultima riga.</value></data>
+  <data name="HintFixSpanFirst" xml:space="preserve"><value>Un’unione di celle di questa tabella va oltre la sua fine (vedi l’avviso sulla sua riga). Correggi prima l’unione: dopo, questa riga potrebbe essere completa.</value></data>
+  <data name="FixChangeSpan" xml:space="preserve"><value>Correggi: sostituisci {0} con {1}</value></data>
+  <data name="FixRemoveSpan" xml:space="preserve"><value>Correggi: rimuovi {0}</value></data>
+  <data name="ProblemShowInSource" xml:space="preserve"><value>Mostra nel sorgente</value></data>
   <data name="HintSectionHeading" xml:space="preserve"><value>Titolo di sezione (livello {0})</value></data>
   <data name="HintSidebarDelimiter" xml:space="preserve"><value>Delimitatore di riquadro laterale</value></data>
   <data name="HintSourceAttributes" xml:space="preserve"><value>Attributi del blocco di codice — [source,linguaggio]</value></data>

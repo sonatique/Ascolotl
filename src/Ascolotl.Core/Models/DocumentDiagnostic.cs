@@ -42,6 +42,10 @@ public sealed record DocumentDiagnostic(
     /// <summary>True when the diagnostic can't be anchored to an editor line.</summary>
     public bool IsUnanchored => Line < 0;
 
+    /// <summary>An incomplete table row reported after a row span of the same table that runs
+    /// past its end: the cells it lacks are counted wrong until the span is fixed.</summary>
+    public bool FollowsLongSpan { get; init; }
+
     /// <summary>A misspelled word: its own category, not counted with the parser's errors and warnings.</summary>
     public bool IsSpelling => Category == DiagnosticCategory.Spelling;
 
@@ -79,6 +83,9 @@ public sealed record DocumentDiagnostic(
     private static readonly Regex IncompleteRowCells =
         new(@"expected (\d+) cell\(s\) but found (\d+)"); // few matches: compiling it costs more, at startup
 
+    /// <summary>AdocNet's warning for a row span that runs past the end of its table, with the rows it spans.</summary>
+    public static readonly Regex SpanPastTheEnd = new(@"^A cell spans (\d+) rows, .* past the end$");
+
     private sealed class HintCache
     {
         public string? Hint;
@@ -101,8 +108,12 @@ public sealed record DocumentDiagnostic(
             if (cache.Computed) return cache.Hint;
             cache.Computed = true;
 
+            if (SpanPastTheEnd.Match(Message) is { Success: true } span)
+                return cache.Hint = string.Format(Strings.HintRowSpanPastEnd, $".{span.Groups[1].Value}+");
+
             var m = IncompleteRowCells.Match(Message);
             if (!m.Success) return cache.Hint;
+            if (FollowsLongSpan) return cache.Hint = Strings.HintFixSpanFirst;
 
             var expected = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
             var found = int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);

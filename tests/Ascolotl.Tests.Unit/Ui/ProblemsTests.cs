@@ -348,4 +348,210 @@ public sealed class ProblemsTests
         Pump(window);
         Assert.Equal(300, pane.Bounds.Height);
     }
+    // b counts on five rows where three are written: the table warns, and the span has a fix.
+    private const string LongSpan = "Intro.\n\n|===\n| A | B | C\n\n.3+| a .5+| b | c\n| d\n| e\n| f | g | h\n|===\n";
+
+    private static (MainWindow Window, MainWindowViewModel Vm) OpenLongSpan(EditorMode mode = EditorMode.Wysiwyg)
+    {
+        var (window, vm) = Open(LongSpan, mode);
+        vm.ShowOutlinePane = true;
+        PumpRender(window);
+        return (window, vm);
+    }
+
+    private static ListBoxItem Row(Window window, string containing) => window.GetVisualDescendants().OfType<ListBoxItem>()
+        .Single(i => i.DataContext is DocumentDiagnostic d && d.Message.Contains(containing));
+
+    private static Button? Shown(Control row, string text) => row.GetVisualDescendants().OfType<Button>()
+        .SingleOrDefault(b => b.IsEffectivelyVisible && Label(b) == text);
+
+    private static string? Label(Button b) => b.Content as string ?? (b.Content as TextBlock)?.Text;
+
+    [AvaloniaFact]
+    public void AClick_OpensTheProblem_WithItsAdviceAndButtons_AndASecondClickClosesIt()
+    {
+        var (window, vm) = OpenLongSpan();
+        var row = Row(window, "past the end");
+        var hint = ((DocumentDiagnostic)row.DataContext!).Hint!;
+        bool HintShown() => row.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text == hint);
+        Assert.False(HintShown());
+
+        Click(window, row);
+        Assert.True(vm.IsProblemOpen);
+        Assert.True(HintShown());
+        Assert.NotNull(Shown(row, string.Format(Strings.FixChangeSpan, ".5+", ".3+")));
+        Assert.NotNull(Shown(row, Strings.ProblemShowInSource));
+
+        Click(window, row.GetVisualDescendants().OfType<TextBlock>().First(t => t.IsEffectivelyVisible));
+        Assert.False(vm.IsProblemOpen);
+        Assert.False(HintShown());
+    }
+
+    [AvaloniaFact]
+    public void Escape_ClosesTheOpenProblem()
+    {
+        var (window, vm) = OpenLongSpan();
+        var row = Row(window, "past the end");
+        Click(window, row);
+        row.Focus(); // after the click the page has the keyboard
+        Pump(window);
+
+        window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+        Pump(window);
+
+        Assert.False(vm.IsProblemOpen);
+    }
+
+    [AvaloniaFact]
+    public void Fix_ChangesTheSpan_AndOneUndoBringsItBack()
+    {
+        var (window, vm) = OpenLongSpan();
+        var row = Row(window, "past the end");
+        Click(window, row);
+
+        Click(window, Shown(row, string.Format(Strings.FixChangeSpan, ".5+", ".3+"))!);
+        PumpRender(window);
+        Assert.Contains(".3+| a .3+| b | c", vm.SelectedDocument!.SourceText);
+        Assert.Empty(vm.SelectedDocument.Diagnostics);
+
+        vm.UndoCommand.Execute(null);
+        PumpRender(window);
+        Assert.Equal(LongSpan, vm.SelectedDocument.SourceText);
+    }
+
+    [AvaloniaFact]
+    public void AProblemWithoutAFix_HasNoFixButton()
+    {
+        var (window, _) = OpenLongSpan();
+        var row = Row(window, "incomplete row");
+        Click(window, row);
+
+        var buttons = row.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible).Select(Label).ToList();
+        Assert.Equal([Strings.ProblemShowInSource], buttons);
+    }
+
+    [AvaloniaFact]
+    public void ShowInSource_OpensSplit_WithTheCaretOnTheProblem()
+    {
+        var (window, vm) = OpenLongSpan();
+        var row = Row(window, "past the end");
+        Click(window, row);
+
+        Click(window, Shown(row, Strings.ProblemShowInSource)!);
+        Pump(window);
+
+        Assert.Equal(EditorMode.Split, vm.EditorMode);
+        var editor = window.GetVisualDescendants().OfType<TextEditor>().First(e => e.IsEffectivelyVisible);
+        Assert.Equal((6, 8), (editor.TextArea.Caret.Line, editor.TextArea.Caret.Column));
+    }
+    [AvaloniaFact]
+    public void TheRowMenu_OffersTheFixAndTheSource_ForTheKeyboard()
+    {
+        var (window, vm) = OpenLongSpan();
+        var row = Row(window, "past the end");
+
+        row.RaiseEvent(new ContextRequestedEventArgs());
+        Pump(window);
+        var menu = (ContextMenu)typeof(MainWindow).GetField("_problemMenu", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(window)!;
+        var items = menu.ItemsSource!.OfType<MenuItem>().ToList();
+        menu.Close();
+
+        Assert.Equal(string.Format(Strings.FixChangeSpan, ".5+", ".3+"), items[0].Header);
+        Assert.Equal(Strings.ProblemShowInSource, items[1].Header);
+        items[0].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        Assert.Contains(".3+| a .3+| b | c", vm.SelectedDocument!.SourceText);
+    }
+
+    [AvaloniaFact]
+    public void Enter_OpensTheProblem_AndTheKeyboardStaysInTheList()
+    {
+        var (window, vm) = OpenLongSpan();
+        var row = Row(window, "past the end");
+        window.FindControl<ListBox>("ProblemsList")!.SelectedItem = row.DataContext;
+        row.Focus();
+        Pump(window);
+
+        window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+        Pump(window);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs(Avalonia.Threading.DispatcherPriority.ApplicationIdle);
+        Pump(window);
+
+        Assert.True(vm.IsProblemOpen);
+        Assert.True(row.IsFocused || row.IsKeyboardFocusWithin);
+    }
+    private static List<Border> Marks(Window window) => Preview(window).GetVisualDescendants().OfType<Border>()
+        .Where(m => m.Classes.Contains("problem-mark") && m.IsEffectivelyVisible).ToList();
+
+    private static TextBlock OnPage(Window window, string text) => Preview(window).GetVisualDescendants().OfType<TextBlock>()
+        .First(t => t.IsEffectivelyVisible && (t.Inlines is { Count: > 0 } i ? i.Text : t.Text) == text);
+
+    private static Rect Box(Window window, Control c) => new(c.TranslatePoint(default, window)!.Value, c.Bounds.Size);
+
+    [AvaloniaFact]
+    public void ABlockWithAProblem_HasAMarkBesideIt_ThatOpensTheProblem()
+    {
+        var (window, vm) = OpenLongSpan();
+        var mark = Assert.Single(Marks(window)); // two problems, one table
+        var table = Preview(window).GetVisualDescendants().OfType<Grid>().First(g => g.Children.Count >= 9);
+        Assert.True(Box(window, mark).Right <= Box(window, table).Left, "left of the table");
+        Assert.Contains("past the end", ToolTip.GetTip(mark) as string);
+
+        Click(window, mark);
+
+        Assert.True(vm.IsProblemOpen);
+        Assert.True(vm.ShowProblemsPane);
+        Assert.NotNull(vm.CurrentProblem);
+    }
+
+    [AvaloniaFact]
+    public void TheOpenSpanProblem_OutlinesItsCell_UntilTheNextClickOnThePage()
+    {
+        var (window, vm) = OpenLongSpan();
+        Click(window, Row(window, "past the end"));
+        PumpRender(window);
+
+        var outline = Preview(window).GetVisualDescendants().OfType<Border>()
+            .Single(o => o.BorderThickness == new Thickness(2) && !o.IsHitTestVisible && o.IsEffectivelyVisible);
+        Assert.True(Box(window, outline).Contains(Box(window, OnPage(window, "b"))), "round the cell b");
+        Assert.False(Box(window, outline).Contains(Box(window, OnPage(window, "a"))));
+
+        Click(window, OnPage(window, "Intro."));
+        PumpRender(window);
+        Assert.False(outline.IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void AnEditThatFixesTheOpenProblem_ClosesIt_AndTakesTheMarkAndOutlineAway()
+    {
+        var (window, vm) = OpenLongSpan();
+        Click(window, Row(window, "past the end"));
+        PumpRender(window);
+
+        vm.SelectedDocument!.SourceText = LongSpan.Replace(".5+", ".3+");
+        vm.RequestRender(immediate: true);
+        PumpRender(window);
+
+        Assert.False(vm.IsProblemOpen);
+        Assert.Empty(Marks(window));
+        Assert.DoesNotContain(Preview(window).GetVisualDescendants().OfType<Border>(),
+            o => o.BorderThickness == new Thickness(2) && !o.IsHitTestVisible && o.IsEffectivelyVisible);
+    }
+
+    [AvaloniaFact]
+    public void TheMarkAndTheOutline_GoToTheTable_NotToTheFootnotesAfterIt()
+    {
+        // The footnotes at the end of the page take the source line of the text that has the footnote.
+        var (window, vm) = Open("Intro.footnote:[A note.]\n\n" + LongSpan["Intro.\n\n".Length..], EditorMode.Wysiwyg);
+        vm.ShowOutlinePane = true;
+        PumpRender(window);
+        Click(window, Row(window, "past the end"));
+        PumpRender(window);
+
+        var table = Preview(window).GetVisualDescendants().OfType<Grid>().First(g => g.Children.Count >= 9);
+        var mark = Assert.Single(Marks(window));
+        Assert.InRange(Box(window, mark).Center.Y, Box(window, table).Top, Box(window, table).Bottom);
+        var outline = Preview(window).GetVisualDescendants().OfType<Border>()
+            .Single(o => o.BorderThickness == new Thickness(2) && !o.IsHitTestVisible && o.IsEffectivelyVisible);
+        Assert.True(Box(window, outline).Contains(Box(window, OnPage(window, "b"))));
+    }
 }

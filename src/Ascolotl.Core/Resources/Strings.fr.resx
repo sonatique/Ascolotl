@@ -283,6 +283,11 @@
   <data name="HintQuoteDelimiter" xml:space="preserve"><value>Délimiteur de citation</value></data>
   <data name="HintRowMissingCells" xml:space="preserve"><value>Cette ligne remplit {0} des {1} cellules dont la grille a besoin ici. Ajoutez {2} cellules (tapez {2} « | » de plus) à cette ligne — ou réduisez une fusion de lignes trop grande (une cellule « .N+ ») au-dessus.</value></data>
   <data name="HintRowMissingOneCell" xml:space="preserve"><value>Cette ligne remplit {0} des {1} cellules dont la grille a besoin ici. Ajoutez 1 cellule (tapez 1 « | » de plus) à cette ligne — ou réduisez une fusion de lignes trop grande (une cellule « .N+ ») au-dessus.</value></data>
+  <data name="HintRowSpanPastEnd" xml:space="preserve"><value>La fusion {0} compte sur plus de lignes que le tableau n’en a : les cellules qui la suivent tombent dans les mauvaises colonnes. Raccourcissez-la pour qu’elle s’arrête à sa dernière ligne.</value></data>
+  <data name="HintFixSpanFirst" xml:space="preserve"><value>Une fusion de cellules de ce tableau dépasse sa fin (voir l’avertissement sur sa ligne). Corrigez d’abord la fusion : cette ligne sera peut-être alors complète.</value></data>
+  <data name="FixChangeSpan" xml:space="preserve"><value>Corriger : remplacer {0} par {1}</value></data>
+  <data name="FixRemoveSpan" xml:space="preserve"><value>Corriger : supprimer {0}</value></data>
+  <data name="ProblemShowInSource" xml:space="preserve"><value>Voir dans la source</value></data>
   <data name="HintSectionHeading" xml:space="preserve"><value>Titre de section (niveau {0})</value></data>
   <data name="HintSidebarDelimiter" xml:space="preserve"><value>Délimiteur d'encadré</value></data>
   <data name="HintSourceAttributes" xml:space="preserve"><value>Attributs du bloc de code — [source,langage]</value></data>

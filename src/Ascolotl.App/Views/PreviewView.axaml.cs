@@ -194,6 +194,7 @@ public partial class PreviewView : UserControl
         InitLink();
         InitPicture();
         InitHandles();
+        InitProblems();
         _pages.Children.Add(_foldLayer);
         InitWriting();
         PreviewScroll.LayoutUpdated += (_, _) =>
@@ -204,6 +205,8 @@ public partial class PreviewView : UserControl
             PlacePicture();
             PlaceHandles();
             PlaceFolds();
+            PlaceProblemMarks();
+            PlaceProblemOutline();
             PlaceWriting();
             _spelling.Place(_renderedRoot, _activeEdit);
             _textSelection.Place();
@@ -1233,6 +1236,11 @@ public partial class PreviewView : UserControl
 
     private void OnMainVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName is nameof(MainWindowViewModel.CurrentProblem) or nameof(MainWindowViewModel.IsProblemOpen))
+        {
+            _outlineDismissed = null;
+            PlaceProblemOutline();
+        }
         if (e.PropertyName is nameof(MainWindowViewModel.PagePreview) or nameof(MainWindowViewModel.EditorMode)) ShowPageKeys();
         if (e.PropertyName is nameof(MainWindowViewModel.FocusMode) or nameof(MainWindowViewModel.TypewriterMode) or nameof(MainWindowViewModel.EditorMode))
         {
@@ -2166,7 +2174,7 @@ public partial class PreviewView : UserControl
     private void OnPreviewPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         var src = e.Source as Visual;
-        if (PressPicture(src, e) || PressHandle(src, e) || PressFold(src, e)) return;
+        if (PressProblemMark(src, e) || PressPicture(src, e) || PressHandle(src, e) || PressFold(src, e)) return;
         var clickPoint = e.GetPosition(PreviewScroll);
         var right = e.GetCurrentPoint(this).Properties.IsRightButtonPressed;
         var hit = _activeEdit is null && TryHitBlock(src, clickPoint, out var hitVis, out _) ? _blockMap.FindIndex(b => b.Vis == hitVis) : -1;
