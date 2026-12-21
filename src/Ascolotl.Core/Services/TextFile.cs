@@ -98,8 +98,9 @@ public static class TextFile
     /// </summary>
     public static async Task WriteAsync(string path, string text, Encoding encoding)
     {
-        path = new FileInfo(path).ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? path;
         var exists = File.Exists(path);
+        if (exists) // a new file has no target to resolve: asking throws
+            path = new FileInfo(path).ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? path;
         // A rename replaces even a read-only file on Linux and macOS; Windows refuses, and so do we.
         if (exists && !OperatingSystem.IsWindows())
             using (new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.ReadWrite)) { }

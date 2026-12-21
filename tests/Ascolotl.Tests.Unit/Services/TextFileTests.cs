@@ -105,6 +105,17 @@ public sealed class TextFileTests : IDisposable
     }
 
     [Fact]
+    public async Task WriteAsync_ANewFile_IsCreated()
+    {
+        var path = Path.Combine(_dir, "new.adoc"); // as Save As gives it
+
+        await TextFile.WriteAsync(path, "x\n", new UTF8Encoding(false));
+
+        Assert.Equal("x\n", await File.ReadAllTextAsync(path));
+        Assert.Single(Directory.GetFiles(_dir));
+    }
+
+    [Fact]
     public async Task WriteAsync_ReplacesFileAndLeavesNoTempFile()
     {
         var path = Path.Combine(_dir, "doc.adoc");
