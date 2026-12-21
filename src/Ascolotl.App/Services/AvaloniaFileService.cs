@@ -29,16 +29,16 @@ public sealed class AvaloniaFileService : IFileService
         Patterns = ["*.txt"],
     };
 
-    private readonly Window _window;
+    private readonly Func<IStorageProvider> _storage;
 
-    public AvaloniaFileService(Window window)
-    {
-        _window = window;
-    }
+    public AvaloniaFileService(Window window) : this(() => window.StorageProvider) { }
+
+    /// <summary>With the pickers <paramref name="storage"/> gives: the tests' own, which answer for the user.</summary>
+    public AvaloniaFileService(Func<IStorageProvider> storage) => _storage = storage;
 
     public async Task<(string Path, FileText? Content)?> OpenFileAsync()
     {
-        var files = await _window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        var files = await _storage().OpenFilePickerAsync(new FilePickerOpenOptions
         {
             Title = Strings.DialogOpenDocument,
             AllowMultiple = false,
@@ -51,7 +51,7 @@ public sealed class AvaloniaFileService : IFileService
         var file = files[0];
         var localPath = file.TryGetLocalPath();
         if (localPath is null)
-            return null;
+            return (file.Name, null); // not a file here: the window says it could not open it
 
         return (localPath, await ReadFileAsync(localPath));
     }
@@ -73,7 +73,7 @@ public sealed class AvaloniaFileService : IFileService
     {
         // A Markdown document offers Markdown first, so it stays Markdown.
         var markdown = MarkdownFile.Is(suggestedName);
-        var file = await _window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        var file = await _storage().SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = Strings.DialogSaveDocument,
             SuggestedFileName = suggestedName,
@@ -86,9 +86,8 @@ public sealed class AvaloniaFileService : IFileService
         if (file is null)
             return null;
 
-        var localPath = file.TryGetLocalPath();
-        if (localPath is null)
-            return null;
+        var localPath = file.TryGetLocalPath()
+            ?? throw new IOException(Strings.SaveNotOnThisComputer); // null would read as Cancel
 
         await TextFile.WriteAsync(localPath, content, encoding);
 
@@ -105,7 +104,7 @@ public sealed class AvaloniaFileService : IFileService
             Patterns = [$"*.{extension}"],
         };
 
-        var file = await _window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        var file = await _storage().SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = string.Format(Strings.DialogExportAs, filterName),
             SuggestedFileName = suggestedName,
@@ -119,7 +118,7 @@ public sealed class AvaloniaFileService : IFileService
     public async Task<string?> PickOpenFilePathAsync(
         string title, string filterName, IReadOnlyList<string> patterns)
     {
-        var files = await _window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        var files = await _storage().OpenFilePickerAsync(new FilePickerOpenOptions
         {
             Title = title,
             AllowMultiple = false,
@@ -135,7 +134,7 @@ public sealed class AvaloniaFileService : IFileService
 
     public async Task<string?> PickFolderAsync()
     {
-        var folders = await _window.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        var folders = await _storage().OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
             Title = Strings.DialogOpenFolder,
             AllowMultiple = false,
