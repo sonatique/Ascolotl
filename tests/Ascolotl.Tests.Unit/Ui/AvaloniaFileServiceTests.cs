@@ -36,7 +36,7 @@ public sealed class AvaloniaFileServiceTests : IDisposable
         nameof(IStorageProvider.OpenFilePickerAsync) => Task.FromResult<IReadOnlyList<IStorageFile>>(
             picks.Elsewhere is { } far ? [Item<IStorageFile>(far)] : picks.Opened is { } open ? [Item<IStorageFile>(new Uri(open))] : []),
         nameof(IStorageProvider.OpenFolderPickerAsync) => Task.FromResult<IReadOnlyList<IStorageFolder>>(
-            picks.Folder is { } folder ? [Item<IStorageFolder>(new Uri(folder))] : []),
+            picks.Elsewhere is { } far ? [Item<IStorageFolder>(far)] : picks.Folder is { } folder ? [Item<IStorageFolder>(new Uri(folder))] : []),
         _ => throw new NotSupportedException(name),
     }));
 
@@ -116,6 +116,16 @@ public sealed class AvaloniaFileServiceTests : IDisposable
             Service(new Picks(Elsewhere: new Uri("sftp://server/share/doc.adoc"))).SaveFileAsAsync("doc.adoc", "text", Utf8));
 
         Assert.Equal(Strings.SaveNotOnThisComputer, error.Message);
+    }
+
+    [Fact]
+    public async Task ThePickers_ThrowForAPlaceThatIsNoFileHere()
+    {
+        var service = Service(new Picks(Elsewhere: new Uri("sftp://server/share/out.pdf")));
+
+        await Assert.ThrowsAnyAsync<IOException>(() => service.PickSavePathAsync("out", "pdf", "PDF"));
+        await Assert.ThrowsAnyAsync<IOException>(() => service.PickOpenFilePathAsync("Import", "Word", ["*.docx"]));
+        await Assert.ThrowsAnyAsync<IOException>(() => service.PickFolderAsync());
     }
 
     [Fact]

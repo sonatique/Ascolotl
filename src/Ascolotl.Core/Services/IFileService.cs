@@ -15,6 +15,7 @@ public interface IFileService
 
     /// <summary>Writes atomically; throws when the write fails.</summary>
     Task SaveFileAsync(string path, string content, Encoding encoding);
+    /// <summary>The pickers give null when cancelled, and throw an IOException for a place that is no folder on this computer.</summary>
     Task<string?> PickSavePathAsync(string suggestedName, string extension, string filterName);
 
     /// <summary>Folder picker for opening a project workspace. Null when cancelled.</summary>

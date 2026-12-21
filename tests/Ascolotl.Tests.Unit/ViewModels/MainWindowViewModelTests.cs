@@ -1,4 +1,5 @@
 using Ascolotl.Core.Models;
+using Ascolotl.Core.Resources;
 using Ascolotl.Core.Services;
 using Ascolotl.Core.ViewModels;
 using Ascolotl.Tests.Unit.Mocks;
@@ -1241,6 +1242,28 @@ public sealed class MainWindowViewModelTests : IDisposable
 
         Assert.Equal(1, _fileService.PickSavePathCalled);
         Assert.Equal(0, _exportService.ExportCalled);
+    }
+
+    [Fact]
+    public async Task Export_Import_OpenFolder_ToAPlaceNotOnThisComputer_SayIt_AndDoNothing()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocumentCommand.Execute(null);
+        vm.SelectedDocument!.SourceText = "= Hello";
+        _fileService.PickException = new IOException("not here");
+
+        await vm.ExportCommand.ExecuteAsync(ExportFormat.Pdf);
+        Assert.Equal(Strings.StatusNotOnThisComputer, vm.StatusText);
+        vm.StatusText = "";
+        await vm.ImportCommand.ExecuteAsync(ImportFormat.PlainText);
+        Assert.Equal(Strings.StatusNotOnThisComputer, vm.StatusText);
+        vm.StatusText = "";
+        await vm.OpenFolderCommand.ExecuteAsync(null);
+        Assert.Equal(Strings.StatusNotOnThisComputer, vm.StatusText);
+
+        Assert.Equal(0, _exportService.ExportCalled);
+        Assert.Single(vm.Documents);
+        Assert.Null(vm.ProjectFolderPath);
     }
 
     [Fact]

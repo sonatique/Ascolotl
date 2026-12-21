@@ -86,8 +86,7 @@ public sealed class AvaloniaFileService : IFileService
         if (file is null)
             return null;
 
-        var localPath = file.TryGetLocalPath()
-            ?? throw new IOException(Strings.SaveNotOnThisComputer); // null would read as Cancel
+        var localPath = LocalPath(file);
 
         await TextFile.WriteAsync(localPath, content, encoding);
 
@@ -112,7 +111,7 @@ public sealed class AvaloniaFileService : IFileService
             FileTypeChoices = [fileType],
         });
 
-        return file?.TryGetLocalPath();
+        return file is null ? null : LocalPath(file);
     }
 
     public async Task<string?> PickOpenFilePathAsync(
@@ -129,7 +128,7 @@ public sealed class AvaloniaFileService : IFileService
             ],
         });
 
-        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        return files.Count > 0 ? LocalPath(files[0]) : null;
     }
 
     public async Task<string?> PickFolderAsync()
@@ -140,6 +139,9 @@ public sealed class AvaloniaFileService : IFileService
             AllowMultiple = false,
         });
 
-        return folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
+        return folders.Count > 0 ? LocalPath(folders[0]) : null;
     }
+
+    private static string LocalPath(IStorageItem item)
+        => item.TryGetLocalPath() ?? throw new IOException(Strings.SaveNotOnThisComputer); // null would read as Cancel
 }

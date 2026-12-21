@@ -71,10 +71,15 @@ public sealed class MockFileService : IFileService
         LastSavedEncoding = encoding;
     }
 
+    /// <summary>When set, the pickers throw it: the user chose a place that is no folder on this computer.</summary>
+    public Exception? PickException { get; set; }
+
+    private Task<string?> Picked(string? path) => PickException is { } e ? Task.FromException<string?>(e) : Task.FromResult(path);
+
     public Task<string?> PickSavePathAsync(string suggestedName, string extension, string filterName)
     {
         PickSavePathCalled++;
-        return Task.FromResult(PickSavePathResult);
+        return Picked(PickSavePathResult);
     }
 
     public string? PickOpenFilePathResult { get; set; }
@@ -84,7 +89,7 @@ public sealed class MockFileService : IFileService
         string title, string filterName, IReadOnlyList<string> patterns)
     {
         PickOpenFilePathCalled++;
-        return Task.FromResult(PickOpenFilePathResult);
+        return Picked(PickOpenFilePathResult);
     }
 
     public string? PickFolderResult { get; set; }
@@ -93,6 +98,6 @@ public sealed class MockFileService : IFileService
     public Task<string?> PickFolderAsync()
     {
         PickFolderCalled++;
-        return Task.FromResult(PickFolderResult);
+        return Picked(PickFolderResult);
     }
 }

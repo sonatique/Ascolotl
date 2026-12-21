@@ -1113,8 +1113,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         if (format != ImportFormat.PlainText && _importService is null)
             return;
 
-        var sourcePath = await _fileService.PickOpenFilePathAsync(
-            string.Format(Strings.ImportDialogTitle, format.DisplayName()), format.DisplayName(), format.Patterns());
+        var sourcePath = await PickedAsync(_fileService.PickOpenFilePathAsync(
+            string.Format(Strings.ImportDialogTitle, format.DisplayName()), format.DisplayName(), format.Patterns()));
         if (sourcePath is null)
             return;
 
@@ -1222,7 +1222,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task OpenFolderAsync()
     {
-        var folder = await _fileService.PickFolderAsync();
+        var folder = await PickedAsync(_fileService.PickFolderAsync());
         if (folder is null)
             return;
         LoadProjectFolder(folder);
@@ -1446,7 +1446,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             return;
         }
 
-        var output = await _fileService.PickFolderAsync();
+        var output = await PickedAsync(_fileService.PickFolderAsync());
         if (output is null)
             return;
 
@@ -1779,7 +1779,21 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     private Task<string?> PickStyleAsync()
-        => _fileService.PickOpenFilePathAsync(Strings.DialogChooseStyle, Strings.FilterPdfTheme, ["*.yml", "*.yaml"]);
+        => PickedAsync(_fileService.PickOpenFilePathAsync(Strings.DialogChooseStyle, Strings.FilterPdfTheme, ["*.yml", "*.yaml"]));
+
+    /// <summary>The path the user picked; null when cancelled, or when it is no folder on this computer, which the status line says.</summary>
+    private async Task<string?> PickedAsync(Task<string?> picking)
+    {
+        try
+        {
+            return await picking;
+        }
+        catch (IOException)
+        {
+            StatusText = Strings.StatusNotOnThisComputer;
+            return null;
+        }
+    }
 
     private async Task ExportWithAsync(ExportFormat format, string? stylePath)
     {
@@ -1807,8 +1821,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             : SelectedDocument.DisplayName.TrimEnd('*');
 
         var ext = format.Extension();
-        var outputPath = await _fileService.PickSavePathAsync(
-            $"{baseName}.{ext}", ext, format.FilterName());
+        var outputPath = await PickedAsync(_fileService.PickSavePathAsync(
+            $"{baseName}.{ext}", ext, format.FilterName()));
         if (outputPath is null)
             return;
 
@@ -1875,8 +1889,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         if (outputPath is null)
         {
             var ext = profile.Format.Extension();
-            outputPath = await _fileService.PickSavePathAsync(
-                $"document.{ext}", ext, profile.Format.FilterName());
+            outputPath = await PickedAsync(_fileService.PickSavePathAsync(
+                $"document.{ext}", ext, profile.Format.FilterName()));
             if (outputPath is null)
                 return;
         }
