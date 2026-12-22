@@ -289,6 +289,46 @@
   <data name="FixRemoveSpan" xml:space="preserve"><value>Corregir: quitar {0}</value></data>
   <data name="FixAddCell" xml:space="preserve"><value>Corregir: añadir una celda vacía</value></data>
   <data name="FixAddCells" xml:space="preserve"><value>Corregir: añadir {0} celdas vacías</value></data>
+  <data name="FixCloseBefore" xml:space="preserve"><value>Corregir: cerrarlo antes de «{0}»</value></data>
+  <data name="FixCloseAtEnd" xml:space="preserve"><value>Corregir: cerrarlo al final del documento</value></data>
+  <data name="ParserUnclosedBlock" xml:space="preserve"><value>El bloque que empieza en la línea {0} no está cerrado</value></data>
+  <data name="ParserUnclosedFence" xml:space="preserve"><value>El bloque de código con ``` de la línea {0} no está cerrado</value></data>
+  <data name="ParserUnclosedStem" xml:space="preserve"><value>El bloque de fórmula $$ de la línea {0} no está cerrado</value></data>
+  <data name="ParserUnclosedTable" xml:space="preserve"><value>La tabla que empieza en la línea {0} no está cerrada</value></data>
+  <data name="ParserUnclosedComment" xml:space="preserve"><value>El bloque de comentario que empieza en la línea {0} no está cerrado</value></data>
+  <data name="ParserUnclosedFrontMatter" xml:space="preserve"><value>El preámbulo que empieza con --- en la primera línea no está cerrado</value></data>
+  <data name="ParserDuplicateAnchor" xml:space="preserve"><value>El ID '{0}' se usa dos veces</value></data>
+  <data name="ParserUnknownMacro" xml:space="preserve"><value>Macro de bloque desconocida '{0}'</value></data>
+  <data name="ParserMalformedAttribute" xml:space="preserve"><value>Entrada de atributo mal formada: '{0}'</value></data>
+  <data name="ParserIncompleteRow" xml:space="preserve"><value>La tabla termina con una fila incompleta: se esperaban {0} celda(s) y hay {1}; la fila se omite</value></data>
+  <data name="ParserSpanPastEnd" xml:space="preserve"><value>Una celda abarca {0} filas, pero la tabla solo tiene {1} desde ella: la combinación sobrepasa el final en {2} fila(s)</value></data>
+  <data name="ParserStrayEndif" xml:space="preserve"><value>endif:: sin el ifdef::, ifndef:: o ifeval:: correspondiente</value></data>
+  <data name="ParserDeepConditional" xml:space="preserve"><value>Demasiadas condiciones anidadas (más de {0}) en la línea {1}</value></data>
+  <data name="ParserUnclosedConditional" xml:space="preserve"><value>Una condición no se cierra (falta endif::[])</value></data>
+  <data name="ParserIncludeSafeMode" xml:space="preserve"><value>Inclusión bloqueada por el modo seguro ({0}): {1} (línea {2})</value></data>
+  <data name="ParserIncludeAttributes" xml:space="preserve"><value>Atributos de inclusión no admitidos: [{0}] (línea {1})</value></data>
+  <data name="ParserIncludeUrl" xml:space="preserve"><value>Las inclusiones desde la web no se leen: {0} (línea {1})</value></data>
+  <data name="ParserIncludeDepth" xml:space="preserve"><value>Inclusiones anidadas demasiado profundas (más de {0} niveles) en la línea {1}</value></data>
+  <data name="ParserIncludeFetch" xml:space="preserve"><value>No se pudo obtener la inclusión web: {0} — {1} (línea {2})</value></data>
+  <data name="ParserIncludeUndefined" xml:space="preserve"><value>Atributo no definido en la ruta de inclusión: {0} (línea {1})</value></data>
+  <data name="ParserIncludeOutside" xml:space="preserve"><value>Ruta fuera de la carpeta base bloqueada por el modo seguro: {0} (línea {1})</value></data>
+  <data name="ParserIncludeCircular" xml:space="preserve"><value>Inclusión circular: {0} (línea {1})</value></data>
+  <data name="ParserIncludeNotFound" xml:space="preserve"><value>No se encuentra el archivo que se incluye: {0} (línea {1})</value></data>
+  <data name="ParserIncludeUnreadable" xml:space="preserve"><value>No se pudo leer el archivo que se incluye: {0} — {1} (línea {2})</value></data>
+  <data name="ParserIncludeTagsAndLines" xml:space="preserve"><value>Se indican tag/tags y lines a la vez; lines se ignora (línea {0})</value></data>
+  <data name="ParserIncludeTagNotFound" xml:space="preserve"><value>Etiqueta(s) no encontrada(s) en el archivo incluido: {0} (línea {1})</value></data>
+  <data name="ParserReasonOutside" xml:space="preserve"><value>los archivos fuera del proyecto, del repositorio o de la carpeta del documento no se leen</value></data>
+  <data name="ParserReasonNetwork" xml:space="preserve"><value>las rutas de red y de dispositivo no se leen</value></data>
+  <data name="HintUnclosedBlock" xml:space="preserve"><value>Añada una línea de cierre, igual a la de apertura, donde termina el bloque: hasta entonces llega hasta el final del documento.</value></data>
+  <data name="HintUnclosedFence" xml:space="preserve"><value>Añada una línea ``` donde termina el código: hasta entonces todo lo que sigue se muestra como código.</value></data>
+  <data name="HintUnclosedComment" xml:space="preserve"><value>Añada una línea //// donde termina el comentario: hasta entonces todo lo que sigue queda oculto.</value></data>
+  <data name="HintUnclosedFrontMatter" xml:space="preserve"><value>Añada una línea --- donde termina el preámbulo: hasta entonces todo el documento se toma por él.</value></data>
+  <data name="HintDuplicateAnchor" xml:space="preserve"><value>Un ID nombra un solo lugar: cambie el nombre de uno de ellos y de los enlaces que lo usan.</value></data>
+  <data name="HintUnknownMacro" xml:space="preserve"><value>Revise cómo está escrito {0}::. Una línea que no es una macro conocida se muestra como texto.</value></data>
+  <data name="HintMalformedAttribute" xml:space="preserve"><value>Escríbala como :nombre: valor, con dos puntos a cada lado del nombre, que solo lleva letras, cifras, guiones y guiones bajos.</value></data>
+  <data name="HintStrayEndif" xml:space="preserve"><value>Este endif:: no cierra nada: quítelo, o añada el ifdef::, ifndef:: o ifeval:: que debía cerrar.</value></data>
+  <data name="HintUnclosedConditional" xml:space="preserve"><value>Añada endif::[] donde termina el texto condicional: hasta entonces llega hasta el final del documento.</value></data>
+  <data name="HintIncludeNotFound" xml:space="preserve"><value>Revise el nombre y la carpeta del archivo: una ruta relativa parte de la carpeta del documento con la línea include::.</value></data>
   <data name="ProblemShowInSource" xml:space="preserve"><value>Ver en el código fuente</value></data>
   <data name="HintSectionHeading" xml:space="preserve"><value>Título de sección (nivel {0})</value></data>
   <data name="HintSidebarDelimiter" xml:space="preserve"><value>Delimitador de recuadro lateral</value></data>

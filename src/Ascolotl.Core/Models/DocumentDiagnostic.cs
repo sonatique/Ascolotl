@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 
 using Ascolotl.Core.Resources;
+using Ascolotl.Core.Services;
 
 namespace Ascolotl.Core.Models;
 
@@ -42,6 +43,15 @@ public sealed record DocumentDiagnostic(
     /// <summary>True when the diagnostic can't be anchored to an editor line.</summary>
     public bool IsUnanchored => Line < 0;
 
+    /// <summary>The full path of the included file the problem is in; null when it is in the document itself.</summary>
+    public string? SourcePath { get; init; }
+
+    /// <summary>Its place can be shown: a line of the document, or of an included file.</summary>
+    public bool CanShow => !IsUnanchored || SourcePath is not null;
+
+    /// <summary>What the problem says, in the interface language: the parser speaks English.</summary>
+    public string Text => Category == DiagnosticCategory.Syntax ? ParserMessages.Text(Message) : Message;
+
     /// <summary>An incomplete table row reported after a row span of the same table that runs
     /// past its end: the cells it lacks are counted wrong until the span is fixed.</summary>
     public bool FollowsLongSpan { get; init; }
@@ -57,8 +67,8 @@ public sealed record DocumentDiagnostic(
 
     /// <summary>What a screen reader says for the row: severity, message and where.</summary>
     public string AccessibleName => Location.Length > 0
-        ? $"{SeverityName}: {Message} ({Location})"
-        : $"{SeverityName}: {Message}";
+        ? $"{SeverityName}: {Text} ({Location})"
+        : $"{SeverityName}: {Text}";
 
     private string SeverityName => IsSpelling ? Strings.SeveritySpelling : Severity switch
     {
@@ -75,7 +85,7 @@ public sealed record DocumentDiagnostic(
         : SourceFile is { } file ? $"{file}:{SourceFileLine}" : "";
 
     /// <summary>The row's tooltip: the message, and the actionable hint when there is one.</summary>
-    public string Tooltip => Hint is { Length: > 0 } hint ? $"{Message}\n{hint}" : Message;
+    public string Tooltip => Hint is { Length: > 0 } hint ? $"{Text}\n{hint}" : Text;
 
     // AdocNet's malformed-table warning carries the cell deficit in its prose,
     // e.g. "...expected 6 cell(s) but found 1...". We parse those two numbers to
@@ -83,8 +93,8 @@ public sealed record DocumentDiagnostic(
     public static readonly Regex IncompleteRowCells =
         new(@"expected (\d+) cell\(s\) but found (\d+)"); // few matches: compiling it costs more, at startup
 
-    /// <summary>AdocNet's warning for a row span that runs past the end of its table, with the rows it spans.</summary>
-    public static readonly Regex SpanPastTheEnd = new(@"^A cell spans (\d+) rows, .* past the end$");
+    /// <summary>AdocNet's warning for a row span that runs past the end of its table, with the rows it spans and the rows it runs past.</summary>
+    public static readonly Regex SpanPastTheEnd = new(@"^A cell spans (\d+) rows, .* runs (\d+) row\(s\) past the end$");
 
     private sealed class HintCache
     {
@@ -112,7 +122,7 @@ public sealed record DocumentDiagnostic(
                 return cache.Hint = string.Format(Strings.HintRowSpanPastEnd, $".{span.Groups[1].Value}+");
 
             var m = IncompleteRowCells.Match(Message);
-            if (!m.Success) return cache.Hint;
+            if (!m.Success) return cache.Hint = Category == DiagnosticCategory.Syntax ? ParserMessages.Hint(Message) : null;
             if (FollowsLongSpan) return cache.Hint = Strings.HintFixSpanFirst;
 
             var expected = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);

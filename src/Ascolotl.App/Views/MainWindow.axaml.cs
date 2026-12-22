@@ -730,7 +730,7 @@ public partial class MainWindow : Window
             items.AddRange([add, ignore, new Separator()]);
         }
 
-        if (!problem.IsSpelling && !problem.IsUnanchored && _viewModel is { SelectedDocument: { } shown } window)
+        if (!problem.IsSpelling && problem.CanShow && _viewModel is { SelectedDocument: { } shown } window)
         {
             if (ProblemAdvice.Fix(problem, shown.SourceText) is { } fix)
             {
@@ -744,7 +744,7 @@ public partial class MainWindow : Window
         }
 
         var message = new MenuItem { Header = Strings.CopyProblemMessage };
-        message.Click += async (_, _) => await CopyProblemTextAsync(problem.Message);
+        message.Click += async (_, _) => await CopyProblemTextAsync(problem.Text);
 
         var where = ProblemLocationText(problem);
         var location = new MenuItem { Header = Strings.CopyProblemLocation, IsEnabled = where.Length > 0 };

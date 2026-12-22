@@ -48,7 +48,7 @@ public partial class PreviewView
     {
         if (!ReferenceEquals(_marked.Problems, _doc?.Diagnostics) || !ReferenceEquals(_marked.Blocks, _blockMap) || !ReferenceEquals(_marked.Lines, _astToEditor))
             _marked = (_doc?.Diagnostics, _blockMap, _astToEditor, [.. PageProblems().GroupBy(d => ProblemBlock(d.Line)).Where(g => g.Key >= 0)
-                .Select(g => (g.Key, string.Join("\n", g.Select(d => d.Message))))]);
+                .Select(g => (g.Key, string.Join("\n", g.Select(d => d.Text))))]);
         return _marked.Marked;
     }
 

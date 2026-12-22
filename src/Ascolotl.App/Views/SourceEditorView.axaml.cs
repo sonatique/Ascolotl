@@ -215,7 +215,7 @@ public partial class SourceEditorView : UserControl
             .Where(d => d.Line + 1 == line)
             .Select(d =>
             {
-                var head = (d.Severity == DiagnosticSeverity.Error ? "✖ " : "⚠ ") + d.Message;
+                var head = (d.Severity == DiagnosticSeverity.Error ? "✖ " : "⚠ ") + d.Text;
                 return d.Hint is { } hint ? $"{head}\n    → {hint}" : head;
             })
             .ToList();

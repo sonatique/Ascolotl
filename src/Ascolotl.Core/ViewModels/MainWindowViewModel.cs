@@ -2353,13 +2353,18 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         RequestRender();
     }
 
-    /// <summary><paramref name="problem"/>, by default the open one, in the source: Split view when the source is hidden, the caret where it starts.</summary>
+    /// <summary><paramref name="problem"/>, by default the open one, in the source: Split view when the source is hidden, the caret where it starts.
+    /// A problem inside an included file opens that file, at its line.</summary>
     [RelayCommand]
-    private void ShowProblemInSource(DocumentDiagnostic? problem)
+    private async Task ShowProblemInSource(DocumentDiagnostic? problem)
     {
-        if ((problem ?? CurrentProblem) is not { IsUnanchored: false } shown) return;
+        if ((problem ?? CurrentProblem) is not { CanShow: true } shown) return;
+        if (shown.IsUnanchored && !await OpenFileByPathAsync(shown.SourcePath!, EditorMode.Split)) return;
         if (!IsSourceShown) EditorMode = EditorMode.Split;
-        NavigateToLineColumnRequested?.Invoke(shown.Line, Math.Max(1, shown.StartColumn));
+        if (shown.IsUnanchored)
+            NavigateToLineColumnRequested?.Invoke(Math.Max(0, shown.SourceFileLine - 1), 1);
+        else
+            NavigateToLineColumnRequested?.Invoke(shown.Line, Math.Max(1, shown.StartColumn));
     }
 
     /// <summary>The misspelling F8 or a row click went to last, for its list's highlight.</summary>

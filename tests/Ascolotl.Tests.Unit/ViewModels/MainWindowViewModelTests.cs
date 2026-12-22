@@ -551,6 +551,42 @@ public sealed class MainWindowViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task ShowInSource_OfAProblemInAnIncludedFile_OpensThatFile_AtItsLine()
+    {
+        var vm = CreateViewModel();
+        _fileService.ReadFileResult = "include::chapter.adoc[]\n";
+        await vm.OpenFileByPathAsync("/tmp/book.adoc");
+        (int Line, int Column)? went = null;
+        vm.NavigateToLineColumnRequested += (line, column) => went = (line, column);
+        var problem = new DocumentDiagnostic(-1, 1, 1, DiagnosticSeverity.Warning, "Unknown block macro 'foo'", "chapter.adoc", 5)
+            { SourcePath = "/tmp/chapter.adoc" };
+        _fileService.ReadFileResult = "One.\n\nTwo.\n\nfoo::bar[]\n";
+
+        await vm.ShowProblemInSourceCommand.ExecuteAsync(problem);
+
+        Assert.Equal("/tmp/chapter.adoc", vm.SelectedDocument!.FilePath);
+        Assert.Equal(EditorMode.Split, vm.EditorMode);
+        Assert.Equal((4, 1), went);
+    }
+
+    [Fact]
+    public async Task ShowInSource_OfAProblemInAnIncludedFileThatIsGone_StaysWhereItIs()
+    {
+        var vm = CreateViewModel();
+        _fileService.ReadFileResult = "include::chapter.adoc[]\n";
+        await vm.OpenFileByPathAsync("/tmp/book.adoc");
+        var navigations = 0;
+        vm.NavigateToLineColumnRequested += (_, _) => navigations++;
+        _fileService.ReadFileResult = null;
+
+        await vm.ShowProblemInSourceCommand.ExecuteAsync(
+            new DocumentDiagnostic(-1, 1, 1, DiagnosticSeverity.Warning, "x", "chapter.adoc", 5) { SourcePath = "/tmp/chapter.adoc" });
+
+        Assert.Equal("/tmp/book.adoc", vm.SelectedDocument!.FilePath);
+        Assert.Equal(0, navigations);
+    }
+
+    [Fact]
     public void AutoSaveInterval_StaysBetweenFiveSecondsAndAnHour()
     {
         var vm = CreateViewModel();

@@ -289,6 +289,46 @@
   <data name="FixRemoveSpan" xml:space="preserve"><value>Korrigieren: {0} entfernen</value></data>
   <data name="FixAddCell" xml:space="preserve"><value>Korrigieren: eine leere Zelle anfügen</value></data>
   <data name="FixAddCells" xml:space="preserve"><value>Korrigieren: {0} leere Zellen anfügen</value></data>
+  <data name="FixCloseBefore" xml:space="preserve"><value>Korrigieren: vor „{0}“ schließen</value></data>
+  <data name="FixCloseAtEnd" xml:space="preserve"><value>Korrigieren: am Ende des Dokuments schließen</value></data>
+  <data name="ParserUnclosedBlock" xml:space="preserve"><value>Der Block, der in Zeile {0} beginnt, ist nicht geschlossen</value></data>
+  <data name="ParserUnclosedFence" xml:space="preserve"><value>Der Codeblock mit ``` ab Zeile {0} ist nicht geschlossen</value></data>
+  <data name="ParserUnclosedStem" xml:space="preserve"><value>Der Formelblock $$ ab Zeile {0} ist nicht geschlossen</value></data>
+  <data name="ParserUnclosedTable" xml:space="preserve"><value>Die Tabelle, die in Zeile {0} beginnt, ist nicht geschlossen</value></data>
+  <data name="ParserUnclosedComment" xml:space="preserve"><value>Der Kommentarblock, der in Zeile {0} beginnt, ist nicht geschlossen</value></data>
+  <data name="ParserUnclosedFrontMatter" xml:space="preserve"><value>Der Vorspann, der in der ersten Zeile mit --- beginnt, ist nicht geschlossen</value></data>
+  <data name="ParserDuplicateAnchor" xml:space="preserve"><value>Die ID '{0}' wird zweimal verwendet</value></data>
+  <data name="ParserUnknownMacro" xml:space="preserve"><value>Unbekanntes Blockmakro '{0}'</value></data>
+  <data name="ParserMalformedAttribute" xml:space="preserve"><value>Fehlerhafter Attributeintrag: '{0}'</value></data>
+  <data name="ParserIncompleteRow" xml:space="preserve"><value>Die Tabelle endet mit einer unvollständigen Zeile: {0} Zelle(n) erwartet, {1} gefunden; die Zeile wird weggelassen</value></data>
+  <data name="ParserSpanPastEnd" xml:space="preserve"><value>Eine Zelle umfasst {0} Zeilen, die Tabelle hat ab ihr aber nur {1}: die Verbindung reicht {2} Zeile(n) über das Ende hinaus</value></data>
+  <data name="ParserStrayEndif" xml:space="preserve"><value>endif:: ohne passendes ifdef::, ifndef:: oder ifeval::</value></data>
+  <data name="ParserDeepConditional" xml:space="preserve"><value>Zu viele verschachtelte Bedingungen (mehr als {0}) in Zeile {1}</value></data>
+  <data name="ParserUnclosedConditional" xml:space="preserve"><value>Eine Bedingung wird nicht geschlossen (endif::[] fehlt)</value></data>
+  <data name="ParserIncludeSafeMode" xml:space="preserve"><value>Einbinden im sicheren Modus ({0}) gesperrt: {1} (Zeile {2})</value></data>
+  <data name="ParserIncludeAttributes" xml:space="preserve"><value>Nicht unterstützte Angaben beim Einbinden: [{0}] (Zeile {1})</value></data>
+  <data name="ParserIncludeUrl" xml:space="preserve"><value>Einbinden aus dem Web wird nicht gelesen: {0} (Zeile {1})</value></data>
+  <data name="ParserIncludeDepth" xml:space="preserve"><value>Zu tief verschachteltes Einbinden (mehr als {0} Ebenen) in Zeile {1}</value></data>
+  <data name="ParserIncludeFetch" xml:space="preserve"><value>Einbinden aus dem Web fehlgeschlagen: {0} — {1} (Zeile {2})</value></data>
+  <data name="ParserIncludeUndefined" xml:space="preserve"><value>Unbekanntes Attribut im Pfad zum Einbinden: {0} (Zeile {1})</value></data>
+  <data name="ParserIncludeOutside" xml:space="preserve"><value>Pfad außerhalb des Basisordners im sicheren Modus gesperrt: {0} (Zeile {1})</value></data>
+  <data name="ParserIncludeCircular" xml:space="preserve"><value>Zirkuläres Einbinden: {0} (Zeile {1})</value></data>
+  <data name="ParserIncludeNotFound" xml:space="preserve"><value>Datei zum Einbinden nicht gefunden: {0} (Zeile {1})</value></data>
+  <data name="ParserIncludeUnreadable" xml:space="preserve"><value>Datei zum Einbinden nicht lesbar: {0} — {1} (Zeile {2})</value></data>
+  <data name="ParserIncludeTagsAndLines" xml:space="preserve"><value>tag/tags und lines zugleich angegeben; lines wird ignoriert (Zeile {0})</value></data>
+  <data name="ParserIncludeTagNotFound" xml:space="preserve"><value>Tag(s) in der eingebundenen Datei nicht gefunden: {0} (Zeile {1})</value></data>
+  <data name="ParserReasonOutside" xml:space="preserve"><value>Dateien außerhalb von Projekt, Repository oder Dokumentordner werden nicht gelesen</value></data>
+  <data name="ParserReasonNetwork" xml:space="preserve"><value>Netzwerk- und Gerätepfade werden nicht gelesen</value></data>
+  <data name="HintUnclosedBlock" xml:space="preserve"><value>Fügen Sie dort, wo der Block endet, eine schließende Zeile an, gleich der öffnenden: Bis dahin reicht er bis zum Ende des Dokuments.</value></data>
+  <data name="HintUnclosedFence" xml:space="preserve"><value>Fügen Sie eine Zeile ``` an, wo der Code endet: Bis dahin erscheint alles Folgende als Code.</value></data>
+  <data name="HintUnclosedComment" xml:space="preserve"><value>Fügen Sie eine Zeile //// an, wo der Kommentar endet: Bis dahin ist alles Folgende ausgeblendet.</value></data>
+  <data name="HintUnclosedFrontMatter" xml:space="preserve"><value>Fügen Sie eine Zeile --- an, wo der Vorspann endet: Bis dahin gilt das ganze Dokument als Vorspann.</value></data>
+  <data name="HintDuplicateAnchor" xml:space="preserve"><value>Eine ID benennt genau eine Stelle: Benennen Sie eine der beiden um, samt den Verweisen darauf.</value></data>
+  <data name="HintUnknownMacro" xml:space="preserve"><value>Prüfen Sie die Schreibweise von {0}::. Eine Zeile, die kein bekanntes Makro ist, erscheint als Text.</value></data>
+  <data name="HintMalformedAttribute" xml:space="preserve"><value>Schreiben Sie ihn als :name: Wert, mit einem Doppelpunkt auf jeder Seite des Namens, der nur Buchstaben, Ziffern, Binde- und Unterstriche enthält.</value></data>
+  <data name="HintStrayEndif" xml:space="preserve"><value>Dieses endif:: schließt nichts: Entfernen Sie es, oder fügen Sie das ifdef::, ifndef:: oder ifeval:: an, das es schließen sollte.</value></data>
+  <data name="HintUnclosedConditional" xml:space="preserve"><value>Fügen Sie endif::[] an, wo der bedingte Text endet: Bis dahin reicht er bis zum Ende des Dokuments.</value></data>
+  <data name="HintIncludeNotFound" xml:space="preserve"><value>Prüfen Sie Name und Ordner der Datei: Ein relativer Pfad beginnt im Ordner des Dokuments mit der Zeile include::.</value></data>
   <data name="ProblemShowInSource" xml:space="preserve"><value>Im Quelltext zeigen</value></data>
   <data name="HintSectionHeading" xml:space="preserve"><value>Abschnittsüberschrift (Ebene {0})</value></data>
   <data name="HintSidebarDelimiter" xml:space="preserve"><value>Begrenzer für Seitenleiste</value></data>

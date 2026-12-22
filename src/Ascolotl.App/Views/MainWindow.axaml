@@ -591,7 +591,7 @@
                                                         </Panel>
                                                         <!-- Closed: the message on one line. Open: all of it, what to do, and the buttons. -->
                                                         <TextBlock Grid.Column="1"
-                                                                   Text="{Binding Message}"
+                                                                   Text="{Binding Text}"
                                                                    FontSize="12"
                                                                    TextTrimming="CharacterEllipsis"
                                                                    VerticalAlignment="Center">
@@ -609,7 +609,7 @@
                                                                     <Binding Path="DataContext.IsProblemOpen" RelativeSource="{RelativeSource AncestorType=ListBox}" />
                                                                 </MultiBinding>
                                                             </StackPanel.IsVisible>
-                                                            <TextBlock Text="{Binding Message}"
+                                                            <TextBlock Text="{Binding Text}"
                                                                        FontSize="12"
                                                                        TextWrapping="Wrap" />
                                                             <TextBlock Text="{Binding Hint}"
@@ -627,7 +627,7 @@
                                                                 </Button>
                                                                 <Button Content="{x:Static res:Strings.ProblemShowInSource}"
                                                                         Command="{Binding DataContext.ShowProblemInSourceCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                                                        IsVisible="{Binding !IsUnanchored}"
+                                                                        IsVisible="{Binding CanShow}"
                                                                         Margin="0,0,0,6" />
                                                             </WrapPanel>
                                                         </StackPanel>

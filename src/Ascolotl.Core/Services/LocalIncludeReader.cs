@@ -23,6 +23,10 @@ public sealed class LocalIncludeReader(string? baseDirectory, string? projectFol
     // otherwise multiply into billions of reads (a new reader serves each parse).
     public const int MaxReads = 5_000;
     public const long MaxTotalChars = 64L * 1024 * 1024;
+
+    // Why a file is refused: in the parser's message, said in the interface language by ParserMessages.
+    internal const string NetworkNotRead = "network and device paths are not read";
+    internal const string OutsideNotRead = "files outside the project, repository or document folder are not read";
     private int _reads;
     private long _totalChars;
 
@@ -60,9 +64,9 @@ public sealed class LocalIncludeReader(string? baseDirectory, string? projectFol
     public string Read(string path)
     {
         if (IsBlocked(path, baseDirectory))
-            throw new IOException("network and device paths are not read");
+            throw new IOException(NetworkNotRead);
         if (OutsideRoot(path))
-            throw new IOException("files outside the project, repository or document folder are not read");
+            throw new IOException(OutsideNotRead);
         if (++_reads > MaxReads || _totalChars > MaxTotalChars)
             throw new IOException($"the document includes more than {MaxReads} files or {MaxTotalChars / (1024 * 1024)} MB in all");
 

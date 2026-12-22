@@ -289,6 +289,46 @@
   <data name="FixRemoveSpan" xml:space="preserve"><value>Fix: remove {0}</value></data>
   <data name="FixAddCell" xml:space="preserve"><value>Fix: add an empty cell</value></data>
   <data name="FixAddCells" xml:space="preserve"><value>Fix: add {0} empty cells</value></data>
+  <data name="FixCloseBefore" xml:space="preserve"><value>Fix: close it before “{0}”</value></data>
+  <data name="FixCloseAtEnd" xml:space="preserve"><value>Fix: close it at the end of the document</value></data>
+  <data name="ParserUnclosedBlock" xml:space="preserve"><value>Unclosed delimited block starting at line {0}</value></data>
+  <data name="ParserUnclosedFence" xml:space="preserve"><value>Unclosed fenced code block starting at line {0}</value></data>
+  <data name="ParserUnclosedStem" xml:space="preserve"><value>Unclosed $$ stem block starting at line {0}</value></data>
+  <data name="ParserUnclosedTable" xml:space="preserve"><value>Unclosed table starting at line {0}</value></data>
+  <data name="ParserUnclosedComment" xml:space="preserve"><value>Unclosed block comment starting at line {0}</value></data>
+  <data name="ParserUnclosedFrontMatter" xml:space="preserve"><value>Unclosed front matter: opening --- found but no closing --- delimiter</value></data>
+  <data name="ParserDuplicateAnchor" xml:space="preserve"><value>Duplicate anchor ID '{0}'</value></data>
+  <data name="ParserUnknownMacro" xml:space="preserve"><value>Unknown block macro '{0}'</value></data>
+  <data name="ParserMalformedAttribute" xml:space="preserve"><value>Malformed attribute entry: '{0}'</value></data>
+  <data name="ParserIncompleteRow" xml:space="preserve"><value>Table ended with an incomplete row: expected {0} cell(s) but found {1}; dropping the incomplete row</value></data>
+  <data name="ParserSpanPastEnd" xml:space="preserve"><value>A cell spans {0} rows, but the table has only {1} row(s) from it: the span runs {2} row(s) past the end</value></data>
+  <data name="ParserStrayEndif" xml:space="preserve"><value>Unexpected endif directive without matching ifdef/ifndef/ifeval</value></data>
+  <data name="ParserDeepConditional" xml:space="preserve"><value>Conditional nesting depth exceeded ({0}) at line {1}</value></data>
+  <data name="ParserUnclosedConditional" xml:space="preserve"><value>Unclosed conditional directive (missing endif::[])</value></data>
+  <data name="ParserIncludeSafeMode" xml:space="preserve"><value>Include disabled by safe mode ({0}): {1} (line {2})</value></data>
+  <data name="ParserIncludeAttributes" xml:space="preserve"><value>Include attributes not supported: [{0}] (line {1})</value></data>
+  <data name="ParserIncludeUrl" xml:space="preserve"><value>Includes from the web are not read: {0} (line {1})</value></data>
+  <data name="ParserIncludeDepth" xml:space="preserve"><value>Maximum include depth ({0}) exceeded at line {1}</value></data>
+  <data name="ParserIncludeFetch" xml:space="preserve"><value>Failed to fetch URL include: {0} — {1} (line {2})</value></data>
+  <data name="ParserIncludeUndefined" xml:space="preserve"><value>Undefined attribute reference in include path: {0} (line {1})</value></data>
+  <data name="ParserIncludeOutside" xml:space="preserve"><value>Include path outside base directory blocked by safe mode: {0} (line {1})</value></data>
+  <data name="ParserIncludeCircular" xml:space="preserve"><value>Circular include detected: {0} (line {1})</value></data>
+  <data name="ParserIncludeNotFound" xml:space="preserve"><value>Include file not found: {0} (line {1})</value></data>
+  <data name="ParserIncludeUnreadable" xml:space="preserve"><value>Failed to read include file: {0} — {1} (line {2})</value></data>
+  <data name="ParserIncludeTagsAndLines" xml:space="preserve"><value>Both tag/tags and lines attributes specified; lines ignored (line {0})</value></data>
+  <data name="ParserIncludeTagNotFound" xml:space="preserve"><value>Tag(s) not found in included file: {0} (line {1})</value></data>
+  <data name="ParserReasonOutside" xml:space="preserve"><value>files outside the project, repository or document folder are not read</value></data>
+  <data name="ParserReasonNetwork" xml:space="preserve"><value>network and device paths are not read</value></data>
+  <data name="HintUnclosedBlock" xml:space="preserve"><value>Add a closing line, the same as the opening one, where the block ends: until then it runs to the end of the document.</value></data>
+  <data name="HintUnclosedFence" xml:space="preserve"><value>Add a ``` line where the code ends: until then everything after it shows as code.</value></data>
+  <data name="HintUnclosedComment" xml:space="preserve"><value>Add a //// line where the comment ends: until then everything after it is hidden.</value></data>
+  <data name="HintUnclosedFrontMatter" xml:space="preserve"><value>Add a --- line where the front matter ends: until then the whole document is taken for it.</value></data>
+  <data name="HintDuplicateAnchor" xml:space="preserve"><value>An ID names one place: rename one of them, and the links to it.</value></data>
+  <data name="HintUnknownMacro" xml:space="preserve"><value>Check how {0}:: is spelled: a line that is not a known macro shows as text.</value></data>
+  <data name="HintMalformedAttribute" xml:space="preserve"><value>Write it as :name: value, with a colon on each side of the name, which has only letters, digits, hyphens and underscores.</value></data>
+  <data name="HintStrayEndif" xml:space="preserve"><value>This endif:: closes nothing: remove it, or add the ifdef::, ifndef:: or ifeval:: it was meant to close.</value></data>
+  <data name="HintUnclosedConditional" xml:space="preserve"><value>Add endif::[] where the conditional text ends: until then it runs to the end of the document.</value></data>
+  <data name="HintIncludeNotFound" xml:space="preserve"><value>Check the file's name and folder: a relative path starts from the folder of the document with the include:: line.</value></data>
   <data name="ProblemShowInSource" xml:space="preserve"><value>Show in source</value></data>
   <data name="HintSectionHeading" xml:space="preserve"><value>Section heading (level {0})</value></data>
   <data name="HintSidebarDelimiter" xml:space="preserve"><value>Sidebar block delimiter</value></data>

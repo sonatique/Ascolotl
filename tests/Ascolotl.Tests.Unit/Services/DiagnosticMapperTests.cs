@@ -48,6 +48,8 @@ public sealed class DiagnosticMapperTests
         Assert.Equal(-1, mapped[0].Line);
         Assert.Equal("inc.adoc", mapped[0].SourceFile); // file name only
         Assert.Equal(7, mapped[0].SourceFileLine);
+        Assert.Equal(Path.Combine("docs", "inc.adoc"), mapped[0].SourcePath); // to open it
+        Assert.True(mapped[0].CanShow);
     }
 
     [Fact]

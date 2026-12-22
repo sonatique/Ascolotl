@@ -157,11 +157,11 @@ public partial class DocumentViewModel : ObservableObject
     {
         string head;
         if (!d.IsUnanchored)
-            head = string.Format(Strings.DiagnosticAtLine, d.Line + 1, d.Message);
+            head = string.Format(Strings.DiagnosticAtLine, d.Line + 1, d.Text);
         else if (d.SourceFile is { } file)
-            head = $"{file}:{d.SourceFileLine}: {d.Message}"; // inside an include
+            head = $"{file}:{d.SourceFileLine}: {d.Text}"; // inside an include
         else
-            head = d.Message;
+            head = d.Text;
         return d.Hint is { } hint ? $"{head}{hintSeparator}→ {hint}" : head;
     }
 

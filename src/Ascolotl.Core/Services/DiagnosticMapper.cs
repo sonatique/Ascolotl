@@ -57,7 +57,7 @@ public static class DiagnosticMapper
 
             result.Add(new DocumentDiagnostic(
                 line, startCol, endCol, Map(d.Severity), d.Message ?? string.Empty,
-                sourceFile, sourceFileLine));
+                sourceFile, sourceFileLine) { SourcePath = sourceFile is null ? null : d.FilePath });
         }
         // AdocNet reports a table's incomplete row first, then that table's spans past its end.
         for (int i = 0; i + 1 < result.Count; i++)
