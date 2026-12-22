@@ -17,7 +17,7 @@ namespace Ascolotl.App.Views.Assist;
 /// </summary>
 internal sealed class PageSpelling : Control
 {
-    private (Control? Root, FontFamily? Code, string Language) _page;
+    private (Control? Root, FontFamily? Code, string Language, Func<TextBlock, bool>? Own) _page;
     private List<(TextBlock Text, int Start, int Length)> _words = [];
     private List<Rect> _rects = [];
     private object? _placed;
@@ -32,11 +32,12 @@ internal sealed class PageSpelling : Control
         ZIndex = 1;
     }
 
-    /// <summary>Checks the page's text in <paramref name="language"/>; <paramref name="code"/> is the code font.</summary>
-    public async void Check(Control? root, FontFamily code, string language)
+    /// <summary>Checks the page's text in <paramref name="language"/>; <paramref name="code"/> is the code font.
+    /// Only the texts <paramref name="own"/> keeps: the Spelling list has the document's own words, not those of a file it includes.</summary>
+    public async void Check(Control? root, FontFamily code, string language, Func<TextBlock, bool> own)
     {
         var check = ++_check;
-        _page = (root, code, language);
+        _page = (root, code, language, own);
         if (!SpellCheck.Enabled || root is null)
         {
             if (root is null) InvalidateTextCache();
@@ -50,7 +51,7 @@ internal sealed class PageSpelling : Control
             _textsRoot = root;
             _textsCode = code;
             _texts = root.GetVisualDescendants().OfType<TextBlock>()
-                .Where(t => !Equals(t.FontFamily, code) && !IsCodeLabel(t, code))
+                .Where(t => !Equals(t.FontFamily, code) && !IsCodeLabel(t, code) && own(t))
                 .Select(t => (t, ShownText(t, code))).ToList();
         }
         var texts = _texts;
@@ -196,7 +197,7 @@ internal sealed class PageSpelling : Control
     // Raised on whatever thread changed it: the page is only touched on its own.
     private void AppWide() => Dispatcher.UIThread.Post(() =>
     {
-        if (_page.Code is { } code && this.GetVisualRoot() is not null) Check(_page.Root, code, _page.Language);
+        if (_page is { Code: { } code, Own: { } own } && this.GetVisualRoot() is not null) Check(_page.Root, code, _page.Language, own);
     });
 
     /// <summary>The misspelled words marked now, for tests.</summary>

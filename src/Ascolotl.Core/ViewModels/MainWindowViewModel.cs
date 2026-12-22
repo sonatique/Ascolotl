@@ -2480,7 +2480,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         StatusText = DocumentViewModel.Describe(diagnostic, " ");
         if (!diagnostic.IsUnanchored)
-            NavigateToLineRequested?.Invoke(diagnostic.Line);
+            NavigateToLineColumnRequested?.Invoke(diagnostic.Line, Math.Max(1, diagnostic.StartColumn));
     }
 
     // --- Command palette ---

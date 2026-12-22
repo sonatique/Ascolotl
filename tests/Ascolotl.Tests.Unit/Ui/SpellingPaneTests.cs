@@ -1,4 +1,5 @@
 using Ascolotl.App.Views;
+using Ascolotl.App.Views.Assist;
 using Ascolotl.Core.Models;
 using Ascolotl.Core.Resources;
 using Ascolotl.Core.ViewModels;
@@ -214,6 +215,47 @@ public sealed class SpellingPaneTests
             [new DocumentDiagnostic(2, 0, 4, DiagnosticSeverity.Error, "Third problem")];
         Press(window, new KeyGesture(Key.F8));
         Assert.Contains("Third problem", vm.StatusText);
+    }
+
+    /// <summary>The window goes to the back, as the system tells it.</summary>
+    private static void Leave(Window window)
+    {
+        var system = window.PlatformImpl!;
+        foreach (var tells in new[] { "LostFocus", "Deactivated" })
+            ((Action?)system.GetType().GetProperty(tells)!.GetValue(system))?.Invoke();
+        PumpRender(window);
+    }
+
+    [AvaloniaFact]
+    public void AClickOnAWordDownALongTable_ShowsTheWordMidView_AndLeavingTheWindowLeavesTheScroll()
+    {
+        var rows = string.Concat(Enumerable.Range(1, 60).Select(i => $"| row {i} | text {i}\n")).Replace("text 50\n", "cooded\n");
+        // A footnote above: its text is drawn at the end of the page, a block of its own.
+        var source = "Paragraph 0.footnote:[A note.]\n\n" + string.Concat(Enumerable.Range(1, 20).Select(i => $"Paragraph {i}.\n\n")) + "|===\n" + rows + "|===\n";
+        var (window, vm) = Open(source, EditorMode.Wysiwyg);
+        vm.ShowOutlinePane = true;
+        vm.ShowSpellingPane = true;
+        var lines = source.Split('\n');
+        var line = Array.FindIndex(lines, l => l.Contains("cooded"));
+        var column = lines[line].IndexOf("cooded", StringComparison.Ordinal) + 1;
+        vm.SelectedDocument!.SpellingDiagnostics =
+            [new DocumentDiagnostic(line, column, column + 6, DiagnosticSeverity.Warning, "cooded", Category: DiagnosticCategory.Spelling)];
+        PumpRender(window);
+
+        Click(window, window.FindControl<ListBox>("SpellingList")!.ContainerFromIndex(0)!);
+        PumpRender(window);
+
+        var scroll = Preview(window).FindControl<ScrollViewer>("PreviewScroll")!;
+        var word = Preview(window).GetVisualDescendants().OfType<TextBlock>().Single(t => PageSpelling.ShownText(t).Contains("cooded"));
+        var y = word.TranslatePoint(new Point(0, word.Bounds.Height / 2), scroll)!.Value.Y;
+        Assert.InRange(y, scroll.Viewport.Height * 0.3, scroll.Viewport.Height * 0.7);
+        var focused = Assert.IsAssignableFrom<Visual>(window.FocusManager!.GetFocusedElement());
+        Assert.True(word.GetVisualAncestors().Contains(focused), $"the keyboard is on {focused}, not on the word's table"); // the outline with it
+
+        scroll.Offset = new Vector(0, 0); // read elsewhere
+        Pump(window);
+        Leave(window);
+        Assert.Equal(0, scroll.Offset.Y);
     }
 
     [AvaloniaFact]

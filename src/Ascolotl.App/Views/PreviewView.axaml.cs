@@ -386,7 +386,8 @@ public partial class PreviewView : UserControl
     public void FocusPage(bool outline)
     {
         _noOutline = !outline; // kept for the blocks to come, when there are none yet
-        if (Reading || !FocusBlock(CurrentInView(), outline: outline)) // to read, the page itself: no block to edit
+        // The block is in view already: the page stays where it is, also for a block taller than the view.
+        if (Reading || !FocusBlock(CurrentInView(), bringIntoView: false, outline: outline)) // to read, the page itself: no block to edit
             PreviewScroll.Focus(NavigationMethod.Tab);
     }
 
@@ -421,6 +422,15 @@ public partial class PreviewView : UserControl
         if (text is not null) Reveal(BlockOf(text));
         if (text?.TranslatePoint(default, PreviewScroll) is { } at)
             PreviewScroll.Offset = new Vector(PreviewScroll.Offset.X, PreviewScroll.Offset.Y + at.Y);
+    }
+
+    /// <summary>False for a text from a file the document includes: where its first words come from, else its block.</summary>
+    private bool WrittenHere(TextBlock text)
+    {
+        var range = text.Inlines?.Select(AvaloniaRenderer.GetSourceRange).FirstOrDefault(r => !r.IsNone);
+        if (range is not { IsNone: false } && BlockOf(text) is >= 0 and var i) range = _blockMap[i].Block.Source;
+        return range is not { IsNone: false } r || _astToEditor.Length == 0 // no map: no line to tell
+            || IncludeExpansionMap.AstLineToEditor(_astToEditor, r.Start.Line - 1, fallback: -1) >= 0;
     }
 
     private static BlockNode? WithId(AstNode node, string id) => node is BlockNode { Id: var own } block && own == id
@@ -1943,7 +1953,7 @@ public partial class PreviewView : UserControl
             if (_doc is not null && _frame is not null) // the page's own theme: the renderer is shared
             {
                 _spelling.Check(Reading ? null : _renderedRoot, // nothing to correct while reading
-                    _frame.Theme.MonospaceFont, SpellingController.Language(_doc.SourceText, _doc.IsMarkdown));
+                    _frame.Theme.MonospaceFont, SpellingController.Language(_doc.SourceText, _doc.IsMarkdown), WrittenHere);
                 _textSelection.Reset(Reading ? _renderedRoot : null, TableGrids(), _frame.Theme.MonospaceFont);
             }
 
@@ -4669,14 +4679,26 @@ public partial class PreviewView : UserControl
     }
 
     /// <summary>
-    /// Scrolls so the given 0-based source line is at the top, without
-    /// touching the Split sync state (a later re-render must not snap back).
-    /// Without a line map (Page Preview) the position is proportional.
+    /// Scrolls so the given 0-based source line is at the top, or in the
+    /// <paramref name="middle"/>, without touching the Split sync state (a
+    /// later re-render must not snap back). Its block becomes the one the
+    /// keyboard goes to. Without a line map (Page Preview) the position is proportional.
     /// </summary>
-    public void ScrollToSourceLine(int sourceLine, int totalSourceLines)
+    public void ScrollToSourceLine(int sourceLine, int totalSourceLines, bool middle = false)
     {
-        Reveal(BlockAtLine(sourceLine));
-        ScrollToLine(sourceLine, totalSourceLines);
+        // The block that holds the line: the last that starts before it could be one drawn at the page's end, as the footnotes.
+        var block = ProblemBlock(sourceLine) is >= 0 and var holder ? holder : BlockAtLine(sourceLine);
+        Reveal(block);
+        if (block >= 0 && block < _blockMap.Count) _current = block;
+        if (!middle || _lineMap is not { Count: > 0 })
+        {
+            ScrollToLine(sourceLine, totalSourceLines);
+            return;
+        }
+        var viewport = PreviewScroll.Viewport.Height;
+        var y = ScrollSyncCalculator.ComputePreviewOffset(sourceLine, 0, _lineMap, double.MaxValue, viewport, totalSourceLines);
+        PreviewScroll.Offset = new Vector(PreviewScroll.Offset.X,
+            Math.Clamp(y - viewport * 0.4, 0, Math.Max(0, PreviewScroll.Extent.Height - viewport)));
     }
 
     private void ScrollToLine(int sourceLine, int totalSourceLines) =>

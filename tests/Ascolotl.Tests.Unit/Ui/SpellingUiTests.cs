@@ -94,6 +94,33 @@ public class SpellingUiTests
     }
 
     [AvaloniaFact]
+    public void ThePage_UnderlinesOnlyWhatTheListShows_NotTheTextOfAnIncludedFile()
+    {
+        SpellCheck.Enabled = true;
+        var part = Path.Combine(Path.GetTempPath(), $"part-{Guid.NewGuid():N}.adoc");
+        File.WriteAllText(part, "Their blorp.\n");
+        try
+        {
+            Speller.Use("xz", new Speller(WordList.CreateFromWords(["Doc", "our", "their"])));
+            var (window, vm) = Open($"= Doc\n:lang: xz\n\nOur zorbs.\n\ninclude::{Path.GetFileName(part)}[]\n", EditorMode.Wysiwyg);
+            vm.SelectedDocument!.FilePath = Path.Combine(Path.GetTempPath(), "doc.adoc");
+            vm.RequestRender(immediate: true);
+            PumpRender(window);
+            var page = window.GetVisualDescendants().OfType<PageSpelling>().First();
+
+            WaitFor(window, () => page.Marked.Any() && vm.SpellingProblems.Any());
+            Assert.Equal(["zorbs"], vm.SpellingProblems.Select(p => p.Message));
+            Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => PageSpelling.ShownText(t).Contains("blorp")); // shown
+            Assert.Equal(["zorbs"], page.Marked); // but its file has its own list
+        }
+        finally
+        {
+            SpellCheck.Enabled = false;
+            File.Delete(part);
+        }
+    }
+
+    [AvaloniaFact]
     public void ALanguageWithoutADictionary_IsSaidOnce()
     {
         SpellCheck.Enabled = true;

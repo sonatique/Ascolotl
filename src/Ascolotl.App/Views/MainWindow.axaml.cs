@@ -1473,11 +1473,12 @@ public partial class MainWindow : Window
         if (_viewModel is not null) _viewModel.SpellingInFront = spelling;
     }
 
-    private void OnNavigateToLine(int lineNumber) => ScrollTo(lineNumber, 1);
+    // A heading of the outline goes to the top; a place in the text (a problem, a misspelling, a search hit), to the middle, where the eye looks for it.
+    private void OnNavigateToLine(int lineNumber) => ScrollTo(lineNumber, 1, middle: false);
 
-    private void OnNavigateToLineColumn(int line, int column) => ScrollTo(line, column);
+    private void OnNavigateToLineColumn(int line, int column) => ScrollTo(line, column, middle: true);
 
-    private void ScrollTo(int lineNumber, int column)
+    private void ScrollTo(int lineNumber, int column, bool middle)
     {
         Dispatcher.UIThread.Post(() =>
         {
@@ -1485,9 +1486,9 @@ public partial class MainWindow : Window
             // WYSIWYG hides the source pane, so move the page instead.
             if (_viewModel.EditorMode is EditorMode.Wysiwyg or EditorMode.Read && FindDescendant<PreviewView>(PreviewPane) is { } page)
             {
-                page.ScrollToSourceLine(lineNumber, (_viewModel.SelectedDocument?.SourceText ?? "").AsSpan().Count('\n') + 1);
+                page.ScrollToSourceLine(lineNumber, (_viewModel.SelectedDocument?.SourceText ?? "").AsSpan().Count('\n') + 1, middle);
                 _viewModel.SelectedDocument?.PutCursorOnPage(lineNumber + 1, column);
-                // The keyboard follows, as it does to the source: onto the section's first block.
+                // The keyboard follows, as it does to the source: onto the line's block.
                 Dispatcher.UIThread.Post(page.FocusPage, DispatcherPriority.Background);
             }
             else
@@ -1593,7 +1594,7 @@ public partial class MainWindow : Window
         var dialog = new GoToLineDialog(doc.CursorLine, lineCount);
         dialog.Closed += (_, _) =>
         {
-            if (dialog.Result is { } place) ScrollTo(place.Line - 1, place.Column);
+            if (dialog.Result is { } place) ScrollTo(place.Line - 1, place.Column, middle: true);
         };
         _ = dialog.ShowDialog(this);
     }
