@@ -32,4 +32,13 @@ public static class ImportFormatExtensions
         ImportFormat.PlainText => ["*.txt", "*.text"],
         _ => ["*.*"],
     };
+
+    /// <summary>The format a file's extension names; null for one Import does not read.</summary>
+    public static ImportFormat? Of(string path) => Path.GetExtension(path) is { Length: > 0 } extension
+        ? Enum.GetValues<ImportFormat>().Cast<ImportFormat?>().FirstOrDefault(f => f!.Value.Patterns()
+            .Any(p => string.Equals(p[1..], extension, StringComparison.OrdinalIgnoreCase)))
+        : null;
+
+    /// <summary>Whether opening the file converts it: Markdown and text open as they are.</summary>
+    public static bool OpensConverted(string path) => Of(path) is ImportFormat.Word or ImportFormat.Pdf or ImportFormat.Html;
 }

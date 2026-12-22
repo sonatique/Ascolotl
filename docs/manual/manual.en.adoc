@@ -295,6 +295,10 @@ The Import menu turns other formats into AsciiDoc:
 
 The result opens as a new, unsaved AsciiDoc tab named after the source file; the source file is never changed. The status bar says how much of the document was carried over.
 
+Opening a Word, PDF or HTML file does the same, whether you choose it in Open Document, drop it on the window, or open it from Explorer or the command line.
+
+The `ascolotl` command line converts too: `ascolotl import <file> [--out <file.adoc>]` writes the AsciiDoc beside the file, and its images in a `<name>-media` folder. It never writes over a file or folder that is already there.
+
 Images from an imported document wait aside until you save. The first save copies them beside the new document, without replacing files already there. If you close the tab without saving, they are deleted.
 
 == Markdown

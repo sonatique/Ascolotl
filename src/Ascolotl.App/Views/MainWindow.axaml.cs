@@ -1349,7 +1349,7 @@ public partial class MainWindow : Window
         foreach (var path in paths)
         {
             var ext = System.IO.Path.GetExtension(path).ToLowerInvariant();
-            if (ext is ".adoc" or ".asciidoc" or ".txt" or ".asc" || MarkdownFile.Is(path))
+            if (ext is ".adoc" or ".asciidoc" or ".txt" or ".asc" || MarkdownFile.Is(path) || ImportFormatExtensions.OpensConverted(path))
             {
                 await _viewModel.OpenFileByPathAsync(path);
             }

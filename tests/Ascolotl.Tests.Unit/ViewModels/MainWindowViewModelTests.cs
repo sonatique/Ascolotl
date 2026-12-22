@@ -85,6 +85,60 @@ public sealed class MainWindowViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task OpenByPath_AWordHtmlOrPdfFile_OpensItConverted_AsAnUnsavedTab()
+    {
+        var dir = Directory.CreateTempSubdirectory("ascolotl-import-").FullName;
+        _tempDirs.Add(dir);
+        var html = Path.Combine(dir, "page.html");
+        File.WriteAllText(html, HtmlWithImage);
+        var vm = new MainWindowViewModel(_fileService, _dialogService, _renderService, _exportService,
+            _recoveryStore, _sessionStore, _appLog, debounceMs: 0, importService: new Ascolotl.Export.DocumentImportService());
+
+        Assert.True(await vm.OpenFileByPathAsync(html, EditorMode.Read));
+
+        var doc = vm.SelectedDocument!;
+        Assert.Equal(EditorMode.Read, doc.EditorMode); // as a file from the command line opens
+        Assert.Equal("page.adoc", doc.DisplayName);
+        Assert.Null(doc.FilePath); // the first save asks where: the HTML file stays as it is
+        Assert.Contains("= Page", doc.SourceText);
+        Assert.Equal(0, _fileService.ReadFileCalled);
+    }
+
+    [Fact]
+    public async Task Open_APickedPdf_OpensItConverted_NotAsText()
+    {
+        var dir = Directory.CreateTempSubdirectory("ascolotl-import-").FullName;
+        _tempDirs.Add(dir);
+        var html = Path.Combine(dir, "page.htm");
+        File.WriteAllText(html, HtmlWithImage);
+        var vm = new MainWindowViewModel(_fileService, _dialogService, _renderService, _exportService,
+            _recoveryStore, _sessionStore, _appLog, debounceMs: 0, importService: new Ascolotl.Export.DocumentImportService());
+        _fileService.OpenFileResult = (html, HtmlWithImage);
+
+        await vm.OpenDocumentCommand.ExecuteAsync(null);
+
+        Assert.Equal("page.adoc", vm.SelectedDocument!.DisplayName);
+        Assert.Contains("= Page", vm.SelectedDocument.SourceText);
+        Assert.DoesNotContain("<html>", vm.SelectedDocument.SourceText);
+    }
+
+    [Theory]
+    [InlineData("a.docx", ImportFormat.Word)]
+    [InlineData("a.PDF", ImportFormat.Pdf)]
+    [InlineData("a.html", ImportFormat.Html)]
+    [InlineData("a.htm", ImportFormat.Html)]
+    [InlineData("a.md", ImportFormat.Markdown)]
+    [InlineData("a.markdown", ImportFormat.Markdown)]
+    [InlineData("a.txt", ImportFormat.PlainText)]
+    [InlineData("a.adoc", null)]
+    [InlineData("a", null)]
+    public void ImportFormat_OfAFile_IsTheOneItsExtensionNames(string path, ImportFormat? format)
+    {
+        Assert.Equal(format, ImportFormatExtensions.Of(path));
+        Assert.Equal(format is ImportFormat.Word or ImportFormat.Pdf or ImportFormat.Html, ImportFormatExtensions.OpensConverted(path));
+    }
+
+    [Fact]
     public async Task ImportHtml_OpensUnsavedTab_ImagesWaitInPrivateFolder()
     {
         var (vm, dir) = await ImportHtmlWithImage();

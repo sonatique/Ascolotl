@@ -28,13 +28,14 @@ public sealed class AvaloniaFileServiceTests : IDisposable
     private sealed record Picks(string? Saved = null, string? Opened = null, string? Folder = null, Uri? Elsewhere = null)
     {
         public FilePickerSaveOptions? SaveOptions { get; set; }
+        public FilePickerOpenOptions? OpenOptions { get; set; }
     }
 
     private static AvaloniaFileService Service(Picks picks) => new(() => Proxy<IStorageProvider>((name, args) => name switch
     {
         nameof(IStorageProvider.SaveFilePickerAsync) => Task.FromResult(Picked((FilePickerSaveOptions)args![0]!, picks)),
         nameof(IStorageProvider.OpenFilePickerAsync) => Task.FromResult<IReadOnlyList<IStorageFile>>(
-            picks.Elsewhere is { } far ? [Item<IStorageFile>(far)] : picks.Opened is { } open ? [Item<IStorageFile>(new Uri(open))] : []),
+            (picks.OpenOptions = (FilePickerOpenOptions)args![0]!) is var _ && picks.Elsewhere is { } far ? [Item<IStorageFile>(far)] : picks.Opened is { } open ? [Item<IStorageFile>(new Uri(open))] : []),
         nameof(IStorageProvider.OpenFolderPickerAsync) => Task.FromResult<IReadOnlyList<IStorageFolder>>(
             picks.Elsewhere is { } far ? [Item<IStorageFolder>(far)] : picks.Folder is { } folder ? [Item<IStorageFolder>(new Uri(folder))] : []),
         _ => throw new NotSupportedException(name),
@@ -203,6 +204,21 @@ public sealed class AvaloniaFileServiceTests : IDisposable
         Assert.Equal((path, "= Doc\n"), (opened!.Value.Path, opened.Value.Content!.Text));
         Assert.Null(missing!.Value.Content); // the window says it could not be read
         Assert.Null(await Service(new Picks()).OpenFileAsync());
+    }
+
+    [Fact]
+    public async Task Open_ShowsTheFilesItConverts_AndLeavesThemUnread()
+    {
+        var path = Path.Combine(_dir, "doc.pdf");
+        File.WriteAllBytes(path, [0x25, 0x50, 0x44, 0x46]);
+        var picks = new Picks(Opened: path);
+
+        var opened = await Service(picks).OpenFileAsync();
+
+        Assert.Equal((path, null), (opened!.Value.Path, opened.Value.Content)); // the window converts it
+        var shown = picks.OpenOptions!.FileTypeFilter![0].Patterns!;
+        foreach (var pattern in new[] { "*.adoc", "*.md", "*.docx", "*.pdf", "*.html", "*.htm" })
+            Assert.Contains(pattern, shown);
     }
 
     [Fact]

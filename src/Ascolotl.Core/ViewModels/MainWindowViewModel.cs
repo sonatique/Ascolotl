@@ -986,6 +986,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         var result = await _fileService.OpenFileAsync();
         if (result is null)
             return;
+        if (ImportFormatExtensions.OpensConverted(result.Value.Path))
+        {
+            await ImportFileAsync(ImportFormatExtensions.Of(result.Value.Path)!.Value, result.Value.Path);
+            return;
+        }
 
         if (result.Value.Content is not { } content)
         {
@@ -1050,6 +1055,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             StatusText = string.Format(Strings.StatusSwitchedTo, existing.DisplayName);
             return true;
         }
+        if (ImportFormatExtensions.OpensConverted(path))
+            return await ImportFileAsync(ImportFormatExtensions.Of(path)!.Value, path, view); // a new tab each time: it has no file of its own yet
 
         var content = await _fileService.ReadFileAsync(path);
         if (content is null)
@@ -1115,8 +1122,15 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
         var sourcePath = await PickedAsync(_fileService.PickOpenFilePathAsync(
             string.Format(Strings.ImportDialogTitle, format.DisplayName()), format.DisplayName(), format.Patterns()));
-        if (sourcePath is null)
-            return;
+        if (sourcePath is not null)
+            await ImportFileAsync(format, sourcePath);
+    }
+
+    /// <returns>True when the converted document's tab is in front.</returns>
+    private async Task<bool> ImportFileAsync(ImportFormat format, string sourcePath, EditorMode? view = null)
+    {
+        if (format != ImportFormat.PlainText && _importService is null)
+            return false;
 
         var name = Path.GetFileNameWithoutExtension(sourcePath);
         StatusText = string.Format(Strings.StatusImporting, Path.GetFileName(sourcePath));
@@ -1127,11 +1141,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             if (text is null)
             {
                 await ReportFailureAsync(Strings.ImportFailedTitle, string.Format(Strings.ImportCouldNotRead, Path.GetFileName(sourcePath)));
-                return;
+                return false;
             }
-            OpenImported(name, PlainTextImport.ToAsciiDoc(text.Text, name), assetDirectory: null);
+            OpenImported(name, PlainTextImport.ToAsciiDoc(text.Text, name), assetDirectory: null, view);
             StatusText = string.Format(Strings.StatusImported, Path.GetFileName(sourcePath));
-            return;
+            return true;
         }
 
         var workDir = Path.Combine(PrintFiles.TempFolder, "imports", Guid.NewGuid().ToString("N"));
@@ -1156,7 +1170,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             DeleteAssets(workDir);
             _log?.Error($"Import of {sourcePath} failed: {outcome.ErrorMessage}", outcome.Exception);
             await ReportFailureAsync(Strings.ImportFailedTitle, ImportSummary.Describe(outcome));
-            return;
+            return false;
         }
 
         // Other formats carry plenty AsciiDoc can't model; log what was approximated
@@ -1167,13 +1181,15 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         var hasAssets = Directory.EnumerateFileSystemEntries(workDir).Any();
         if (!hasAssets)
             DeleteAssets(workDir);
-        OpenImported(name, source, hasAssets ? workDir : null);
+        OpenImported(name, source, hasAssets ? workDir : null, view);
         StatusText = ImportSummary.Describe(outcome);
+        return true;
     }
 
-    private void OpenImported(string name, string source, string? assetDirectory)
+    private void OpenImported(string name, string source, string? assetDirectory, EditorMode? view)
     {
         var doc = new DocumentViewModel { DisplayName = name + ".adoc", AssetDirectory = assetDirectory };
+        if (view is { } v) doc.EditorMode = v;
         doc.SourceText = source; // dirty: closing asks whether to save it
         Documents.Add(doc);
         SelectedDocument = doc;

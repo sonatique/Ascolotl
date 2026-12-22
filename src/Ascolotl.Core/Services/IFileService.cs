@@ -4,7 +4,7 @@ namespace Ascolotl.Core.Services;
 
 public interface IFileService
 {
-    /// <summary>Null when cancelled; Content is null when the chosen file can't be read.</summary>
+    /// <summary>Null when cancelled; Content is null when the chosen file can't be read, or is one opening converts (Word, PDF, HTML), left unread.</summary>
     Task<(string Path, FileText? Content)?> OpenFileAsync();
 
     /// <summary>Null when the file is missing, locked or unreadable.</summary>

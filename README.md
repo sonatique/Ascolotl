@@ -162,7 +162,8 @@ its source beside the page.
   close on `Enter`. `F1` opens a searchable syntax reference for the file's
   format.
 - **Import** Word (`.docx`), Markdown, HTML, PDF and plain text files as
-  AsciiDoc.
+  AsciiDoc. A Word, PDF or HTML file you open or drop on the window opens
+  converted; `ascolotl import <file>` converts on the command line.
 - **Command palette** (`Ctrl+Shift+P`) to reach every command by name,
   including the problems filters, the spelling pane and switching the sidebar
   between the Files and Outline sections.
@@ -398,7 +399,7 @@ then publishes one self-contained, trimmed executable per runtime to
 | `src/Ascolotl.App` | Avalonia desktop app: windows, views, dialogs and file pickers |
 | `src/Ascolotl.Core` | View models, editing logic (formatting, tables, completion), document model and the AsciiDoc and Markdown parsing |
 | `src/Ascolotl.Infrastructure` | Settings, session, crash-recovery storage and the log |
-| `src/Ascolotl.Cli` | Command-line export, check, watch and preview server |
+| `src/Ascolotl.Cli` | Command-line export, import, check, watch and preview server |
 | `src/Ascolotl.Export` | PDF, HTML, EPUB, DocBook, Word and website export; Word, Markdown, HTML and PDF import |
 | `tests/Ascolotl.Tests.Unit` | Unit tests |
 | `docs/manual` | The user manual, one file per interface language; the app carries it |

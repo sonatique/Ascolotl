@@ -21,7 +21,9 @@ public sealed class AvaloniaFileService : IFileService
 
     private static readonly FilePickerFileType DocumentFileType = new(Strings.FileTypeDocuments)
     {
-        Patterns = [.. AdocFileType.Patterns!, .. MarkdownFileType.Patterns!],
+        // Word, PDF and HTML open converted to AsciiDoc.
+        Patterns = [.. AdocFileType.Patterns!, .. MarkdownFileType.Patterns!,
+            .. new[] { ImportFormat.Word, ImportFormat.Pdf, ImportFormat.Html }.SelectMany(f => f.Patterns())],
     };
 
     private static readonly FilePickerFileType TextFileType = new(Strings.FileTypeText)
@@ -53,7 +55,7 @@ public sealed class AvaloniaFileService : IFileService
         if (localPath is null)
             return (file.Name, null); // not a file here: the window says it could not open it
 
-        return (localPath, await ReadFileAsync(localPath));
+        return (localPath, ImportFormatExtensions.OpensConverted(localPath) ? null : await ReadFileAsync(localPath));
     }
 
     public async Task<FileText?> ReadFileAsync(string path)

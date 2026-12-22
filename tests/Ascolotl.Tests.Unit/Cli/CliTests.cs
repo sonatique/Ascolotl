@@ -55,6 +55,75 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
+    public void Import_APdf_WritesTheAsciiDoc()
+    {
+        var pdf = Path.Combine(_folder, "guide.pdf");
+        Assert.Equal(0, Cli.Run(["export", Document(), "--out", pdf]));
+        var adoc = Path.Combine(_folder, "back", "guide.adoc");
+
+        var (code, output, _) = Run("import", pdf, "--out", adoc);
+
+        Assert.Equal(0, code);
+        Assert.Contains(adoc, output);
+        Assert.Contains("Some", File.ReadAllText(adoc));
+    }
+
+    [Fact]
+    public void Import_WithNoOut_WritesBeside_AndItsImagesInAFolderOfTheirs()
+    {
+        var html = Path.Combine(_folder, "page.html");
+        File.WriteAllText(html, "<html><body><h1>Page</h1><img src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\"></body></html>");
+
+        var (code, output, _) = Run("import", html, "--json");
+
+        Assert.Equal(0, code);
+        var adoc = Path.Combine(_folder, "page.adoc");
+        using var json = JsonDocument.Parse(output);
+        Assert.True(json.RootElement.GetProperty("ok").GetBoolean());
+        Assert.Equal(adoc, json.RootElement.GetProperty("output").GetString());
+        Assert.Contains("image::page-media/", File.ReadAllText(adoc));
+        Assert.Single(Directory.GetFiles(Path.Combine(_folder, "page-media")));
+    }
+
+    [Theory]
+    [InlineData("notes.txt", "Hello\n", "= notes")]
+    [InlineData("notes.md", "# Notes\n\nSome *text*.\n", "= Notes")]
+    public void Import_TextAndMarkdown_Convert(string name, string content, string title)
+    {
+        var input = Path.Combine(_folder, name);
+        File.WriteAllText(input, content);
+
+        Assert.Equal(0, Cli.Run(["import", input]));
+        Assert.StartsWith(title, File.ReadAllText(Path.Combine(_folder, "notes.adoc")));
+    }
+
+    [Fact]
+    public void Import_OverAnExistingFile_IsRefused_AndKeepsIt()
+    {
+        var adoc = Document(); // guide.adoc, the source of the guide.html beside it
+        File.WriteAllText(Path.Combine(_folder, "guide.html"), "<html><body><p>Other</p></body></html>");
+
+        var (code, _, error) = Run("import", Path.Combine(_folder, "guide.html"));
+
+        Assert.Equal(2, code);
+        Assert.Contains(adoc, error);
+        Assert.Equal("= Guide\n\nSome *text*.\n", File.ReadAllText(adoc));
+    }
+
+    [Fact]
+    public void Import_AFileItCannotConvert_SaysSo()
+    {
+        var input = Path.Combine(_folder, "data.xyz");
+        File.WriteAllText(input, "x");
+
+        var (code, _, error) = Run("import", input);
+
+        Assert.Equal(2, code);
+        Assert.Contains("data.xyz", error);
+        Assert.False(File.Exists(Path.Combine(_folder, "data.adoc")));
+    }
+
+    [Fact]
     public void Export_WithNoOut_WritesBesideTheDocument()
     {
         var input = Document();

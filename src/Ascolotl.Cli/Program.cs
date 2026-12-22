@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
+using Ascolotl.Core.Editing;
 using Ascolotl.Core.Models;
 using Ascolotl.Core.Services;
 using Ascolotl.Export;
@@ -35,6 +36,7 @@ internal static class Cli
         {
             "export" => Export(rest[1..], options),
             "check" => Check(rest[1..], options),
+            "import" => Import(rest[1..], options),
             "watch" => Watch(rest[1..], options),
             "serve" => Serve(rest[1..], options),
             _ => Unknown(rest[0], options),
@@ -58,6 +60,61 @@ internal static class Cli
             }));
         else
             options.Say($"{job.Format.DisplayName()}: {job.Output}");
+        return 0;
+    }
+
+    private static int Import(string[] args, Options options)
+    {
+        string? input = null;
+        string? output = null;
+        for (var i = 0; i < args.Length; i++)
+        {
+            if (args[i] is "--out" or "-o" && i + 1 < args.Length) output = args[++i];
+            else if (args[i].StartsWith('-')) return options.Fail($"Unknown option: {args[i]}");
+            else input ??= args[i];
+        }
+        if (input is null) return options.Fail("import needs a file.");
+        if (!File.Exists(input)) return options.Fail($"File not found: {input}");
+        if (ImportFormatExtensions.Of(input) is not { } format)
+            return options.Fail($"Cannot import {input}: give a Word, Markdown, HTML, PDF or text file.");
+
+        output ??= Path.ChangeExtension(input, ".adoc");
+        var media = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(output))!, Path.GetFileNameWithoutExtension(output) + "-media");
+        // Often the document that was exported to this file: never written over.
+        if (File.Exists(output)) return options.Fail($"Already there: {output}. Give another --out.");
+        if (format != ImportFormat.PlainText && Directory.Exists(media)) return options.Fail($"Already there: {media}. Give another --out.");
+
+        ImportOutcome outcome;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
+            if (format == ImportFormat.PlainText)
+            {
+                File.WriteAllText(output, PlainTextImport.ToAsciiDoc(TextFile.Read(input).Text, Path.GetFileNameWithoutExtension(input)), TextFile.Utf8NoBom);
+                outcome = new ImportOutcome { IsSuccess = true, OutputPath = output };
+            }
+            else
+                outcome = new DocumentImportService().ImportAsync(format, input, output, CancellationToken.None).GetAwaiter().GetResult();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return Failed(options, $"{input}: {ex.Message}");
+        }
+        if (!outcome.IsSuccess) return Failed(options, ImportSummary.Describe(outcome));
+
+        foreach (var issue in outcome.Issues) options.Error.WriteLine(issue); // each says its kind: "Warning: …"
+        if (options.Json)
+            options.Output.WriteLine(JsonSerializer.Serialize(new
+            {
+                ok = true,
+                format = format.DisplayName(),
+                output,
+                fidelity = outcome.Fidelity,
+                images = outcome.Images,
+                tables = outcome.Tables,
+            }));
+        else
+            options.Say($"{format.DisplayName()} to AsciiDoc: {output}");
         return 0;
     }
 
@@ -380,6 +437,7 @@ internal static class Cli
 
           ascolotl export <document> [--format pdf|pdf-landscape|html|epub|docbook|docx]
                                     [--out <file>] [--theme <theme.yml>] [--project <folder>]
+          ascolotl import <file> [--out <file.adoc>]
           ascolotl check <file-or-folder> [--strict] [--project <folder>]
           ascolotl watch <document> [--format <format>] [--out <file>] [--theme <theme.yml>]
           ascolotl serve <document> [--port <number>]
@@ -387,9 +445,13 @@ internal static class Cli
         Options for every command:
           --project <folder>  the folder includes may reach across, as in the app
           --quiet, -q         print errors only
-          --json              print one JSON object (export and check)
+          --json              print one JSON object (export, import and check)
           --version           print the version
           -h, --help          print this text
+
+        import converts a Word, Markdown, HTML, PDF or text file to AsciiDoc,
+        beside it unless --out says where; its images go in a <name>-media folder.
+        It never writes over a file or folder that is already there.
 
         check prints every parser problem and every document-check finding.
         It exits with 1 when an error is found, so a build can stop on it;

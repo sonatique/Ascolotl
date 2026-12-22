@@ -296,6 +296,10 @@ Le menu Importer convertit d'autres formats en AsciiDoc :
 
 Le résultat s'ouvre dans un nouvel onglet AsciiDoc non enregistré, nommé d'après le fichier source ; le fichier source n'est jamais modifié. La barre d'état indique quelle part du document a été reprise.
 
+Ouvrir un fichier Word, PDF ou HTML fait de même, que vous le choisissiez dans Ouvrir un document, le déposiez sur la fenêtre ou l'ouvriez depuis l'Explorateur ou la ligne de commande.
+
+La ligne de commande `ascolotl` convertit aussi : `ascolotl import <fichier> [--out <fichier.adoc>]` écrit l'AsciiDoc à côté du fichier, et ses images dans un dossier `<nom>-media`. Elle n'écrase jamais un fichier ou un dossier déjà là.
+
 Les images d'un document importé attendent à l'écart jusqu'à l'enregistrement. Le premier enregistrement les copie à côté du nouveau document, sans remplacer les fichiers déjà présents. Si vous fermez l'onglet sans enregistrer, elles sont supprimées.
 
 == Markdown

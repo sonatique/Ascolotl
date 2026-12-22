@@ -296,6 +296,10 @@ Das Menü Importieren wandelt andere Formate in AsciiDoc um:
 
 Das Ergebnis öffnet sich als neuer, ungespeicherter AsciiDoc-Tab, benannt nach der Quelldatei; die Quelldatei wird nie verändert. Die Statusleiste sagt, wie viel vom Dokument übernommen wurde.
 
+Eine Word-, PDF- oder HTML-Datei zu öffnen tut dasselbe, ob Sie sie unter Dokument öffnen wählen, auf das Fenster ziehen oder aus dem Explorer oder der Befehlszeile öffnen.
+
+Auch die Befehlszeile `ascolotl` wandelt um: `ascolotl import <Datei> [--out <Datei.adoc>]` schreibt das AsciiDoc neben die Datei und ihre Bilder in einen Ordner `<Name>-media`. Eine Datei oder einen Ordner, die schon da sind, überschreibt sie nie.
+
 Bilder aus einem importierten Dokument warten beiseite, bis Sie speichern. Das erste Speichern kopiert sie neben das neue Dokument, ohne dort vorhandene Dateien zu ersetzen. Schließen Sie den Tab ohne zu speichern, werden sie gelöscht.
 
 == Markdown
