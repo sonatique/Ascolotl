@@ -7,5 +7,5 @@ Exec=Ascolotl %F
 Icon=io.github.sonatique.Ascolotl
 Terminal=false
 Categories=Office;TextEditor;
-MimeType=text/markdown;text/x-markdown;text/asciidoc;text/x-asciidoc;
+MimeType=text/markdown;text/x-markdown;text/asciidoc;text/x-asciidoc;application/pdf;application/vnd.openxmlformats-officedocument.wordprocessingml.document;text/html;
 StartupWMClass=Ascolotl

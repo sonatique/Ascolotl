@@ -1,7 +1,8 @@
 # Publishing Ascolotl on the Microsoft Store
 
 From zero to a published Store listing. `AppxManifest.xml` in this folder
-declares the .adoc/.asciidoc and .md/.markdown file associations and full-trust desktop mode;
+declares the .adoc/.asciidoc and .md/.markdown file associations, .docx/.pdf/.html/.htm
+under Open with (opened converted to AsciiDoc), and full-trust desktop mode;
 `build-msix.ps1` builds the x64 and arm64 packages and bundles them.
 
 ## Phase 1: Developer account (once)
@@ -51,6 +52,7 @@ declares the .adoc/.asciidoc and .md/.markdown file associations and full-trust 
     check:
     - the app starts from the Start menu;
     - double-clicking an .adoc or .md file opens it in Ascolotl;
+    - Open with on a .pdf, .docx or .html file lists Ascolotl, which opens it converted;
     - settings and recovery work (a packaged app may keep its data elsewhere).
 12. Optionally run the Windows App Certification Kit (in the SDK) on the
     bundle to catch problems before Microsoft's review does.

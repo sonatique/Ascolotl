@@ -214,7 +214,9 @@ Help → About → Open-Source Licenses).
 
 The archives don't register file types. To open `.adoc` and `.md` files with a
 double-click, use your system's *Open with* once and choose Ascolotl, with
-*Always* (Windows) or *Change All* (macOS, in Get Info).
+*Always* (Windows) or *Change All* (macOS, in Get Info). The Store version
+registers them, and lists Ascolotl under *Open with* for `.pdf`, `.docx` and
+`.html` files, which it opens converted.
 
 **Windows:** unzip the archive and run `Ascolotl.exe`. The build is not signed,
 so SmartScreen may warn you the first time. Choose *More info*, then *Run anyway*.
