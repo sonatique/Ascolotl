@@ -123,6 +123,18 @@ public sealed class CliTests : IDisposable
         Assert.False(File.Exists(Path.Combine(_folder, "data.adoc")));
     }
 
+    [Theory]
+    [InlineData("import", "-o")]
+    [InlineData("export", "--out")]
+    [InlineData("export", "--format")]
+    public void AnOptionWithNothingAfterIt_SaysWhatIsMissing(string command, string option)
+    {
+        var (code, _, error) = Run(command, Document(), option);
+
+        Assert.Equal(2, code);
+        Assert.Contains($"{option} needs a value", error);
+    }
+
     [Fact]
     public void Export_WithNoOut_WritesBesideTheDocument()
     {

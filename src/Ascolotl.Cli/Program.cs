@@ -70,6 +70,7 @@ internal static class Cli
         for (var i = 0; i < args.Length; i++)
         {
             if (args[i] is "--out" or "-o" && i + 1 < args.Length) output = args[++i];
+            else if (args[i] is "--out" or "-o") return options.Fail($"{args[i]} needs a value.");
             else if (args[i].StartsWith('-')) return options.Fail($"Unknown option: {args[i]}");
             else input ??= args[i];
         }
@@ -366,6 +367,8 @@ internal static class Cli
                 case "--theme" when i + 1 < args.Length:
                     theme = args[++i];
                     break;
+                case "--format" or "-f" or "--out" or "-o" or "--theme":
+                    return Refuse(options, $"{args[i]} needs a value.", out exit);
                 default:
                     if (args[i].StartsWith('-')) return Refuse(options, $"Unknown option: {args[i]}", out exit);
                     input ??= args[i];
