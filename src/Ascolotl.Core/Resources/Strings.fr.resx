@@ -287,6 +287,8 @@
   <data name="HintFixSpanFirst" xml:space="preserve"><value>Une fusion de cellules de ce tableau dépasse sa fin (voir l’avertissement sur sa ligne). Corrigez d’abord la fusion : cette ligne sera peut-être alors complète.</value></data>
   <data name="FixChangeSpan" xml:space="preserve"><value>Corriger : remplacer {0} par {1}</value></data>
   <data name="FixRemoveSpan" xml:space="preserve"><value>Corriger : supprimer {0}</value></data>
+  <data name="FixAddCell" xml:space="preserve"><value>Corriger : ajouter une cellule vide</value></data>
+  <data name="FixAddCells" xml:space="preserve"><value>Corriger : ajouter {0} cellules vides</value></data>
   <data name="ProblemShowInSource" xml:space="preserve"><value>Voir dans la source</value></data>
   <data name="HintSectionHeading" xml:space="preserve"><value>Titre de section (niveau {0})</value></data>
   <data name="HintSidebarDelimiter" xml:space="preserve"><value>Délimiteur d'encadré</value></data>

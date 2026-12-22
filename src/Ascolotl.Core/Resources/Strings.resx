@@ -287,6 +287,8 @@
   <data name="HintFixSpanFirst" xml:space="preserve"><value>A cell span in this table runs past its end (see the warning on its line). Fix the span first: this row may then be complete.</value></data>
   <data name="FixChangeSpan" xml:space="preserve"><value>Fix: change {0} to {1}</value></data>
   <data name="FixRemoveSpan" xml:space="preserve"><value>Fix: remove {0}</value></data>
+  <data name="FixAddCell" xml:space="preserve"><value>Fix: add an empty cell</value></data>
+  <data name="FixAddCells" xml:space="preserve"><value>Fix: add {0} empty cells</value></data>
   <data name="ProblemShowInSource" xml:space="preserve"><value>Show in source</value></data>
   <data name="HintSectionHeading" xml:space="preserve"><value>Section heading (level {0})</value></data>
   <data name="HintSidebarDelimiter" xml:space="preserve"><value>Sidebar block delimiter</value></data>

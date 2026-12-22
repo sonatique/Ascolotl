@@ -287,6 +287,8 @@
   <data name="HintFixSpanFirst" xml:space="preserve"><value>Un’unione di celle di questa tabella va oltre la sua fine (vedi l’avviso sulla sua riga). Correggi prima l’unione: dopo, questa riga potrebbe essere completa.</value></data>
   <data name="FixChangeSpan" xml:space="preserve"><value>Correggi: sostituisci {0} con {1}</value></data>
   <data name="FixRemoveSpan" xml:space="preserve"><value>Correggi: rimuovi {0}</value></data>
+  <data name="FixAddCell" xml:space="preserve"><value>Correggi: aggiungi una cella vuota</value></data>
+  <data name="FixAddCells" xml:space="preserve"><value>Correggi: aggiungi {0} celle vuote</value></data>
   <data name="ProblemShowInSource" xml:space="preserve"><value>Mostra nel sorgente</value></data>
   <data name="HintSectionHeading" xml:space="preserve"><value>Titolo di sezione (livello {0})</value></data>
   <data name="HintSidebarDelimiter" xml:space="preserve"><value>Delimitatore di riquadro laterale</value></data>

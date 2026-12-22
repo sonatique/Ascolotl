@@ -287,6 +287,8 @@
   <data name="HintFixSpanFirst" xml:space="preserve"><value>Una combinación de celdas de esta tabla va más allá de su final (vea el aviso en su línea). Corrija primero la combinación: después esta fila quizá esté completa.</value></data>
   <data name="FixChangeSpan" xml:space="preserve"><value>Corregir: cambiar {0} por {1}</value></data>
   <data name="FixRemoveSpan" xml:space="preserve"><value>Corregir: quitar {0}</value></data>
+  <data name="FixAddCell" xml:space="preserve"><value>Corregir: añadir una celda vacía</value></data>
+  <data name="FixAddCells" xml:space="preserve"><value>Corregir: añadir {0} celdas vacías</value></data>
   <data name="ProblemShowInSource" xml:space="preserve"><value>Ver en el código fuente</value></data>
   <data name="HintSectionHeading" xml:space="preserve"><value>Título de sección (nivel {0})</value></data>
   <data name="HintSidebarDelimiter" xml:space="preserve"><value>Delimitador de recuadro lateral</value></data>

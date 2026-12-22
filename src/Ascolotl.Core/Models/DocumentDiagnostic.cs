@@ -80,7 +80,7 @@ public sealed record DocumentDiagnostic(
     // AdocNet's malformed-table warning carries the cell deficit in its prose,
     // e.g. "...expected 6 cell(s) but found 1...". We parse those two numbers to
     // turn the diagnostic into a concrete edit the user can act on.
-    private static readonly Regex IncompleteRowCells =
+    public static readonly Regex IncompleteRowCells =
         new(@"expected (\d+) cell\(s\) but found (\d+)"); // few matches: compiling it costs more, at startup
 
     /// <summary>AdocNet's warning for a row span that runs past the end of its table, with the rows it spans.</summary>

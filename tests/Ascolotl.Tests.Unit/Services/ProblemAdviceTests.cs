@@ -52,10 +52,43 @@ public sealed class ProblemAdviceTests
         Assert.Contains("| a .2+^h| b", ProblemAdvice.Apply(source, fix));
     }
 
+    private static DocumentDiagnostic IncompleteRow(string source) => Problems(source).Single(p => p.Message.Contains("incomplete row"));
+
+    [Theory]
+    [InlineData("Intro.\n\n|===\n| A | B | C\n\n| 1 | 2\n|===\n", "| 1 | 2 |", 1)]
+    [InlineData("|===\n| A | B | C\n\n| 1  \n\n|===\n", "| 1 | |", 2)] // spaces at its end, a blank line before the end
+    [InlineData("|===\n| A | B | C\n\n| 1\n| 2\n\nmore\n|===\n", "more |", 1)] // the last cell, two paragraphs
+    public void IncompleteRow_GetsItsMissingCells_AtItsEnd(string source, string fixedLine, int missing)
+    {
+        var fix = ProblemAdvice.Fix(IncompleteRow(source), source);
+
+        Assert.NotNull(fix);
+        Assert.Equal(missing == 1 ? Strings.FixAddCell : string.Format(Strings.FixAddCells, missing), fix.Label);
+        var fixedSource = ProblemAdvice.Apply(source, fix);
+        Assert.Contains("\n" + fixedLine + "\n", fixedSource);
+        Assert.Empty(AdocParser.Parse(fixedSource).Diagnostics);
+    }
+
+    [Fact]
+    public void IncompleteRow_AfterALongSpan_HasNoFix_TheSpanIsFixedFirst()
+    {
+        Assert.Null(ProblemAdvice.Fix(IncompleteRow(Shifted), Shifted));
+    }
+
+    [Fact]
+    public void IncompleteRow_FromBeforeAnEdit_ThatIsWholeNow_HasNoFix()
+    {
+        const string source = "|===\n| A | B | C\n\n| 1 | 2\n|===\n";
+        var problem = IncompleteRow(source);
+
+        Assert.Null(ProblemAdvice.Fix(problem, source.Replace("| 1 | 2\n", "| 1 | 2 | 3\n")));
+        Assert.Null(ProblemAdvice.Fix(problem with { Line = 0 }, source)); // lines moved: it points at the table's start
+    }
+
     [Fact]
     public void OtherProblems_HaveNoFix()
     {
-        const string source = "|===\n| A | B | C\n\n| 1 | 2\n|===\n";
+        const string source = "Intro.\n\n----\ncode\n";
         var problem = Problems(source).Single();
 
         Assert.Null(ProblemAdvice.Fix(problem, source));
