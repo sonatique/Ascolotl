@@ -144,100 +144,35 @@ public class App : Application
             _viewModel.RestoreExpandedFolders(_settings.ExpandedProjectFolders);
             Diagrams.CleanCacheInBackground();
 
+            // A setting that changes is kept at once: only that one, so what was read at startup and not shown
+            // (a theme file that is away, the folder not reopened yet) stays in the file.
             _viewModel.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName == nameof(MainWindowViewModel.CurrentTheme))
+                switch (e.PropertyName)
                 {
-                    ApplyTheme(_viewModel.CurrentTheme);
-                    _settings.Theme = _viewModel.CurrentTheme;
-                    SaveSettings();
+                    case nameof(MainWindowViewModel.CurrentTheme): ApplyTheme(_viewModel.CurrentTheme); _settings.Theme = _viewModel.CurrentTheme; break;
+                    case nameof(MainWindowViewModel.UiLanguageCode): _settings.Language = _viewModel.UiLanguageCode; break;
+                    case nameof(MainWindowViewModel.ShowTitleAndToc): _settings.ShowTitleAndToc = _viewModel.ShowTitleAndToc; break;
+                    case nameof(MainWindowViewModel.SyncScrolling): _settings.SyncScrolling = _viewModel.SyncScrolling; break;
+                    case nameof(MainWindowViewModel.FocusMode): _settings.FocusMode = _viewModel.FocusMode; break;
+                    case nameof(MainWindowViewModel.TypewriterMode): _settings.TypewriterMode = _viewModel.TypewriterMode; break;
+                    case nameof(MainWindowViewModel.CheckSpelling): _settings.CheckSpelling = _viewModel.CheckSpelling; break;
+                    case nameof(MainWindowViewModel.AutoSave): _settings.AutoSave = _viewModel.AutoSave; break;
+                    case nameof(MainWindowViewModel.AutoSaveIntervalSeconds): _settings.AutoSaveIntervalSeconds = _viewModel.AutoSaveIntervalSeconds; break;
+                    case nameof(MainWindowViewModel.ShowOutlinePane): _settings.ShowOutlinePane = _viewModel.ShowOutlinePane; break;
+                    case nameof(MainWindowViewModel.ShowProblemsPane): _settings.ShowProblemsPane = _viewModel.ShowProblemsPane; break;
+                    case nameof(MainWindowViewModel.ShowSpellingPane): _settings.ShowSpellingPane = _viewModel.ShowSpellingPane; break;
+                    case nameof(MainWindowViewModel.ProblemsFilter): _settings.ProblemsFilter = _viewModel.ProblemsFilter; break;
+                    case nameof(MainWindowViewModel.HamburgerMenu): _settings.HamburgerMenu = _viewModel.HamburgerMenu; break;
+                    case nameof(MainWindowViewModel.ProjectFolderPath): _settings.ProjectFolderPath = _viewModel.ProjectFolderPath; break;
+                    case nameof(MainWindowViewModel.DiagramMode): _settings.Diagrams = _viewModel.DiagramMode; break;
+                    case nameof(MainWindowViewModel.StylePath): _settings.StylePath = _viewModel.StylePath; break;
+                    case nameof(MainWindowViewModel.AccessiblePdf): _settings.AccessiblePdf = _viewModel.AccessiblePdf; break;
+                    case nameof(MainWindowViewModel.PdfTitleRule): _settings.PdfTitleRule = _viewModel.PdfTitleRule; break;
+                    case nameof(MainWindowViewModel.AskPdfTitle): _settings.AskPdfTitle = _viewModel.AskPdfTitle; break;
+                    default: return; // not a setting
                 }
-                else if (e.PropertyName == nameof(MainWindowViewModel.UiLanguageCode))
-                {
-                    _settings.Language = _viewModel.UiLanguageCode;
-                    SaveSettings();
-                }
-                else if (e.PropertyName == nameof(MainWindowViewModel.ShowTitleAndToc))
-                {
-                    _settings.ShowTitleAndToc = _viewModel.ShowTitleAndToc;
-                    SaveSettings();
-                }
-                else if (e.PropertyName == nameof(MainWindowViewModel.SyncScrolling))
-                {
-                    _settings.SyncScrolling = _viewModel.SyncScrolling;
-                    SaveSettings();
-                }
-                else if (e.PropertyName is nameof(MainWindowViewModel.FocusMode) or nameof(MainWindowViewModel.TypewriterMode))
-                {
-                    (_settings.FocusMode, _settings.TypewriterMode) = (_viewModel.FocusMode, _viewModel.TypewriterMode);
-                    SaveSettings();
-                }
-                else if (e.PropertyName == nameof(MainWindowViewModel.CheckSpelling))
-                {
-                    _settings.CheckSpelling = _viewModel.CheckSpelling;
-                    SaveSettings();
-                }
-                else if (e.PropertyName == nameof(MainWindowViewModel.AutoSave))
-                {
-                    _settings.AutoSave = _viewModel.AutoSave;
-                    SaveSettings();
-                }
-                else if (e.PropertyName == nameof(MainWindowViewModel.AutoSaveIntervalSeconds))
-                {
-                    _settings.AutoSaveIntervalSeconds = _viewModel.AutoSaveIntervalSeconds;
-                    SaveSettings();
-                }
-                else if (e.PropertyName == nameof(MainWindowViewModel.ShowOutlinePane))
-                {
-                    _settings.ShowOutlinePane = _viewModel.ShowOutlinePane;
-                    SaveSettings();
-                }
-                else if (e.PropertyName == nameof(MainWindowViewModel.ShowProblemsPane))
-                {
-                    _settings.ShowProblemsPane = _viewModel.ShowProblemsPane;
-                    SaveSettings();
-                }
-                else if (e.PropertyName == nameof(MainWindowViewModel.ShowSpellingPane))
-                {
-                    _settings.ShowSpellingPane = _viewModel.ShowSpellingPane;
-                    SaveSettings();
-                }
-                else if (e.PropertyName == nameof(MainWindowViewModel.ProblemsFilter))
-                {
-                    _settings.ProblemsFilter = _viewModel.ProblemsFilter;
-                    SaveSettings();
-                }
-                else if (e.PropertyName == nameof(MainWindowViewModel.HamburgerMenu))
-                {
-                    _settings.HamburgerMenu = _viewModel.HamburgerMenu;
-                    SaveSettings();
-                }
-                else if (e.PropertyName == nameof(MainWindowViewModel.ProjectFolderPath))
-                {
-                    _settings.ProjectFolderPath = _viewModel.ProjectFolderPath;
-                    SaveSettings();
-                }
-                else if (e.PropertyName == nameof(MainWindowViewModel.DiagramMode))
-                {
-                    _settings.Diagrams = _viewModel.DiagramMode;
-                    SaveSettings();
-                }
-                else if (e.PropertyName == nameof(MainWindowViewModel.StylePath))
-                {
-                    _settings.StylePath = _viewModel.StylePath;
-                    SaveSettings();
-                }
-                else if (e.PropertyName == nameof(MainWindowViewModel.AccessiblePdf))
-                {
-                    _settings.AccessiblePdf = _viewModel.AccessiblePdf;
-                    SaveSettings();
-                }
-                else if (e.PropertyName is nameof(MainWindowViewModel.PdfTitleRule) or nameof(MainWindowViewModel.AskPdfTitle))
-                {
-                    _settings.PdfTitleRule = _viewModel.PdfTitleRule;
-                    _settings.AskPdfTitle = _viewModel.AskPdfTitle;
-                    SaveSettings();
-                }
+                SaveSettings();
             };
 
             _viewModel.RecentFilesChanged += () =>
