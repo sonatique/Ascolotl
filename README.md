@@ -416,7 +416,11 @@ Markdown) parser and renderer.
 
 This program will not transfer any information to other networked
 systems unless specifically requested by the user or the person installing or
-operating it.
+operating it, with one exception: the GitHub builds ask GitHub at most once a
+day whether a newer release is out. That request is anonymous; GitHub sees the
+IP address and the user agent `Ascolotl/<version>`. The "Check GitHub for new
+versions" switch in the About box turns it off. The Microsoft Store build never
+checks: the Store updates it.
 
 ## License
 

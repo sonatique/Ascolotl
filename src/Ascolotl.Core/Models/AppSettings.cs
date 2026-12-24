@@ -60,6 +60,14 @@ public sealed class AppSettings
     public string KrokiServer { get; set; } = Services.Diagrams.DefaultKrokiServer;
     public List<string> RecentFiles { get; set; } = [];
 
+    /// <summary>GitHub builds ask GitHub once a day whether a newer release is out (on unless switched off
+    /// in the About box); the Store build never does.</summary>
+    public bool CheckForUpdates { get; set; } = true;
+    /// <summary>When the last update check was sent (UTC): at most one goes out a day.</summary>
+    public DateTime? LastUpdateCheck { get; set; }
+    /// <summary>The latest release's tag as GitHub last named it ("v1.0.1"), or null.</summary>
+    public string? LatestRelease { get; set; }
+
     /// <summary>Project workspace folder to reopen on launch, or null.</summary>
     public string? ProjectFolderPath { get; set; }
 

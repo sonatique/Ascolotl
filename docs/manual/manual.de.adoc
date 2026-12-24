@@ -341,7 +341,7 @@ Wörter, die Sie hinzufügen, kommen in `words.<lang>.txt`, eines pro Zeile, und
 
 === Datenschutz
 
-Ascolotl sendet nichts irgendwohin, es sei denn, Sie wählen den Kroki-Webdienst für Diagramme. Links öffnen sich in Ihrem eigenen Browser.
+Ascolotl sendet nichts irgendwohin, mit zwei Ausnahmen. Der Kroki-Webdienst erhält Ihre Diagramme, wenn Sie ihn wählen. Die Ausgaben von GitHub fragen höchstens einmal am Tag bei GitHub nach, ob eine neuere Version erschienen ist; GitHub sieht dabei Ihre IP-Adresse und die Version von Ascolotl. Um das abzustellen, schalten Sie *Auf GitHub nach neuen Versionen suchen* unter *Hilfe → Über Ascolotl* aus. Die Ausgabe aus dem Microsoft Store fragt nie nach. Links öffnen sich in Ihrem eigenen Browser.
 
 == Hilfe und Tasten
 

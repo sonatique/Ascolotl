@@ -341,7 +341,7 @@ Las palabras que añade van a `words.<lang>.txt`, una por línea, y las ignorada
 
 === Privacidad
 
-Ascolotl no envía nada a ninguna parte, salvo que elija el servicio web Kroki para los diagramas. Los enlaces se abren en su propio navegador.
+Ascolotl no envía nada a ninguna parte, con dos excepciones. El servicio web Kroki, si lo elige, recibe sus diagramas. Las versiones descargadas de GitHub preguntan a GitHub, como mucho una vez al día, si ha salido una versión más reciente, y así GitHub ve su dirección IP y la versión de Ascolotl; para evitarlo, desactive *Buscar versiones nuevas en GitHub* en *Ayuda → Acerca de Ascolotl*. La versión de Microsoft Store nunca pregunta. Los enlaces se abren en su propio navegador.
 
 == Ayuda y teclas
 

@@ -1,6 +1,8 @@
 using System.Reflection;
 using System.Text.Json;
+using Ascolotl.App.Services;
 using Ascolotl.App.Views;
+using Ascolotl.Core.Models;
 using Ascolotl.Core.Resources;
 using Ascolotl.Tests.Unit.Mocks;
 using Ascolotl.Core.ViewModels;
@@ -80,6 +82,93 @@ public sealed class AboutDialogTests
         }
         return seen.Where(k => libraries.TryGetProperty(k, out var lib) && lib.GetProperty("type").GetString() == "package")
             .Select(k => k.Replace('/', ' ')).ToList();
+    }
+
+    [Theory]
+    [InlineData("v1.0.1", "1.0.0", true)]
+    [InlineData("v1.0.10", "1.0.9", true)] // as text, "1.0.10" sorts before "1.0.9"
+    [InlineData("v1.10.0", "1.9.0", true)]
+    [InlineData("v2.0.0", "10.0.0", false)] // as text, "2" sorts after "10"
+    [InlineData("v1.0.0", "1.0.0", false)]
+    [InlineData("v0.9.9", "1.0.0", false)]
+    [InlineData("v1.1.0-beta", "1.0.0", false)]
+    [InlineData("1.1.0", "1.0.0", false)]
+    [InlineData("v1.1.0\n", "1.0.0", false)]
+    [InlineData("v1.1", "1.0.0", false)]
+    [InlineData(null, "1.0.0", false)]
+    public void UpdateNotice_ComparesVersionsAsNumbers(string? tag, string current, bool newer)
+        => Assert.Equal(newer, UpdateCheck.IsNewer(tag, Version.Parse(current)));
+
+    [Fact]
+    public void UpdateNotice_FlathubBuild_IsLeftToFlathub()
+    {
+        var outside = Environment.GetEnvironmentVariable("FLATPAK_ID");
+        try
+        {
+            Environment.SetEnvironmentVariable("FLATPAK_ID", null);
+            Assert.False(UpdateCheck.UpdatedByStore()); // a tarball: no package identity, no flatpak
+            Environment.SetEnvironmentVariable("FLATPAK_ID", "io.github.sonatique.Ascolotl"); // as flatpak run sets it
+            Assert.True(UpdateCheck.UpdatedByStore());
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("FLATPAK_ID", outside);
+        }
+    }
+
+    [AvaloniaFact]
+    public void UpdateNotice_GitHubBuildsOnly_NeverTheStoreBuild()
+    {
+        Assert.False(UpdateCheck.IsPackaged()); // the test run has no package identity
+        Assert.True(new AppSettings().CheckForUpdates); // on until the user switches it off
+        Assert.Equal(3, UpdateCheck.Current.ToString().Split('.').Length);
+        var now = DateTime.UtcNow;
+        AppSettings Settings() => new() { CheckForUpdates = true, LatestRelease = "v99.0.0" };
+
+        // A store's build (Microsoft Store, Flathub): never due, nothing sent or saved, no notice and no switch.
+        var store = Settings();
+        var saves = 0;
+        var storeCheck = new UpdateCheck(store, () => saves++, updatedByStore: true);
+        Assert.False(UpdateCheck.IsDue(store, updatedByStore: true, now));
+        Assert.True(storeCheck.CheckIfDueAsync().IsCompletedSuccessfully);
+        Assert.Null(store.LastUpdateCheck);
+        Assert.Equal(0, saves);
+        Assert.Null(storeCheck.NewerRelease);
+        var dialog = new AboutDialog(storeCheck);
+        dialog.Show();
+        Assert.False(dialog.FindControl<CheckBox>("UpdateCheckBox")!.IsVisible);
+        Assert.False(dialog.FindControl<HyperlinkButton>("UpdateLink")!.IsVisible);
+        dialog.Close();
+
+        // A GitHub build: due once a day, and only when switched on.
+        var github = Settings();
+        Assert.True(UpdateCheck.IsDue(github, updatedByStore: false, now));
+        github.LastUpdateCheck = now.AddHours(-23);
+        Assert.False(UpdateCheck.IsDue(github, updatedByStore: false, now));
+        github.LastUpdateCheck = now.AddDays(-1);
+        Assert.True(UpdateCheck.IsDue(github, updatedByStore: false, now));
+        github.CheckForUpdates = false;
+        Assert.False(UpdateCheck.IsDue(github, updatedByStore: false, now));
+
+        github.CheckForUpdates = true;
+        github.LastUpdateCheck = now; // not due: opening the dialog or ticking the box sends nothing
+        saves = 0;
+        dialog = new AboutDialog(new UpdateCheck(github, () => saves++, updatedByStore: false));
+        dialog.Show();
+        var link = dialog.FindControl<HyperlinkButton>("UpdateLink")!;
+        Assert.True(link.IsVisible);
+        Assert.Equal(string.Format(Strings.AboutUpdateAvailable, "99.0.0"), link.Content);
+        Assert.Equal(new Uri("https://github.com/sonatique/Ascolotl/releases/tag/v99.0.0"), link.NavigateUri);
+        var box = dialog.FindControl<CheckBox>("UpdateCheckBox")!;
+        Assert.True(box.IsVisible && box.IsChecked == true);
+        Assert.Equal(0, saves); // showing the switch is not a change
+        box.IsChecked = false;
+        Assert.False(github.CheckForUpdates);
+        Assert.False(link.IsVisible);
+        box.IsChecked = true;
+        Assert.True(github.CheckForUpdates && link.IsVisible);
+        Assert.Equal(2, saves);
+        dialog.Close();
     }
 
     [AvaloniaFact]

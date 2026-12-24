@@ -340,7 +340,7 @@ Words you add go to `words.<lang>.txt`, one per line, and ignored words to `igno
 
 === Privacy
 
-Ascolotl sends nothing anywhere unless you choose the Kroki web service for diagrams. Links open in your own browser.
+Ascolotl sends nothing anywhere, with two exceptions. The Kroki web service, if you choose it, gets your diagrams. The builds from GitHub ask GitHub at most once a day whether a newer version is out, which shows it your IP address and Ascolotl's version; to stop that, clear *Check GitHub for new versions* in *Help → About Ascolotl*. The Microsoft Store build never asks. Links open in your own browser.
 
 == Help and keys
 
