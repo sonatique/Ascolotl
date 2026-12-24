@@ -760,6 +760,10 @@ Diese Datei existiert, konnte aber nicht gelesen werden. Vielleicht ist sie durc
   <data name="PictureChange" xml:space="preserve"><value>Bild ändern…</value></data>
   <data name="PictureOwnSize" xml:space="preserve"><value>Originalgröße des Bildes</value></data>
   <data name="PictureWidth" xml:space="preserve"><value>Breite</value></data>
+  <data name="PictureAlignment" xml:space="preserve"><value>Ausrichtung</value></data>
+  <data name="PictureLeft" xml:space="preserve"><value>Links</value></data>
+  <data name="PictureCenter" xml:space="preserve"><value>Mittig</value></data>
+  <data name="PictureRight" xml:space="preserve"><value>Rechts</value></data>
   <data name="LinkOpen" xml:space="preserve"><value>Link öffnen</value></data>
   <data name="LinkRemove" xml:space="preserve"><value>Link entfernen</value></data>
   <data name="MenuFold" xml:space="preserve"><value>Abschnitt einklappen</value></data>

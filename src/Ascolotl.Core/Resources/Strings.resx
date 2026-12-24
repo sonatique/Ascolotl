@@ -760,6 +760,10 @@ This file exists but could not be read. It may be locked by another program, or 
   <data name="PictureChange" xml:space="preserve"><value>Change image…</value></data>
   <data name="PictureOwnSize" xml:space="preserve"><value>The image’s own size</value></data>
   <data name="PictureWidth" xml:space="preserve"><value>Width</value></data>
+  <data name="PictureAlignment" xml:space="preserve"><value>Alignment</value></data>
+  <data name="PictureLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="PictureCenter" xml:space="preserve"><value>Center</value></data>
+  <data name="PictureRight" xml:space="preserve"><value>Right</value></data>
   <data name="LinkOpen" xml:space="preserve"><value>Open link</value></data>
   <data name="LinkRemove" xml:space="preserve"><value>Remove link</value></data>
   <data name="MenuFold" xml:space="preserve"><value>Fold the section</value></data>

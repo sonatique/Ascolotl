@@ -40,6 +40,24 @@ public static partial class PictureEditing
         return block.Remove(attributes.Index, attributes.Length).Insert(attributes.Index, string.Join(',', kept));
     }
 
+    /// <summary>
+    /// The <paramref name="block"/> with its picture to the <c>center</c> or the <c>right</c> of the page, or to the left when
+    /// <paramref name="align"/> is null. A <c>float</c> goes too: it would keep the picture to its side. Null when the block has no picture.
+    /// </summary>
+    public static string? WithAlignment(string block, string? align)
+    {
+        if (Macro().Match(block) is not { Success: true } macro) return null;
+        var attributes = macro.Groups["attributes"];
+        var kept = Attribute().Matches(attributes.Value).Select(part => part.Value)
+            .Where(part => Name().Match(part) is not { Success: true } name || name.Groups[1].Value.ToLowerInvariant() is not ("align" or "float")).ToList();
+        if (align is not null)
+        {
+            if (kept.Count == 0) kept.Add(""); // the description is the first, even when there is none
+            kept.Add($"align={align}");
+        }
+        return block.Remove(attributes.Index, attributes.Length).Insert(attributes.Index, string.Join(',', kept));
+    }
+
     // Markdown has no width but in HTML's own tag.
     private static string? WithWidthInMarkdown(string block, int? width)
     {

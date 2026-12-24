@@ -95,7 +95,7 @@ En una celda, `Tab` y `Shift+Tab` van a la celda siguiente y anterior, y `Ctrl+E
 
 Pegue una imagen (una captura de pantalla, una imagen copiada de otro programa) en un documento guardado: Ascolotl la guarda como PNG junto al documento, en su `:imagesdir:` o en `images/`, y la inserta. También puede soltar archivos de imagen sobre el texto o la página, o hacer clic derecho y elegir *Imagen desde un archivo…* entre lo que se puede insertar. Un archivo al que el documento ya puede hacer referencia se queda donde está; cualquier otro se copia del mismo modo junto al documento.
 
-En la página, un clic en una imagen la toma; un segundo clic, o `Enter`, abre su código. Al arrastrar su esquina cambia su tamaño, que el documento guarda en el `width` de la imagen (en Markdown, la imagen pasa a ser una etiqueta `<img>`), y *100 %* le devuelve su tamaño original. *Cambiar imagen…* pone otro archivo en su lugar. El menú de la imagen (`Shift+F10`) ofrece también su ancho, para el teclado.
+En la página, un clic en una imagen la toma; un segundo clic, o `Enter`, abre su código. Al arrastrar su esquina cambia su tamaño, que el documento guarda en el `width` de la imagen (en Markdown, la imagen pasa a ser una etiqueta `<img>`), y *100 %* le devuelve su tamaño original. *Cambiar imagen…* pone otro archivo en su lugar. El menú de la imagen (`Shift+F10`) ofrece también su ancho, para el teclado. Su *Alineación* coloca una imagen AsciiDoc a la izquierda, al centro o a la derecha de la página (`align`).
 
 Dé a cada imagen una breve descripción, como en `image::ventas.png[Ventas por mes]`. Los lectores de pantalla la leen, y un PDF accesible la necesita.
 

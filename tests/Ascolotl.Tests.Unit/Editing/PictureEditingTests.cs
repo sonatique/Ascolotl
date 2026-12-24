@@ -20,6 +20,17 @@ public class PictureEditingTests
     [InlineData("Some text.", 300, null)]
     public void Width(string block, int? width, string? expected) => Assert.Equal(expected, PictureEditing.WithWidth(block, width, markdown: false));
 
+    [Theory]
+    [InlineData("image::cat.png[]", "center", "image::cat.png[,align=center]")]
+    [InlineData("image::cat.png[A cat,300]", "right", "image::cat.png[A cat,300,align=right]")]
+    [InlineData("image::cat.png[A cat, align=center, link=x]", "right", "image::cat.png[A cat, link=x,align=right]")]
+    [InlineData("image::cat.png[A cat,align=center]", null, "image::cat.png[A cat]")]
+    [InlineData("image::cat.png[,align=right]", null, "image::cat.png[]")]
+    [InlineData("image::cat.png[A cat,float=right]", null, "image::cat.png[A cat]")]
+    [InlineData(".A cat\r\nimage::cat.png[A cat]\r\n", "center", ".A cat\r\nimage::cat.png[A cat,align=center]\r\n")]
+    [InlineData("Some text.", "center", null)]
+    public void Alignment(string block, string? align, string? expected) => Assert.Equal(expected, PictureEditing.WithAlignment(block, align));
+
     /// <summary>In Markdown a size needs the tag; its other attributes stay.</summary>
     [Theory]
     [InlineData("![A cat](cat.png)", 300, "<img src=\"cat.png\" alt=\"A cat\" width=\"300\">")]

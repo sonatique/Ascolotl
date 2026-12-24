@@ -161,5 +161,18 @@ public partial class PreviewView
             Header = Strings.PictureWidth,
             ItemsSource = new[] { 25, 50, 75, 100 }.Select(percent => Cmd($"{percent} %", () => SetPictureWidth(index(), percent / 100.0))).ToList(),
         };
+        if (_doc!.IsMarkdown) yield break; // Markdown has no place for it
+        yield return new MenuItem
+        {
+            Header = Strings.PictureAlignment,
+            ItemsSource = new (string? Align, string Header)[] { (null, Strings.PictureLeft), ("center", Strings.PictureCenter), ("right", Strings.PictureRight) }
+                .Select(a =>
+                {
+                    var item = Cmd(a.Header, () => ChangePicture(index(), block => PictureEditing.WithAlignment(block, a.Align)));
+                    item.ToggleType = MenuItemToggleType.Radio;
+                    item.IsChecked = layout.Alignment == a.Align;
+                    return item;
+                }).ToList(),
+        };
     }
 }

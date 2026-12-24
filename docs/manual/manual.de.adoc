@@ -95,7 +95,7 @@ In einer Zelle gehen `Tab` und `Shift+Tab` zur nächsten und vorigen Zelle, und 
 
 Fügen Sie ein Bild (einen Screenshot, ein aus einem anderen Programm kopiertes Bild) in ein gespeichertes Dokument ein: Ascolotl speichert es als PNG neben dem Dokument, in dessen `:imagesdir:` oder in `images/`, und fügt es ein. Sie können auch Bilddateien auf dem Text oder der Seite ablegen oder mit der rechten Maustaste klicken und unter dem, was sich einfügen lässt, *Bild aus Datei…* wählen. Eine Datei, auf die das Dokument bereits verweisen kann, bleibt, wo sie ist; jede andere wird ebenso neben das Dokument kopiert.
 
-Auf der Seite nimmt ein Klick ein Bild; ein zweiter Klick oder `Enter` öffnet seinen Quelltext. An seiner Ecke ziehen Sie es größer oder kleiner; das Dokument behält das als `width` des Bildes (in Markdown wird das Bild ein `<img>`-Tag), und *100 %* gibt ihm seine Originalgröße zurück. *Bild ändern…* setzt eine andere Datei an seine Stelle. Das Menü des Bildes (`Shift+F10`) bietet die Breite auch für die Tastatur.
+Auf der Seite nimmt ein Klick ein Bild; ein zweiter Klick oder `Enter` öffnet seinen Quelltext. An seiner Ecke ziehen Sie es größer oder kleiner; das Dokument behält das als `width` des Bildes (in Markdown wird das Bild ein `<img>`-Tag), und *100 %* gibt ihm seine Originalgröße zurück. *Bild ändern…* setzt eine andere Datei an seine Stelle. Das Menü des Bildes (`Shift+F10`) bietet die Breite auch für die Tastatur. Seine *Ausrichtung* stellt ein AsciiDoc-Bild links, mittig oder rechts auf die Seite (`align`).
 
 Geben Sie jedem Bild eine kurze Beschreibung, wie in `image::umsatz.png[Umsatz pro Monat]`. Screenreader lesen sie vor, und ein barrierefreies PDF braucht sie.
 
