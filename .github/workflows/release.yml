@@ -58,7 +58,8 @@ jobs:
 
       - name: Sign with SignPath
         if: env.SIGN == 'true'
-        uses: signpath/github-action-submit-signing-request@v3
+        # Pinned to a commit: a tag can be moved, and this step holds the signing token.
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
