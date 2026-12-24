@@ -108,7 +108,8 @@ public class SpellingUiTests
             PumpRender(window);
             var page = window.GetVisualDescendants().OfType<PageSpelling>().First();
 
-            WaitFor(window, () => page.Marked.Any() && vm.SpellingProblems.Any());
+            // The marks of the first render, where the include was text, stay until the check of the second ends.
+            WaitFor(window, () => page.Marked.SequenceEqual(["zorbs"]) && vm.SpellingProblems.Any());
             Assert.Equal(["zorbs"], vm.SpellingProblems.Select(p => p.Message));
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => PageSpelling.ShownText(t).Contains("blorp")); // shown
             Assert.Equal(["zorbs"], page.Marked); // but its file has its own list
