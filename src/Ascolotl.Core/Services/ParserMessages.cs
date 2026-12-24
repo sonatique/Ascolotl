@@ -26,6 +26,7 @@ public static class ParserMessages
         new(new(@"^Duplicate anchor ID '(.*)'$"), nameof(Strings.ParserDuplicateAnchor), nameof(Strings.HintDuplicateAnchor)),
         new(new(@"^Unknown block macro '(.*)'$"), nameof(Strings.ParserUnknownMacro), nameof(Strings.HintUnknownMacro)),
         new(new(@"^Malformed attribute entry: '(.*)'$"), nameof(Strings.ParserMalformedAttribute), nameof(Strings.HintMalformedAttribute)),
+        new(new(@"^Attribute value is longer than (\d+) characters once its references are expanded; the references are kept as written$"), nameof(Strings.ParserLongAttribute)),
         // The two table problems have their own advice, from the cells: DocumentDiagnostic.Hint.
         new(new(@"^Table ended with an incomplete row: expected (\d+) cell\(s\) but found (\d+); dropping the incomplete row$"), nameof(Strings.ParserIncompleteRow)),
         new(new(@"^A cell spans (\d+) rows, but the table has only (\d+) row\(s\) from it: the span runs (\d+) row\(s\) past the end$"), nameof(Strings.ParserSpanPastEnd)),

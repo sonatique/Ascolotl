@@ -47,6 +47,7 @@ public sealed class ParserMessagesTests : IDisposable
         "include::{nope}.adoc[]\n",
         "include::../outside.adoc[]\n",
         "include::https://example.com/x.adoc[]\n",
+        $":a: {new string('x', 1000)}\n:b: {string.Concat(Enumerable.Repeat("{a}", 70))}\n\nText.\n",
     ];
 
     public static TheoryData<string> Sources => new(SourceTexts);

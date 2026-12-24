@@ -300,6 +300,7 @@
   <data name="ParserDuplicateAnchor" xml:space="preserve"><value>Duplicate anchor ID '{0}'</value></data>
   <data name="ParserUnknownMacro" xml:space="preserve"><value>Unknown block macro '{0}'</value></data>
   <data name="ParserMalformedAttribute" xml:space="preserve"><value>Malformed attribute entry: '{0}'</value></data>
+  <data name="ParserLongAttribute" xml:space="preserve"><value>Attribute value is longer than {0} characters once its references are expanded; the references are kept as written</value></data>
   <data name="ParserIncompleteRow" xml:space="preserve"><value>Table ended with an incomplete row: expected {0} cell(s) but found {1}; dropping the incomplete row</value></data>
   <data name="ParserSpanPastEnd" xml:space="preserve"><value>A cell spans {0} rows, but the table has only {1} row(s) from it: the span runs {2} row(s) past the end</value></data>
   <data name="ParserStrayEndif" xml:space="preserve"><value>Unexpected endif directive without matching ifdef/ifndef/ifeval</value></data>

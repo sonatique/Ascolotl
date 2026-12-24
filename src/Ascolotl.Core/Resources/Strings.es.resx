@@ -300,6 +300,7 @@
   <data name="ParserDuplicateAnchor" xml:space="preserve"><value>El ID '{0}' se usa dos veces</value></data>
   <data name="ParserUnknownMacro" xml:space="preserve"><value>Macro de bloque desconocida '{0}'</value></data>
   <data name="ParserMalformedAttribute" xml:space="preserve"><value>Entrada de atributo mal formada: '{0}'</value></data>
+  <data name="ParserLongAttribute" xml:space="preserve"><value>El valor del atributo supera los {0} caracteres una vez sustituidas sus referencias; las referencias se dejan como están escritas</value></data>
   <data name="ParserIncompleteRow" xml:space="preserve"><value>La tabla termina con una fila incompleta: se esperaban {0} celda(s) y hay {1}; la fila se omite</value></data>
   <data name="ParserSpanPastEnd" xml:space="preserve"><value>Una celda abarca {0} filas, pero la tabla solo tiene {1} desde ella: la combinación sobrepasa el final en {2} fila(s)</value></data>
   <data name="ParserStrayEndif" xml:space="preserve"><value>endif:: sin el ifdef::, ifndef:: o ifeval:: correspondiente</value></data>
