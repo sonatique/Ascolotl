@@ -279,7 +279,7 @@ Con una carpeta abierta en el panel lateral, *Exportar → Sitio web* convierte 
 
 * Las subcarpetas se conservan, y cada documento se convierte en una página con el mismo nombre.
 * Los enlaces entre documentos pasan a ser enlaces entre páginas.
-* Los demás archivos, como las imágenes, se copian también.
+* Los archivos que las páginas muestran o enlazan, como las imágenes, se copian también.
 * Un `index.html` lista las páginas, salvo que la carpeta tenga su propio `index.adoc` o `index.md`.
 
 El sitio lee los archivos del disco: guarde antes sus cambios. Sus páginas tienen el aspecto sencillo de Asciidoctor; su estilo no se aplica.

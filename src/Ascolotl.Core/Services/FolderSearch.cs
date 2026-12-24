@@ -36,7 +36,8 @@ public static class FolderSearch
             try
             {
                 var lineNumber = 0;
-                foreach (var line in File.ReadLines(file))
+                using var lines = new StringReader(TextFile.Read(file).Text); // in its own encoding, as the editor opens it
+                while (lines.ReadLine() is { } line)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     if (pattern is not null)

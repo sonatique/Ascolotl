@@ -145,7 +145,7 @@ public static partial class PastedHtml
 
     // Text about AsciiDoc, even in a code block: it must not include a file or hide what follows here.
     [GeneratedRegex(@"^(?=(?:include|ifn?def|ifeval|endif)::)", RegexOptions.Multiline)]
-    private static partial Regex Directive();
+    internal static partial Regex Directive();
 
     [GeneratedRegex(@"^https?://", RegexOptions.IgnoreCase)]
     private static partial Regex WebAddress();

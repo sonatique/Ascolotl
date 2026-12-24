@@ -434,4 +434,21 @@ public sealed class CliTests : IDisposable
         Assert.Equal(2, run.Code);
         Assert.Contains($"Not a port: {port}", run.Error);
     }
+
+    [Theory]
+    [InlineData("guide.html", "html", null)]
+    [InlineData("guide.pdf", "pdf", null)]
+    [InlineData("guide.adoc", "html", "guide.adoc")]
+    public void Export_OntoTheDocumentItReads_IsRefused(string name, string format, string? outName)
+    {
+        var input = Path.Combine(_folder, name);
+        File.WriteAllText(input, "Mine.\n");
+        string[] args = outName is null ? ["export", input, "--format", format] : ["export", input, "--format", format, "--out", Path.Combine(_folder, ".", outName)];
+
+        var (code, _, error) = Run(args);
+
+        Assert.Equal(2, code);
+        Assert.Contains("would write over the document itself", error);
+        Assert.Equal("Mine.\n", File.ReadAllText(input));
+    }
 }

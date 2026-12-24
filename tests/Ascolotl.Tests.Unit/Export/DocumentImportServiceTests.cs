@@ -266,4 +266,19 @@ public class DocumentImportServiceTests : IDisposable
         Assert.False(outcome.IsSuccess);
         Assert.StartsWith("Not a readable PDF file", outcome.ErrorMessage);
     }
+
+    [Fact]
+    public async Task Html_code_that_names_a_file_to_include_is_not_an_include()
+    {
+        var html = Path.Combine(_dir, "code.html");
+        File.WriteAllText(html, "<html><body><h1>Page</h1><p>Hi</p><pre>include::C:/secret.txt[]\nifdef::x[]\nendif::[]</pre></body></html>");
+        var adoc = Path.Combine(_dir, "code.adoc");
+
+        var outcome = await new DocumentImportService().ImportAsync(ImportFormat.Html, html, adoc, CancellationToken.None);
+
+        Assert.True(outcome.IsSuccess, outcome.ErrorMessage);
+        var lines = File.ReadAllLines(adoc);
+        Assert.Contains(@"\include::C:/secret.txt[]", lines);
+        Assert.DoesNotContain(lines, l => l.StartsWith("include::") || l.StartsWith("ifdef::") || l.StartsWith("endif::"));
+    }
 }

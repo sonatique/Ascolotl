@@ -279,7 +279,7 @@ Quand un dossier est ouvert dans le panneau latéral, *Exporter → Site web* tr
 
 * Les sous-dossiers sont conservés, et chaque document devient une page du même nom.
 * Les liens entre documents deviennent des liens entre pages.
-* Les autres fichiers, comme les images, sont copiés aussi.
+* Les fichiers que les pages affichent ou vers lesquels elles renvoient, comme les images, sont copiés aussi.
 * Un `index.html` liste les pages, sauf si le dossier a son propre `index.adoc` ou `index.md`.
 
 Le site lit les fichiers sur le disque : enregistrez d'abord vos modifications. Ses pages ont l'allure Asciidoctor simple ; votre style ne s'y applique pas.

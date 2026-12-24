@@ -186,4 +186,25 @@ public sealed class LocalIncludeReaderTests
         Assert.True(result.IsSuccess);
         Assert.Contains(result.Diagnostics!, d => d.Message.Contains("network and device paths are not read"));
     }
+
+    [Fact]
+    public void Read_AFileInAnOlderEncoding_KeepsItsLetters()
+    {
+        var folder = Directory.CreateTempSubdirectory("ascolotl-incl-").FullName;
+        try
+        {
+            File.WriteAllBytes(Path.Combine(folder, "part.adoc"), [.. "Caf"u8, 0xE9, .. ".\n"u8]); // Windows-1252
+
+            var parsed = DocumentParser.Parse("= T\n\ninclude::part.adoc[]\n", false, folder);
+
+            using var output = new MemoryStream();
+            new AdocNet.Converters.Html.HtmlRenderer().Render(parsed.Document, output, new AdocNet.Converters.Html.HtmlRenderOptions());
+
+            Assert.Contains("Café.", System.Text.Encoding.UTF8.GetString(output.ToArray()));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
 }

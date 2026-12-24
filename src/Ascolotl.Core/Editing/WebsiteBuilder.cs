@@ -38,6 +38,18 @@ public static partial class WebsiteBuilder
         DocHrefRegex().Replace(html, m =>
             m.Groups[1].Value + m.Groups[2].Value + ".html" + m.Groups[4].Value + m.Groups[5].Value);
 
+    [GeneratedRegex("""\b(?:src|href|poster|data)\s*=\s*(?:"([^"]*)"|'([^']*)')""", RegexOptions.IgnoreCase)]
+    private static partial Regex ReferenceRegex();
+
+    /// <summary>The files a page shows or links to, as paths from the page's folder: no web address,
+    /// no path from a root, no anchor.</summary>
+    public static IEnumerable<string> References(string html) =>
+        ReferenceRegex().Matches(html)
+            .Select(m => WebUtility.HtmlDecode(m.Groups[m.Groups[1].Success ? 1 : 2].Value).Split('#', '?')[0])
+            .Where(target => target.Length > 0 && !target.Contains(':') && target[0] is not ('/' or '\\'))
+            .Select(Uri.UnescapeDataString)
+            .Where(target => !target.Contains('\0'));
+
     /// <summary>True when the project provides its own site index (an
     /// index.adoc or index.md at the root), in which case no index is generated.</summary>
     public static bool HasOwnIndex(IEnumerable<string> relativeDocPaths) =>

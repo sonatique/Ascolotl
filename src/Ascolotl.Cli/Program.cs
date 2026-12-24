@@ -381,6 +381,9 @@ internal static class Cli
         if (!File.Exists(input)) return Refuse(options, $"File not found: {input}", out exit);
 
         output ??= Path.ChangeExtension(input, "." + format.Extension());
+        // A PDF or a page given in place of its document is read as text: the export would replace it.
+        if (FilePaths.Same(Path.GetFullPath(output), Path.GetFullPath(input)))
+            return Refuse(options, $"{command} would write over the document itself: {output}. Give another --out.", out exit);
         exit = 0;
         return new Job(input, output, format, theme);
     }

@@ -11,7 +11,7 @@ namespace Ascolotl.Export;
 /// <summary>
 /// Renders a project folder to a static HTML site via AdocNet: one page per
 /// document (folder structure mirrored), inter-document links rewritten to
-/// .html, the project's other files (images…) copied alongside, and a
+/// .html, the files the pages refer to (images…) copied alongside, and a
 /// generated index unless the project ships its own index.adoc.
 /// </summary>
 public sealed class WebsiteExportService : IWebsiteExportService
@@ -24,6 +24,8 @@ public sealed class WebsiteExportService : IWebsiteExportService
     {
         try
         {
+            // A link in a cloned repository can lead to any file of this computer: none becomes a page.
+            relativeDocPaths = [.. relativeDocPaths.Where(rel => !ThroughLink(projectRoot, rel))];
             if (relativeDocPaths.Count == 0)
                 return ExportResult.Failure(Strings.WebsiteNoDocuments);
 
@@ -36,17 +38,15 @@ public sealed class WebsiteExportService : IWebsiteExportService
                 return ExportResult.Failure(
                     string.Format(Strings.WebsiteNameClash, string.Join(Strings.ListAnd, clash), clash.Key));
 
-            // Copied first so a stale guide.html in the project never replaces the rendered page.
-            await Task.Run(() => CopyProjectFiles(projectRoot, outputFolder, cancellationToken), cancellationToken);
-
             var pages = new List<SitePage>();
+            var referred = new HashSet<string>(StringComparer.FromComparison(FilePaths.Comparison));
 
             foreach (var rel in relativeDocPaths)
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
                 var sourcePath = Path.Combine(projectRoot, rel);
-                var source = await File.ReadAllTextAsync(sourcePath, cancellationToken);
+                var source = (await TextFile.ReadAsync(sourcePath)).Text; // in its own encoding, as the editor opens it
 
                 // Same parse settings as the preview and the other exports:
                 // includes resolve against the document's folder and may leave it, within the project.
@@ -63,6 +63,8 @@ public sealed class WebsiteExportService : IWebsiteExportService
                     StemRenderer = Formulas.Renderer,
                 });
                 html = WebsiteBuilder.RewriteDocLinks(html);
+                referred.UnionWith(WebsiteBuilder.References(html)
+                    .Select(target => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(sourcePath)!, target))));
 
                 var relHtml = WebsiteBuilder.ToHtmlPath(rel);
                 var outPath = Path.Combine(outputFolder, relHtml.Replace('/', Path.DirectorySeparatorChar));
@@ -74,6 +76,10 @@ public sealed class WebsiteExportService : IWebsiteExportService
                     : parsed.Document.Title;
                 pages.Add(new SitePage(relHtml, title));
             }
+
+            // A stale guide.html in the project never replaces the rendered page.
+            var rendered = pages.Select(p => Path.GetFullPath(Path.Combine(projectRoot, p.RelativeHtmlPath))).ToHashSet(referred.Comparer);
+            await Task.Run(() => CopyFiles(projectRoot, outputFolder, referred.Where(file => !rendered.Contains(file)), cancellationToken), cancellationToken);
 
             if (!WebsiteBuilder.HasOwnIndex(relativeDocPaths))
             {
@@ -99,31 +105,41 @@ public sealed class WebsiteExportService : IWebsiteExportService
     }
 
     /// <summary>
-    /// Copies the files pages refer to (images, downloads…): everything in the
-    /// project except its documents, dot-folders (.git…) and an output folder inside it.
+    /// Copies the files the pages refer to (images, downloads…) that are in the project: never one of
+    /// its documents, of a dot-folder (.git…) or of an output folder inside it, and never through a link.
     /// Nothing when the output folder is the project's: the files are already beside the pages.
     /// </summary>
-    private static void CopyProjectFiles(string projectRoot, string outputFolder, CancellationToken cancellationToken)
+    // ponytail: a file only a page's own script or style sheet loads is not seen, and is to copy by hand.
+    private static void CopyFiles(string projectRoot, string outputFolder, IEnumerable<string> files, CancellationToken cancellationToken)
     {
         var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(projectRoot)) + Path.DirectorySeparatorChar;
         var output = Path.TrimEndingDirectorySeparator(Path.GetFullPath(outputFolder)) + Path.DirectorySeparatorChar;
         if (output.Equals(root, FilePaths.Comparison)) return;
-        var outputInProject = output.StartsWith(root, FilePaths.Comparison);
-        // Links are skipped: one in a cloned repo can point at ~/.ssh or anything else.
-        var everyRealFile = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
-        foreach (var file in Directory.EnumerateFiles(projectRoot, "*", everyRealFile))
+        foreach (var file in files)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var rel = Path.GetRelativePath(projectRoot, file);
-            if (outputInProject && Path.GetFullPath(file).StartsWith(output, FilePaths.Comparison)
-                || rel.Split('/', '\\').Any(p => p.StartsWith('.'))
+            if (!file.StartsWith(root, FilePaths.Comparison) || !File.Exists(file)
+                || output.StartsWith(root, FilePaths.Comparison) && file.StartsWith(output, FilePaths.Comparison))
+                continue;
+            var rel = file[root.Length..];
+            if (rel.Split('/', '\\').Any(p => p.StartsWith('.'))
                 || Path.GetExtension(rel).ToLowerInvariant() is ".adoc" or ".asciidoc"
-                || MarkdownFile.Is(rel))
+                || MarkdownFile.Is(rel)
+                || ThroughLink(root, rel))
                 continue;
 
             var target = Path.Combine(outputFolder, rel);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.Copy(file, target, overwrite: true);
         }
+    }
+
+    /// <summary>Whether the path, from the project down, is a link or goes through one.</summary>
+    private static bool ThroughLink(string projectRoot, string relativePath)
+    {
+        var path = projectRoot;
+        foreach (var part in relativePath.Split('/', '\\'))
+            if (new FileInfo(path = Path.Combine(path, part)).LinkTarget is not null) return true;
+        return false;
     }
 }

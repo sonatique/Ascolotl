@@ -201,4 +201,88 @@ public class WebsiteExportServiceTests : IDisposable
             _root, [], _out, CancellationToken.None);
         Assert.False(result.IsSuccess);
     }
+
+    /// <summary>Makes a folder link; false where this machine lets none be made.</summary>
+    private static bool LinkFolder(string link, string target)
+    {
+        try
+        {
+            Directory.CreateSymbolicLink(link, target);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            if (!OperatingSystem.IsWindows()) return false;
+            // Windows without Developer Mode: a junction needs no right.
+            using var made = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"")
+            {
+                CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true,
+            })!;
+            made.WaitForExit();
+            return made.ExitCode == 0;
+        }
+    }
+
+    [Fact]
+    public async Task Export_DocumentReachedThroughALink_IsLeftOut()
+    {
+        var outside = Directory.CreateTempSubdirectory("ascolotl-site-private-").FullName;
+        var link = Path.Combine(_root, "linked");
+        try
+        {
+            File.WriteAllText(Path.Combine(outside, "notes.adoc"), "= Private\n\nNot for the site.\n");
+            File.WriteAllText(Path.Combine(_root, "own.adoc"), "= Own\n\nText.\n");
+            if (!LinkFolder(link, outside)) return;
+
+            var result = await new WebsiteExportService().ExportAsync(
+                _root, ["own.adoc", Path.Combine("linked", "notes.adoc")], _out, CancellationToken.None);
+
+            Assert.True(result.IsSuccess, result.ErrorMessage);
+            Assert.True(File.Exists(Path.Combine(_out, "own.html")));
+            Assert.False(File.Exists(Path.Combine(_out, "linked", "notes.html")));
+            Assert.DoesNotContain("Private", File.ReadAllText(Path.Combine(_out, "index.html")));
+        }
+        finally
+        {
+            if (Directory.Exists(link)) Directory.Delete(link); // the link, not what it leads to
+            Directory.Delete(outside, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Export_DocumentInAnOlderEncoding_KeepsItsLetters()
+    {
+        File.WriteAllBytes(Path.Combine(_root, "old.adoc"), [.. "= Old\n\nCaf"u8, 0xE9, .. " d"u8, 0xE9, .. "j"u8, 0xE0, .. ".\n"u8]); // Windows-1252
+
+        var result = await new WebsiteExportService().ExportAsync(_root, ["old.adoc"], _out, CancellationToken.None);
+
+        Assert.True(result.IsSuccess, result.ErrorMessage);
+        Assert.Contains("Café déjà.", File.ReadAllText(Path.Combine(_out, "old.html")));
+    }
+
+    [Fact]
+    public async Task Export_CopiesOnlyTheFilesThePagesReferTo()
+    {
+        File.WriteAllText(Path.Combine(_root, "a.adoc"), "= A\n\nimage::images/logo.png[]\n\nlink:files/order%20form.xlsx[The form]\n");
+        Directory.CreateDirectory(Path.Combine(_root, "docs"));
+        File.WriteAllText(Path.Combine(_root, "docs", "b.md"), "# B\n\n![Logo](../images/mark.png)\n\n[Outside](../../outside.txt)\n");
+        Directory.CreateDirectory(Path.Combine(_root, "images"));
+        File.WriteAllBytes(Path.Combine(_root, "images", "logo.png"), [1, 2, 3]);
+        File.WriteAllBytes(Path.Combine(_root, "images", "mark.png"), [4, 5]);
+        Directory.CreateDirectory(Path.Combine(_root, "files"));
+        File.WriteAllBytes(Path.Combine(_root, "files", "order form.xlsx"), [6]);
+        File.WriteAllText(Path.Combine(_root, "private.key"), "secret");
+        File.WriteAllText(Path.Combine(_root, "appsettings.Production.json"), "{}");
+        var outside = Path.Combine(_root, "..", "outside.txt");
+
+        var result = await new WebsiteExportService().ExportAsync(_root, ["a.adoc", Path.Combine("docs", "b.md")], _out, CancellationToken.None);
+
+        Assert.True(result.IsSuccess, result.ErrorMessage);
+        Assert.Equal([1, 2, 3], File.ReadAllBytes(Path.Combine(_out, "images", "logo.png")));
+        Assert.Equal([4, 5], File.ReadAllBytes(Path.Combine(_out, "images", "mark.png")));
+        Assert.True(File.Exists(Path.Combine(_out, "files", "order form.xlsx")));
+        Assert.False(File.Exists(Path.Combine(_out, "private.key")));
+        Assert.False(File.Exists(Path.Combine(_out, "appsettings.Production.json")));
+        Assert.False(File.Exists(Path.Combine(_out, "..", "outside.txt")), outside);
+    }
 }

@@ -25,9 +25,11 @@ public sealed class DocumentImportService : IDocumentImportService
             var media = Path.GetFileNameWithoutExtension(adocPath) + "-media";
             try
             {
-                return format == ImportFormat.Word
+                var outcome = format == ImportFormat.Word
                     ? ImportWord(sourcePath, adocPath, media)
                     : Import(format, sourcePath, adocPath, media);
+                if (outcome.IsSuccess) EscapeDirectives(adocPath);
+                return outcome;
             }
             catch (OperationCanceledException)
             {
@@ -42,6 +44,15 @@ public sealed class DocumentImportService : IDocumentImportService
                 return ImportOutcome.Failure(string.Format(Strings.ImportFailedWithReason, format.DisplayName(), ex.Message), ex);
             }
         }, cancellationToken);
+    }
+
+    /// <summary>Gives the directives the importer left in code blocks a backslash: text about AsciiDoc in
+    /// a file from someone else must not include a file of this computer, nor hide what follows.</summary>
+    private static void EscapeDirectives(string adocPath)
+    {
+        var text = File.ReadAllText(adocPath);
+        var safe = PastedHtml.Directive().Replace(text, @"\");
+        if (safe != text) File.WriteAllText(adocPath, safe, TextFile.Utf8NoBom);
     }
 
     /// <summary>The most a Word file may unpack to: a small file can hold gigabytes, and the

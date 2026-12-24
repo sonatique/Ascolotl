@@ -85,7 +85,7 @@ public sealed class LocalIncludeReader(string? baseDirectory, string? projectFol
         if (length > MaxChars)
             throw new IOException($"larger than {MaxChars / (1024 * 1024)} MB");
 
-        var text = File.ReadAllText(path);
+        var text = TextFile.Read(path).Text; // in its own encoding, as the document itself is read
         if (text.Length > MaxChars)
             throw new IOException($"larger than {MaxChars / (1024 * 1024)} MB");
 

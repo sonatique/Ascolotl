@@ -279,7 +279,7 @@ Ist ein Ordner in der Seitenleiste offen, macht *Exportieren → Website* aus je
 
 * Unterordner bleiben erhalten, und jedes Dokument wird zu einer Seite gleichen Namens.
 * Links zwischen Dokumenten werden zu Links zwischen den Seiten.
-* Andere Dateien, etwa Bilder, werden mitkopiert.
+* Dateien, die die Seiten zeigen oder verlinken, etwa Bilder, werden mitkopiert.
 * Eine `index.html` listet die Seiten, es sei denn, der Ordner hat eine eigene `index.adoc` oder `index.md`.
 
 Die Website liest die Dateien von der Festplatte: Speichern Sie Ihre Änderungen also zuerst. Ihre Seiten haben das schlichte Asciidoctor-Aussehen; Ihr Stil gilt dort nicht.

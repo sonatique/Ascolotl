@@ -278,7 +278,7 @@ With a folder open in the sidebar, *Export → Website* turns every document in 
 
 * Subfolders are kept, and each document becomes a page of the same name.
 * Links between documents become links between the pages.
-* Other files, such as images, are copied along.
+* Files the pages show or link to, such as images, are copied along.
 * An `index.html` lists the pages, unless the folder has its own `index.adoc` or `index.md`.
 
 The website reads the files on disk, so save your changes first. Its pages have the plain Asciidoctor look; your style doesn't apply.

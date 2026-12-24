@@ -279,7 +279,7 @@ Con una cartella aperta nel pannello laterale, *Esporta → Sito web* trasforma 
 
 * Le sottocartelle restano, e ogni documento diventa una pagina con lo stesso nome.
 * I link tra documenti diventano link tra le pagine.
-* Gli altri file, come le immagini, vengono copiati insieme.
+* I file che le pagine mostrano o a cui rimandano, come le immagini, vengono copiati insieme.
 * Un `index.html` elenca le pagine, a meno che la cartella non abbia un suo `index.adoc` o `index.md`.
 
 Il sito legge i file sul disco: salva prima le modifiche. Le sue pagine hanno l'aspetto semplice di Asciidoctor; il tuo stile non si applica.

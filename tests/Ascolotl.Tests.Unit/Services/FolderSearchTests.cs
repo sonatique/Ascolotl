@@ -128,4 +128,22 @@ public class FolderSearchTests
             Directory.Delete(folder, recursive: true);
         }
     }
+
+    [Fact]
+    public void FindsWordsInAFileInAnOlderEncoding()
+    {
+        var folder = Folder(("a.adoc", "x\n"));
+        try
+        {
+            File.WriteAllBytes(Path.Combine(folder, "old.adoc"), [.. "one\r\nCaf"u8, 0xE9, .. " here\r\n"u8]); // Windows-1252
+
+            var hit = Assert.Single(FolderSearch.Find(folder, "café"));
+
+            Assert.Equal((1, 1, "Café here"), (hit.Line, hit.Column, hit.Text));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
 }
