@@ -52,7 +52,16 @@ internal sealed partial class LiveText : VisualLineElementGenerator
         editor.TextArea.Caret.PositionChanged += (_, _) => HideMarks();
         editor.TextArea.SelectionChanged += (_, _) => HideMarks();
         // Nothing moves under a pressed button: the click lands where it was aimed, the drag stays steady.
-        editor.AddHandler(InputElement.PointerPressedEvent, (_, e) => _pressed = e.GetCurrentPoint(editor).Properties.IsLeftButtonPressed, RoutingStrategies.Tunnel);
+        editor.AddHandler(InputElement.PointerPressedEvent, (_, e) =>
+        {
+            _pressed = e.GetCurrentPoint(editor).Properties.IsLeftButtonPressed;
+            // The first click of a double-click brought the marks at its word to show, and the text moved under
+            // the pointer: the word is the one the caret is in, not what is under the pointer now.
+            if (!_pressed || e.ClickCount != 2 || e.KeyModifiers != KeyModifiers.None
+                || WordAt(editor.Document.Text, editor.CaretOffset) is not var (start, length)) return;
+            editor.Select(start, length);
+            e.Handled = true;
+        }, RoutingStrategies.Tunnel);
         editor.AddHandler(InputElement.PointerReleasedEvent, (_, _) => Released(), RoutingStrategies.Bubble, handledEventsToo: true);
         editor.TextArea.PointerCaptureLost += (_, _) => Released();
         Read();
@@ -62,6 +71,18 @@ internal sealed partial class LiveText : VisualLineElementGenerator
             _pressed = false;
             HideMarks();
         }
+    }
+
+    /// <summary>The word at <paramref name="caret"/>, in it or beside it: letters and digits, and a _ between two of them.
+    /// Null between spaces or marks.</summary>
+    internal static (int Start, int Length)? WordAt(string text, int caret)
+    {
+        bool InWord(int i) => i >= 0 && i < text.Length && (char.IsLetterOrDigit(text[i])
+            || text[i] == '_' && i > 0 && i + 1 < text.Length && char.IsLetterOrDigit(text[i - 1]) && char.IsLetterOrDigit(text[i + 1]));
+        var (start, end) = (caret, caret);
+        while (InWord(start - 1)) start--;
+        while (InWord(end)) end++;
+        return end > start ? (start, end - start) : null;
     }
 
     /// <summary>The place in the text of a character of the page, <paramref name="shown"/> characters into what starts at

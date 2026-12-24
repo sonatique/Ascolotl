@@ -1456,4 +1456,40 @@ public sealed class LiveTextTests
             Assert.All(view.VisualLines, l => Assert.Equal(l.LastDocumentLine.EndOffset - l.StartOffset, l.Elements.Sum(e => e.DocumentLength)));
         }
     }
+
+
+    [AvaloniaTheory]
+    [InlineData("Some word here.", "doc.md", false)] // no marks: the text stays where it is
+    [InlineData("Some ***word*** here.", "doc.md", false)]
+    [InlineData("Some ***word*** here.", "doc.md", true)]
+    [InlineData("Some *_word_* here.", "doc.adoc", false)]
+    public void ADoubleClickOnAWord_TakesTheWord_ThoughItsMarksCameToShow(string source, string file, bool alreadyOpen)
+    {
+        var (window, _) = OpenPage(source, file);
+        var text = Text(window, "word");
+        var r = text.TextLayout.HitTestTextPosition(7); // the r of word
+        var p = text.TranslatePoint(new Point(r.X + 1, r.Center.Y), window)!.Value;
+        if (alreadyOpen) OpenAt(window, "Some", 1);
+
+        for (var click = 0; click < 2; click++)
+        {
+            window.MouseDown(p, MouseButton.Left);
+            window.MouseUp(p, MouseButton.Left);
+            PumpRender(window);
+        }
+
+        Assert.Equal("word", Editor(window)!.SelectedText);
+    }
+
+
+    [Theory]
+    [InlineData("Some ***word*** here.", 10, "word")]
+    [InlineData("Some ***word*** here.", 8, "word")] // before its first letter
+    [InlineData("Some ***word*** here.", 12, "word")] // after its last
+    [InlineData("a _word_ b", 5, "word")] // the marks of italic are no part of it
+    [InlineData("a snake_case b", 4, "snake_case")]
+    [InlineData("a  b", 2, null)]
+    [InlineData("", 0, null)]
+    public void WordAt_IsTheWordTheCaretIsInOrBeside(string text, int caret, string? expected) =>
+        Assert.Equal(expected, LiveText.WordAt(text, caret) is var (start, length) ? text.Substring(start, length) : null);
 }
