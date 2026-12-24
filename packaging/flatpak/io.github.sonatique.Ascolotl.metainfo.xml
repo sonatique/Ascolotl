@@ -42,11 +42,11 @@
   <screenshots>
     <screenshot type="default">
       <caption>Split view: AsciiDoc source, live preview and the outline</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.11/docs/screenshots/split.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.12/docs/screenshots/split.png</image>
     </screenshot>
     <screenshot>
       <caption>WYSIWYG view: edit the rendered page</caption>
-      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.11/docs/screenshots/wysiwyg.png</image>
+      <image>https://raw.githubusercontent.com/sonatique/Ascolotl/v1.0.12/docs/screenshots/wysiwyg.png</image>
     </screenshot>
   </screenshots>
 
@@ -77,6 +77,21 @@
   </branding>
 
   <releases>
+    <release version="1.0.12" date="2026-12-24">
+      <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.12</url>
+      <description>
+        <ul>
+          <li>Word, PDF and HTML files open directly, converted to AsciiDoc: from Open Document, by dropping them on the window, or with Open with.</li>
+          <li>Problems are explained in the interface language, with what to do for the common ones. An unclosed block, a stray endif and an incomplete table row have a Fix.</li>
+          <li>An image’s menu puts it to the left, in the center or to the right.</li>
+          <li>A click in the Spelling list shows the word, and the page keeps its place.</li>
+          <li>EPUB export: footnotes have their number and their text, and every chapter of a book is kept.</li>
+          <li>Website export takes only the files its pages use, and none from outside the project.</li>
+          <li>Included files are read in their own encoding, and includes under a condition on several attributes work.</li>
+          <li>Replace All with nothing removes the matches only, and a double-click on a bold word selects the word.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.11" date="2026-12-21">
       <url type="details">https://github.com/sonatique/Ascolotl/releases/tag/v1.0.11</url>
       <description>
