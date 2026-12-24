@@ -20,6 +20,7 @@ internal static class Cli
     {
         var options = new Options(output, error);
         var rest = Options.Take(args, options);
+        if (rest is [.., "--project" or "--port"]) return options.Fail($"{rest[^1]} needs a value."); // given last, so Take left it
 
         if (options.ShowVersion)
         {

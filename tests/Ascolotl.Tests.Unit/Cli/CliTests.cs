@@ -127,6 +127,8 @@ public sealed class CliTests : IDisposable
     [InlineData("import", "-o")]
     [InlineData("export", "--out")]
     [InlineData("export", "--format")]
+    [InlineData("export", "--project")]
+    [InlineData("export", "--port")]
     public void AnOptionWithNothingAfterIt_SaysWhatIsMissing(string command, string option)
     {
         var (code, _, error) = Run(command, Document(), option);
