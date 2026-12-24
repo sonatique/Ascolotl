@@ -155,22 +155,6 @@ public class BlockSourceEditingTests
 
     // ── Duplicate / Delete ────────────────────────────────────────────────
 
-    [Fact]
-    public void Duplicate_InsertsCopyAfterBlankLine()
-    {
-        var text = "one\n\ntwo\n\nthree\n";
-        // Duplicate "two" (offset 5, length 3)
-        var result = BlockSourceEditing.DuplicateSlice(text, 5, 3);
-        Assert.Equal("one\n\ntwo\n\ntwo\n\nthree\n", result);
-    }
-
-    [Fact]
-    public void Duplicate_WithoutId_LeavesTheIdToTheOriginal()
-    {
-        var text = "[[a]]\none\n";
-        Assert.Equal("[[a]]\none\n\none\n", BlockSourceEditing.DuplicateSlice(text, 0, 9, withoutId: true));
-    }
-
     [Theory]
     [InlineData("[[intro]]\n== Intro", "== Intro")]
     [InlineData("[[code,The code]]\r\n.Title\r\n----\nx\n----", ".Title\r\n----\nx\n----")]

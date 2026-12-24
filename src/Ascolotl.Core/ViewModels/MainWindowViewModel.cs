@@ -641,9 +641,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         if (writeToDisk) _ = WriteAutosavedFilesAsync();
     }
 
-    internal void RunAutosaveInBackground()
+    /// <summary>The timer's pass, which waits for nothing.</summary>
+    /// <returns>Done when this pass's snapshots and file writes are.</returns>
+    internal Task RunAutosaveInBackground()
     {
-        if (_recoveryStore is null) return;
+        if (_recoveryStore is null) return Task.CompletedTask;
 
         var snapshots = CaptureDirtySnapshots();
         if (snapshots.Count > 0)
@@ -654,16 +656,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 .Unwrap();
         }
 
-        _ = WriteAutosavedFilesAsync();
-    }
-
-    public async Task RunAutosaveAsync(bool writeToDisk = true)
-    {
-        if (_recoveryStore is null) return;
-
-        var snapshots = CaptureDirtySnapshots();
-        if (snapshots.Count > 0) await SaveSnapshotsAsync(snapshots);
-        if (writeToDisk) await WriteAutosavedFilesAsync();
+        return Task.WhenAll(_autosaveWrite, WriteAutosavedFilesAsync());
     }
 
     private async Task WriteAutosavedFilesAsync()

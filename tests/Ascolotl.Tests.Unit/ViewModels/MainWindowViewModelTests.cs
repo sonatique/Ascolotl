@@ -2439,7 +2439,7 @@ public sealed class MainWindowViewModelTests : IDisposable
         var wrote = caller;
         _fileService.DuringSave = () => wrote = Environment.CurrentManagedThreadId;
 
-        await vm.RunAutosaveAsync();
+        await vm.RunAutosaveInBackground();
 
         Assert.Equal("New.", _fileService.LastSavedContent);
         Assert.NotEqual(caller, wrote);
@@ -2456,7 +2456,7 @@ public sealed class MainWindowViewModelTests : IDisposable
         await Task.Delay(100);
         vm.AutoSave = true;
 
-        await vm.RunAutosaveAsync();
+        await vm.RunAutosaveInBackground();
 
         Assert.False(doc.IsDirty);
         Assert.Null(_recoveryStore.LoadSnapshot(doc.DocumentId));
@@ -2474,7 +2474,7 @@ public sealed class MainWindowViewModelTests : IDisposable
         vm.AutoSave = true;
         _fileService.DuringSave = () => doc.SourceText = "Typed during the write.";
 
-        await vm.RunAutosaveAsync();
+        await vm.RunAutosaveInBackground();
 
         Assert.Equal("New.", _fileService.LastSavedContent);
         Assert.True(doc.IsDirty);
@@ -2489,7 +2489,7 @@ public sealed class MainWindowViewModelTests : IDisposable
         await vm.OpenDocumentCommand.ExecuteAsync(null);
         vm.SelectedDocument!.SourceText = "New.";
 
-        await vm.RunAutosaveAsync();
+        await vm.RunAutosaveInBackground();
 
         Assert.Equal(0, _fileService.SaveFileCalled);
     }
@@ -2506,7 +2506,7 @@ public sealed class MainWindowViewModelTests : IDisposable
         var slowDisk = new TaskCompletionSource();
         _fileService.SaveWaitsFor = slowDisk.Task;
 
-        var autosave = vm.RunAutosaveAsync();
+        var autosave = vm.RunAutosaveInBackground();
         await _fileService.SaveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.Equal(1, _fileService.SaveFileCalled);
 
@@ -2541,7 +2541,7 @@ public sealed class MainWindowViewModelTests : IDisposable
         _fileService.SaveWaitsFor = slowDisk.Task;
         _fileService.SaveException = new IOException("disk full");
 
-        var autosave = vm.RunAutosaveAsync();
+        var autosave = vm.RunAutosaveInBackground();
         await _fileService.SaveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         doc.SourceText = "Saved by hand.";
@@ -2572,7 +2572,7 @@ public sealed class MainWindowViewModelTests : IDisposable
         var slowDisk = new TaskCompletionSource();
         _fileService.SaveWaitsFor = slowDisk.Task;
 
-        var autosave = vm.RunAutosaveAsync();
+        var autosave = vm.RunAutosaveInBackground();
         await _fileService.SaveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.Equal(1, _fileService.SaveFileCalled);
         File.SetLastWriteTimeUtc(path, doc.LastKnownWriteTime!.Value.AddMinutes(1)); // its write has landed, its turn is not given up yet
@@ -2606,7 +2606,7 @@ public sealed class MainWindowViewModelTests : IDisposable
         var slowDisk = new TaskCompletionSource();
         _fileService.SaveWaitsFor = slowDisk.Task;
 
-        var autosave = vm.RunAutosaveAsync();
+        var autosave = vm.RunAutosaveInBackground();
         await _fileService.SaveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         var saveAll = vm.SaveAllCommand.ExecuteAsync(null);
@@ -2634,7 +2634,7 @@ public sealed class MainWindowViewModelTests : IDisposable
         var slowDisk = new TaskCompletionSource();
         _fileService.SaveWaitsFor = slowDisk.Task;
 
-        var autosave = vm.RunAutosaveAsync();
+        var autosave = vm.RunAutosaveInBackground();
         await _fileService.SaveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
         _dialogService.NextResult = SaveConfirmationResult.Save;
 
@@ -2663,7 +2663,7 @@ public sealed class MainWindowViewModelTests : IDisposable
         var slowDisk = new TaskCompletionSource();
         _fileService.SaveWaitsFor = slowDisk.Task;
 
-        var autosave = vm.RunAutosaveAsync();
+        var autosave = vm.RunAutosaveInBackground();
         await _fileService.SaveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         var save = vm.SaveDocumentCommand.ExecuteAsync(null);
@@ -2695,7 +2695,7 @@ public sealed class MainWindowViewModelTests : IDisposable
         _fileService.SaveWaitsFor = slowDisk.Task;
         _fileService.SaveException = new IOException("disk full");
 
-        var autosave = vm.RunAutosaveAsync();
+        var autosave = vm.RunAutosaveInBackground();
         await _fileService.SaveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
         File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(1));
         _dialogService.NextFileConflictResult = FileConflictResult.Cancel;
@@ -2887,7 +2887,7 @@ public sealed class MainWindowViewModelTests : IDisposable
         vm.AutoSave = true;
         File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(1));
 
-        await vm.RunAutosaveAsync();
+        await vm.RunAutosaveInBackground();
 
         Assert.Equal(0, _fileService.SaveFileCalled);
         Assert.True(doc.IsDirty);
@@ -2906,7 +2906,7 @@ public sealed class MainWindowViewModelTests : IDisposable
         await vm.CheckAndRecoverAsync();
         vm.AutoSave = true;
 
-        await vm.RunAutosaveAsync();
+        await vm.RunAutosaveInBackground();
 
         Assert.Equal("Recovered.", _fileService.LastSavedContent);
         Assert.False(vm.SelectedDocument!.IsDirty);

@@ -147,16 +147,11 @@ public sealed class PersonalWords
     /// <summary>The language without its region (fr for fr-CH): a word is French in every French document.</summary>
     private static string Normalize(string? language) => (language ?? "").Trim().Split('-', '_')[0].ToLowerInvariant();
 
-    public bool Contains(string word) => _words.ContainsKey(word);
-
-    public bool Contains(string word, string? language) =>
+    public bool Contains(string word, string? language = null) =>
         _words.ContainsKey(word) || ForLanguage(language).ContainsKey(word);
 
-    /// <summary>Known from now on, in every language, and in the file for the sessions to come.</summary>
-    public void Add(string word) => Add(word, _file, _words);
-
-    /// <summary>Known from now on in <paramref name="language"/> (or every language when it is empty).</summary>
-    public void Add(string word, string? language)
+    /// <summary>Known from now on in <paramref name="language"/> (or every language when it is empty), and in the file for the sessions to come.</summary>
+    public void Add(string word, string? language = null)
     {
         if (Normalize(language) is { Length: > 0 } tag)
             Add(word, FileFor($"words.{tag}.txt"), ForLanguage(language));

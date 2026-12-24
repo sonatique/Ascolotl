@@ -812,7 +812,8 @@ public partial class PreviewView : UserControl
         {
             if (end > from) continue;
             // At the start of a line, the space after the words goes with them: it would make the line a literal one.
-            var space = words.Length == 0 && (start == 0 || source[start - 1] == '\n') && end < source.Length && source[end] == ' ' ? 1 : 0;
+            // Not the space of a match already replaced (end == from): what follows it now is another character.
+            var space = words.Length == 0 && (start == 0 || source[start - 1] == '\n') && end < from && end < source.Length && source[end] == ' ' ? 1 : 0;
             text.Remove(start, end + space - start).Insert(start, put);
             (replaced, from) = (replaced + 1, start);
         }
@@ -3546,7 +3547,7 @@ public partial class PreviewView : UserControl
     /// <summary>A block editor's text as the commit writes it: an editor of one line breaks lines
     /// the system's way, the document its own.</summary>
     private string AsInDocument(string editorText) =>
-        editorText.ReplaceLineEndings(_doc?.SourceText.Contains("\r\n") == true ? "\r\n" : "\n");
+        editorText.ReplaceLineEndings(BlockInsertion.NewLine(_doc?.SourceText ?? ""));
 
     /// <summary>What <paramref name="edit"/> holds now; not touched, as the document has it, whatever its line ends.</summary>
     private string Typed(BlockEditState edit) => edit.Editor.Text is var text && text == edit.Slice ? text : AsInDocument(text);
@@ -3869,6 +3870,7 @@ public partial class PreviewView : UserControl
         if (kind is >= BlockKind.Heading1 and <= BlockKind.Heading6 && block is HeadingLayout
             && HeadingMarker().Match(text.Substring(start, length)).Groups[1].Length == kind - BlockKind.Heading1 + 1)
             kind = BlockKind.Paragraph;
+        if (block is HeadingLayout) length = HeadingEnd(text, start + length) - start;
         (start, length) = WithStyleLine(text, block, start, length);
         _current = i;
         _refocusCurrent = true;
@@ -3888,6 +3890,11 @@ public partial class PreviewView : UserControl
         return line.StartsWith("[") && !line.StartsWith("[[") && line.EndsWith("]") ? (above, length + start - above) : (start, length);
     }
 
+    /// <summary>Where a heading's line ends: its range leaves out the marks that close it ("## Title ##").</summary>
+    internal static int HeadingEnd(string text, int end) =>
+        end > 0 && text[end - 1] == '\n' ? end // a range that took its line break: the next line is not the heading's
+        : text.IndexOf('\n', end) is var line and >= 0 ? line > end && text[line - 1] == '\r' ? line - 1 : line : text.Length;
+
     /// <summary>Block <paramref name="i"/>'s source with the title and attribute lines above it,
     /// or null (said in the status bar) when the page can't change it.</summary>
     private (int Start, int Length)? WholeBlock(int i)
@@ -3905,6 +3912,7 @@ public partial class PreviewView : UserControl
             s = Math.Min(s, open.Start);
             len = Math.Max(len + text.Length - _panelSource.Length, open.Start + open.Length - s);
         }
+        if (_blockMap[i].Block is HeadingLayout) len = HeadingEnd(text, s + len) - s;
         if (_doc.IsMarkdown) return (s, len); // no such lines; one may be a paragraph of its own
         var above = i > 0 && SliceOf(_blockMap[i - 1].Block) is (int ps, int pl) ? ps + pl : 0;
         return BlockSourceEditing.WithHeader(text, s, len, above);

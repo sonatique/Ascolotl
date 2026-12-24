@@ -62,7 +62,7 @@ public static partial class TextFormatting
     {
         var s = Math.Clamp(selectionStart, 0, text.Length);
         var e = Math.Clamp(s + selectionLength, s, text.Length);
-        return new Context(text, s, e, markdown, text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n");
+        return new Context(text, s, e, markdown, BlockInsertion.NewLine(text));
     }
 
     /// <param name="size">A new table's rows, the header among them, and columns.</param>
@@ -147,7 +147,7 @@ public static partial class TextFormatting
             if (s >= m.Length && e + m.Length <= c.Text.Length
                 && string.CompareOrdinal(c.Text, s - m.Length, m, 0, m.Length) == 0
                 && string.CompareOrdinal(c.Text, e, m, 0, m.Length) == 0
-                && !Continues(c.Text, s - m.Length - 1, m) && !Continues(c.Text, e + m.Length, m))
+                && (!Continues(c.Text, s - m.Length - 1, m) && !Continues(c.Text, e + m.Length, m) || c.Markdown && Thrice(c.Text, s, e, m[0])))
                 return Select(s - m.Length, e - s + 2 * m.Length, c.Text[s..e]);
             if (e - s >= 2 * m.Length && c.Text.AsSpan(s, e - s) is var sel
                 && sel.StartsWith(m) && sel.EndsWith(m)
@@ -268,6 +268,16 @@ public static partial class TextFormatting
 
     private static bool Continues(string text, int i, string marker)
         => i >= 0 && i < text.Length && text[i] == marker[0];
+
+    /// <summary>Markdown's <c>***x***</c>, bold and italic at once: either comes off, the other stays.</summary>
+    private static bool Thrice(string text, int s, int e, char mark)
+    {
+        if (mark is not ('*' or '_')) return false;
+        var (before, after) = (s, e);
+        while (before > 0 && text[before - 1] == mark) before--;
+        while (after < text.Length && text[after] == mark) after++;
+        return s - before == 3 && after - e == 3;
+    }
 
     private static bool IsWordChar(string text, int i)
         => i >= 0 && i < text.Length && char.IsLetterOrDigit(text[i]);

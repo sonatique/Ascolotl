@@ -18,7 +18,7 @@ public static class SyntaxHint
         var lineEnd = caretOffset;
         while (lineEnd < text.Length && text[lineEnd] != '\n') lineEnd++;
         var line = text[lineStart..lineEnd];
-        var trimmed = line.TrimStart();
+        var trimmed = line.Trim(); // the \r of a Windows line end is no part of a delimiter
 
         // Attribute reference takes priority — it can appear mid-line.
         var query = AsciiDocContextAnalyzer.Analyze(text, caretOffset);

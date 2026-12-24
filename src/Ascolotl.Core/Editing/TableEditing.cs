@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AdocNet.Importers.Editing;
 
 namespace Ascolotl.Core.Editing;
@@ -36,7 +37,7 @@ public readonly record struct TableEdit(int Start, int Length, string Text, int 
 /// owns (<see cref="MarkdownTableEditing"/>). The caret ends up in the cell the
 /// edit made or kept.
 /// </summary>
-public static class TableEditing
+public static partial class TableEditing
 {
     /// <summary>Markdown tables can't merge cells.</summary>
     public static bool Supports(TableOp op, bool markdown)
@@ -50,30 +51,8 @@ public static class TableEditing
     public static bool IsInTable(string text, int caret, bool markdown)
     {
         if (markdown) return MarkdownTableEditing.IsInTable(text, caret);
-        return IsInsideAsciiDocTable(text, caret);
-    }
-
-    /// <summary>True on a row of a table that has its closing fence below: the kind <see cref="Apply"/> can edit.</summary>
-    private static bool IsInsideAsciiDocTable(string text, int caret)
-    {
-        caret = Math.Clamp(caret, 0, text.Length);
-        var lineStart = caret == 0 ? 0 : text.LastIndexOf('\n', caret - 1) + 1;
-        var lineEnd = text.IndexOf('\n', caret);
-        if (lineEnd < 0) lineEnd = text.Length;
-
-        var line = text.AsSpan(lineStart, lineEnd - lineStart).Trim();
-        if (line.IsEmpty || !Assist.AsciiDocContextAnalyzer.IsInsideTable(text, caret))
-            return false;
-
-        for (var pos = lineEnd + 1; pos < text.Length;)
-        {
-            var end = text.IndexOf('\n', pos);
-            if (end < 0) end = text.Length;
-            if (Assist.AsciiDocContextAnalyzer.IsTableFence(text.AsSpan(pos, end - pos).Trim()))
-                return true;
-            pos = end + 1;
-        }
-        return false;
+        var lines = new Lines(text);
+        return AsciiDocTable(lines, lines.IndexOf(caret)) is not null; // on a row with its closing fence below: the kind Apply can edit
     }
 
     /// <summary>The edit, or null when the caret isn't on a table row, the table's
@@ -128,8 +107,8 @@ public static class TableEditing
         dashes++; // below the header
 
         static int Leading(string row) => row.TrimStart().StartsWith('|') ? 1 : 0;
-        var cell = Math.Max(0, Pipes(lines[line]).Count(p => p < caret - lines.Start(line)) - Leading(lines[line]));
-        List<int> edges = [.. Pipes(lines[dashes]), lines[dashes].Length];
+        var cell = Math.Max(0, TableGrid.UnescapedPipes(lines[line]).Count(p => p < caret - lines.Start(line)) - Leading(lines[line]));
+        List<int> edges = [.. TableGrid.UnescapedPipes(lines[dashes]), lines[dashes].Length];
         if (Leading(lines[dashes]) == 0) edges.Insert(0, -1);
         if (cell + 1 >= edges.Count) return null;
         var was = lines[dashes][(edges[cell] + 1)..edges[cell + 1]];
@@ -178,20 +157,22 @@ public static class TableEditing
         if (AsciiDocTable(lines, line) is not var (open, close)) return null;
         var body = Enumerable.Range(open + 1, close - open - 1).Select(i => lines[i]).ToList();
 
-        // A [cols=…] line just above the fence sets the width and follows column edits.
+        // The attribute lines just above the fence: a [cols=…] sets the width and follows column edits,
+        // options="header" or %header keeps row 0 first.
         int? colsLine = null;
+        var header = false;
         for (var i = open - 1; i >= Math.Max(0, open - 3) && lines[i].Trim().Length > 0; i--)
-            if (TableStructure.DeclaresCols(lines[i])) { colsLine = i; break; }
+        {
+            if (colsLine is null && TableStructure.DeclaresCols(lines[i])) colsLine = i;
+            header |= HeaderOption().IsMatch(lines[i]);
+        }
 
-        var grid = TableGrid.Parse(body, colsLine is int cl ? ColsCount(lines[cl]) : null);
+        var grid = TableGrid.Parse(body, colsLine is int cl ? TableStructure.ColumnCount(lines[cl]) : null);
         if (grid is null) return null;
 
         var row = body.Take(line - open - 1).Count(l => l.Trim().Length > 0);
-        var pipes = Pipes(lines[line]);
+        var pipes = TableGrid.UnescapedPipes(lines[line]);
         var cell = Math.Clamp(pipes.Count(p => p < column) - 1, 0, grid.Rows[row].Count - 1);
-        // options="header" or %header in the attribute lines above: row 0 stays first.
-        var header = Enumerable.Range(Math.Max(0, open - 3), open - Math.Max(0, open - 3))
-            .Any(i => lines[i].TrimStart().StartsWith('[') && lines[i].Contains("header", StringComparison.Ordinal));
 
         var (done, colDelta, toRow, toCell) = op switch
         {
@@ -235,40 +216,16 @@ public static class TableEditing
         return Replace(lines, first, close, newLines, target, CellContent(newLines[target], toCell));
     }
 
-    /// <summary>Columns a <c>[cols=…]</c> line declares (<c>3</c>, <c>"1,2,1"</c>, <c>"3*"</c>).</summary>
-    private static int? ColsCount(string line)
-    {
-        var at = line.IndexOf("cols=", StringComparison.OrdinalIgnoreCase);
-        if (at < 0) return null;
-        var value = line[(at + 5)..];
-        // Quoted: up to the closing quote; bare: up to the next , or ].
-        value = value.StartsWith('"') ? value[1..Math.Max(1, value.IndexOf('"', 1))]
-            : value[..Math.Max(0, value.IndexOfAny([',', ']']))];
-        var spec = value.Split(',');
-        if (spec.Length == 1 && int.TryParse(spec[0].Trim(), out var n)) return n;
-        var count = 0;
-        foreach (var s in spec)
-        {
-            var star = s.IndexOf('*');
-            count += star > 0 && int.TryParse(s[..star].Trim(), out var times) ? times : 1;
-        }
-        return count > 0 ? count : null;
-    }
+    // The header option in an attribute line ([%header], [options="header,footer"]): not noheader, not an ID or a role that holds the word.
+    [GeneratedRegex(@"^\s*\[(?!\[).*(?<![\w#.-])header(?![\w-])")]
+    private static partial Regex HeaderOption();
 
     // ── Shared ────────────────────────────────────────────────────────────
-
-    private static List<int> Pipes(string line)
-    {
-        var pipes = new List<int>();
-        for (var i = 0; i < line.Length; i++)
-            if (line[i] == '|' && (i == 0 || line[i - 1] != '\\')) pipes.Add(i);
-        return pipes;
-    }
 
     /// <summary>Where cell <paramref name="cell"/>'s text starts in an AsciiDoc row line.</summary>
     private static int CellContent(string line, int cell)
     {
-        var pipes = Pipes(line);
+        var pipes = TableGrid.UnescapedPipes(line);
         if (pipes.Count == 0) return 0;
         var p = pipes[Math.Clamp(cell, 0, pipes.Count - 1)] + 1;
         return p < line.Length && line[p] == ' ' ? p + 1 : p;
@@ -295,7 +252,7 @@ public static class TableEditing
             _text = text;
             for (var i = 0; i < text.Length; i++)
                 if (text[i] == '\n') _starts.Add(i + 1);
-            Newline = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+            Newline = BlockInsertion.NewLine(text);
         }
 
         public string Newline { get; }

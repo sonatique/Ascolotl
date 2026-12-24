@@ -72,6 +72,9 @@ public sealed class ReplaceOnPageTests
     [InlineData("doc.adoc", "One big\r\ncat.\r\n\r\nTwo.\r\n", "big cat", "dog", "One dog.\r\n\r\nTwo.\r\n")]
     [InlineData("doc.adoc", "Now *_big_* and big.\n", "big", "", "Now  and .\n")]
     [InlineData("doc.adoc", "Big one.\n", "big", "", "one.\n")]
+    // Two matches end to end at the start of a line: the second is gone when the first looks for the space after it.
+    [InlineData("doc.adoc", "----\n        x = 1\n  y\n----\n", "    ", "", "----\nx = 1\n  y\n----\n")]
+    [InlineData("doc.adoc", "----\n  x = 1\n----\n", " ", "", "----\nx=1\n----\n")]
     [InlineData("doc.md", "A [cat], [a cat][cat].\n\n[cat]: u\n", "cat", "dog", "A [cat], [a dog][cat].\n\n[cat]: u\n")]
     // What stands for something else: quotes and dashes are written, an attribute's value is not.
     [InlineData("doc.adoc", ":app: cat\n\nIt's a {app} -- a catfootnote:[A cat.].\n", "it’s a", "this is a", ":app: cat\n\nthis is a {app} -- a catfootnote:[A cat.].\n")]

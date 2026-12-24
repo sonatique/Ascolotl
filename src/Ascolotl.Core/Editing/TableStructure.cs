@@ -49,7 +49,7 @@ public static class TableStructure
         {
             var spec = entry.Trim();
             var star = spec.IndexOf('*');
-            if (star > 0 && int.TryParse(spec[..star], out var times))
+            if (star > 0 && int.TryParse(spec[..star], out var times) && times <= MaxColumns)
                 specs.AddRange(Enumerable.Repeat(star + 1 < spec.Length ? spec[(star + 1)..] : "1", times));
             else
                 specs.Add(entry);
@@ -69,6 +69,17 @@ public static class TableStructure
         specs[column] = align + (spec.Length == 0 ? "1" : spec);
         var quote = attrLine[start - 1] is '"' or '\'' ? "" : "\"";
         return attrLine[..start] + quote + string.Join(",", specs) + quote + attrLine[(start + length)..];
+    }
+
+    /// <summary>The most columns a table is taken to have, so a document's <c>99999+|</c> or <c>cols="99999*"</c> can't fill memory.</summary>
+    public const int MaxColumns = 1000;
+
+    /// <summary>The columns an attribute line's <c>cols</c> declares (<c>3</c>, <c>"1,2,1"</c>, <c>'3*'</c>); null without one.</summary>
+    public static int? ColumnCount(string attrLine)
+    {
+        if (ColsValue(attrLine) is not var (start, length)) return null;
+        var value = attrLine.Substring(start, length);
+        return int.TryParse(value.Trim(), out var count) ? count : Specs(value).Count;
     }
 
     /// <summary>An attribute line, such as <c>[%header,cols="1,2"]</c>, that has a <c>cols</c> value.</summary>
@@ -139,8 +150,7 @@ public static class TableStructure
             for (var c = 0; c < spans[r].Count; c++)
             {
                 while (col < owners[r].Count && owners[r][col] is not null) col++;
-                // ponytail: spans capped at 1000 columns, so a document's 99999+| can't fill memory.
-                var (cols, rows) = (Math.Clamp(spans[r][c].Cols, 1, 1000), Math.Max(1, spans[r][c].Rows));
+                var (cols, rows) = (Math.Clamp(spans[r][c].Cols, 1, MaxColumns), Math.Max(1, spans[r][c].Rows));
                 for (var dr = 0; dr < rows && r + dr < spans.Count; dr++)
                     for (var dc = 0; dc < cols; dc++)
                     {

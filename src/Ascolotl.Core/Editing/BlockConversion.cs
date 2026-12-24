@@ -51,6 +51,7 @@ public static partial class BlockConversion
     {
         var lines = block.Split('\n').Select(l => l.TrimEnd('\r')).ToList();
         if (!markdown && lines.Count > 1 && StyleLine().IsMatch(lines[0].Trim())) lines.RemoveAt(0);
+        if (markdown && lines is [var heading] && heading.TrimStart().StartsWith('#')) lines = [ClosingMarks().Replace(heading, "")];
         var verbatim = false;
         if (lines.Count >= 2 && Delimiter().IsMatch(lines[0].Trim()) && Delimiter().IsMatch(lines[^1].Trim()))
         {
@@ -68,6 +69,10 @@ public static partial class BlockConversion
 
     [GeneratedRegex(@"^(?:-{4,}|\.{4,}|={4,}|\*{4,}|_{4,}|\+{4,}|```[\w+#.-]*)$")]
     private static partial Regex Delimiter();
+
+    // "## Title ##": the marks that close a Markdown heading.
+    [GeneratedRegex(@"[ \t]+#+[ \t]*$")]
+    private static partial Regex ClosingMarks();
 
     // A heading's = or #, a list's * - + . or 1., a quote's >, a note's label.
     [GeneratedRegex(@"^\s*(?:(?:=+|#{1,6})\s+|(?:[*\-+]+|\.+|\d{1,9}[.)])\s+|>\s?|(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION):\s+)")]

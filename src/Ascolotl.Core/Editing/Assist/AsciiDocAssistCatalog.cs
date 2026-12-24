@@ -4,9 +4,8 @@ namespace Ascolotl.Core.Editing.Assist;
 /// <summary>
 /// The hand-authored repository of AsciiDoc completions. AdocNet exposes no
 /// syntax metadata, so the item set lives here. <see cref="PoolFor"/> returns
-/// every candidate for a context (the UI lets AvaloniaEdit filter live as the
-/// user types); <see cref="ItemsFor"/> applies the prefix filter itself (used by
-/// tests and any non-live caller).
+/// every candidate for a context: the UI lets AvaloniaEdit filter live as the
+/// user types.
 /// </summary>
 public static class AsciiDocAssistCatalog
 {
@@ -213,16 +212,6 @@ public static class AsciiDocAssistCatalog
             default:
                 return Array.Empty<AssistItem>();
         }
-    }
-
-    public static IReadOnlyList<AssistItem> ItemsFor(AssistQuery query)
-    {
-        var pool = PoolFor(query);
-        if (string.IsNullOrEmpty(query.Word))
-            return pool;
-        return pool
-            .Where(i => i.Trigger.StartsWith(query.Word, StringComparison.OrdinalIgnoreCase))
-            .ToList();
     }
 
     private static bool EndsWithSourceComma(string lead)

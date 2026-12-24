@@ -1400,4 +1400,40 @@ public sealed class ViewSwitchTests
 
         Assert.False(hint.IsEffectivelyVisible); // the source it describes is hidden
     }
+
+    // A Markdown heading closed with its marks ("## Title ##"): the block's range ends before them, and they go with it.
+    [AvaloniaTheory]
+    [InlineData("## Title ##\n\nText.\n", "delete", "Text.\n")]
+    [InlineData("## Title ##\r\n\r\nText.\r\n", "delete", "Text.\r\n")]
+    [InlineData("## Title ##\n\nText.\n", "down", "Text.\n\n## Title ##\n")]
+    [InlineData("## Title ##  \n\nText.\n", "paragraph", "Title\n\nText.\n")]
+    [InlineData("Text.\n\n## Title ##", "delete", "Text.\n\n")]
+    [InlineData("Intro.\n\nTitle\n-----\n\nText.\n", "delete", "Intro.\n\nText.\n")] // underlined: its range holds the line under it
+    public void AClosedHeading_IsMovedDeletedAndTurned_WithItsClosingMarks(string source, string what, string expected)
+    {
+        var (window, vm) = Open(source, EditorMode.Wysiwyg);
+        vm.SelectedDocument!.FilePath = Path.Combine(Path.GetTempPath(), "doc.md");
+        vm.RequestRender(immediate: true);
+        PumpRender(window);
+        Preview(window).FocusPage();
+        Pump(window);
+        for (var i = 0; i < 2 && OnBlock(window) != "Title"; i++) Press(window, Key.Down);
+        Assert.Equal("Title", OnBlock(window));
+
+        if (what == "delete") Press(window, Key.Delete);
+        else if (what == "down") Press(window, Key.Down, Command | RawInputModifiers.Shift);
+        else Press(window, Key.D0, Command | RawInputModifiers.Shift);
+        Pump(window);
+
+        Assert.Equal(expected, vm.SelectedDocument.SourceText);
+    }
+
+
+    [Theory]
+    [InlineData("## Title ##\nPara", 8, 11)]
+    [InlineData("## Title ##\r\nPara", 8, 11)]
+    [InlineData("## Title", 8, 8)]
+    [InlineData("## Title\nPara", 9, 9)] // a range that took its line break: the next line is not the heading's
+    public void HeadingEnd_IsTheEndOfTheHeadingsOwnLine(string text, int end, int expected) =>
+        Assert.Equal(expected, PreviewView.HeadingEnd(text, end));
 }

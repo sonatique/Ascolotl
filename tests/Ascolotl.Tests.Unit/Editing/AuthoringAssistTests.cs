@@ -100,19 +100,10 @@ public class AuthoringAssistTests
     // --- Catalog ---
 
     [Fact]
-    public void Catalog_BlockStart_FiltersByPrefix()
-    {
-        var q = new AssistQuery(AssistContextKind.BlockStart, "no", 0, 2, "");
-        var items = AsciiDocAssistCatalog.ItemsFor(q);
-        Assert.Contains(items, i => i.Trigger == "note");
-        Assert.DoesNotContain(items, i => i.Trigger == "table");
-    }
-
-    [Fact]
     public void Catalog_AfterSourceComma_OffersLanguages()
     {
         var q = new AssistQuery(AssistContextKind.AttributeList, "ja", 8, 10, "[source,");
-        var items = AsciiDocAssistCatalog.ItemsFor(q);
+        var items = AsciiDocAssistCatalog.PoolFor(q);
         Assert.Contains(items, i => i.Trigger == "java");
         Assert.All(items, i => Assert.Equal(AssistItemKind.Language, i.Kind));
     }
@@ -121,7 +112,7 @@ public class AuthoringAssistTests
     public void Catalog_AttributeReference_ClosesBrace()
     {
         var q = new AssistQuery(AssistContextKind.AttributeReference, "doct", 0, 4, "{");
-        var items = AsciiDocAssistCatalog.ItemsFor(q);
+        var items = AsciiDocAssistCatalog.PoolFor(q);
         var doctitle = Assert.Single(items, i => i.Trigger == "doctitle");
         Assert.Equal("doctitle}", doctitle.Snippet);
     }
@@ -374,14 +365,27 @@ public class AuthoringAssistTests
     [Fact]
     public void Catalog_IncludesExpandedSyntaxes()
     {
-        var block = AsciiDocAssistCatalog.ItemsFor(
+        var block = AsciiDocAssistCatalog.PoolFor(
             new AssistQuery(AssistContextKind.BlockStart, "", 0, 0, ""));
         foreach (var trigger in new[] { "include", "ifdef", "anchor", "literal", "open", "pagebreak" })
             Assert.Contains(block, i => i.Trigger == trigger);
 
-        var inline = AsciiDocAssistCatalog.ItemsFor(
+        var inline = AsciiDocAssistCatalog.PoolFor(
             new AssistQuery(AssistContextKind.Inline, "", 0, 0, ""));
         Assert.Contains(inline, i => i.Trigger == "ref");   // <<>> cross-reference
         Assert.Contains(inline, i => i.Trigger == "stem");
     }
+
+    [Fact]
+    public void Scanner_ABlocksDelimiter_IsNoSection()
+    {
+        var ctx = AsciiDocDocScanner.Scan("====\nSome note text\n====\n\nNext paragraph\n\n== Real one\r\n\r\nText.");
+        Assert.Equal(["_real_one"], ctx.Anchors.Select(a => a.Trigger));
+    }
+
+    [Theory]
+    [InlineData("----\r\ncode\r\n----\r\n")]
+    [InlineData("----  \ncode\n----\n")]
+    public void Hint_ADelimiter_IsToldWithAnyLineEnd(string text)
+        => Assert.Equal(Strings.HintListingDelimiter, SyntaxHint.Describe(text, 2));
 }

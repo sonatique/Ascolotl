@@ -263,4 +263,9 @@ public class TableGridTests
         Assert.False(g.InsertColumn(0, 1, right: true));
         Assert.False(g.DeleteColumn(0, 1));
     }
+
+    [Theory]
+    [InlineData("12345678901+| x | y")] // more than a number holds
+    [InlineData("99999999+| x")]
+    public void Parse_ASpanNoTableHas_Bails(string row) => Assert.Null(TableGrid.Parse(new[] { row }));
 }

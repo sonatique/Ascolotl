@@ -46,8 +46,7 @@ public static class ProjectTreeBuilder
         return roots;
     }
 
-    private static readonly StringComparer Comparer =
-        FilePaths.Comparison == StringComparison.Ordinal ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
+    private static readonly StringComparer Comparer = StringComparer.FromComparison(FilePaths.Comparison);
 
     private static void SortRecursively(List<ProjectNode> nodes)
     {

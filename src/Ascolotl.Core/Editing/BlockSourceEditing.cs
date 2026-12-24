@@ -108,9 +108,7 @@ public static partial class BlockSourceEditing
         if (line < 0 || line >= lineStarts.Count) return null;
         var start = lineStarts[line];
         var end = line + 1 < lineStarts.Count ? lineStarts[line + 1] - 1 : editorText.Length;
-        var pipes = new List<int>();
-        for (var i = start; i < end; i++)
-            if (editorText[i] == '|' && (i == start || editorText[i - 1] != '\\')) pipes.Add(i);
+        var pipes = TableGrid.UnescapedPipes(editorText[start..end]).ConvertAll(p => p + start);
         // With a leading pipe (after a quote's >), cell k lies between pipes k and k + 1; without one, k - 1 and k.
         var open = editorText.AsSpan(start, end - start).TrimStart(" \t>").StartsWith("|") ? cell : cell - 1;
         if (open < 0 || open + 1 >= pipes.Count) return null;
@@ -180,14 +178,6 @@ public static partial class BlockSourceEditing
         var moved = end > from ? newEnd - oldEnd : 0;
         (start, end) = (start + moved, end + moved);
         return (start == 0 || now[start - 1] == '\n') && (end == now.Length || now[end] == '\n') ? start : null; // not joined with another
-    }
-
-    /// <summary>Duplicate the slice: insert a copy after it, separated by a
-    /// blank line; <paramref name="withoutId"/>: the copy without the block's ID. Returns the new source text.</summary>
-    public static string DuplicateSlice(string sourceText, int start, int length, bool withoutId = false)
-    {
-        var slice = sourceText.Substring(start, length);
-        return sourceText.Insert(start + length, "\n\n" + (withoutId ? WithoutBlockId(slice) : slice));
     }
 
     /// <summary>An AsciiDoc block without its ID in the lines above it: no <c>[[id]]</c> line, no

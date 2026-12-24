@@ -66,7 +66,7 @@ public sealed partial class TableGrid
         if (grid.Rows.Count == 0) return null;
 
         grid.ColumnCount = columnCount ?? grid.Rows[0].Sum(c => c.ColSpan);
-        if (grid.ColumnCount <= 0 || !grid.FillsGridExactly()) return null;
+        if (grid.ColumnCount is <= 0 or > TableStructure.MaxColumns || !grid.FillsGridExactly()) return null;
         return grid;
     }
 
@@ -150,11 +150,9 @@ public sealed partial class TableGrid
         if (i < spec.Length && spec[i] == '+')
         {
             i++;
-            col = digitsA.Length > 0 ? int.Parse(digitsA) : 1;
-            row = hasDot && digitsB.Length > 0 ? int.Parse(digitsB) : (hasDot ? 1 : 1);
-            // ".2+" → col 1, row 2; "2+" → col 2, row 1; "2.3+" → col 2, row 3.
-            if (!hasDot) row = 1;
-            else if (digitsA.Length == 0) col = 1;
+            // ".2+" → col 1, row 2; "2+" → col 2, row 1; "2.3+" → col 2, row 3. A span no table has is no span.
+            if (digitsA.Length > 0 && !(int.TryParse(digitsA, out col) && col <= TableStructure.MaxColumns)) return false;
+            if (digitsB.Length > 0 && !(int.TryParse(digitsB, out row) && row <= TableStructure.MaxColumns)) return false;
             extra = spec[i..];
             return true;
         }
@@ -174,7 +172,8 @@ public sealed partial class TableGrid
         return s[start..i];
     }
 
-    private static List<int> UnescapedPipes(string line)
+    /// <summary>Where the bars that end a cell are in a row's line: not a <c>\|</c>.</summary>
+    internal static List<int> UnescapedPipes(string line)
     {
         var positions = new List<int>();
         for (var i = 0; i < line.Length; i++)

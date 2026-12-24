@@ -208,4 +208,27 @@ public sealed class TableEditingTests
     [InlineData("[cols=\"^1,2*\"]", 0, 2, "[cols=\"1,1,^1\"]")]
     public void SwapColsSpecs(string line, int a, int b, string expected)
         => Assert.Equal(expected, TableStructure.SwapColsSpecs(line, a, b));
+
+    [Theory]
+    [InlineData("[%noheader]")]
+    [InlineData("[[http-headers]]")]
+    [InlineData("[#headers]")]
+    [InlineData("[[the-header]]\n\n")] // two blank lines above the table
+    public void AsciiDoc_Sort_WhereNoOptionSaysHeader_SortsTheFirstRowToo(string above)
+        => Assert.Equal($"{above}\n|===\n| a | 1\n| b | 2\n|===\n",
+            Text(TableOp.SortAscending, false, $"{above}\n|===\n| b | 2\n| ‸a | 1\n|===\n"));
+
+    [Theory]
+    [InlineData("[%header]")]
+    [InlineData("[options=\"header,footer\"]")]
+    [InlineData("[%autowidth%header,cols=2]")]
+    [InlineData("[opts=header]")]
+    public void AsciiDoc_Sort_WithTheHeaderOption_KeepsTheFirstRow(string above)
+        => Assert.Equal($"{above}\n|===\n| z | 9\n| a | 1\n| b | 2\n|===\n",
+            Text(TableOp.SortAscending, false, $"{above}\n|===\n| z | 9\n| b | 2\n| ‸a | 1\n|===\n"));
+
+    [Fact]
+    public void AsciiDoc_ColsInSingleQuotes_AreRead()
+        => Assert.Equal("[cols='1,2,1']\n|===\n| d | e | f\n| a | b | c\n|===\n",
+            Text(TableOp.MoveRowUp, false, "[cols='1,2,1']\n|===\n| a | b | c\n| ‸d | e | f\n|===\n"));
 }

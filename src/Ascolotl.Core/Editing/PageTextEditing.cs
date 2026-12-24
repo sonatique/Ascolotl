@@ -20,7 +20,7 @@ public static partial class PageTextEditing
         if (next is null) return null;
         var before = text[start..caret].TrimEnd();
         var after = text[caret..end].TrimStart();
-        var nl = NewLine(text);
+        var nl = BlockInsertion.NewLine(text);
         if (before.Length == 0 && after.Length > 0)
             return (text.Insert(line, own + box + placeholder + nl), line + own.Length + box.Length);
         var top = text[..start] + before + nl + next;
@@ -32,7 +32,7 @@ public static partial class PageTextEditing
     {
         var line = LineStart(text, start);
         var quote = markdown ? QuoteMarks().Match(text[line..start]).Value : "";
-        var nl = NewLine(text);
+        var nl = BlockInsertion.NewLine(text);
         var top = text[..line];
         if (!IsBlank(LineAt(text, line - 1))) top += quote.TrimEnd() + nl;
         top += quote;
@@ -46,7 +46,7 @@ public static partial class PageTextEditing
     /// <param name="attached">It belongs to an AsciiDoc item, held by a <c>+</c> line.</param>
     public static (string Text, int At) SplitParagraph(string text, int start, int caret, int end, string prefix, bool attached, string placeholder)
     {
-        var nl = NewLine(text);
+        var nl = BlockInsertion.NewLine(text);
         var between = nl + (attached ? "+" : prefix.TrimEnd()) + nl + prefix;
         var before = text[start..caret].TrimEnd();
         var after = text[caret..end].TrimStart();
@@ -111,7 +111,7 @@ public static partial class PageTextEditing
         if (item && !markdown) // what follows an item's text belongs to it after a + line
             made = BlankLine().Replace(made, "\n+\n", 1);
         if (item && !markdown && to > words.Length) to++;
-        var line = NewLine(text) + prefix;
+        var line = BlockInsertion.NewLine(text) + prefix;
         to += (line.Length - 1) * made.AsSpan(0, to).Count('\n');
         made = made.Replace("\n", line, StringComparison.Ordinal);
         return (text[..at] + made + rest, at + to);
@@ -137,7 +137,8 @@ public static partial class PageTextEditing
             List<(int At, string Text)> Same(IEnumerable<int> starts) => [.. starts.Select(Marker).Where(m => m.Text.StartsWith(mark))];
             var outer = Same(around).Select(m => m.Text.Length).DefaultIfEmpty().Max();
             foreach (var (start, _) in items)
-                if (Marker(start) is (var at, { Length: > 0 } was)) edits.Add(new(at, was.Length, new string(mark, Math.Max(was.Length, outer + 1))));
+                if (Marker(start) is (var at, { Length: > 0 } was)) // "10." is one mark, "**" two
+                    edits.Add(new(at, was.Length, new string(mark, Math.Max(was[0] is '*' or '.' ? was.Length : 1, outer + 1))));
             var most = edits.Select(e => e.Text.Length).DefaultIfEmpty().Max();
             var inner = Same(nested);
             if (inner.Count > 0 && most + 1 - inner.Min(m => m.Text.Length) is > 0 and var more)
@@ -185,8 +186,6 @@ public static partial class PageTextEditing
 
     /// <summary>What a line starts with that goes on below the one starting with <paramref name="before"/>: the marks of a quote, else spaces.</summary>
     public static string Blanked(string before) => string.Concat(before.Select(c => c is '>' or '\t' ? c : ' '));
-
-    private static string NewLine(string text) => text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
 
     private static int LineStart(string text, int at) => at == 0 ? 0 : text.LastIndexOf('\n', at - 1) + 1;
 

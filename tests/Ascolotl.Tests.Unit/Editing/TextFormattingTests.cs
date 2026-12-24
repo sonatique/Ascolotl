@@ -44,6 +44,10 @@ public sealed class TextFormattingTests
     [InlineData(Bold, true, "a **‸** b", "a ‸ b")]
     [InlineData(Bold, false, "un**«believ»**able", "un«believ»able")]
     [InlineData(Code, true, "`«x»`", "«x»")]
+    // Bold and italic at once in Markdown: either comes off, the other stays.
+    [InlineData(Bold, true, "a ***«word»*** b", "a *«word»* b")]
+    [InlineData(Italic, true, "a ***«word»*** b", "a **«word»** b")]
+    [InlineData(Italic, true, "___«word»___", "__«word»__")]
     public void Inline_UnwrapsWhatIsAlreadyWrapped(FormatCommand command, bool markdown, string before, string after)
         => Assert.Equal(after, Run(command, markdown, before));
 

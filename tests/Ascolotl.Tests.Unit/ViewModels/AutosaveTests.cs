@@ -38,7 +38,7 @@ public sealed class AutosaveTests : IDisposable
     {
         var vm = CreateViewModel();
         var doc = await OpenDirty(vm, "/tmp/a.adoc");
-        vm.RunAutosaveInBackground();
+        _ = vm.RunAutosaveInBackground();
         await _recoveryStore.FirstSaveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         await vm.SaveDocumentCommand.ExecuteAsync(null);
@@ -60,7 +60,7 @@ public sealed class AutosaveTests : IDisposable
         _fileService.SaveWaitsFor = slowDisk.Task;
         _recoveryStore.Disk.Set();
 
-        var autosave = vm.RunAutosaveAsync();
+        var autosave = vm.RunAutosaveInBackground();
         await _fileService.SaveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
         _dialogService.NextResult = SaveConfirmationResult.DontSave;
         await vm.CloseDocumentCommand.ExecuteAsync(b);
@@ -82,7 +82,7 @@ public sealed class AutosaveTests : IDisposable
         vm.AutoSave = true;
         _recoveryStore.Disk.Set();
 
-        await vm.RunAutosaveAsync();
+        await vm.RunAutosaveInBackground();
 
         Assert.Equal(TextFile.Utf8NoBom, _fileService.LastSavedEncoding);
         Assert.Equal(TextFile.Utf8NoBom, doc.FileEncoding);
@@ -96,7 +96,7 @@ public sealed class AutosaveTests : IDisposable
         vm.NewDocumentCommand.Execute(null);
         var doc = vm.SelectedDocument!;
         doc.SourceText = "Older.";
-        vm.RunAutosaveInBackground();
+        _ = vm.RunAutosaveInBackground();
         await _recoveryStore.FirstSaveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
         doc.SourceText = "Newer.";
 
@@ -114,7 +114,7 @@ public sealed class AutosaveTests : IDisposable
         var vm = CreateViewModel();
         vm.NewDocumentCommand.Execute(null);
         vm.SelectedDocument!.SourceText = "Typed.";
-        vm.RunAutosaveInBackground();
+        _ = vm.RunAutosaveInBackground();
         await _recoveryStore.FirstSaveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         await Task.Run(vm.EmergencyRecoverySave).WaitAsync(TimeSpan.FromSeconds(8)); // a dying app cannot wait for the drive

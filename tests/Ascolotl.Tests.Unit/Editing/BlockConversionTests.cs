@@ -33,6 +33,9 @@ public class BlockConversionTests
     [InlineData("[TOC]", BlockKind.BulletedList, true, "- [TOC]")]
     [InlineData("[Home][home]\nand more", BlockKind.Quote, true, "> [Home][home]\n> and more")]
     [InlineData("[x]", BlockKind.Paragraph, false, "[x]")]
+    [InlineData("## Title ##  ", BlockKind.Paragraph, true, "Title")] // the marks that close a heading are no words
+    [InlineData("## Title ##", BlockKind.Heading3, true, "### Title")]
+    [InlineData("## C#", BlockKind.Paragraph, true, "C#")]
     public void TurnInto_KeepsTheWords_SwapsTheMarkers(string block, BlockKind kind, bool markdown, string expected) =>
         Assert.Equal(expected, BlockConversion.TurnInto(block, kind, markdown));
 }

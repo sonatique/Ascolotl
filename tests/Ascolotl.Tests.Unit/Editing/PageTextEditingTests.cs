@@ -106,6 +106,8 @@ public sealed class PageTextEditingTests
     [InlineData("* a\n.. c\n* b", true, false, ". a\n.. c\n. b")]
     [InlineData("* a\n. c\n.. d\n* b", true, false, ". a\n.. c\n... d\n. b")] // still in a
     [InlineData("* a\n** c\n* b", true, false, ". a\n** c\n. b")]
+    [InlineData("9. a\n10. b", false, false, "* a\n* b")] // a written number is one mark, however long
+    [InlineData("- a\n- b", true, false, ". a\n. b")]
     [InlineData("- a\n  more\n- b", true, true, "1. a\n   more\n2. b")]
     [InlineData("1. a\n   - c\n2. b", false, true, "- a\n  - c\n- b")]
     [InlineData("> - a\n>   more\n> - b", true, true, "> 1. a\n>    more\n> 2. b")]

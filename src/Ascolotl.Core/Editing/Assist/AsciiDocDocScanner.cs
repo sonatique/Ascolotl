@@ -27,7 +27,8 @@ public static partial class AsciiDocDocScanner
     [GeneratedRegex(@"\[#([\p{L}\p{N}_][\p{L}\p{N}_:.\-]*)\]")]
     private static partial Regex ShorthandAnchorRegex();
 
-    [GeneratedRegex(@"(?m)^=+\s+(.+?)\s*$")]
+    // Spaces after the marks, not a line break: the ==== of an example block is no title of the line under it.
+    [GeneratedRegex(@"(?m)^=+[ \t]+(.+?)[ \t\r]*$")]
     private static partial Regex HeadingRegex();
 
     [GeneratedRegex(@"(?m)^:([\p{L}\p{N}_][\p{L}\p{N}_-]*)!?:")]

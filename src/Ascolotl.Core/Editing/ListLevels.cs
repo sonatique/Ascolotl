@@ -106,7 +106,7 @@ public static partial class ListLevels
         {
             var before = lines[item.Line][..(item.Node.Source.Start.Column - 1)];
             var m = MarkdownItem().Match(lines[item.Line], before.Length);
-            return (string.Concat(before.Select(c => c is '>' or '\t' ? c : ' ')), m.Groups["marker"].Value, m.Length);
+            return (PageTextEditing.Blanked(before), m.Groups["marker"].Value, m.Length);
         }
 
         void MoveMarkdown(List<Item> siblings, List<Item> all, int at)

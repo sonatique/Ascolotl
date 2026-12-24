@@ -83,7 +83,7 @@ public static class ProblemAdvice
             ? new string(opening[0], opening.TakeWhile(c => c == opening[0]).Count()) // a fence closes with its marks alone
             : opening;
         if (delimiter.Length < 2) return null;
-        var newline = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        var newline = Editing.BlockInsertion.NewLine(text);
 
         var title = Array.FindIndex(lines, open + 1, l => SectionTitle.IsMatch(l));
         var end = title >= 0 ? title : lines.Length;
