@@ -37,16 +37,17 @@ Ascolotl est un logiciel libre et open source, sous licence GNU General Public L
 
 ## What's new in this version
 
-Version 1.0.11. Leave the field empty if this is the app's first submission.
+Version 1.0.12. Leave the field empty if this is the app's first submission.
 
-- Liste des problèmes : cliquez sur un problème pour l'ouvrir, avec ce qu'il faut faire, Voir dans la source et, quand la modification est sûre, un bouton pour le corriger.
-- Dans la page, une marque à côté d'un bloc qui a un problème l'ouvre, et un contour montre la cellule, la ligne ou le bloc concerné.
-- Une cellule de tableau qui s'étend sur plus de lignes que n'en a son tableau est signalée là où elle est écrite, avec une correction.
-- Les tableaux larges restent dans la page : leur texte rapetisse, puis les mots longs sont coupés.
-- Une liste de définitions horizontale montre chaque terme à côté de sa définition.
-- Export PDF : les tableaux ont leur titre et leur numéro, et une cellule sur plusieurs lignes est dessinée d'un seul tenant.
-- L'import d'un PDF garde une ligne qui termine une page et commence la suivante.
-- Enregistrer sous dans un nouveau fichier fonctionne.
+- Les fichiers Word, PDF et HTML s'ouvrent directement : par Ouvrir un document, en les déposant sur la fenêtre ou avec « Ouvrir avec » de Windows. Ils s'ouvrent convertis en AsciiDoc, comme nouveau document.
+- Les problèmes sont expliqués dans votre langue, et les plus courants disent ce qu'il faut faire. Un bloc non fermé, un endif:: en trop et une dernière ligne de tableau incomplète ont un bouton pour les corriger.
+- Images : le menu d'une image AsciiDoc dans la page la place à gauche, au centre ou à droite.
+- Liste d'orthographe : un clic montre le mot au milieu de la page.
+- Export EPUB : les notes de bas de page ont leur numéro et leur texte, et les chapitres de même titre sont tous gardés.
+- L'export en site web ne prend que les fichiers que ses pages montrent ou vers lesquels elles ont un lien.
+- Les fichiers inclus sont lus dans leur propre encodage.
+- Tout remplacer par rien n'enlève que les correspondances.
+- Un double-clic sur un mot en gras ou en italique sélectionne le mot.
 
 ## Product features
 

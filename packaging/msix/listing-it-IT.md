@@ -37,16 +37,17 @@ Ascolotl è software libero e open source, con licenza GNU General Public Licens
 
 ## What's new in this version
 
-Version 1.0.11. Leave the field empty if this is the app's first submission.
+Version 1.0.12. Leave the field empty if this is the app's first submission.
 
-- Elenco dei problemi: fai clic su un problema per aprirlo, con cosa fare, Mostra nel sorgente e, quando la modifica è sicura, un pulsante per correggerlo.
-- Nella pagina, un segno accanto a un blocco con un problema lo apre, e un contorno mostra la cella, la riga o il blocco a cui si riferisce.
-- Una cella di tabella che occupa più righe di quante ne abbia la tabella viene segnalata dove è scritta, con una correzione.
-- Le tabelle larghe restano nella pagina: il testo si rimpicciolisce, poi le parole lunghe vanno a capo.
-- Un elenco di descrizioni orizzontale mostra ogni termine accanto alla sua descrizione.
-- Esportazione PDF: le tabelle hanno il titolo e il numero, e una cella su più righe è disegnata come una sola.
-- L'importazione di un PDF conserva la riga che chiude una pagina e apre la successiva.
-- Salva con nome in un nuovo file funziona.
+- I file Word, PDF e HTML si aprono direttamente: da Apri documento, trascinandoli sulla finestra o con «Apri con» di Windows. Si aprono convertiti in AsciiDoc, come nuovo documento.
+- I problemi sono spiegati nella tua lingua, e quelli più comuni dicono cosa fare. Un blocco non chiuso, un endif:: di troppo e un'ultima riga di tabella incompleta hanno un pulsante per correggerli.
+- Immagini: il menu di un'immagine AsciiDoc nella pagina la mette a sinistra, al centro o a destra.
+- Elenco di ortografia: un clic mostra la parola al centro della pagina.
+- Esportazione EPUB: le note a piè di pagina hanno il numero e il testo, e i capitoli con lo stesso titolo restano tutti.
+- L'esportazione come sito web prende solo i file che le sue pagine mostrano o a cui rimandano.
+- I file inclusi sono letti nella loro codifica.
+- Sostituisci tutto con niente toglie solo le corrispondenze.
+- Un doppio clic su una parola in grassetto o in corsivo seleziona la parola.
 
 ## Product features
 

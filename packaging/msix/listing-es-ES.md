@@ -37,16 +37,17 @@ Ascolotl es software libre y de código abierto, con licencia GNU General Public
 
 ## What's new in this version
 
-Version 1.0.11. Leave the field empty if this is the app's first submission.
+Version 1.0.12. Leave the field empty if this is the app's first submission.
 
-- Lista de problemas: haga clic en un problema para abrirlo, con lo que hay que hacer, Ver en el código fuente y, cuando el cambio es seguro, un botón para corregirlo.
-- En la página, una marca junto a un bloque con un problema lo abre, y un contorno muestra la celda, la fila o el bloque al que se refiere.
-- Una celda de tabla que abarca más filas de las que tiene su tabla se indica donde está escrita, con una corrección.
-- Las tablas anchas se quedan en la página: su texto se hace más pequeño y luego se cortan las palabras largas.
-- Una lista de descripciones horizontal muestra cada término junto a su descripción.
-- Exportación a PDF: las tablas tienen su título y su número, y una celda de varias filas se dibuja como una sola.
-- Al importar un PDF se conserva la línea que termina una página y empieza la siguiente.
-- Guardar como en un archivo nuevo funciona.
+- Los archivos de Word, PDF y HTML se abren directamente: desde Abrir documento, soltándolos en la ventana o con «Abrir con» de Windows. Se abren convertidos a AsciiDoc, como documento nuevo.
+- Los problemas se explican en su idioma, y los más frecuentes dicen qué hay que hacer. Un bloque sin cerrar, un endif:: de más y una última fila de tabla incompleta tienen un botón para corregirlos.
+- Imágenes: el menú de una imagen de AsciiDoc en la página la coloca a la izquierda, en el centro o a la derecha.
+- Lista de ortografía: un clic muestra la palabra en el centro de la página.
+- Exportación a EPUB: las notas al pie tienen su número y su texto, y se conservan todos los capítulos con el mismo título.
+- La exportación a sitio web toma solo los archivos que sus páginas muestran o enlazan.
+- Los archivos incluidos se leen en su propia codificación.
+- Reemplazar todo por nada quita solo las coincidencias.
+- Un doble clic en una palabra en negrita o cursiva selecciona la palabra.
 
 ## Product features
 

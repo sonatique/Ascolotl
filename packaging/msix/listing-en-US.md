@@ -36,16 +36,17 @@ Ascolotl is free and open source under the GNU General Public License v3.0: http
 
 ## What's new in this version
 
-Version 1.0.11. Leave the field empty if this is the app's first submission.
+Version 1.0.12. Leave the field empty if this is the app's first submission.
 
-- Problems list: click a problem to open it, with what to do, Show in source and, when the change is certain, a Fix button.
-- On the page, a mark beside a block with a problem opens it, and an outline shows the cell, row or block it is about.
-- A table cell that spans more rows than its table has is reported where it is written, with a fix.
-- Wide tables stay on the page: their text gets smaller, then long words break.
-- A horizontal description list shows each term beside its description.
-- PDF export: tables have their title and number, and a cell over several rows is drawn as one.
-- Importing a PDF keeps a line that ends one page and starts the next.
-- Save As to a new file works.
+- Word, PDF and HTML files open directly: from Open Document, dropped on the window, or with Windows' Open with. They open converted to AsciiDoc, as a new document.
+- Problems are explained in your language, and the common ones say what to do. An unclosed block, a stray endif:: and an incomplete last table row have a Fix button.
+- Images: the menu of an AsciiDoc image on the page puts it to the left, in the center or to the right.
+- Spelling list: a click shows the word in the middle of the page.
+- EPUB export: footnotes have their number and their text, and chapters with the same title are all kept.
+- Website export takes only the files its pages show or link to.
+- Included files are read in their own encoding.
+- Replace all with nothing removes only the matches.
+- A double-click on a bold or italic word selects the word.
 
 ## Product features
 

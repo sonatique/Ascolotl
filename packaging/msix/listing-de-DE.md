@@ -37,16 +37,17 @@ Ascolotl ist freie Open-Source-Software unter der GNU General Public License v3.
 
 ## What's new in this version
 
-Version 1.0.11. Leave the field empty if this is the app's first submission.
+Version 1.0.12. Leave the field empty if this is the app's first submission.
 
-- Problemliste: Klicken Sie auf ein Problem, um es zu öffnen, mit dem, was zu tun ist, Im Quelltext zeigen und, wenn die Änderung sicher ist, einer Schaltfläche zum Beheben.
-- Auf der Seite öffnet ein Zeichen neben einem Block mit einem Problem dieses Problem, und ein Rahmen zeigt die Zelle, Zeile oder den Block, um den es geht.
-- Eine Tabellenzelle, die mehr Zeilen überspannt, als ihre Tabelle hat, wird dort gemeldet, wo sie steht, mit einer Korrektur.
-- Breite Tabellen bleiben auf der Seite: Ihr Text wird kleiner, dann werden lange Wörter umbrochen.
-- Eine horizontale Beschreibungsliste zeigt jeden Begriff neben seiner Beschreibung.
-- PDF-Export: Tabellen haben ihren Titel und ihre Nummer, und eine Zelle über mehrere Zeilen wird als eine gezeichnet.
-- Beim Import eines PDF bleibt eine Zeile erhalten, die eine Seite beendet und die nächste beginnt.
-- Speichern unter in eine neue Datei funktioniert.
+- Word-, PDF- und HTML-Dateien lassen sich direkt öffnen: über Dokument öffnen, durch Ablegen auf dem Fenster oder mit „Öffnen mit“ von Windows. Sie öffnen sich in AsciiDoc umgewandelt, als neues Dokument.
+- Probleme werden in Ihrer Sprache erklärt, und die häufigen sagen, was zu tun ist. Ein nicht geschlossener Block, ein überzähliges endif:: und eine unvollständige letzte Tabellenzeile haben eine Schaltfläche zum Beheben.
+- Bilder: Das Menü eines AsciiDoc-Bilds auf der Seite setzt es nach links, in die Mitte oder nach rechts.
+- Rechtschreibliste: Ein Klick zeigt das Wort in der Mitte der Seite.
+- EPUB-Export: Fußnoten haben ihre Nummer und ihren Text, und Kapitel mit demselben Titel bleiben alle erhalten.
+- Der Website-Export nimmt nur die Dateien, die seine Seiten zeigen oder verlinken.
+- Eingebundene Dateien werden in ihrer eigenen Kodierung gelesen.
+- Alle ersetzen durch nichts entfernt nur die Treffer.
+- Ein Doppelklick auf ein fettes oder kursives Wort wählt das Wort aus.
 
 ## Product features
 
